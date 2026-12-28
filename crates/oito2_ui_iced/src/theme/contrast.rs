@@ -1,0 +1,62 @@
+//! WCAG contrast of Iced colors: ratios between colors and the lightness
+//! search that raises a color to a target ratio against a set of backgrounds.
+
+use iced::Color;
+use oito2_ui_core::{Color as Shared, contrast};
+
+/// Minimum ratio for normal text (WCAG AA).
+pub const TEXT_AA: f32 = 4.5;
+/// Minimum ratio for non-text elements (WCAG AA).
+pub const NON_TEXT_AA: f32 = 3.0;
+/// Minimum ratio for normal text (WCAG AAA).
+pub const TEXT_AAA: f32 = 7.0;
+
+/// `color` as the color type of `oito2_ui_core`.
+fn shared(color: Color) -> Shared {
+    Shared::from_f32([color.r, color.g, color.b, color.a])
+}
+
+/// `color` as an Iced color.
+fn iced(color: Shared) -> Color {
+    let [r, g, b, a] = color.to_f32();
+
+    Color { r, g, b, a }
+}
+
+/// Every one of `colors` as the color type of `oito2_ui_core`.
+fn all(colors: &[Color]) -> Vec<Shared> {
+    colors.iter().copied().map(shared).collect()
+}
+
+/// Relative luminance of a color, ignoring its alpha. Channels at or below
+/// 0.03928 are linearized by division, as in the WCAG 2.0 definition.
+pub fn luminance(color: Color) -> f32 {
+    contrast::luminance(shared(color)) as f32
+}
+
+/// Contrast ratio between two colors, from 1 to 21.
+pub fn ratio(a: Color, b: Color) -> f32 {
+    contrast::ratio(shared(a), shared(b)) as f32
+}
+
+/// Black or white, whichever contrasts more with `background`.
+pub fn foreground_for(background: Color) -> Color {
+    iced(contrast::foreground_for(shared(background)))
+}
+
+/// The lowest contrast ratio of `color` against `backgrounds` (21 when empty).
+pub fn min_ratio(color: Color, backgrounds: &[Color]) -> f32 {
+    contrast::min_ratio(shared(color), &all(backgrounds)) as f32
+}
+
+/// Returns `color` when it reaches `target` against every background;
+/// otherwise the closest color in HSL lightness (steps of 0.5 %, darker
+/// first, each candidate rounded to 8 bits per channel) that reaches it, or
+/// black or white as a last resort.
+pub fn ensure(color: Color, backgrounds: &[Color], target: f32) -> Color {
+    iced(contrast::ensure(
+        shared(color),
+        &all(backgrounds),
+        target.into(),
+    ))
+}

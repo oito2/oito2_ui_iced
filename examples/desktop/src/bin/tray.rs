@@ -44,16 +44,16 @@ mod linux {
     use iced::widget::row;
     use iced::{Subscription, Task, window};
     use ksni::TrayMethods;
-    use oito2_iced::tokens::spacing;
-    use oito2_iced::widget::button;
-    use oito2_iced::{Element, Theme, font};
-    use oito2_iced_desktop_example as example;
+    use oito2_ui_iced::tokens::spacing;
+    use oito2_ui_iced::widget::button;
+    use oito2_ui_iced::{Element, Theme, font};
+    use oito2_ui_iced_desktop_example as example;
 
     /// Runs the daemon: no window at start, the tray icon from the
     /// subscription.
     pub fn run() -> iced::Result {
         let daemon = iced::daemon(Resident::default, Resident::update, Resident::view)
-            .title("OITO2 Iced tray")
+            .title("OITO2 UI for Iced tray")
             .theme(Resident::theme)
             .subscription(Resident::subscription);
 
@@ -93,11 +93,11 @@ mod linux {
 
     impl ksni::Tray for TrayIcon {
         fn id(&self) -> String {
-            "oito2_iced_tray_example".into()
+            "oito2_ui_iced_tray_example".into()
         }
 
         fn title(&self) -> String {
-            "OITO2 Iced tray".into()
+            "OITO2 UI for Iced tray".into()
         }
 
         fn icon_name(&self) -> String {

@@ -18,13 +18,13 @@
 use iced::widget::{column, container, row, text};
 use iced::{Alignment, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::{icon, lucide};
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::containers::border_container;
-use oito2_iced::widget::controls::switch_button;
-use oito2_iced::widget::expandable::{ButtonPosition, expandable, expandable_with};
-use oito2_iced::widget::toggles::switch;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::{icon, lucide};
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::containers::border_container;
+use oito2_ui_iced::widget::controls::switch_button;
+use oito2_ui_iced::widget::expandable::{ButtonPosition, expandable, expandable_with};
+use oito2_ui_iced::widget::toggles::switch;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -180,7 +180,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  optional `collapsed` element shows in its place, such as a summary. `gap` \
                  sets the space between the header and the content.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::expandable::expandable;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::expandable::expandable;"),
             doc::prose(
                 "The expanded state lives in the application: activating the header \
                  publishes the requested state through `on_toggle`, and the content \
@@ -223,11 +223,11 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::expandable::expandable",
-                    "oito2_iced::widget::expandable::expandable_with",
-                    "oito2_iced::widget::expandable::Expandable",
-                    "oito2_iced::widget::expandable::ButtonPosition",
-                    "oito2_iced::widget::expandable::DURATION",
+                    "oito2_ui_iced::widget::expandable::expandable",
+                    "oito2_ui_iced::widget::expandable::expandable_with",
+                    "oito2_ui_iced::widget::expandable::Expandable",
+                    "oito2_ui_iced::widget::expandable::ButtonPosition",
+                    "oito2_ui_iced::widget::expandable::DURATION",
                 ],
             ),
         ],

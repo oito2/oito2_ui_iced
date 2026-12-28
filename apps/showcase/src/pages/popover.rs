@@ -19,13 +19,13 @@
 use iced::widget::{column, row, text};
 use iced::{Alignment, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::button;
-use oito2_iced::widget::controls::check_button;
-use oito2_iced::widget::popover::{Alignment as PanelAlignment, Placement, popover};
-use oito2_iced::widget::text_field::text_field;
-use oito2_iced::widget::toggles::checkbox;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::controls::check_button;
+use oito2_ui_iced::widget::popover::{Alignment as PanelAlignment, Placement, popover};
+use oito2_ui_iced::widget::text_field::text_field;
+use oito2_ui_iced::widget::toggles::checkbox;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -260,7 +260,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  closes it. Actions inside the panel close it by publishing a message that \
                  sets the state to closed.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::popover::popover;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::popover::popover;"),
             doc::prose(
                 "The panel is on the popover surface, with a medium padding (`padding`), at \
                  most `max_width` wide, 360 by default, and at most `max_height` tall. `gap` \
@@ -312,11 +312,11 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::popover::popover",
-                    "oito2_iced::widget::popover::Popover",
-                    "oito2_iced::widget::popover::Placement",
-                    "oito2_iced::widget::popover::Alignment",
-                    "oito2_iced::widget::popover::MAX_WIDTH",
+                    "oito2_ui_iced::widget::popover::popover",
+                    "oito2_ui_iced::widget::popover::Popover",
+                    "oito2_ui_iced::widget::popover::Placement",
+                    "oito2_ui_iced::widget::popover::Alignment",
+                    "oito2_ui_iced::widget::popover::MAX_WIDTH",
                 ],
             ),
         ],

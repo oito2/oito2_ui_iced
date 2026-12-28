@@ -22,13 +22,13 @@ use iced::widget::tooltip::Position;
 use iced::widget::{Tooltip, container, row};
 use iced::{Alignment, Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::{icon, lucide};
-use oito2_iced::theme::container::Class as ContainerClass;
-use oito2_iced::tokens::{spacing, typography};
-use oito2_iced::widget::button::icon_button;
-use oito2_iced::widget::info::InfoType;
-use oito2_iced::widget::{TOOLTIP_DELAY, styled_text, tooltip};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::{icon, lucide};
+use oito2_ui_iced::theme::container::Class as ContainerClass;
+use oito2_ui_iced::tokens::{spacing, typography};
+use oito2_ui_iced::widget::button::icon_button;
+use oito2_ui_iced::widget::info::InfoType;
+use oito2_ui_iced::widget::{TOOLTIP_DELAY, styled_text, tooltip};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -146,7 +146,7 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
                  with the small radius. It returns the Iced `Tooltip`, so its builders still \
                  apply.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::tooltip;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::tooltip;"),
             doc::heading("Examples"),
             doc::subheading("Buttons"),
             doc::prose(
@@ -174,9 +174,9 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::tooltip",
-                    "oito2_iced::widget::TOOLTIP_DELAY",
-                    "oito2_iced::theme::container::Class",
+                    "oito2_ui_iced::widget::tooltip",
+                    "oito2_ui_iced::widget::TOOLTIP_DELAY",
+                    "oito2_ui_iced::theme::container::Class",
                 ],
             ),
         ],

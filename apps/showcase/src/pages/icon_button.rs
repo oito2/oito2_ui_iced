@@ -19,10 +19,10 @@
 use iced::widget::{column, row};
 use iced::{Alignment, Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::{Icon, lucide};
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::button::{back_button, close_button, icon_button};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::{Icon, lucide};
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::button::{back_button, close_button, icon_button};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -181,7 +181,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  every icon button one. Without `on_press` the button is disabled and skipped \
                  by focus traversal.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::button::icon_button;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::button::icon_button;"),
             doc::heading("Examples"),
             doc::subheading("Disabled"),
             doc::prose(
@@ -219,10 +219,10 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::button::icon_button",
-                    "oito2_iced::widget::button::IconButton",
-                    "oito2_iced::widget::button::back_button",
-                    "oito2_iced::widget::button::close_button",
+                    "oito2_ui_iced::widget::button::icon_button",
+                    "oito2_ui_iced::widget::button::IconButton",
+                    "oito2_ui_iced::widget::button::back_button",
+                    "oito2_ui_iced::widget::button::close_button",
                 ],
             ),
         ],

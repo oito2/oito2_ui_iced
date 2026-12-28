@@ -9,7 +9,7 @@ Um botão numa janela com o estilo OITO2 envia uma notificação do desktop. A c
 Código: [`examples/desktop/src/bin/notify.rs`](../../../../examples/desktop/src/bin/notify.rs).
 
 ```bash
-cargo run -p oito2_iced_desktop_example --bin notify
+cargo run -p oito2_ui_iced_desktop_example --bin notify
 ```
 
 ## Como funciona
@@ -28,8 +28,8 @@ Message::Send => {
 ```rust
 let mut notification = notify_rust::Notification::new();
 notification
-    .appname("OITO2 Iced")
-    .summary("Hello from OITO2 Iced")
+    .appname("OITO2 UI for Iced")
+    .summary("Hello from OITO2 UI for Iced")
     .body("This notification was sent from an iced::Task.")
     .icon("dialog-information");
 

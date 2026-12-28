@@ -19,10 +19,10 @@
 use iced::widget::{column, container, row, scrollable, text};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::containers::border_container;
-use oito2_iced::widget::scroll_area::{self, Axis};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::containers::border_container;
+use oito2_ui_iced::widget::scroll_area::{self, Axis};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -132,7 +132,7 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
                  scroll reaches that edge. Only the first scroll view found inside counts, \
                  not the scroll views nested in it.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::scroll_area::{self, Axis};"),
+            doc::code(ctx, "use oito2_ui_iced::widget::scroll_area::{self, Axis};"),
             doc::note(
                 "A `scroll_area` draws the same shadows with `undershoot(true)`, following \
                  its direction.",
@@ -160,11 +160,11 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::scroll_area::undershoot",
-                    "oito2_iced::widget::scroll_area::Undershoot",
-                    "oito2_iced::widget::scroll_area::Axis",
-                    "oito2_iced::widget::scroll_area::UNDERSHOOT_EXTENT",
-                    "oito2_iced::widget::scroll_area::UNDERSHOOT_FADE",
+                    "oito2_ui_iced::widget::scroll_area::undershoot",
+                    "oito2_ui_iced::widget::scroll_area::Undershoot",
+                    "oito2_ui_iced::widget::scroll_area::Axis",
+                    "oito2_ui_iced::widget::scroll_area::UNDERSHOOT_EXTENT",
+                    "oito2_ui_iced::widget::scroll_area::UNDERSHOOT_FADE",
                 ],
             ),
         ],

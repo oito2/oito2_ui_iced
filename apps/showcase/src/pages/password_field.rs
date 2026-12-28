@@ -19,9 +19,9 @@
 use iced::widget::container;
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::widget::info::InfoType;
-use oito2_iced::widget::password::password_field;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::widget::info::InfoType;
+use oito2_ui_iced::widget::password::password_field;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -152,7 +152,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  whether the text shows lives in the field. The button's tooltip, \"Show \
                  password\" or \"Hide password\", comes from the strings of the language.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::password::password_field;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::password::password_field;"),
             doc::heading("Examples"),
             doc::subheading("New password"),
             doc::prose(
@@ -180,8 +180,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::password::password_field",
-                    "oito2_iced::widget::password::PasswordField",
+                    "oito2_ui_iced::widget::password::password_field",
+                    "oito2_ui_iced::widget::password::PasswordField",
                 ],
             ),
         ],

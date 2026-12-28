@@ -18,12 +18,12 @@
 use iced::widget::{container, text};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::{icon, lucide};
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::button;
-use oito2_iced::widget::containers;
-use oito2_iced::widget::info::InfoType;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::{icon, lucide};
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::containers;
+use oito2_ui_iced::widget::info::InfoType;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -134,7 +134,7 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
                  `border_container` with `padding` around it, 16 pixels by default. The \
                  section fills the available width.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::containers;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::containers;"),
             doc::heading("Examples"),
             doc::subheading("Without a headline"),
             doc::prose(
@@ -155,8 +155,8 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::containers::section",
-                    "oito2_iced::widget::containers::Section",
+                    "oito2_ui_iced::widget::containers::section",
+                    "oito2_ui_iced::widget::containers::Section",
                 ],
             ),
         ],

@@ -22,17 +22,17 @@ use std::time::Duration;
 use iced::widget::{Column, column, container, text};
 use iced::{Element, Length, Padding, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::collections::{
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::collections::{
     AsyncListController, AsyncListPage, ListCollection, LoadId, SelectionController, SelectionMode,
     SelectionOptions, TreeCollection,
 };
-use oito2_iced::icon::{icon, lucide};
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::button;
-use oito2_iced::widget::list_box::{SelectionChange, list_box};
-use oito2_iced::widget::list_tile::list_tile;
-use oito2_iced::widget::progress;
+use oito2_ui_iced::icon::{icon, lucide};
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::list_box::{SelectionChange, list_box};
+use oito2_ui_iced::widget::list_tile::list_tile;
+use oito2_ui_iced::widget::progress;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -269,7 +269,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::collections::{ListCollection, SelectionController};",
+                "use oito2_ui_iced::collections::{ListCollection, SelectionController};",
             ),
             doc::table(
                 &["Type", "Describes"],
@@ -321,16 +321,16 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::collections::ListCollection",
-                    "oito2_iced::collections::SelectionController",
-                    "oito2_iced::collections::SelectionMode",
-                    "oito2_iced::collections::SelectionOptions",
-                    "oito2_iced::collections::TreeCollection",
-                    "oito2_iced::collections::TreeNode",
-                    "oito2_iced::collections::AsyncListController",
-                    "oito2_iced::collections::AsyncListPage",
-                    "oito2_iced::collections::AsyncListRequest",
-                    "oito2_iced::collections::fold_text",
+                    "oito2_ui_iced::collections::ListCollection",
+                    "oito2_ui_iced::collections::SelectionController",
+                    "oito2_ui_iced::collections::SelectionMode",
+                    "oito2_ui_iced::collections::SelectionOptions",
+                    "oito2_ui_iced::collections::TreeCollection",
+                    "oito2_ui_iced::collections::TreeNode",
+                    "oito2_ui_iced::collections::AsyncListController",
+                    "oito2_ui_iced::collections::AsyncListPage",
+                    "oito2_ui_iced::collections::AsyncListRequest",
+                    "oito2_ui_iced::collections::fold_text",
                 ],
             ),
         ],

@@ -19,10 +19,10 @@
 use iced::widget::{column, row};
 use iced::{Alignment, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::placeholder;
-use oito2_iced::tokens::{radius, spacing};
-use oito2_iced::widget::list_tile::list_tile;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::placeholder;
+use oito2_ui_iced::tokens::{radius, spacing};
+use oito2_ui_iced::widget::list_tile::list_tile;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -107,7 +107,7 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
                  and draws a picture outline in its center. `size` sets the width and height, \
                  48 pixels by default, and `radius` the corners, the medium radius by default.",
             ),
-            doc::code(ctx, "use oito2_iced::icon::placeholder;"),
+            doc::code(ctx, "use oito2_ui_iced::icon::placeholder;"),
             doc::heading("Examples"),
             doc::subheading("Sizes"),
             doc::prose(
@@ -131,8 +131,8 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::icon::placeholder",
-                    "oito2_iced::icon::Placeholder",
+                    "oito2_ui_iced::icon::placeholder",
+                    "oito2_ui_iced::icon::Placeholder",
                 ],
             ),
         ],

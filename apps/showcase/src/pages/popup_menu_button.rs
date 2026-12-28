@@ -18,12 +18,12 @@
 
 use iced::{Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::collections::ListCollection;
-use oito2_iced::icon::{icon, lucide};
-use oito2_iced::widget::button;
-use oito2_iced::widget::info::InfoType;
-use oito2_iced::widget::menu;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::collections::ListCollection;
+use oito2_ui_iced::icon::{icon, lucide};
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::info::InfoType;
+use oito2_ui_iced::widget::menu;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -237,7 +237,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  single choice, `multi_select_item` for several, and `item`, `header` and \
                  `separator` for plain entries. The button is as tall as the text fields.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::menu;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::menu;"),
             doc::prose(
                 "The open state lives in the application: `open` shows the menu, and \
                  `on_open_change` turns each request to open or close it into a message. \
@@ -291,18 +291,18 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::menu::popup_menu_button",
-                    "oito2_iced::widget::menu::PopupMenuButton",
-                    "oito2_iced::widget::menu::item",
-                    "oito2_iced::widget::menu::checked_item",
-                    "oito2_iced::widget::menu::multi_select_item",
-                    "oito2_iced::widget::menu::header",
-                    "oito2_iced::widget::menu::separator",
-                    "oito2_iced::widget::menu::Item",
-                    "oito2_iced::widget::menu::anchor",
-                    "oito2_iced::widget::menu::MenuAnchor",
-                    "oito2_iced::widget::menu::select",
-                    "oito2_iced::widget::menu::Select",
+                    "oito2_ui_iced::widget::menu::popup_menu_button",
+                    "oito2_ui_iced::widget::menu::PopupMenuButton",
+                    "oito2_ui_iced::widget::menu::item",
+                    "oito2_ui_iced::widget::menu::checked_item",
+                    "oito2_ui_iced::widget::menu::multi_select_item",
+                    "oito2_ui_iced::widget::menu::header",
+                    "oito2_ui_iced::widget::menu::separator",
+                    "oito2_ui_iced::widget::menu::Item",
+                    "oito2_ui_iced::widget::menu::anchor",
+                    "oito2_ui_iced::widget::menu::MenuAnchor",
+                    "oito2_ui_iced::widget::menu::select",
+                    "oito2_ui_iced::widget::menu::Select",
                 ],
             ),
         ]),

@@ -4,9 +4,9 @@
 
 # Componentes
 
-Todas as páginas de componentes do catálogo do showcase (`apps/showcase/src/catalog.rs`) e os itens Rust por trás delas. Os caminhos são relativos ao crate indicado no título da seção; `widget::` significa `oito2_iced::widget::`. As outras páginas do showcase estão listadas em [Páginas do showcase](./showcase-pages.md).
+Todas as páginas de componentes do catálogo do showcase (`apps/showcase/src/catalog.rs`) e os itens Rust por trás delas. Os caminhos são relativos ao crate indicado no título da seção; `widget::` significa `oito2_ui_iced::widget::`. As outras páginas do showcase estão listadas em [Páginas do showcase](./showcase-pages.md).
 
-## Componentes (`oito2_iced`)
+## Componentes (`oito2_ui_iced`)
 
 | Página do showcase | Módulo | Itens principais |
 |---|---|---|
@@ -23,7 +23,7 @@ Todas as páginas de componentes do catálogo do showcase (`apps/showcase/src/ca
 | Checkbox | `widget::toggles` | `checkbox` |
 | CheckboxListTile | `widget::list_tile` | `checkbox_list_tile` |
 | ChoiceChipBar | `widget::chips` | `choice_chip_bar`, `BarStyle` |
-| CodeBlock | `oito2_iced_syntax::code_block` | `code_block` |
+| CodeBlock | `oito2_ui_iced_syntax::code_block` | `code_block` |
 | ColorDisk | `widget::controls` | `color_disk` |
 | ColorPicker | `widget::color_picker` | `color_picker`, `color_picker_button`, `ColorFormat` |
 | ContextMenuRegion | `widget::context_menu` | `context_menu` |
@@ -95,7 +95,7 @@ Todas as páginas de componentes do catálogo do showcase (`apps/showcase/src/ca
 | VerticalTabs | `widget::tab_bar` | `vertical_tabs`, `vertical_tab_bar` |
 | Watermark | `widget::containers` | `watermark` |
 
-## Extras (`oito2_iced_extras`)
+## Extras (`oito2_ui_iced_extras`)
 
 | Página do showcase | Módulo | Itens principais |
 |---|---|---|
@@ -104,7 +104,7 @@ Todas as páginas de componentes do catálogo do showcase (`apps/showcase/src/ca
 | QrCode | `qr_code` | `qr_code`, `ErrorLevel`, `Modules` |
 | SignaturePad | `signature_pad` | `signature_pad`, `Signature` |
 
-## Arquivos (`oito2_iced_files`)
+## Arquivos (`oito2_ui_iced_files`)
 
 | Página do showcase | Módulo | Itens principais |
 |---|---|---|

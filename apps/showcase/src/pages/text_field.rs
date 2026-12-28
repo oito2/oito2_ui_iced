@@ -19,12 +19,12 @@
 use iced::widget::{column, container, text_input};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::lucide;
-use oito2_iced::theme::text_input::Class as TextInputClass;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::button;
-use oito2_iced::widget::text_field::text_field;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::lucide;
+use oito2_ui_iced::theme::text_input::Class as TextInputClass;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::text_field::text_field;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -204,7 +204,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  above the field and `helper` a hint below it; `on_submit` publishes its \
                  message on Enter and `on_paste` takes pasted text apart from typing.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::text_field::text_field;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::text_field::text_field;"),
             doc::prose(
                 "The field is as tall as the control height of the density, the height of \
                  the buttons, with or without icons. It is filled with the high surface \
@@ -212,7 +212,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  while focused.",
             ),
             doc::note(
-                "The search, password, number and copy fields of `oito2_iced` are built on \
+                "The search, password, number and copy fields of `oito2_ui_iced` are built on \
                  the text field and share its look.",
             ),
             doc::heading("Examples"),
@@ -253,9 +253,9 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::text_field::text_field",
-                    "oito2_iced::widget::text_field::TextField",
-                    "oito2_iced::theme::text_input::Class",
+                    "oito2_ui_iced::widget::text_field::text_field",
+                    "oito2_ui_iced::widget::text_field::TextField",
+                    "oito2_ui_iced::theme::text_input::Class",
                 ],
             ),
         ],

@@ -17,8 +17,8 @@
 //! fixtures of the crates, or checks that they are still equal.
 //!
 //! ```sh
-//! cargo run -p oito2_iced_parity -- sync <path to oito2_ui>
-//! cargo run -p oito2_iced_parity -- check <path to oito2_ui>
+//! cargo run -p oito2_ui_iced_parity -- sync <path to oito2_ui>
+//! cargo run -p oito2_ui_iced_parity -- check <path to oito2_ui>
 //! ```
 //!
 //! `sync` copies every fixture, then records the source commit in
@@ -37,7 +37,7 @@ const SOURCE_DIRECTORY: &str = "tools/parity/fixtures";
 /// fixtures it holds.
 const TARGETS: &[(&str, &[&str])] = &[
     (
-        "crates/oito2_iced/tests/fixtures/parity",
+        "crates/oito2_ui_iced/tests/fixtures/parity",
         &[
             "tokens.json",
             "schemes.json",
@@ -48,15 +48,15 @@ const TARGETS: &[(&str, &[&str])] = &[
         ],
     ),
     (
-        "crates/oito2_iced_themes/tests/fixtures/parity",
+        "crates/oito2_ui_iced_themes/tests/fixtures/parity",
         &["schemes.json"],
     ),
     (
-        "crates/oito2_iced_syntax/tests/fixtures/parity",
+        "crates/oito2_ui_iced_syntax/tests/fixtures/parity",
         &["syntax.json"],
     ),
     (
-        "crates/oito2_iced_extras/tests/fixtures/parity",
+        "crates/oito2_ui_iced_extras/tests/fixtures/parity",
         &["qr.json"],
     ),
 ];
@@ -67,7 +67,7 @@ fn main() -> ExitCode {
     let result = match arguments.as_slice() {
         [command, source] if command == "sync" => sync(Path::new(source)),
         [command, source] if command == "check" => check(Path::new(source)),
-        _ => Err("usage: oito2_iced_parity <sync|check> <path to oito2_ui>".to_owned()),
+        _ => Err("usage: oito2_ui_iced_parity <sync|check> <path to oito2_ui>".to_owned()),
     };
 
     match result {
@@ -149,7 +149,7 @@ fn sync(source: &Path) -> Result<(), String> {
 /// The README of a fixture directory.
 fn readme(files: &[&str], commit: &str) -> String {
     let mut text = String::from(
-        "# Parity fixtures\n\n         Copied from `oito2_ui/tools/parity/fixtures` (repository `oito2/oito2_ui`)\n         by `cargo run -p oito2_iced_parity -- sync <path to oito2_ui>`.\n\n         | File | Source commit |\n|---|---|\n",
+        "# Parity fixtures\n\n         Copied from `oito2_ui/tools/parity/fixtures` (repository `oito2/oito2_ui`)\n         by `cargo run -p oito2_ui_iced_parity -- sync <path to oito2_ui>`.\n\n         | File | Source commit |\n|---|---|\n",
     );
 
     for file in files {

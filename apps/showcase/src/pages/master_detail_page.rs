@@ -19,12 +19,12 @@
 use iced::widget::{column, container, text};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::{self, Icon, lucide};
-use oito2_iced::tokens::{spacing, typography};
-use oito2_iced::widget::containers::border_container;
-use oito2_iced::widget::master_detail::{detail_page, master_detail, master_tile};
-use oito2_iced::widget::styled_text;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::{self, Icon, lucide};
+use oito2_ui_iced::tokens::{spacing, typography};
+use oito2_ui_iced::widget::containers::border_container;
+use oito2_ui_iced::widget::master_detail::{detail_page, master_detail, master_tile};
+use oito2_ui_iced::widget::styled_text;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -259,7 +259,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::master_detail::{detail_page, master_detail, \
+                "use oito2_ui_iced::widget::master_detail::{detail_page, master_detail, \
                  master_tile};",
             ),
             doc::prose(
@@ -310,12 +310,12 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::master_detail::master_detail",
-                    "oito2_iced::widget::master_detail::MasterDetail",
-                    "oito2_iced::widget::master_detail::master_tile",
-                    "oito2_iced::widget::master_detail::detail_page",
-                    "oito2_iced::widget::master_detail::DetailPage",
-                    "oito2_iced::widget::master_detail::DEFAULT_BREAKPOINT",
+                    "oito2_ui_iced::widget::master_detail::master_detail",
+                    "oito2_ui_iced::widget::master_detail::MasterDetail",
+                    "oito2_ui_iced::widget::master_detail::master_tile",
+                    "oito2_ui_iced::widget::master_detail::detail_page",
+                    "oito2_ui_iced::widget::master_detail::DetailPage",
+                    "oito2_ui_iced::widget::master_detail::DEFAULT_BREAKPOINT",
                 ],
             ),
         ],

@@ -13,16 +13,16 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! Generates the Lucide icon module of `oito2_iced` from a Lucide checkout
+//! Generates the Lucide icon module of `oito2_ui_iced` from a Lucide checkout
 //! at a release tag, or checks that the module is still up to date.
 //!
 //! ```sh
-//! cargo run -p oito2_iced_icons -- generate <path to lucide>
-//! cargo run -p oito2_iced_icons -- check <path to lucide>
+//! cargo run -p oito2_ui_iced_icons -- generate <path to lucide>
+//! cargo run -p oito2_ui_iced_icons -- check <path to lucide>
 //! ```
 //!
 //! `generate` writes one constant per icon of `<lucide>/icons` into
-//! `crates/oito2_iced/src/icon/lucide.rs`, copies the Lucide license next to
+//! `crates/oito2_ui_iced/src/icon/lucide.rs`, copies the Lucide license next to
 //! it and records the tag in `tools/icons/source.json`. `check` exits with
 //! status 1 when the module differs from what `generate` would write.
 
@@ -32,10 +32,10 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
 /// The module written by `generate`, relative to the workspace root.
-const MODULE: &str = "crates/oito2_iced/src/icon/lucide.rs";
+const MODULE: &str = "crates/oito2_ui_iced/src/icon/lucide.rs";
 
 /// The license copied next to the module, relative to the workspace root.
-const LICENSE: &str = "crates/oito2_iced/src/icon/LICENSE-LUCIDE";
+const LICENSE: &str = "crates/oito2_ui_iced/src/icon/LICENSE-LUCIDE";
 
 /// The record of the source tag, relative to the workspace root.
 const SOURCE: &str = "tools/icons/source.json";
@@ -68,7 +68,7 @@ fn main() -> ExitCode {
     let result = match arguments.as_slice() {
         [command, source] if command == "generate" => generate(Path::new(source)),
         [command, source] if command == "check" => check(Path::new(source)),
-        _ => Err("usage: oito2_iced_icons <generate|check> <path to lucide>".to_owned()),
+        _ => Err("usage: oito2_ui_iced_icons <generate|check> <path to lucide>".to_owned()),
     };
 
     match result {

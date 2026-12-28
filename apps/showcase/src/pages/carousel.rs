@@ -18,12 +18,12 @@
 use iced::widget::{column, container, row, text};
 use iced::{Alignment, Border, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::{Icon, icon, lucide};
-use oito2_iced::tokens::{radius, spacing, typography};
-use oito2_iced::widget::carousel::{Controller, carousel};
-use oito2_iced::widget::styled_text;
-use oito2_iced::widget::toggles::switch;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::{Icon, icon, lucide};
+use oito2_ui_iced::tokens::{radius, spacing, typography};
+use oito2_ui_iced::widget::carousel::{Controller, carousel};
+use oito2_ui_iced::widget::styled_text;
+use oito2_ui_iced::widget::toggles::switch;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -217,7 +217,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::carousel::{Controller, carousel};",
+                "use oito2_ui_iced::widget::carousel::{Controller, carousel};",
             ),
             doc::prose(
                 "The current page lives in the `Controller`, owned by the application. The \
@@ -265,11 +265,11 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::carousel::carousel",
-                    "oito2_iced::widget::carousel::Carousel",
-                    "oito2_iced::widget::carousel::Controller",
-                    "oito2_iced::widget::carousel::HEIGHT",
-                    "oito2_iced::widget::carousel::AUTO_SCROLL_INTERVAL",
+                    "oito2_ui_iced::widget::carousel::carousel",
+                    "oito2_ui_iced::widget::carousel::Carousel",
+                    "oito2_ui_iced::widget::carousel::Controller",
+                    "oito2_ui_iced::widget::carousel::HEIGHT",
+                    "oito2_ui_iced::widget::carousel::AUTO_SCROLL_INTERVAL",
                 ],
             ),
         ],

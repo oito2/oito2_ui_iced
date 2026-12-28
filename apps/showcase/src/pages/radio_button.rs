@@ -18,8 +18,8 @@
 use iced::widget::column;
 use iced::{Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::widget::{controls, toggles};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::widget::{controls, toggles};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -169,7 +169,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  radio's `on_change`. A radio without `on_change` disables the row and \
                  dims its text.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::{controls, toggles};"),
+            doc::code(ctx, "use oito2_ui_iced::widget::{controls, toggles};"),
             doc::note(
                 "For a few short options on one line, consider a segment group; in a list \
                  of tiles, use `list_tile::radio_list_tile`.",
@@ -209,9 +209,9 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::controls::radio_button",
-                    "oito2_iced::widget::controls::ToggleButton",
-                    "oito2_iced::widget::toggles::radio",
+                    "oito2_ui_iced::widget::controls::radio_button",
+                    "oito2_ui_iced::widget::controls::ToggleButton",
+                    "oito2_ui_iced::widget::toggles::radio",
                 ],
             ),
         ],

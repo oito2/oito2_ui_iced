@@ -4,9 +4,9 @@
 
 # Packaging an Application
 
-How an application built on `oito2_iced` is packaged for Linux as a `.deb`, an `.rpm` and a Flatpak, with its desktop entry, AppStream metainfo and icon.
+How an application built on `oito2_ui_iced` is packaged for Linux as a `.deb`, an `.rpm` and a Flatpak, with its desktop entry, AppStream metainfo and icon.
 
-> **These are templates.** `oito2_iced` is a library: neither the project nor its CI builds any package, and nothing on this page is tested by CI. Replace every placeholder — the crate `my-app`, the binary `my-app`, the application id `io.github.example.MyApp`, names, URLs, versions — and check each tool's current documentation before relying on a key or a flag.
+> **These are templates.** `oito2_ui_iced` is a library: neither the project nor its CI builds any package, and nothing on this page is tested by CI. Replace every placeholder — the crate `my-app`, the binary `my-app`, the application id `io.github.example.MyApp`, names, URLs, versions — and check each tool's current documentation before relying on a key or a flag.
 
 Tool versions checked when this guide was written: `cargo-deb` 3.8, `cargo-generate-rpm` 0.21, Flatpak runtime `org.freedesktop.Platform` 25.08.
 
@@ -31,7 +31,7 @@ fn platform_specific() -> iced::window::settings::PlatformSpecific {
 }
 ```
 
-The OITO2 showcase does the same in [`apps/showcase/src/main.rs`](../../../../apps/showcase/src/main.rs). The OITO2 fonts are embedded in the binary by `oito2_iced`, so the package needs no font dependency.
+The OITO2 showcase does the same in [`apps/showcase/src/main.rs`](../../../../apps/showcase/src/main.rs). The OITO2 fonts are embedded in the binary by `oito2_ui_iced`, so the package needs no font dependency.
 
 ## Desktop entry
 

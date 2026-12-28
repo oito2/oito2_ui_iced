@@ -34,30 +34,30 @@ use iced::{Element, Length, Subscription, Task, keyboard, window};
 
 use appearance::{Appearance, ContrastChoice, DensityChoice, Desktop, Family, Language, Mode};
 use catalog::{Action, Group, PageId, Pages, Shell};
-use oito2_iced::shortcuts::{Command, CommandRegistry, KeyChord, OperatingSystem, Shortcut};
-use oito2_iced::theme::button::Class as ButtonClass;
-use oito2_iced::theme::container::Class as ContainerClass;
-use oito2_iced::theme::text::Class as TextClass;
-use oito2_iced::tokens::{Accent, spacing, typography};
-use oito2_iced::widget::helpers::ReadingDirection;
-use oito2_iced::widget::info::InfoType;
-use oito2_iced::widget::{command_palette, dialog, focusable, sheet, toast};
-use oito2_iced::window::{Labels, Placement, WindowState};
-use oito2_iced::{Theme, focus, font};
-use oito2_iced_settings::SystemSettings;
+use oito2_ui_iced::shortcuts::{Command, CommandRegistry, KeyChord, OperatingSystem, Shortcut};
+use oito2_ui_iced::theme::button::Class as ButtonClass;
+use oito2_ui_iced::theme::container::Class as ContainerClass;
+use oito2_ui_iced::theme::text::Class as TextClass;
+use oito2_ui_iced::tokens::{Accent, spacing, typography};
+use oito2_ui_iced::widget::helpers::ReadingDirection;
+use oito2_ui_iced::widget::info::InfoType;
+use oito2_ui_iced::widget::{command_palette, dialog, focusable, sheet, toast};
+use oito2_ui_iced::window::{Labels, Placement, WindowState};
+use oito2_ui_iced::{Theme, focus, font};
+use oito2_ui_iced_settings::SystemSettings;
 
 /// The width of the sidebar.
 const SIDEBAR_WIDTH: f32 = 220.0;
 
 fn main() -> iced::Result {
     let application = iced::application(Showcase::new, Showcase::update, Showcase::view)
-        .title("OITO2 Iced")
+        .title("OITO2 UI for Iced")
         .theme(Showcase::theme)
         .subscription(Showcase::subscription);
 
     font::INTER_FONTS
         .into_iter()
-        .chain(oito2_iced_syntax::font::JETBRAINS_MONO_FONTS)
+        .chain(oito2_ui_iced_syntax::font::JETBRAINS_MONO_FONTS)
         .fold(application, |application, bytes| application.font(bytes))
         .default_font(font::INTER)
         .window(window::Settings {
@@ -75,7 +75,7 @@ fn main() -> iced::Result {
 #[cfg(target_os = "linux")]
 fn platform_specific() -> window::settings::PlatformSpecific {
     window::settings::PlatformSpecific {
-        application_id: "io.github.oito2.oito2_iced.showcase".into(),
+        application_id: "io.github.oito2.oito2_ui_iced.showcase".into(),
         ..Default::default()
     }
 }
@@ -105,7 +105,7 @@ struct Showcase {
 
 #[derive(Debug, Clone)]
 enum Message {
-    Window(oito2_iced::window::Action),
+    Window(oito2_ui_iced::window::Action),
     WindowEvent(window::Id, window::Event),
     Placement(Placement),
     System(SystemSettings),
@@ -178,7 +178,7 @@ fn commands() -> CommandRegistry<Message> {
 
 impl Showcase {
     fn new() -> Self {
-        let settings = oito2_iced_settings::read();
+        let settings = oito2_ui_iced_settings::read();
         let mut pages = Pages::default();
         pages::foundation::show(&mut pages.foundation, &settings);
 
@@ -214,7 +214,7 @@ impl Showcase {
 
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
-            Message::Window(action) => return oito2_iced::window::perform_latest(action),
+            Message::Window(action) => return oito2_ui_iced::window::perform_latest(action),
             Message::WindowEvent(id, event) => {
                 if self.window.update(&event) {
                     return WindowState::query(id).map(Message::Placement);
@@ -322,7 +322,7 @@ impl Showcase {
 
     fn subscription(&self) -> Subscription<Message> {
         Subscription::batch([
-            oito2_iced_settings::subscription().map(Message::System),
+            oito2_ui_iced_settings::subscription().map(Message::System),
             window::events().map(|(id, event)| Message::WindowEvent(id, event)),
             keyboard::listen().map(Message::Key),
         ])
@@ -353,14 +353,14 @@ impl Showcase {
 
             list = list.push(
                 container(
-                    oito2_iced::widget::styled_text(group.title(), typography::LABEL_MEDIUM)
+                    oito2_ui_iced::widget::styled_text(group.title(), typography::LABEL_MEDIUM)
                         .class(TextClass::Variant),
                 )
                 .padding([spacing::SM, spacing::MD]),
             );
             for page in pages {
                 list = list.push(
-                    oito2_iced::widget::list_tile::list_tile()
+                    oito2_ui_iced::widget::list_tile::list_tile()
                         .title(page.title())
                         .selected(page == self.page)
                         .on_press(Message::Navigate(page)),
@@ -369,7 +369,7 @@ impl Showcase {
         }
 
         let search = container(
-            oito2_iced::widget::search::search_field(&ctx.l10n, &self.search)
+            oito2_ui_iced::widget::search::search_field(&ctx.l10n, &self.search)
                 .on_input(Message::Search)
                 .on_clear(Message::Search(String::new())),
         )
@@ -383,14 +383,14 @@ impl Showcase {
     }
 
     fn view(&self) -> Element<'_, Message, Theme> {
-        oito2_iced::density::set(self.appearance.density(&self.settings));
+        oito2_ui_iced::density::set(self.appearance.density(&self.settings));
 
         let ctx = self.context();
         let localizations = ctx.l10n;
         let (style, layout) = self.appearance.chrome(&self.settings);
 
-        let header = oito2_iced::window::header_bar(Message::Window)
-            .title("OITO2 Iced")
+        let header = oito2_ui_iced::window::header_bar(Message::Window)
+            .title("OITO2 UI for Iced")
             .start(
                 focusable(
                     button("Settings")
@@ -413,11 +413,12 @@ impl Showcase {
                 .width(Length::Fill),
         ];
 
-        let window = oito2_iced::widget::tour::host(column![header, body], &self.pages.tour.tour)
-            .on_event(|event| {
-                Message::Page(catalog::Message::Tour(pages::tour::Message::Event(event)))
-            })
-            .localizations(&localizations);
+        let window =
+            oito2_ui_iced::widget::tour::host(column![header, body], &self.pages.tour.tour)
+                .on_event(|event| {
+                    Message::Page(catalog::Message::Tour(pages::tour::Message::Event(event)))
+                })
+                .localizations(&localizations);
 
         let sheet = self
             .sheet
@@ -430,9 +431,11 @@ impl Showcase {
                     text("Discard the changes made to this document?").width(Length::Fixed(320.0)),
                 )
                 .title("Discard changes?")
-                .action(oito2_iced::widget::button::text("Cancel").on_press(Message::CloseDialog))
                 .action(
-                    oito2_iced::widget::button::danger("Discard").on_press(Message::CloseDialog),
+                    oito2_ui_iced::widget::button::text("Cancel").on_press(Message::CloseDialog),
+                )
+                .action(
+                    oito2_ui_iced::widget::button::danger("Discard").on_press(Message::CloseDialog),
                 )
                 .on_dismiss(Message::CloseDialog)
             })
@@ -454,7 +457,7 @@ impl Showcase {
             Message::Toast,
         );
 
-        oito2_iced::window::resize_handles(focus::navigation(content), Message::Window)
+        oito2_ui_iced::window::resize_handles(focus::navigation(content), Message::Window)
     }
 
     /// The example sheet: at the bottom with two snap points when `bottom`,
@@ -462,12 +465,12 @@ impl Showcase {
     fn example_sheet(
         &self,
         bottom: bool,
-        localizations: &oito2_iced::l10n::Localizations,
+        localizations: &oito2_ui_iced::l10n::Localizations,
     ) -> sheet::Sheet<'_, Message> {
         let body = column![
             text("Drag the edge toward the window edge, press Escape or click outside to close.")
                 .class(TextClass::Variant),
-            oito2_iced::widget::button::filled("Done").on_press(Message::CloseSheet),
+            oito2_ui_iced::widget::button::filled("Done").on_press(Message::CloseSheet),
         ]
         .spacing(spacing::MD);
         let content = sheet::content(body)
@@ -541,7 +544,7 @@ impl Showcase {
 
         dialog::dialog(fields)
             .title("Settings")
-            .action(oito2_iced::widget::button::filled("Close").on_press(Message::CloseSettings))
+            .action(oito2_ui_iced::widget::button::filled("Close").on_press(Message::CloseSettings))
             .on_dismiss(Message::CloseSettings)
     }
 }
@@ -550,16 +553,16 @@ impl Showcase {
 mod tests {
     use super::*;
     use iced_test::simulator::Simulator;
-    use oito2_iced::foundation::{DesktopEnvironment, OperatingSystem, WindowControlStyle};
-    use oito2_iced_settings::Platform;
-    use oito2_iced_themes::Preset;
+    use oito2_ui_iced::foundation::{DesktopEnvironment, OperatingSystem, WindowControlStyle};
+    use oito2_ui_iced_settings::Platform;
+    use oito2_ui_iced_themes::Preset;
 
     /// Simulator settings with the embedded Inter and the JetBrains Mono of
     /// the code blocks, so no text falls back to a system font.
     fn settings() -> iced::Settings {
-        let mut settings = oito2_iced_test_utils::settings();
+        let mut settings = oito2_ui_iced_test_utils::settings();
         settings.fonts.extend(
-            oito2_iced_syntax::font::JETBRAINS_MONO_FONTS
+            oito2_ui_iced_syntax::font::JETBRAINS_MONO_FONTS
                 .into_iter()
                 .map(Into::into),
         );
@@ -605,7 +608,7 @@ mod tests {
 
         assert_eq!(
             app.theme().brightness(),
-            oito2_iced::theme::Brightness::Light
+            oito2_ui_iced::theme::Brightness::Light
         );
 
         run(
@@ -622,7 +625,7 @@ mod tests {
         assert_eq!(
             theme.roles(),
             Preset::CatppuccinMocha
-                .theme(oito2_iced::theme::Contrast::High)
+                .theme(oito2_ui_iced::theme::Contrast::High)
                 .roles()
         );
 
@@ -637,20 +640,18 @@ mod tests {
     #[test]
     fn system_changes_reach_the_theme() {
         let mut app = showcase();
-        let dark = SystemSettings {
-            color_scheme: Some(oito2_iced_settings::ColorScheme::Dark),
-            accent_color: Some("#3A944A".to_owned()),
-            ..app.settings.clone()
-        };
+        let mut dark = app.settings.clone();
+        dark.color_scheme = Some(oito2_ui_iced_settings::ColorScheme::Dark);
+        dark.accent_color = Some("#3A944A".to_owned());
 
         run(&mut app, [Message::System(dark)]);
 
         assert_eq!(
             app.theme().roles(),
             Theme::base(
-                oito2_iced::theme::Brightness::Dark,
+                oito2_ui_iced::theme::Brightness::Dark,
                 Accent::Green.color(),
-                oito2_iced::theme::Contrast::Standard
+                oito2_ui_iced::theme::Contrast::Standard
             )
             .roles()
         );
@@ -673,14 +674,12 @@ mod tests {
         let mut app = on_page(PageId::Foundation);
         assert_eq!(foundation_value(&app, "Desktop environment"), "gnome");
 
-        let kde = SystemSettings {
-            accent_color: Some("#3A944A".to_owned()),
-            high_contrast: true,
-            ..SystemSettings::fallback(
-                Platform::new(OperatingSystem::Linux, false),
-                Some(DesktopEnvironment::Kde),
-            )
-        };
+        let mut kde = SystemSettings::fallback(
+            Platform::new(OperatingSystem::Linux, false),
+            Some(DesktopEnvironment::Kde),
+        );
+        kde.accent_color = Some("#3A944A".to_owned());
+        kde.high_contrast = true;
         run(&mut app, [Message::System(kde)]);
 
         assert_eq!(foundation_value(&app, "Desktop environment"), "kde");
@@ -691,7 +690,7 @@ mod tests {
 
     /// A press of `key` with the primary modifier of the platform.
     fn primary_press(key: &str) -> keyboard::Event {
-        let modifiers = if oito2_iced::shortcuts::uses_command_key(OperatingSystem::current()) {
+        let modifiers = if oito2_ui_iced::shortcuts::uses_command_key(OperatingSystem::current()) {
             keyboard::Modifiers::LOGO
         } else {
             keyboard::Modifiers::CTRL
@@ -891,8 +890,11 @@ mod tests {
                 .into_iter()
                 .filter(|(bounds, _, visible)| *visible && !carousels.contains(bounds))
             {
-                let interaction =
-                    oito2_iced_test_utils::mouse_interaction(content(&app), TALL, bounds.center());
+                let interaction = oito2_ui_iced_test_utils::mouse_interaction(
+                    content(&app),
+                    TALL,
+                    bounds.center(),
+                );
 
                 if text_input {
                     assert_eq!(interaction, iced::mouse::Interaction::Text, "{page}");
@@ -933,7 +935,7 @@ mod tests {
             let mut ui = Simulator::with_size(settings(), (960.0, 680.0), app.view());
             let snapshot = ui.snapshot(&theme).expect("snapshot");
 
-            oito2_iced_test_utils::golden!(&snapshot, name);
+            oito2_ui_iced_test_utils::golden!(&snapshot, name);
         }
     }
 }

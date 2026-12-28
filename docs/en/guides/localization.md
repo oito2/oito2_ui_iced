@@ -8,7 +8,7 @@ How OITO2 widgets get their texts, numbers and dates in English and Brazilian Po
 
 ## The strings
 
-`oito2_iced::l10n::Localizations` holds every text the widgets show — tooltips of window buttons, "Copied", "Clear", calendar labels, file upload messages — with the same keys as oito2_ui, checked against its `l10n.json` fixture.
+`oito2_ui_iced::l10n::Localizations` holds every text the widgets show — tooltips of window buttons, "Copied", "Clear", calendar labels, file upload messages — with the same keys as oito2_ui, checked against its `l10n.json` fixture.
 
 | Constructor | Language |
 |---|---|
@@ -16,11 +16,11 @@ How OITO2 widgets get their texts, numbers and dates in English and Brazilian Po
 | `Localizations::pt_br()` | Brazilian Portuguese |
 | `Localizations::for_locale(tag)` | Portuguese for any `pt` tag (`pt-BR`, `pt_BR`, `pt`), English otherwise |
 
-oito2_iced doesn't detect the system language: the app decides, for example from its own settings or from the `LANG` environment variable, and passes the result to the widgets that show text.
+oito2_ui_iced doesn't detect the system language: the app decides, for example from its own settings or from the `LANG` environment variable, and passes the result to the widgets that show text.
 
 ```rust
-use oito2_iced::l10n::Localizations;
-use oito2_iced::widget::{button, password};
+use oito2_ui_iced::l10n::Localizations;
+use oito2_ui_iced::widget::{button, password};
 
 let l10n = Localizations::for_locale("pt-BR");
 
@@ -32,11 +32,11 @@ Widgets that take a `&Localizations` include the close and back buttons, the sea
 
 ## Numbers, sizes and relative times
 
-`oito2_iced::format::Format` formats for a language tag, with the rules of oito2_ui (checked against `format.json`):
+`oito2_ui_iced::format::Format` formats for a language tag, with the rules of oito2_ui (checked against `format.json`):
 
 ```rust
 use std::time::{Duration, SystemTime};
-use oito2_iced::format::{ByteUnits, Format};
+use oito2_ui_iced::format::{ByteUnits, Format};
 
 let format = Format::new("pt-BR");
 let size = format.bytes(1_536_000, ByteUnits::Si, 1);
@@ -47,7 +47,7 @@ let when = format.relative_time(now - Duration::from_secs(300), now);
 
 ## Dates and times
 
-`oito2_iced::date::{Date, Time}` are plain values without time zone; convert them from the date library your app uses. `Localizations` formats and parses them in the compact form of each language (`mm/dd/yyyy` in English, `dd/mm/aaaa` in Portuguese):
+`oito2_ui_iced::date::{Date, Time}` are plain values without time zone; convert them from the date library your app uses. `Localizations` formats and parses them in the compact form of each language (`mm/dd/yyyy` in English, `dd/mm/aaaa` in Portuguese):
 
 | Method | Does |
 |---|---|
@@ -60,11 +60,11 @@ The date and time entries, the calendar and the date picker use them; "today" al
 
 ## Reading direction
 
-Text in right-to-left scripts is shaped by Iced's text stack. Layout mirroring is explicit: widgets with a direction take `.direction(ReadingDirection::RightToLeft)` (from `oito2_iced::widget::helpers`), which flips chevrons, arrows, sides and keyboard arrows. `overlay::Placement::Start` and `End` follow the same direction.
+Text in right-to-left scripts is shaped by Iced's text stack. Layout mirroring is explicit: widgets with a direction take `.direction(ReadingDirection::RightToLeft)` (from `oito2_ui_iced::widget::helpers`), which flips chevrons, arrows, sides and keyboard arrows. `overlay::Placement::Start` and `End` follow the same direction.
 
 ```rust
-use oito2_iced::widget::helpers::ReadingDirection;
-use oito2_iced::widget::rating;
+use oito2_ui_iced::widget::helpers::ReadingDirection;
+use oito2_ui_iced::widget::rating;
 
 let stars = rating::rating(self.score)
     .direction(ReadingDirection::RightToLeft)

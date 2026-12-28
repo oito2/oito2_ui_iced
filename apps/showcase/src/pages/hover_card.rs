@@ -21,13 +21,13 @@ use std::time::Duration;
 use iced::widget::{column, row, text};
 use iced::{Alignment, Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon;
-use oito2_iced::tokens::{spacing, typography};
-use oito2_iced::widget::button;
-use oito2_iced::widget::hover_card::hover_card;
-use oito2_iced::widget::popover::Placement;
-use oito2_iced::widget::styled_text;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon;
+use oito2_ui_iced::tokens::{spacing, typography};
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::hover_card::hover_card;
+use oito2_ui_iced::widget::popover::Placement;
+use oito2_ui_iced::widget::styled_text;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -69,8 +69,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
         column![
             // #region preview
             hover_card(
-                button::text("oito2_iced").on_press(Message::Open("oito2_iced")),
-                text("github.com/oito2/oito2_iced"),
+                button::text("oito2_ui_iced").on_press(Message::Open("oito2_ui_iced")),
+                text("github.com/oito2/oito2_ui_iced"),
             ),
             // #endregion
             doc::caption(state.opened.map_or_else(
@@ -110,7 +110,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
         // #region placement
         hover_card(
             button::text("Repository").on_press(Message::Open("Repository")),
-            text("github.com/oito2/oito2_iced"),
+            text("github.com/oito2/oito2_ui_iced"),
         )
         .placement(Placement::Top)
         .arrow(false),
@@ -145,7 +145,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  both the anchor and the card and the focus leaves the anchor, 300 ms by \
                  default. `Escape` and a mouse press outside close it at once.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::hover_card::hover_card;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::hover_card::hover_card;"),
             doc::prose(
                 "The card keeps its open state itself, on the popover surface; the delays run \
                  on the redraw requests of the window, which the card asks for only while a \
@@ -188,11 +188,11 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::hover_card::hover_card",
-                    "oito2_iced::widget::hover_card::HoverCard",
-                    "oito2_iced::widget::hover_card::OPEN_DELAY",
-                    "oito2_iced::widget::hover_card::CLOSE_DELAY",
-                    "oito2_iced::widget::hover_card::MAX_WIDTH",
+                    "oito2_ui_iced::widget::hover_card::hover_card",
+                    "oito2_ui_iced::widget::hover_card::HoverCard",
+                    "oito2_ui_iced::widget::hover_card::OPEN_DELAY",
+                    "oito2_ui_iced::widget::hover_card::CLOSE_DELAY",
+                    "oito2_ui_iced::widget::hover_card::MAX_WIDTH",
                 ],
             ),
         ],

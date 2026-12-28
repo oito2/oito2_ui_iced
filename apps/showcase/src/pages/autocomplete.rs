@@ -18,10 +18,10 @@
 use iced::widget::{column, container};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::collections::ListCollection;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::autocomplete::autocomplete;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::collections::ListCollection;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::autocomplete::autocomplete;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -184,8 +184,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::collections::ListCollection;\n\
-                 use oito2_iced::widget::autocomplete::autocomplete;",
+                "use oito2_ui_iced::collections::ListCollection;\n\
+                 use oito2_ui_iced::widget::autocomplete::autocomplete;",
             ),
             doc::prose(
                 "The list grows up to `options_max_height`, 240 by default, before it \
@@ -223,10 +223,10 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::autocomplete::autocomplete",
-                    "oito2_iced::widget::autocomplete::Autocomplete",
-                    "oito2_iced::widget::autocomplete::OPTIONS_MAX_HEIGHT",
-                    "oito2_iced::collections::ListCollection",
+                    "oito2_ui_iced::widget::autocomplete::autocomplete",
+                    "oito2_ui_iced::widget::autocomplete::Autocomplete",
+                    "oito2_ui_iced::widget::autocomplete::OPTIONS_MAX_HEIGHT",
+                    "oito2_ui_iced::collections::ListCollection",
                 ],
             ),
         ],

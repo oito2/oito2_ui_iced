@@ -20,13 +20,13 @@
 use iced::widget::{column, container, mouse_area, row, text};
 use iced::{Element, Length, Task, mouse};
 
-use oito2_iced::Theme;
-use oito2_iced::focus;
-use oito2_iced::icon::lucide;
-use oito2_iced::tokens::{radius, spacing};
-use oito2_iced::widget::button::icon_button;
-use oito2_iced::widget::containers::border_container;
-use oito2_iced::widget::focusable;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::focus;
+use oito2_ui_iced::icon::lucide;
+use oito2_ui_iced::tokens::{radius, spacing};
+use oito2_ui_iced::widget::button::icon_button;
+use oito2_ui_iced::widget::containers::border_container;
+use oito2_ui_iced::widget::focusable;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -38,7 +38,7 @@ const SOURCE: &str = include_str!("focus_border.rs");
 const BOXES: [&str; 3] = ["First", "Second", "Third"];
 
 /// The tools of the arrow-key toolbar, with their tooltips.
-const TOOLS: [(oito2_iced::icon::Icon, &str); 4] = [
+const TOOLS: [(oito2_ui_iced::icon::Icon, &str); 4] = [
     (lucide::TEXT_ALIGN_START, "Align start"),
     (lucide::TEXT_ALIGN_CENTER, "Center"),
     (lucide::TEXT_ALIGN_END, "Align end"),
@@ -160,7 +160,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::focus;\nuse oito2_iced::widget::focusable;",
+                "use oito2_ui_iced::focus;\nuse oito2_ui_iced::widget::focusable;",
             ),
             doc::prose(
                 "Iced moves the focus only when the application runs a focus operation, so \
@@ -228,16 +228,16 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::focusable",
-                    "oito2_iced::widget::Focusable",
-                    "oito2_iced::focus::navigation",
-                    "oito2_iced::focus::ring",
-                    "oito2_iced::focus::edge_interceptor",
-                    "oito2_iced::focus::operations::focus_first",
-                    "oito2_iced::focus::operations::focus_last",
-                    "oito2_iced::focus::operations::focus_next_clamped",
-                    "oito2_iced::focus::operations::focus_previous_clamped",
-                    "oito2_iced::focus::operations::has_focus",
+                    "oito2_ui_iced::widget::focusable",
+                    "oito2_ui_iced::widget::Focusable",
+                    "oito2_ui_iced::focus::navigation",
+                    "oito2_ui_iced::focus::ring",
+                    "oito2_ui_iced::focus::edge_interceptor",
+                    "oito2_ui_iced::focus::operations::focus_first",
+                    "oito2_ui_iced::focus::operations::focus_last",
+                    "oito2_ui_iced::focus::operations::focus_next_clamped",
+                    "oito2_ui_iced::focus::operations::focus_previous_clamped",
+                    "oito2_ui_iced::focus::operations::has_focus",
                 ],
             ),
         ],

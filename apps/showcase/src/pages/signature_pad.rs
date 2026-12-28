@@ -19,11 +19,11 @@
 use iced::widget::{column, container, row, text};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::theme::text::Class as TextClass;
-use oito2_iced::tokens::{Accent, spacing};
-use oito2_iced::widget::button;
-use oito2_iced_extras::signature_pad::{self, Signature, signature_pad};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::theme::text::Class as TextClass;
+use oito2_ui_iced::tokens::{Accent, spacing};
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced_extras::signature_pad::{self, Signature, signature_pad};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -190,7 +190,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced_extras::signature_pad::{self, Signature, signature_pad};",
+                "use oito2_ui_iced_extras::signature_pad::{self, Signature, signature_pad};",
             ),
             doc::prose(
                 "The pad takes the available width and `height` pixels, 180 by default. Only \
@@ -227,12 +227,12 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced_extras::signature_pad::signature_pad",
-                    "oito2_iced_extras::signature_pad::SignaturePad",
-                    "oito2_iced_extras::signature_pad::Signature",
-                    "oito2_iced_extras::signature_pad::Event",
-                    "oito2_iced_extras::signature_pad::StrokePoint",
-                    "oito2_iced_extras::signature_pad::DEFAULT_HEIGHT",
+                    "oito2_ui_iced_extras::signature_pad::signature_pad",
+                    "oito2_ui_iced_extras::signature_pad::SignaturePad",
+                    "oito2_ui_iced_extras::signature_pad::Signature",
+                    "oito2_ui_iced_extras::signature_pad::Event",
+                    "oito2_ui_iced_extras::signature_pad::StrokePoint",
+                    "oito2_ui_iced_extras::signature_pad::DEFAULT_HEIGHT",
                 ],
             ),
         ],

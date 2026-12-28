@@ -19,8 +19,8 @@
 use iced::widget::{container, text};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::widget::pagination::{items, pagination};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::widget::pagination::{items, pagination};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -177,7 +177,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  `localizations` takes the tooltips of the arrows, the \"Page 3 of 10\" text \
                  and the label of the page size selector from the strings of the language.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::pagination::pagination;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::pagination::pagination;"),
             doc::prose(
                 "The page numbers keep the first and last pages and the pages next to the \
                  current one, with an ellipsis for the others. An ellipsis never stands for a \
@@ -224,10 +224,10 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::pagination::pagination",
-                    "oito2_iced::widget::pagination::Pagination",
-                    "oito2_iced::widget::pagination::items",
-                    "oito2_iced::widget::pagination::COMPACT_WIDTH",
+                    "oito2_ui_iced::widget::pagination::pagination",
+                    "oito2_ui_iced::widget::pagination::Pagination",
+                    "oito2_ui_iced::widget::pagination::items",
+                    "oito2_ui_iced::widget::pagination::COMPACT_WIDTH",
                 ],
             ),
         ],

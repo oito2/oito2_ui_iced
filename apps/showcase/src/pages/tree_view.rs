@@ -21,15 +21,15 @@ use std::time::Duration;
 use iced::widget::{column, container, row, text};
 use iced::{Alignment, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::collections::{SelectionMode, TreeCollection, TreeNode};
-use oito2_iced::icon::{icon, lucide};
-use oito2_iced::theme::text::Class as TextClass;
-use oito2_iced::tokens::{radius, spacing};
-use oito2_iced::widget::button;
-use oito2_iced::widget::containers::border_container;
-use oito2_iced::widget::search::search_field;
-use oito2_iced::widget::tree_view::{TreeEvent, TreeState, TreeView, tree_view};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::collections::{SelectionMode, TreeCollection, TreeNode};
+use oito2_ui_iced::icon::{icon, lucide};
+use oito2_ui_iced::theme::text::Class as TextClass;
+use oito2_ui_iced::tokens::{radius, spacing};
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::containers::border_container;
+use oito2_ui_iced::widget::search::search_field;
+use oito2_ui_iced::widget::tree_view::{TreeEvent, TreeState, TreeView, tree_view};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -313,8 +313,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::collections::{TreeCollection, TreeNode};\n\
-                 use oito2_iced::widget::tree_view::{TreeEvent, TreeState, TreeView, tree_view};",
+                "use oito2_ui_iced::collections::{TreeCollection, TreeNode};\n\
+                 use oito2_ui_iced::widget::tree_view::{TreeEvent, TreeState, TreeView, tree_view};",
             ),
             doc::note(
                 "Collections are immutable: `replace`, `insert`, `remove` and `move_nodes` \
@@ -409,13 +409,13 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::tree_view::tree_view",
-                    "oito2_iced::widget::tree_view::TreeView",
-                    "oito2_iced::widget::tree_view::TreeState",
-                    "oito2_iced::widget::tree_view::TreeEvent",
-                    "oito2_iced::collections::TreeCollection",
-                    "oito2_iced::collections::TreeNode",
-                    "oito2_iced::collections::SelectionMode",
+                    "oito2_ui_iced::widget::tree_view::tree_view",
+                    "oito2_ui_iced::widget::tree_view::TreeView",
+                    "oito2_ui_iced::widget::tree_view::TreeState",
+                    "oito2_ui_iced::widget::tree_view::TreeEvent",
+                    "oito2_ui_iced::collections::TreeCollection",
+                    "oito2_ui_iced::collections::TreeNode",
+                    "oito2_ui_iced::collections::SelectionMode",
                 ],
             ),
         ],

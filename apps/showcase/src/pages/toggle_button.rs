@@ -18,11 +18,11 @@
 
 use iced::{Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::{icon, lucide};
-use oito2_iced::widget::controls::toggle_button;
-use oito2_iced::widget::swap::{SwapEffect, swap};
-use oito2_iced::widget::toggles;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::{icon, lucide};
+use oito2_ui_iced::widget::controls::toggle_button;
+use oito2_ui_iced::widget::swap::{SwapEffect, swap};
+use oito2_ui_iced::widget::toggles;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -137,7 +137,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                 "Without `on_toggle` the row is disabled and its text is dimmed, but not the \
                  control: disable the control too.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::controls::toggle_button;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::controls::toggle_button;"),
             doc::note(
                 "For a check box, radio or switch, `check_button`, `radio_button` and \
                  `switch_button` already wire the control and the row together. Use \
@@ -170,9 +170,9 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::controls::toggle_button",
-                    "oito2_iced::widget::controls::ToggleButton",
-                    "oito2_iced::widget::controls::TOGGLE_BUTTON_PADDING",
+                    "oito2_ui_iced::widget::controls::toggle_button",
+                    "oito2_ui_iced::widget::controls::ToggleButton",
+                    "oito2_ui_iced::widget::controls::TOGGLE_BUTTON_PADDING",
                 ],
             ),
         ],

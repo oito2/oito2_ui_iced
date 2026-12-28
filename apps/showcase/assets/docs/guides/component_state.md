@@ -7,7 +7,7 @@ Every interactive component follows the Iced pattern for state: the app owns the
 Most components take the current value and a function that turns the next value into a message. The component doesn't change on its own: update the value in `update` and the next `view` shows it.
 
 ```rust
-use oito2_iced::widget::toggles;
+use oito2_ui_iced::widget::toggles;
 
 #[derive(Debug, Clone)]
 enum Message {
@@ -25,7 +25,7 @@ impl App {
         }
     }
 
-    fn view(&self) -> oito2_iced::Element<'_, Message> {
+    fn view(&self) -> oito2_ui_iced::Element<'_, Message> {
         toggles::switch(self.enabled).on_toggle(Message::Enabled).into()
     }
 }
@@ -42,7 +42,7 @@ impl App {
 A component without its message is disabled: it ignores input, looks disabled and leaves the Tab order. The `_maybe` builders take an `Option`, which is handy when the condition is computed.
 
 ```rust
-use oito2_iced::widget::{button, slider};
+use oito2_ui_iced::widget::{button, slider};
 
 let volume = slider::slider(self.volume)
     .on_change_maybe((!self.muted).then_some(Message::Volume));
@@ -54,8 +54,8 @@ let save = button::filled("Save").on_press_maybe(self.dirty.then_some(Message::S
 Components with richer state read a struct that lives in the app model, such as `SelectionController`, `TreeState`, `carousel::Controller`, `tour::Tour`, `toast::Toasts` or `upload::Controller`. The component publishes events; `update` applies them to the struct.
 
 ```rust
-use oito2_iced::collections::{ListCollection, SelectionController, SelectionMode, SelectionOptions};
-use oito2_iced::widget::list_box::{self, SelectionChange};
+use oito2_ui_iced::collections::{ListCollection, SelectionController, SelectionMode, SelectionOptions};
+use oito2_ui_iced::widget::list_box::{self, SelectionChange};
 
 #[derive(Debug, Clone)]
 enum Message {
@@ -87,7 +87,7 @@ impl Fruits {
         }
     }
 
-    fn view(&self) -> oito2_iced::Element<'_, Message> {
+    fn view(&self) -> oito2_ui_iced::Element<'_, Message> {
         list_box::list_box(&self.selection)
             .on_change(Message::Selection)
             .into()

@@ -4,7 +4,7 @@
 
 # Window chrome
 
-How an undecorated Iced window gets a title bar, window controls and resize borders in the style of each desktop. Code: `crates/oito2_iced/src/window/`.
+How an undecorated Iced window gets a title bar, window controls and resize borders in the style of each desktop. Code: `crates/oito2_ui_iced/src/window/`.
 
 ## Actions instead of side effects
 
@@ -36,7 +36,7 @@ The title is centered except in the Windows style. While the window is not focus
 
 ## Window controls
 
-`window::controls` and `window::window_control` draw the buttons of seven `WindowControlStyle`s — GNOME, Breeze, Xfwm, COSMIC, Windows, macOS, and none — as canvas geometry (which is why the core crate enables Iced's `canvas` feature). `WindowButtonLayout` (from `oito2_foundation`) sets which buttons appear and on which side, parsed from the desktop's own setting where there is one (for example GNOME's `button-layout`).
+`window::controls` and `window::window_control` draw the buttons of seven `WindowControlStyle`s — GNOME, Breeze, Xfwm, COSMIC, Windows, macOS, and none — as canvas geometry (which is why the core crate enables Iced's `canvas` feature). `WindowButtonLayout` (from `oito2_ui_core`) sets which buttons appear and on which side, parsed from the desktop's own setting where there is one (for example GNOME's `button-layout`).
 
 ## Resize handles
 
@@ -52,7 +52,7 @@ Iced upstream has no resize border for undecorated windows. `window::resize_hand
 
 ## Platform notes
 
-- **Linux** is the primary target on X11 and Wayland, on every desktop environment. Set the Wayland application id through `window::Settings::platform_specific` (the showcase uses `io.github.oito2.oito2_iced.showcase`).
+- **Linux** is the primary target on X11 and Wayland, on every desktop environment. Set the Wayland application id through `window::Settings::platform_specific` (the showcase uses `io.github.oito2.oito2_ui_iced.showcase`).
 - **Windows** gets the Windows control style with the title at the start.
 - **macOS** gets the macOS control style drawn by the chrome; there are no native traffic lights.
 

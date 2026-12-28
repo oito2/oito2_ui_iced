@@ -17,9 +17,9 @@
 use iced::widget::row;
 use iced::{Alignment, Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::angle_slider::{angle_slider, angle_text};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::angle_slider::{angle_slider, angle_text};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -139,7 +139,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::angle_slider::{angle_slider, angle_text};",
+                "use oito2_ui_iced::widget::angle_slider::{angle_slider, angle_text};",
             ),
             doc::heading("Examples"),
             doc::subheading("Steps and markers"),
@@ -178,9 +178,9 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::angle_slider::angle_slider",
-                    "oito2_iced::widget::angle_slider::AngleSlider",
-                    "oito2_iced::widget::angle_slider::angle_text",
+                    "oito2_ui_iced::widget::angle_slider::angle_slider",
+                    "oito2_ui_iced::widget::angle_slider::AngleSlider",
+                    "oito2_ui_iced::widget::angle_slider::angle_text",
                 ],
             ),
         ],

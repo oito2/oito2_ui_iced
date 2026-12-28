@@ -1,6 +1,6 @@
 # About
 
-oito2_iced is the design system of the OITO2 apps written in pure Rust with Iced: the same look and feel as oito2_ui for Flutter and oito2_uikit for Tauri, for desktop apps that run without a webview.
+oito2_ui_iced is the design system of the OITO2 apps written in pure Rust with Iced: the same look and feel as oito2_ui for Flutter and oito2_uikit for Tauri, for desktop apps that run without a webview.
 
 ## Principles
 
@@ -24,8 +24,8 @@ The catalogue and its behavior follow oito2_ui, whose components follow the yaru
 
 ## License
 
-oito2_iced is free software under the GNU General Public License, version 3 or later. The Inter and JetBrains Mono fonts it bundles are under the SIL Open Font License, and the Lucide icons under the ISC License.
+oito2_ui_iced is free software under the GNU General Public License, version 3 or later. The Inter and JetBrains Mono fonts it bundles are under the SIL Open Font License, and the Lucide icons under the ISC License.
 
 ## Source
 
-The source code, the issue tracker and the documentation are on [GitHub](https://github.com/oito2/oito2_iced).
+The source code, the issue tracker and the documentation are on [GitHub](https://github.com/oito2/oito2_ui_iced).

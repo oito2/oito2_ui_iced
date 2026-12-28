@@ -17,10 +17,10 @@
 use iced::widget::{column, row};
 use iced::{Alignment, Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::lucide;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::avatar::{self, Shape, Status};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::lucide;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::avatar::{self, Shape, Status};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -163,7 +163,7 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::avatar::{self, Shape, Status};",
+                "use oito2_ui_iced::widget::avatar::{self, Shape, Status};",
             ),
             doc::note(
                 "With the crate feature `image`, `image` sets a raster picture, drawn over \
@@ -205,16 +205,16 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::avatar::avatar",
-                    "oito2_iced::widget::avatar::Avatar",
-                    "oito2_iced::widget::avatar::group",
-                    "oito2_iced::widget::avatar::AvatarGroup",
-                    "oito2_iced::widget::avatar::Status",
-                    "oito2_iced::widget::avatar::Shape",
-                    "oito2_iced::widget::avatar::initials",
-                    "oito2_iced::widget::avatar::color_for",
-                    "oito2_iced::widget::avatar::description",
-                    "oito2_iced::widget::avatar::more_description",
+                    "oito2_ui_iced::widget::avatar::avatar",
+                    "oito2_ui_iced::widget::avatar::Avatar",
+                    "oito2_ui_iced::widget::avatar::group",
+                    "oito2_ui_iced::widget::avatar::AvatarGroup",
+                    "oito2_ui_iced::widget::avatar::Status",
+                    "oito2_ui_iced::widget::avatar::Shape",
+                    "oito2_ui_iced::widget::avatar::initials",
+                    "oito2_ui_iced::widget::avatar::color_for",
+                    "oito2_ui_iced::widget::avatar::description",
+                    "oito2_ui_iced::widget::avatar::more_description",
                 ],
             ),
         ],

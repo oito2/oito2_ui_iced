@@ -1,10 +1,10 @@
-# Documentation — oito2_iced
+# Documentation — oito2_ui_iced
 
 🌐 [Português](../pt-br/index.md) | **English** | 🏠 [Back to README](../../README.md)
 
 ---
 
-oito2_iced is a design system for native Rust desktop apps built on Iced 0.14, Linux first, with Windows and macOS on a best-effort basis. It gives apps without a webview the same visual identity as the Flutter design system oito2_ui and the Tauri design system oito2_uikit — GTK-style neutrals, a 34 px desktop density, Material 3 color roles, 13 presets and WCAG-checked contrast — with 84 core components that all take keyboard focus, client-side window chrome in six styles, and satellite crates for system settings, presets, syntax highlighting, extras and files.
+oito2_ui_iced is a design system for native Rust desktop apps built on Iced 0.14, Linux first, with Windows and macOS on a best-effort basis. It gives apps without a webview the same visual identity as the Flutter design system oito2_ui and the Tauri design system oito2_uikit — GTK-style neutrals, a 34 px desktop density, Material 3 color roles, 13 presets and WCAG-checked contrast — with 84 core components that all take keyboard focus, client-side window chrome in six styles, and satellite crates for system settings, presets, syntax highlighting, extras and files.
 
 ---
 
@@ -18,8 +18,8 @@ oito2_iced is a design system for native Rust desktop apps built on Iced 0.14, L
 
 ## 🧠 Concepts
 
-- [Why oito2_iced](./concepts/why-oito2_iced.md) — the problem it solves, why Iced, and when to choose oito2_uikit instead.
-- [How oito2_iced works](./concepts/how-oito2_iced-works.md) — a tour from the theme to widgets, focus, overlays, window chrome and system settings.
+- [Why oito2_ui_iced](./concepts/why-oito2_ui_iced.md) — the problem it solves, why Iced, and when to choose oito2_uikit instead.
+- [How oito2_ui_iced works](./concepts/how-oito2_ui_iced-works.md) — a tour from the theme to widgets, focus, overlays, window chrome and system settings.
 - [Architecture overview](./concepts/architecture.md) — data flow, crate layout, main dependencies and key design decisions.
 - [Glossary](./concepts/glossary.md) — the project's terms, from color roles to goldens.
 
@@ -32,7 +32,7 @@ oito2_iced is a design system for native Rust desktop apps built on Iced 0.14, L
 - [Overlay](./architecture/overlay.md) — the anchored panel behind popovers, menus and tooltips, and the root hosts for dialogs, sheets, toasts and tours.
 - [Window chrome](./architecture/window-chrome.md) — title bar, header bar, window controls, resize handles and the window state.
 - [Animation](./architecture/animation.md) — Material curves and durations, and how widgets animate without subscriptions.
-- [System settings](./architecture/system-settings.md) — from the desktop stores to the theme, through `oito2_settings` and the subscription.
+- [System settings](./architecture/system-settings.md) — from the desktop stores to the theme, through `oito2_ui_platform` and the subscription.
 - [Parity and generators](./architecture/parity-and-generators.md) — parity fixtures, the icon and font generators, and the CI workflows.
 - [Testing and goldens](./architecture/testing-and-goldens.md) — the simulator, golden images, audits and the test layout.
 

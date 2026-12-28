@@ -19,12 +19,12 @@
 use iced::widget::{column, text};
 use iced::{Alignment, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::lucide;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::context_menu::context_menu;
-use oito2_iced::widget::info::banner;
-use oito2_iced::widget::menu;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::lucide;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::context_menu::context_menu;
+use oito2_ui_iced::widget::info::banner;
+use oito2_ui_iced::widget::menu;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -210,7 +210,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::{context_menu::context_menu, menu};",
+                "use oito2_ui_iced::widget::{context_menu::context_menu, menu};",
             ),
             doc::note(
                 "For a menu that opens from a visible button, use `popup_menu_button` \
@@ -251,13 +251,13 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::context_menu::context_menu",
-                    "oito2_iced::widget::context_menu::ContextMenu",
-                    "oito2_iced::widget::menu::item",
-                    "oito2_iced::widget::menu::checked_item",
-                    "oito2_iced::widget::menu::header",
-                    "oito2_iced::widget::menu::separator",
-                    "oito2_iced::widget::menu::Item",
+                    "oito2_ui_iced::widget::context_menu::context_menu",
+                    "oito2_ui_iced::widget::context_menu::ContextMenu",
+                    "oito2_ui_iced::widget::menu::item",
+                    "oito2_ui_iced::widget::menu::checked_item",
+                    "oito2_ui_iced::widget::menu::header",
+                    "oito2_ui_iced::widget::menu::separator",
+                    "oito2_ui_iced::widget::menu::Item",
                 ],
             ),
         ],

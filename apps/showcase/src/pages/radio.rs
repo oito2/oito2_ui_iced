@@ -18,9 +18,9 @@
 use iced::widget::row;
 use iced::{Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::toggles;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::toggles;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -124,7 +124,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  publishes the message of `on_change` with `Some(value)`, and activating \
                  the selected one does nothing. Without `on_change` the radio is disabled.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::toggles;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::toggles;"),
             doc::note(
                 "A radio usually comes with a label. `controls::radio_button` adds a \
                  clickable one beside it, and `list_tile::radio_list_tile` puts the radio \
@@ -163,8 +163,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::toggles::radio",
-                    "oito2_iced::widget::toggles::Radio",
+                    "oito2_ui_iced::widget::toggles::radio",
+                    "oito2_ui_iced::widget::toggles::Radio",
                 ],
             ),
         ],

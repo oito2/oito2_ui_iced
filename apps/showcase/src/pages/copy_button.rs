@@ -18,10 +18,10 @@
 use iced::widget::{container, row, text};
 use iced::{Alignment, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::copy;
-use oito2_iced::widget::info::InfoType;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::copy;
+use oito2_ui_iced::widget::info::InfoType;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -64,8 +64,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
         &["preview"],
         // #region preview
         row![
-            text("git clone https://github.com/oito2/oito2_iced.git"),
-            copy::copy_button(l10n, "git clone https://github.com/oito2/oito2_iced.git"),
+            text("git clone https://github.com/oito2/oito2_ui_iced.git"),
+            copy::copy_button(l10n, "git clone https://github.com/oito2/oito2_ui_iced.git"),
         ]
         .spacing(spacing::SM)
         .align_y(Alignment::Center),
@@ -77,7 +77,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
         SOURCE,
         &["callback"],
         // #region callback
-        copy::copy_button(l10n, "oito2_iced").on_copied(Message::NameCopied),
+        copy::copy_button(l10n, "oito2_ui_iced").on_copied(Message::NameCopied),
         // #endregion
     );
 
@@ -87,7 +87,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
         &["field"],
         container(
             // #region field
-            copy::copy_field(l10n, "https://github.com/oito2/oito2_iced").label("Share link"),
+            copy::copy_field(l10n, "https://github.com/oito2/oito2_ui_iced").label("Share link"),
             // #endregion
         )
         .width(Length::Fixed(360.0)),
@@ -124,7 +124,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  copy. After a copy, the icon turns into a check mark and the tooltip into \
                  \"Copied\" for the feedback duration, then both reset.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::copy;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::copy;"),
             doc::heading("Examples"),
             doc::subheading("Reacting to a copy"),
             doc::prose(
@@ -161,10 +161,10 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::copy::copy_button",
-                    "oito2_iced::widget::copy::CopyButton",
-                    "oito2_iced::widget::copy::copy_field",
-                    "oito2_iced::widget::copy::CopyField",
+                    "oito2_ui_iced::widget::copy::copy_button",
+                    "oito2_ui_iced::widget::copy::CopyButton",
+                    "oito2_ui_iced::widget::copy::copy_field",
+                    "oito2_ui_iced::widget::copy::CopyField",
                 ],
             ),
         ],

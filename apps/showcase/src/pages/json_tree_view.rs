@@ -19,14 +19,14 @@
 use iced::widget::{column, text};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::collections::TreeCollection;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::json_tree_view::{
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::collections::TreeCollection;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::json_tree_view::{
     JsonEntry, JsonValue, PATH_ROOT_LABEL, expanded_to_depth, json_tree, json_tree_view,
 };
-use oito2_iced::widget::search::search_field;
-use oito2_iced::widget::tree_view::{TreeEvent, TreeState};
+use oito2_ui_iced::widget::search::search_field;
+use oito2_ui_iced::widget::tree_view::{TreeEvent, TreeState};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -49,7 +49,7 @@ fn sample() -> JsonValue {
     };
 
     JsonValue::Object(vec![
-        ("name".to_owned(), string("oito2_iced")),
+        ("name".to_owned(), string("oito2_ui_iced")),
         ("version".to_owned(), string("0.1.0")),
         ("private".to_owned(), JsonValue::Bool(false)),
         ("license".to_owned(), string("GPL-3.0-or-later")),
@@ -62,8 +62,8 @@ fn sample() -> JsonValue {
         (
             "crates".to_owned(),
             JsonValue::Object(vec![
-                ("oito2_iced".to_owned(), package(963, false)),
-                ("oito2_iced_files".to_owned(), package(42, true)),
+                ("oito2_ui_iced".to_owned(), package(963, false)),
+                ("oito2_ui_iced_files".to_owned(), package(42, true)),
             ]),
         ),
     ])
@@ -245,8 +245,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::json_tree_view::{\n    JsonValue, expanded_to_depth, \
-                 json_tree, json_tree_view,\n};\nuse oito2_iced::widget::tree_view::{TreeEvent, \
+                "use oito2_ui_iced::widget::json_tree_view::{\n    JsonValue, expanded_to_depth, \
+                 json_tree, json_tree_view,\n};\nuse oito2_ui_iced::widget::tree_view::{TreeEvent, \
                  TreeState};",
             ),
             doc::heading("Examples"),
@@ -290,14 +290,14 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::json_tree_view::json_tree_view",
-                    "oito2_iced::widget::json_tree_view::json_tree",
-                    "oito2_iced::widget::json_tree_view::expanded_to_depth",
-                    "oito2_iced::widget::json_tree_view::JsonValue",
-                    "oito2_iced::widget::json_tree_view::JsonEntry",
-                    "oito2_iced::widget::json_tree_view::JsonSummary",
-                    "oito2_iced::widget::json_tree_view::DEFAULT_ROOT_LABEL",
-                    "oito2_iced::widget::json_tree_view::PATH_ROOT_LABEL",
+                    "oito2_ui_iced::widget::json_tree_view::json_tree_view",
+                    "oito2_ui_iced::widget::json_tree_view::json_tree",
+                    "oito2_ui_iced::widget::json_tree_view::expanded_to_depth",
+                    "oito2_ui_iced::widget::json_tree_view::JsonValue",
+                    "oito2_ui_iced::widget::json_tree_view::JsonEntry",
+                    "oito2_ui_iced::widget::json_tree_view::JsonSummary",
+                    "oito2_ui_iced::widget::json_tree_view::DEFAULT_ROOT_LABEL",
+                    "oito2_ui_iced::widget::json_tree_view::PATH_ROOT_LABEL",
                 ],
             ),
         ],

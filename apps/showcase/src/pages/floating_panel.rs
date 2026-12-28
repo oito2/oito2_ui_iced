@@ -19,14 +19,14 @@
 use iced::widget::{column, container, row, stack, text};
 use iced::{Element, Length, Point, Rectangle, Size, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::foundation::WindowControlStyle;
-use oito2_iced::theme::container::Class as ContainerClass;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::button;
-use oito2_iced::widget::containers::border_container;
-use oito2_iced::widget::floating_panel::{PanelState, floating_panel};
-use oito2_iced::window::Labels;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::foundation::WindowControlStyle;
+use oito2_ui_iced::theme::container::Class as ContainerClass;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::containers::border_container;
+use oito2_ui_iced::widget::floating_panel::{PanelState, floating_panel};
+use oito2_ui_iced::window::Labels;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -257,7 +257,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::floating_panel::{PanelState, floating_panel};",
+                "use oito2_ui_iced::widget::floating_panel::{PanelState, floating_panel};",
             ),
             doc::note(
                 "Panels keep the order of the layers of their stack: a click on a panel does \
@@ -302,11 +302,11 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::floating_panel::floating_panel",
-                    "oito2_iced::widget::floating_panel::FloatingPanel",
-                    "oito2_iced::widget::floating_panel::PanelState",
-                    "oito2_iced::widget::floating_panel::MIN_SIZE",
-                    "oito2_iced::widget::floating_panel::KEYBOARD_STEP",
+                    "oito2_ui_iced::widget::floating_panel::floating_panel",
+                    "oito2_ui_iced::widget::floating_panel::FloatingPanel",
+                    "oito2_ui_iced::widget::floating_panel::PanelState",
+                    "oito2_ui_iced::widget::floating_panel::MIN_SIZE",
+                    "oito2_ui_iced::widget::floating_panel::KEYBOARD_STEP",
                 ],
             ),
         ],

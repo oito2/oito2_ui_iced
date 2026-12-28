@@ -21,12 +21,12 @@ use std::sync::LazyLock;
 use iced::widget::{column, row};
 use iced::{Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::foundation::{
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::foundation::{
     DesktopEnvironment, OperatingSystem, Platform, SystemSettings, WindowButton, WindowControlStyle,
 };
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::button;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::button;
 
 use crate::catalog::{Action, Shell};
 use crate::doc::{self, Context};
@@ -95,7 +95,7 @@ fn rows(settings: &SystemSettings) -> Vec<[String; 2]> {
         ("Web", platform.is_web.to_string()),
         ("Native desktop", platform.is_desktop_native().to_string()),
         ("Touch input", platform.uses_touch_input().to_string()),
-        ("Density", format!("{:?}", platform.density())),
+        ("Density", format!("{:?}", platform.input_density())),
         (
             "Desktop environment",
             settings
@@ -225,15 +225,15 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             preview,
             doc::heading("Usage"),
             doc::prose(
-                "`oito2_iced::foundation` is the `oito2_foundation` crate: plain types for the \
-                 `Platform` and its `Density`, the `DesktopEnvironment`, the \
+                "`oito2_ui_iced::foundation` is the `oito2_ui_core` crate: plain types for the \
+                 `Platform` and its `InputDensity`, the `DesktopEnvironment`, the \
                  `WindowControlStyle` and `WindowButtonLayout` of the window chrome, and the \
                  `SystemSettings` that gather them with the accent color, the color scheme and \
                  high contrast. `SystemSettings::fallback` derives them from the platform \
                  alone.",
             ),
             doc::prose(
-                "`oito2_iced_settings` reads them from the desktop: `read` returns the current \
+                "`oito2_ui_iced_settings` reads them from the desktop: `read` returns the current \
                  settings, `subscription` yields them once and again after every change, and \
                  `theme` builds the theme they ask for, with the system accent, light or dark \
                  preference, contrast and density.",
@@ -241,10 +241,10 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::code(
                 ctx,
                 "fn subscription(&self) -> Subscription<Message> {\n    \
-                     oito2_iced_settings::subscription().map(Message::Settings)\n\
+                     oito2_ui_iced_settings::subscription().map(Message::Settings)\n\
                  }\n\n\
                  fn theme(&self) -> Theme {\n    \
-                     oito2_iced_settings::theme(&self.settings, None, Brightness::Light)\n\
+                     oito2_ui_iced_settings::theme(&self.settings, None, Brightness::Light)\n\
                  }",
             ),
             doc::heading("Examples"),
@@ -272,12 +272,12 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced_settings::read",
-                    "oito2_iced_settings::subscription",
-                    "oito2_iced_settings::theme",
-                    "oito2_iced_settings::brightness",
-                    "oito2_iced_settings::contrast",
-                    "oito2_iced_settings::accent",
+                    "oito2_ui_iced_settings::read",
+                    "oito2_ui_iced_settings::subscription",
+                    "oito2_ui_iced_settings::theme",
+                    "oito2_ui_iced_settings::brightness",
+                    "oito2_ui_iced_settings::contrast",
+                    "oito2_ui_iced_settings::accent",
                 ],
             ),
         ],

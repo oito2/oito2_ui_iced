@@ -21,11 +21,11 @@ use std::time::{Duration, Instant};
 use iced::widget::{container, row, text};
 use iced::{Alignment, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::{spacing, typography};
-use oito2_iced::widget::button;
-use oito2_iced::widget::info::InfoType;
-use oito2_iced::widget::timer::{self, Timer, timer_text};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::{spacing, typography};
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::info::InfoType;
+use oito2_ui_iced::widget::timer::{self, Timer, timer_text};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -201,7 +201,10 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  text redraws itself when the shown time changes, so no subscription is \
                  needed. `on_tick` publishes a message with the instant of every tick.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::timer::{Timer, timer_text};"),
+            doc::code(
+                ctx,
+                "use oito2_ui_iced::widget::timer::{Timer, timer_text};",
+            ),
             doc::heading("Examples"),
             doc::subheading("Countdown"),
             doc::prose(
@@ -222,12 +225,12 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::timer::Timer",
-                    "oito2_iced::widget::timer::timer_text",
-                    "oito2_iced::widget::timer::TimerText",
-                    "oito2_iced::widget::timer::format_duration",
-                    "oito2_iced::widget::timer::timer_label",
-                    "oito2_iced::widget::timer::DEFAULT_INTERVAL",
+                    "oito2_ui_iced::widget::timer::Timer",
+                    "oito2_ui_iced::widget::timer::timer_text",
+                    "oito2_ui_iced::widget::timer::TimerText",
+                    "oito2_ui_iced::widget::timer::format_duration",
+                    "oito2_ui_iced::widget::timer::timer_label",
+                    "oito2_ui_iced::widget::timer::DEFAULT_INTERVAL",
                 ],
             ),
         ],

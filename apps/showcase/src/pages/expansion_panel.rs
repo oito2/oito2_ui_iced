@@ -19,9 +19,9 @@
 use iced::widget::{column, container, text};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::expandable::{expansion_panel, set_expanded};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::expandable::{expansion_panel, set_expanded};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -36,7 +36,7 @@ const WIDTH: f32 = 480.0;
 /// The questions of the examples and their answers.
 const QUESTIONS: [(&str, &str); 3] = [
     (
-        "What is oito2_iced?",
+        "What is oito2_ui_iced?",
         "The OITO2 design system for Iced applications.",
     ),
     (
@@ -208,7 +208,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::expandable::{expansion_panel, set_expanded};",
+                "use oito2_ui_iced::widget::expandable::{expansion_panel, set_expanded};",
             ),
             doc::prose(
                 "The open state lives in the application. `on_toggle` publishes the index \
@@ -250,10 +250,10 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::expandable::expansion_panel",
-                    "oito2_iced::widget::expandable::ExpansionPanel",
-                    "oito2_iced::widget::expandable::set_expanded",
-                    "oito2_iced::widget::expandable::expandable",
+                    "oito2_ui_iced::widget::expandable::expansion_panel",
+                    "oito2_ui_iced::widget::expandable::ExpansionPanel",
+                    "oito2_ui_iced::widget::expandable::set_expanded",
+                    "oito2_ui_iced::widget::expandable::expandable",
                 ],
             ),
         ],

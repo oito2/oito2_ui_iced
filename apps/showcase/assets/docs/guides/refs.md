@@ -1,13 +1,13 @@
 # Refs
 
-Some tasks need a handle on a component: moving the focus to it, finding where it is on screen, or changing its state from elsewhere. Iced does this with widget ids and tasks, and oito2_iced follows the same pattern.
+Some tasks need a handle on a component: moving the focus to it, finding where it is on screen, or changing its state from elsewhere. Iced does this with widget ids and tasks, and oito2_ui_iced follows the same pattern.
 
 ## Widget ids
 
 Components that take the keyboard focus accept an `id`. An id is any string, or an `iced::widget::Id`; keep it in a constant so the view and `update` agree.
 
 ```rust
-use oito2_iced::widget::search;
+use oito2_ui_iced::widget::search;
 
 const SEARCH: &str = "search";
 
@@ -35,7 +35,7 @@ fn update(&mut self, message: Message) -> Task<Message> {
 }
 ```
 
-`operation::focus_next()` and `focus_previous()` move the focus like Tab and Shift+Tab; `oito2_iced::focus::operations` adds `focus_first`, `focus_last` and `has_focus`.
+`operation::focus_next()` and `focus_previous()` move the focus like Tab and Shift+Tab; `oito2_ui_iced::focus::operations` adds `focus_first`, `focus_last` and `has_focus`.
 
 ## Ids to find widgets
 
@@ -43,8 +43,8 @@ An id also names an element so another component can find it on screen. The tabl
 
 ```rust
 use iced::widget::container;
-use oito2_iced::widget::button;
-use oito2_iced::widget::tour::{Step, Tour};
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::tour::{Step, Tour};
 
 let tour = Tour::new(vec![
     Step::new("Create a project")
@@ -62,7 +62,7 @@ let new_project = container(button::filled("New").on_press(Message::Create)).id(
 There is no handle to a component's internal state: what other parts of the app need to change lives in the model. To show a toast from anywhere, push it to the `Toasts` queue the app keeps; to start a tour, call `start` on the `Tour` in the model; the next `view` shows the change.
 
 ```rust
-use oito2_iced::widget::toast::Toast;
+use oito2_ui_iced::widget::toast::Toast;
 
 self.toasts.push(Toast::new("Saved"));
 self.tour.start();

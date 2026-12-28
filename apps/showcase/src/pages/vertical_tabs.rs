@@ -19,10 +19,10 @@
 use iced::widget::{column, container, row, text};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::lucide;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::tab_bar::{TabBarStyle, tab, vertical_tab_bar, vertical_tabs};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::lucide;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::tab_bar::{TabBarStyle, tab, vertical_tab_bar, vertical_tabs};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -153,7 +153,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::tab_bar::{tab, vertical_tabs};",
+                "use oito2_ui_iced::widget::tab_bar::{tab, vertical_tabs};",
             ),
             doc::heading("Examples"),
             doc::subheading("Subtle style"),
@@ -191,13 +191,13 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::tab_bar::vertical_tabs",
-                    "oito2_iced::widget::tab_bar::VerticalTabs",
-                    "oito2_iced::widget::tab_bar::vertical_tab_bar",
-                    "oito2_iced::widget::tab_bar::VerticalTabBar",
-                    "oito2_iced::widget::tab_bar::tab",
-                    "oito2_iced::widget::tab_bar::TabBarStyle",
-                    "oito2_iced::widget::tab_bar::VERTICAL_TABS_WIDTH",
+                    "oito2_ui_iced::widget::tab_bar::vertical_tabs",
+                    "oito2_ui_iced::widget::tab_bar::VerticalTabs",
+                    "oito2_ui_iced::widget::tab_bar::vertical_tab_bar",
+                    "oito2_ui_iced::widget::tab_bar::VerticalTabBar",
+                    "oito2_ui_iced::widget::tab_bar::tab",
+                    "oito2_ui_iced::widget::tab_bar::TabBarStyle",
+                    "oito2_ui_iced::widget::tab_bar::VERTICAL_TABS_WIDTH",
                 ],
             ),
         ],

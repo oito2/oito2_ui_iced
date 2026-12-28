@@ -8,7 +8,7 @@ Como os widgets do OITO2 obtêm seus textos, números e datas em inglês e em po
 
 ## As strings
 
-`oito2_iced::l10n::Localizations` guarda todos os textos que os widgets mostram — tooltips dos botões da janela, "Copiado", "Limpar", rótulos do calendário, mensagens de envio de arquivos — com as mesmas chaves do oito2_ui, conferidas com a fixture `l10n.json` dele.
+`oito2_ui_iced::l10n::Localizations` guarda todos os textos que os widgets mostram — tooltips dos botões da janela, "Copiado", "Limpar", rótulos do calendário, mensagens de envio de arquivos — com as mesmas chaves do oito2_ui, conferidas com a fixture `l10n.json` dele.
 
 | Construtor | Idioma |
 |---|---|
@@ -16,11 +16,11 @@ Como os widgets do OITO2 obtêm seus textos, números e datas em inglês e em po
 | `Localizations::pt_br()` | Português do Brasil |
 | `Localizations::for_locale(tag)` | Português para qualquer tag `pt` (`pt-BR`, `pt_BR`, `pt`), inglês nos demais casos |
 
-O oito2_iced não detecta o idioma do sistema: o app decide, por exemplo a partir das próprias configurações ou da variável de ambiente `LANG`, e passa o resultado aos widgets que mostram texto.
+O oito2_ui_iced não detecta o idioma do sistema: o app decide, por exemplo a partir das próprias configurações ou da variável de ambiente `LANG`, e passa o resultado aos widgets que mostram texto.
 
 ```rust
-use oito2_iced::l10n::Localizations;
-use oito2_iced::widget::{button, password};
+use oito2_ui_iced::l10n::Localizations;
+use oito2_ui_iced::widget::{button, password};
 
 let l10n = Localizations::for_locale("pt-BR");
 
@@ -32,11 +32,11 @@ Entre os widgets que recebem um `&Localizations` estão os botões de fechar e d
 
 ## Números, tamanhos e tempos relativos
 
-`oito2_iced::format::Format` formata para uma tag de idioma, com as regras do oito2_ui (conferidas com `format.json`):
+`oito2_ui_iced::format::Format` formata para uma tag de idioma, com as regras do oito2_ui (conferidas com `format.json`):
 
 ```rust
 use std::time::{Duration, SystemTime};
-use oito2_iced::format::{ByteUnits, Format};
+use oito2_ui_iced::format::{ByteUnits, Format};
 
 let format = Format::new("pt-BR");
 let size = format.bytes(1_536_000, ByteUnits::Si, 1);
@@ -47,7 +47,7 @@ let when = format.relative_time(now - Duration::from_secs(300), now);
 
 ## Datas e horas
 
-`oito2_iced::date::{Date, Time}` são valores simples, sem fuso horário; converta-os a partir da biblioteca de datas que seu app usa. `Localizations` os formata e interpreta na forma compacta de cada idioma (`mm/dd/yyyy` em inglês, `dd/mm/aaaa` em português):
+`oito2_ui_iced::date::{Date, Time}` são valores simples, sem fuso horário; converta-os a partir da biblioteca de datas que seu app usa. `Localizations` os formata e interpreta na forma compacta de cada idioma (`mm/dd/yyyy` em inglês, `dd/mm/aaaa` em português):
 
 | Método | Faz |
 |---|---|
@@ -60,11 +60,11 @@ As entradas de data e hora, o calendário e o seletor de datas os usam; o "hoje"
 
 ## Direção de leitura
 
-Texto em escritas da direita para a esquerda é moldado pela pilha de texto do Iced. O espelhamento do layout é explícito: widgets com direção aceitam `.direction(ReadingDirection::RightToLeft)` (de `oito2_iced::widget::helpers`), que inverte chevrons, setas, lados e as setas do teclado. `overlay::Placement::Start` e `End` seguem a mesma direção.
+Texto em escritas da direita para a esquerda é moldado pela pilha de texto do Iced. O espelhamento do layout é explícito: widgets com direção aceitam `.direction(ReadingDirection::RightToLeft)` (de `oito2_ui_iced::widget::helpers`), que inverte chevrons, setas, lados e as setas do teclado. `overlay::Placement::Start` e `End` seguem a mesma direção.
 
 ```rust
-use oito2_iced::widget::helpers::ReadingDirection;
-use oito2_iced::widget::rating;
+use oito2_ui_iced::widget::helpers::ReadingDirection;
+use oito2_ui_iced::widget::rating;
 
 let stars = rating::rating(self.score)
     .direction(ReadingDirection::RightToLeft)

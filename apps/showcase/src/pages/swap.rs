@@ -20,12 +20,12 @@ use std::time::Duration;
 use iced::widget::{column, row, text};
 use iced::{Alignment, Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::{icon, lucide};
-use oito2_iced::theme::button::Class as ButtonClass;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::button;
-use oito2_iced::widget::swap::{SwapEffect, swap};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::{icon, lucide};
+use oito2_ui_iced::theme::button::Class as ButtonClass;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::swap::{SwapEffect, swap};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -146,7 +146,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  swap only animates: put it inside a button, or another widget that handles \
                  the clicks.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::swap::{SwapEffect, swap};"),
+            doc::code(ctx, "use oito2_ui_iced::widget::swap::{SwapEffect, swap};"),
             doc::heading("Examples"),
             doc::subheading("Effects"),
             doc::prose(
@@ -177,10 +177,10 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::swap::swap",
-                    "oito2_iced::widget::swap::Swap",
-                    "oito2_iced::widget::swap::SwapEffect",
-                    "oito2_iced::widget::swap::DURATION",
+                    "oito2_ui_iced::widget::swap::swap",
+                    "oito2_ui_iced::widget::swap::Swap",
+                    "oito2_ui_iced::widget::swap::SwapEffect",
+                    "oito2_ui_iced::widget::swap::DURATION",
                 ],
             ),
         ],

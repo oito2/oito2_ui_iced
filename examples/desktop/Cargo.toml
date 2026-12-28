@@ -1,6 +1,6 @@
 [package]
-name = "oito2_iced_desktop_example"
-description = "Desktop integration recipes for applications built on oito2_iced: tray icon, notifications and autostart."
+name = "oito2_ui_iced_desktop_example"
+description = "Desktop integration recipes for applications built on oito2_ui_iced: tray icon, notifications and autostart."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,7 +11,7 @@ homepage.workspace = true
 publish = false
 
 [dependencies]
-oito2_iced.workspace = true
+oito2_ui_iced.workspace = true
 iced = { workspace = true, features = ["wgpu", "tiny-skia", "thread-pool", "x11", "wayland"] }
 
 # The tray icon and the notifications talk to the desktop over D-Bus, through

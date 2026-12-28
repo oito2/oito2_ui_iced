@@ -19,11 +19,11 @@
 use iced::widget::{column, container, row};
 use iced::{Alignment, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::lucide;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::button::icon_button;
-use oito2_iced::widget::page_indicator::{PageIndicatorLayout, page_indicator};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::lucide;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::button::icon_button;
+use oito2_ui_iced::widget::page_indicator::{PageIndicatorLayout, page_indicator};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -174,7 +174,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::page_indicator::{PageIndicatorLayout, \
+                "use oito2_ui_iced::widget::page_indicator::{PageIndicatorLayout, \
                  page_indicator};",
             ),
             doc::note(
@@ -233,11 +233,11 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::page_indicator::page_indicator",
-                    "oito2_iced::widget::page_indicator::PageIndicator",
-                    "oito2_iced::widget::page_indicator::PageIndicatorLayout",
-                    "oito2_iced::widget::page_indicator::DOT_SIZE",
-                    "oito2_iced::widget::page_indicator::MIN_TARGET_SIZE",
+                    "oito2_ui_iced::widget::page_indicator::page_indicator",
+                    "oito2_ui_iced::widget::page_indicator::PageIndicator",
+                    "oito2_ui_iced::widget::page_indicator::PageIndicatorLayout",
+                    "oito2_ui_iced::widget::page_indicator::DOT_SIZE",
+                    "oito2_ui_iced::widget::page_indicator::MIN_TARGET_SIZE",
                 ],
             ),
         ],

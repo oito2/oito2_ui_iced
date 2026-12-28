@@ -17,9 +17,9 @@
 use iced::widget::{column, row};
 use iced::{Alignment, Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::toggles::checkbox;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::toggles::checkbox;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -122,7 +122,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  `true` or `Some(true)`, unchecked with `false` or `Some(false)`, and mixed \
                  with `None`. A change animates the box as the check mark draws itself.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::toggles::checkbox;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::toggles::checkbox;"),
             doc::note(
                 "A check box usually comes with a label. `check_button` adds a clickable \
                  one beside the box, and `checkbox_list_tile` puts the box in a list \
@@ -158,9 +158,9 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::toggles::checkbox",
-                    "oito2_iced::widget::toggles::Checkbox",
-                    "oito2_iced::widget::toggles::TOGGLE_DURATION",
+                    "oito2_ui_iced::widget::toggles::checkbox",
+                    "oito2_ui_iced::widget::toggles::Checkbox",
+                    "oito2_ui_iced::widget::toggles::TOGGLE_DURATION",
                 ],
             ),
         ],

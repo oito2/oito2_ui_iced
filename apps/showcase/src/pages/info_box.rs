@@ -18,11 +18,11 @@
 use iced::widget::{column, container, row};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::{self, lucide};
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::button;
-use oito2_iced::widget::info::{InfoType, info_badge, info_box};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::{self, lucide};
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::info::{InfoType, info_badge, info_box};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -149,7 +149,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::info::{InfoType, info_badge, info_box};",
+                "use oito2_ui_iced::widget::info::{InfoType, info_badge, info_box};",
             ),
             doc::heading("Examples"),
             doc::subheading("Types"),
@@ -177,10 +177,10 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::info::info_box",
-                    "oito2_iced::widget::info::InfoBox",
-                    "oito2_iced::widget::info::info_badge",
-                    "oito2_iced::widget::info::InfoType",
+                    "oito2_ui_iced::widget::info::info_box",
+                    "oito2_ui_iced::widget::info::InfoBox",
+                    "oito2_ui_iced::widget::info::info_badge",
+                    "oito2_ui_iced::widget::info::InfoType",
                 ],
             ),
         ],

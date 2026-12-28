@@ -17,7 +17,7 @@
 
 use iced::{Element, Task};
 
-use oito2_iced::Theme;
+use oito2_ui_iced::Theme;
 
 use crate::catalog::Shell;
 use crate::doc::Context;

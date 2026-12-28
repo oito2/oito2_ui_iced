@@ -19,17 +19,17 @@
 use iced::widget::{column, container, row, rule};
 use iced::{Alignment, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::lucide;
-use oito2_iced::tokens::{spacing, typography};
-use oito2_iced::widget::button;
-use oito2_iced::widget::containers::border_container;
-use oito2_iced::widget::info::InfoType;
-use oito2_iced::widget::navigation_rail::{
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::lucide;
+use oito2_ui_iced::tokens::{spacing, typography};
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::containers::border_container;
+use oito2_ui_iced::widget::info::InfoType;
+use oito2_ui_iced::widget::navigation_rail::{
     NavigationItem, NavigationRailStyle, item, navigation_rail, rail_item,
 };
-use oito2_iced::widget::segment_group::{segment, segment_group};
-use oito2_iced::widget::styled_text;
+use oito2_ui_iced::widget::segment_group::{segment, segment_group};
+use oito2_ui_iced::widget::styled_text;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -201,7 +201,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::navigation_rail::{item, navigation_rail};",
+                "use oito2_ui_iced::widget::navigation_rail::{item, navigation_rail};",
             ),
             doc::note(
                 "For a whole window that switches between a bottom bar and a rail by width, \
@@ -253,13 +253,13 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::navigation_rail::navigation_rail",
-                    "oito2_iced::widget::navigation_rail::NavigationRail",
-                    "oito2_iced::widget::navigation_rail::item",
-                    "oito2_iced::widget::navigation_rail::NavigationItem",
-                    "oito2_iced::widget::navigation_rail::NavigationRailStyle",
-                    "oito2_iced::widget::navigation_rail::rail_item",
-                    "oito2_iced::widget::navigation_rail::NavigationRailItem",
+                    "oito2_ui_iced::widget::navigation_rail::navigation_rail",
+                    "oito2_ui_iced::widget::navigation_rail::NavigationRail",
+                    "oito2_ui_iced::widget::navigation_rail::item",
+                    "oito2_ui_iced::widget::navigation_rail::NavigationItem",
+                    "oito2_ui_iced::widget::navigation_rail::NavigationRailStyle",
+                    "oito2_ui_iced::widget::navigation_rail::rail_item",
+                    "oito2_ui_iced::widget::navigation_rail::NavigationRailItem",
                 ],
             ),
         ],

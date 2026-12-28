@@ -4,7 +4,7 @@
 
 # Testes e goldens
 
-Como o workspace é testado: testes unitários, testes de comportamento em um simulador headless, imagens golden com tolerância, testes de paridade e as auditorias do showcase. Código: `crates/*/tests/all/`, `crates/oito2_iced_test_utils`, `apps/showcase/src/`.
+Como o workspace é testado: testes unitários, testes de comportamento em um simulador headless, imagens golden com tolerância, testes de paridade e as auditorias do showcase. Código: `crates/*/tests/all/`, `crates/oito2_ui_iced_test_utils`, `apps/showcase/src/`.
 
 ## Organização: um binário de teste por crate
 
@@ -22,12 +22,12 @@ Os testes de integração ficam em `crates/<crate>/tests/all/main.rs`, que decla
 
 ## O simulador
 
-O `iced_test` roda uma view sem interface gráfica: `click`, `tap_key`, `typewrite` e `snapshot`. `oito2_iced_test_utils::settings()` lhe passa as faces da Inter embutidas como fontes e como fonte padrão, para que o texto tenha a mesma medida em todo lugar. A navegação de foco é um widget (`focus::navigation`), não uma subscription, então o Tab funciona no simulador. O simulador não expõe o cursor do mouse; `oito2_iced_test_utils::mouse_interaction` monta uma interface de usuário headless para lê-lo.
+O `iced_test` roda uma view sem interface gráfica: `click`, `tap_key`, `typewrite` e `snapshot`. `oito2_ui_iced_test_utils::settings()` lhe passa as faces da Inter embutidas como fontes e como fonte padrão, para que o texto tenha a mesma medida em todo lugar. A navegação de foco é um widget (`focus::navigation`), não uma subscription, então o Tab funciona no simulador. O simulador não expõe o cursor do mouse; `oito2_ui_iced_test_utils::mouse_interaction` monta uma interface de usuário headless para lê-lo.
 
 ## Imagens golden
 
 - Arquivos: `crates/*/tests/goldens/<name>-<renderer>.png`; os testes rodam com `ICED_TEST_BACKEND=tiny-skia`, então a parte do renderizador é `tiny-skia`.
-- Comparação: o `Snapshot::matches_image` do próprio Iced é exato no pixel, então o `oito2_iced_test_utils` lê os pixels do snapshot e os compara com tolerância — um pixel conta como diferente quando um canal difere em mais de 2, e no máximo 0,5 % dos pixels podem diferir.
+- Comparação: o `Snapshot::matches_image` do próprio Iced é exato no pixel, então o `oito2_ui_iced_test_utils` lê os pixels do snapshot e os compara com tolerância — um pixel conta como diferente quando um canal difere em mais de 2, e no máximo 0,5 % dos pixels podem diferir.
 - Um golden ausente faz o teste falhar. `OITO2_UPDATE_GOLDENS=1` escreve ou reescreve os goldens; olhe cada imagem nova ou alterada antes de aceitá-la.
 - Uma comparação que falha escreve `<name>.actual.png` ao lado do golden; a CI os envia como o artefato `snapshots-<os>`.
 - Os goldens nunca dependem do tempo: nada de spinners indeterminados, nada de `now()`, e as animações são desenhadas no estado final.

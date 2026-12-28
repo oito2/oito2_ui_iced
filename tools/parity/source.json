@@ -3,39 +3,39 @@
   "fixtures": [
     {
       "file": "tokens.json",
-      "target": "crates/oito2_iced/tests/fixtures/parity"
+      "target": "crates/oito2_ui_iced/tests/fixtures/parity"
     },
     {
       "file": "schemes.json",
-      "target": "crates/oito2_iced/tests/fixtures/parity"
+      "target": "crates/oito2_ui_iced/tests/fixtures/parity"
     },
     {
       "file": "foundation.json",
-      "target": "crates/oito2_iced/tests/fixtures/parity"
+      "target": "crates/oito2_ui_iced/tests/fixtures/parity"
     },
     {
       "file": "l10n.json",
-      "target": "crates/oito2_iced/tests/fixtures/parity"
+      "target": "crates/oito2_ui_iced/tests/fixtures/parity"
     },
     {
       "file": "format.json",
-      "target": "crates/oito2_iced/tests/fixtures/parity"
+      "target": "crates/oito2_ui_iced/tests/fixtures/parity"
     },
     {
       "file": "manifest.json",
-      "target": "crates/oito2_iced/tests/fixtures/parity"
+      "target": "crates/oito2_ui_iced/tests/fixtures/parity"
     },
     {
       "file": "schemes.json",
-      "target": "crates/oito2_iced_themes/tests/fixtures/parity"
+      "target": "crates/oito2_ui_iced_themes/tests/fixtures/parity"
     },
     {
       "file": "syntax.json",
-      "target": "crates/oito2_iced_syntax/tests/fixtures/parity"
+      "target": "crates/oito2_ui_iced_syntax/tests/fixtures/parity"
     },
     {
       "file": "qr.json",
-      "target": "crates/oito2_iced_extras/tests/fixtures/parity"
+      "target": "crates/oito2_ui_iced_extras/tests/fixtures/parity"
     }
   ],
   "repository": "oito2/oito2_ui"

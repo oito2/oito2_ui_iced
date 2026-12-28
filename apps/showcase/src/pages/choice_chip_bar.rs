@@ -18,11 +18,11 @@
 use iced::widget::{column, container, text};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::{spacing, typography};
-use oito2_iced::widget::chips::{BarStyle, choice_chip_bar};
-use oito2_iced::widget::containers::border_container;
-use oito2_iced::widget::styled_text;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::{spacing, typography};
+use oito2_ui_iced::widget::chips::{BarStyle, choice_chip_bar};
+use oito2_ui_iced::widget::containers::border_container;
+use oito2_ui_iced::widget::styled_text;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -247,7 +247,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::chips::{BarStyle, choice_chip_bar};",
+                "use oito2_ui_iced::widget::chips::{BarStyle, choice_chip_bar};",
             ),
             doc::heading("Examples"),
             doc::subheading("Row with scroll arrows"),
@@ -299,10 +299,10 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::chips::choice_chip_bar",
-                    "oito2_iced::widget::chips::ChoiceChipBar",
-                    "oito2_iced::widget::chips::BarStyle",
-                    "oito2_iced::widget::chips::SCROLL_STEP",
+                    "oito2_ui_iced::widget::chips::choice_chip_bar",
+                    "oito2_ui_iced::widget::chips::ChoiceChipBar",
+                    "oito2_ui_iced::widget::chips::BarStyle",
+                    "oito2_ui_iced::widget::chips::SCROLL_STEP",
                 ],
             ),
         ],

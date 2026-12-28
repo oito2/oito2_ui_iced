@@ -1,8 +1,8 @@
-# Como contribuir com o oito2_iced
+# Como contribuir com o oito2_ui_iced
 
 🌐 **Idioma:** [English](../../CONTRIBUTING.md) · Português
 
-Obrigado pelo seu interesse no oito2_iced. Este guia cobre o ambiente de desenvolvimento, as verificações que toda mudança precisa passar, as regras para testes e imagens golden, os geradores e como as mudanças chegam ao repositório.
+Obrigado pelo seu interesse no oito2_ui_iced. Este guia cobre o ambiente de desenvolvimento, as verificações que toda mudança precisa passar, as regras para testes e imagens golden, os geradores e como as mudanças chegam ao repositório.
 
 ## Índice
 
@@ -21,7 +21,7 @@ Obrigado pelo seu interesse no oito2_iced. Este guia cobre o ambiente de desenvo
 
 ## Antes de começar
 
-- **Mudanças de design começam no [oito2_ui](https://github.com/oito2/oito2_ui).** Cores, raios, alturas, strings e comportamento são definidos lá e chegam a este repositório pelas fixtures de paridade; o oito2_iced nunca inventa uma cor, um raio ou uma altura.
+- **Mudanças de design começam no [oito2_ui](https://github.com/oito2/oito2_ui).** Cores, raios, alturas, strings e comportamento são definidos lá e chegam a este repositório pelas fixtures de paridade; o oito2_ui_iced nunca inventa uma cor, um raio ou uma altura.
 - Abra uma issue antes de uma mudança grande, para que a abordagem seja combinada primeiro.
 - Ao contribuir, você concorda que seu trabalho seja licenciado sob a GPL-3.0-or-later, como o resto do projeto, e segue o [Código de Conduta](codigo-de-conduta.md).
 
@@ -44,9 +44,9 @@ Obrigado pelo seu interesse no oito2_iced. Este guia cobre o ambiente de desenvo
 4. Clone o repositório e rode o showcase:
 
    ```bash
-   git clone https://github.com/oito2/oito2_iced.git
-   cd oito2_iced
-   cargo run -p oito2_iced_showcase
+   git clone https://github.com/oito2/oito2_ui_iced.git
+   cd oito2_ui_iced
+   cargo run -p oito2_ui_iced_showcase
    ```
 
 A [página de pré-requisitos](getting-started/prerequisites.md) traz os detalhes de cada sistema.
@@ -55,13 +55,13 @@ A [página de pré-requisitos](getting-started/prerequisites.md) traz os detalhe
 
 | Caminho | Conteúdo |
 |---|---|
-| `crates/oito2_iced` | Crate principal: tema, tokens, fontes, ícones, foco, overlay, widgets, chrome da janela |
-| `crates/oito2_iced_settings`, `_themes`, `_syntax`, `_extras`, `_files` | Crates satélites |
-| `crates/oito2_iced_test_utils` | Auxiliares de teste (não publicado): configurações do simulador, pixels de snapshot, a macro `golden!` |
-| `apps/showcase` | O app showcase (`oito2_iced_showcase`) |
-| `examples/desktop` | `oito2_iced_desktop_example`: o código das [receitas](guides/recipes/index.md) de desktop (ícone na bandeja, notificações, início automático) |
-| `tools/parity` | `oito2_iced_parity`: copia e confere as fixtures de paridade |
-| `tools/icons` | `oito2_iced_icons`: gera o módulo de ícones Lucide |
+| `crates/oito2_ui_iced` | Crate principal: tema, tokens, fontes, ícones, foco, overlay, widgets, chrome da janela |
+| `crates/oito2_ui_iced_settings`, `_themes`, `_syntax`, `_extras`, `_files` | Crates satélites |
+| `crates/oito2_ui_iced_test_utils` | Auxiliares de teste (não publicado): configurações do simulador, pixels de snapshot, a macro `golden!` |
+| `apps/showcase` | O app showcase (`oito2_ui_iced_showcase`) |
+| `examples/desktop` | `oito2_ui_iced_desktop_example`: o código das [receitas](guides/recipes/index.md) de desktop (ícone na bandeja, notificações, início automático) |
+| `tools/parity` | `oito2_ui_iced_parity`: copia e confere as fixtures de paridade |
+| `tools/icons` | `oito2_ui_iced_icons`: gera o módulo de ícones Lucide |
 | `tools/fonts` | `make_instances.py`: as instâncias estáticas das fontes |
 | `docs/en`, `docs/pt-br` | Esta documentação, em inglês e em português do Brasil |
 
@@ -74,7 +74,7 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps --all-features --locked
 cargo deny check
-cargo run -p oito2_iced_gen_docs --locked -- --check
+cargo run -p oito2_ui_iced_gen_docs --locked -- --check
 ICED_TEST_BACKEND=tiny-skia cargo test --workspace --all-features --locked
 cargo +1.97 check --workspace --all-features --locked
 ```
@@ -92,7 +92,7 @@ Linkar os binários de teste de um crate que depende de todo o Iced consome muit
 
 - **Um binário de teste por crate.** Os testes de integração ficam em `crates/<crate>/tests/all/main.rs`, que declara um módulo por área (`tests/all/<area>.rs`). Nunca adicione um `tests/<name>.rs` no nível de cima: cada um é um binário separado, linkado com todo o Iced.
 - **Testes de comportamento** usam o simulador `iced_test`: cliques, texto digitado, Tab e Enter. A navegação pelo teclado passa pelo widget `focus::navigation`, então o simulador a exercita.
-- **Imagens golden** ficam em `crates/*/tests/goldens/<name>-<renderer>.png` e são comparadas com tolerância de 0,5 % pela macro `golden!` do `oito2_iced_test_utils`. Sempre rode os testes com `ICED_TEST_BACKEND=tiny-skia`, o renderizador com que os goldens são feitos.
+- **Imagens golden** ficam em `crates/*/tests/goldens/<name>-<renderer>.png` e são comparadas com tolerância de 0,5 % pela macro `golden!` do `oito2_ui_iced_test_utils`. Sempre rode os testes com `ICED_TEST_BACKEND=tiny-skia`, o renderizador com que os goldens são feitos.
 - Um **golden ausente faz o teste falhar**. Crie ou atualize goldens com `OITO2_UPDATE_GOLDENS=1` e então **olhe cada imagem nova ou alterada** antes de fazer o commit.
 - Um golden que falha grava `<name>.actual.png` ao lado dele (ignorado pelo Git); a CI envia esses arquivos como artefato.
 - **As fontes nos testes** são as instâncias estáticas embutidas (família `OITO2 Inter`), então uma cópia do Inter instalada no sistema nunca muda o resultado.
@@ -103,19 +103,19 @@ Linkar os binários de teste de um crate que depende de todo o Iced consome muit
 As fixtures exportadas pelo oito2_ui só chegam a `crates/*/tests/fixtures/parity/` pela ferramenta de paridade, que também registra o commit de origem em `tools/parity/source.json` e no README de cada diretório de fixtures:
 
 ```bash
-cargo run -p oito2_iced_parity -- sync <path to oito2_ui>
-cargo run -p oito2_iced_parity -- check <path to oito2_ui>
+cargo run -p oito2_ui_iced_parity -- sync <path to oito2_ui>
+cargo run -p oito2_ui_iced_parity -- check <path to oito2_ui>
 ```
 
-O `check` sai com status 1 quando uma fixture difere do checkout. O workflow `Parity` (`.github/workflows/parity.yml`) o roda toda segunda-feira contra o `main` do `oito2_ui`.
+O `check` sai com status 1 quando uma fixture difere do checkout.
 
 ## Ícones Lucide
 
-`crates/oito2_iced/src/icon/lucide.rs` é gerado e nunca editado à mão. Gere-o a partir de um checkout do Lucide na tag de release que o oito2_ui usa (registrada em `tools/icons/source.json`):
+`crates/oito2_ui_iced/src/icon/lucide.rs` é gerado e nunca editado à mão. Gere-o a partir de um checkout do Lucide na tag de release que o oito2_ui usa (registrada em `tools/icons/source.json`):
 
 ```bash
-cargo run -p oito2_iced_icons -- generate <path to lucide>
-cargo run -p oito2_iced_icons -- check <path to lucide>
+cargo run -p oito2_ui_iced_icons -- generate <path to lucide>
+cargo run -p oito2_ui_iced_icons -- check <path to lucide>
 ```
 
 ## Fontes
@@ -131,7 +131,7 @@ Nunca embuta uma fonte variável: a pilha de texto do Iced casa as faces pelo pe
 
 ## Convenções de código
 
-- Todo arquivo `.rs` escrito à mão começa com o cabeçalho GPL-3.0 `Copyright (C) 2026  OITO2`, como em `crates/oito2_iced/src/lib.rs`.
+- Todo arquivo `.rs` escrito à mão começa com o cabeçalho GPL-3.0 `Copyright (C) 2026  OITO2`, como em `crates/oito2_ui_iced/src/lib.rs`.
 - Os comentários são em inglês e descrevem o que o código faz.
 - Todo item público tem rustdoc (`#![deny(missing_docs)]`).
 - Os lints do workspace proíbem código `unsafe` e negam `unwrap`, `panic!` e `todo!`; o `clippy.toml` os relaxa só dentro de funções `#[test]`, então os auxiliares de teste usam `assert!`.
@@ -152,4 +152,4 @@ Nunca embuta uma fonte variável: a pilha de texto do Iced casa as faces pelo pe
 
 ## Processo de lançamento
 
-A publicação está prevista para uma versão futura. Hoje todo crate está na versão `0.0.0` com `publish = false`, não há workflow de release e nada é publicado no crates.io; os apps usam os crates como dependências Git. Quando os lançamentos começarem, esta seção vai descrever as tags, a publicação no crates.io e as notas de release tiradas dos changelogs.
+A publicação está prevista para uma versão futura. Hoje todo crate está na versão `0.9.0-alpha.1` com `publish = false`, não há workflow de release e nada é publicado no crates.io; os apps usam os crates como dependências Git. Quando os lançamentos começarem, esta seção vai descrever as tags, a publicação no crates.io e as notas de release tiradas dos changelogs.

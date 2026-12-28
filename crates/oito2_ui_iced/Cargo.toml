@@ -1,0 +1,39 @@
+[package]
+name = "oito2_ui_iced"
+description = "OITO2 design system for Iced: Material 3 theme, widgets and window chrome."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+# Minimal facade: x11 and wayland select the winit backends that iced always
+# links on Linux, thread-pool the executor it requires, canvas the geometry
+# that draws the window control glyphs. Applications pick the renderers.
+iced = { workspace = true, features = ["advanced", "canvas", "x11", "wayland", "thread-pool"] }
+material-colors.workspace = true
+oito2_ui_core.workspace = true
+
+[features]
+default = ["svg"]
+# Style catalog of the vector image widget.
+svg = ["iced/svg"]
+# Raster images: the picture of an avatar.
+image = ["iced/image"]
+# Style catalog of the QR code widget.
+qr_code = ["iced/qr_code"]
+# Style catalog of the Markdown widget.
+markdown = ["iced/markdown"]
+
+[dev-dependencies]
+iced = { workspace = true, features = ["advanced", "x11", "wayland", "tiny-skia"] }
+iced_test.workspace = true
+oito2_ui_iced_test_utils.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

@@ -25,8 +25,8 @@ use std::fmt;
 
 use iced::{Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::widget::info::InfoType;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::widget::info::InfoType;
 
 use crate::doc::Context;
 use crate::pages;
@@ -38,11 +38,11 @@ pub enum Group {
     Overview,
     /// The patterns every component shares.
     Guides,
-    /// One page per widget of `oito2_iced`.
+    /// One page per widget of `oito2_ui_iced`.
     Components,
-    /// The widgets of `oito2_iced_extras`.
+    /// The widgets of `oito2_ui_iced_extras`.
     Extras,
-    /// The widgets of `oito2_iced_files`.
+    /// The widgets of `oito2_ui_iced_files`.
     Files,
     /// Collections, formatting, commands and the freedesktop icon names.
     Utilities,

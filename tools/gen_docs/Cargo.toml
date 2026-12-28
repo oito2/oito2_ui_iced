@@ -1,5 +1,5 @@
 [package]
-name = "oito2_iced_gen_docs"
+name = "oito2_ui_iced_gen_docs"
 description = "Generates the API reference of the showcase from the public items of the workspace crates."
 version.workspace = true
 edition.workspace = true

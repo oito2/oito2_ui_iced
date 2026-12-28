@@ -19,14 +19,14 @@
 use iced::widget::{column, container, row, text};
 use iced::{Alignment, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::lucide;
-use oito2_iced::overlay::Placement;
-use oito2_iced::theme::text::Class as TextClass;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::button::{self, icon_button};
-use oito2_iced::widget::search::search_field;
-use oito2_iced::widget::tour::{self, Step, Tour};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::lucide;
+use oito2_ui_iced::overlay::Placement;
+use oito2_ui_iced::theme::text::Class as TextClass;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::button::{self, icon_button};
+use oito2_ui_iced::widget::search::search_field;
+use oito2_ui_iced::widget::tour::{self, Step, Tour};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -189,7 +189,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::tour::{self, Step, Tour};\n\n\
+                "use oito2_ui_iced::widget::tour::{self, Step, Tour};\n\n\
                  // In `view`, around the whole window:\n\
                  tour::host(content, &self.tour)\n    \
                      .on_event(Message::Tour)\n    \
@@ -249,13 +249,13 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::tour::Tour",
-                    "oito2_iced::widget::tour::Step",
-                    "oito2_iced::widget::tour::Event",
-                    "oito2_iced::widget::tour::host",
-                    "oito2_iced::widget::tour::Host",
-                    "oito2_iced::widget::tour::MOVE_DURATION",
-                    "oito2_iced::widget::tour::SPOTLIGHT_PADDING",
+                    "oito2_ui_iced::widget::tour::Tour",
+                    "oito2_ui_iced::widget::tour::Step",
+                    "oito2_ui_iced::widget::tour::Event",
+                    "oito2_ui_iced::widget::tour::host",
+                    "oito2_ui_iced::widget::tour::Host",
+                    "oito2_ui_iced::widget::tour::MOVE_DURATION",
+                    "oito2_ui_iced::widget::tour::SPOTLIGHT_PADDING",
                 ],
             ),
         ],

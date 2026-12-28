@@ -20,12 +20,12 @@ use iced::widget::scrollable::{Direction, Scrollbar};
 use iced::widget::{column, container, row, scrollable, text};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::theme::text::Class as TextClass;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::containers::border_container;
-use oito2_iced::widget::list_tile::list_tile;
-use oito2_iced_extras::navigation_menu::{Event, MenuState, item, navigation_menu};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::theme::text::Class as TextClass;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::containers::border_container;
+use oito2_ui_iced::widget::list_tile::list_tile;
+use oito2_ui_iced_extras::navigation_menu::{Event, MenuState, item, navigation_menu};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -190,7 +190,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced_extras::navigation_menu::{Event, MenuState, item, navigation_menu};",
+                "use oito2_ui_iced_extras::navigation_menu::{Event, MenuState, item, navigation_menu};",
             ),
             doc::prose(
                 "The application keeps which panel is open in the `MenuState` and applies the \
@@ -237,14 +237,14 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced_extras::navigation_menu::navigation_menu",
-                    "oito2_iced_extras::navigation_menu::NavigationMenu",
-                    "oito2_iced_extras::navigation_menu::item",
-                    "oito2_iced_extras::navigation_menu::Item",
-                    "oito2_iced_extras::navigation_menu::MenuState",
-                    "oito2_iced_extras::navigation_menu::Event",
-                    "oito2_iced_extras::navigation_menu::HOVER_DELAY",
-                    "oito2_iced_extras::navigation_menu::PANEL_MAX_WIDTH",
+                    "oito2_ui_iced_extras::navigation_menu::navigation_menu",
+                    "oito2_ui_iced_extras::navigation_menu::NavigationMenu",
+                    "oito2_ui_iced_extras::navigation_menu::item",
+                    "oito2_ui_iced_extras::navigation_menu::Item",
+                    "oito2_ui_iced_extras::navigation_menu::MenuState",
+                    "oito2_ui_iced_extras::navigation_menu::Event",
+                    "oito2_ui_iced_extras::navigation_menu::HOVER_DELAY",
+                    "oito2_ui_iced_extras::navigation_menu::PANEL_MAX_WIDTH",
                 ],
             ),
         ],

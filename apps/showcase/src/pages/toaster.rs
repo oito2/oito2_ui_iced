@@ -19,11 +19,11 @@
 use iced::widget::{column, container, row};
 use iced::{Alignment, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::button;
-use oito2_iced::widget::info::InfoType;
-use oito2_iced::widget::toast::{self, Placement, Toast, ToastId, Toasts};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::info::InfoType;
+use oito2_ui_iced::widget::toast::{self, Placement, Toast, ToastId, Toasts};
 
 use crate::catalog::{Action, Shell};
 use crate::doc::{self, Context};
@@ -207,7 +207,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::toast::{self, Toast, Toasts};\n\n\
+                "use oito2_ui_iced::widget::toast::{self, Toast, Toasts};\n\n\
                  // In `update`:\n\
                  Message::Save => {\n    \
                      self.toasts.push(Toast::new(\"Saved\").with_action(\"Undo\", Message::Undo));\n\
@@ -266,15 +266,15 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::toast::toaster",
-                    "oito2_iced::widget::toast::Toaster",
-                    "oito2_iced::widget::toast::Toasts",
-                    "oito2_iced::widget::toast::Toast",
-                    "oito2_iced::widget::toast::ToastId",
-                    "oito2_iced::widget::toast::Event",
-                    "oito2_iced::widget::toast::Placement",
-                    "oito2_iced::widget::toast::DEFAULT_DURATION",
-                    "oito2_iced::widget::toast::DEFAULT_MAX_VISIBLE",
+                    "oito2_ui_iced::widget::toast::toaster",
+                    "oito2_ui_iced::widget::toast::Toaster",
+                    "oito2_ui_iced::widget::toast::Toasts",
+                    "oito2_ui_iced::widget::toast::Toast",
+                    "oito2_ui_iced::widget::toast::ToastId",
+                    "oito2_ui_iced::widget::toast::Event",
+                    "oito2_ui_iced::widget::toast::Placement",
+                    "oito2_ui_iced::widget::toast::DEFAULT_DURATION",
+                    "oito2_ui_iced::widget::toast::DEFAULT_MAX_VISIBLE",
                 ],
             ),
         ],

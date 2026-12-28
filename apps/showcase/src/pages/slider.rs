@@ -18,8 +18,8 @@
 use iced::widget::container;
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::widget::slider::{self, mark};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::widget::slider::{self, mark};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -190,7 +190,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  to the maximum of `range`, 0 to 1 by default. The track is inset by the \
                  thumb radius, so the thumb stays inside the slider at both ends.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::slider::{self, mark};"),
+            doc::code(ctx, "use oito2_ui_iced::widget::slider::{self, mark};"),
             doc::prose(
                 "`on_change_start` and `on_change_end` publish the value when a drag or a \
                  key press starts and ends a change, for work that should run once per \
@@ -251,12 +251,12 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::slider::slider",
-                    "oito2_iced::widget::slider::Slider",
-                    "oito2_iced::widget::slider::range_slider",
-                    "oito2_iced::widget::slider::RangeSlider",
-                    "oito2_iced::widget::slider::mark",
-                    "oito2_iced::widget::slider::Mark",
+                    "oito2_ui_iced::widget::slider::slider",
+                    "oito2_ui_iced::widget::slider::Slider",
+                    "oito2_ui_iced::widget::slider::range_slider",
+                    "oito2_ui_iced::widget::slider::RangeSlider",
+                    "oito2_ui_iced::widget::slider::mark",
+                    "oito2_ui_iced::widget::slider::Mark",
                 ],
             ),
         ],

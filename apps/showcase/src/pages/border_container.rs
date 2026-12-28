@@ -18,12 +18,12 @@
 use iced::widget::{column, container, text};
 use iced::{Color, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::{icon, lucide};
-use oito2_iced::tokens::{Accent, radius, spacing};
-use oito2_iced::widget::containers::border_container;
-use oito2_iced::widget::list_tile::list_tile;
-use oito2_iced::widget::slider::slider;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::{icon, lucide};
+use oito2_ui_iced::tokens::{Accent, radius, spacing};
+use oito2_ui_iced::widget::containers::border_container;
+use oito2_ui_iced::widget::list_tile::list_tile;
+use oito2_ui_iced::widget::slider::slider;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -182,7 +182,10 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  and `height` it sizes to its content; `padding` adds space inside the \
                  border and `margin` outside it.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::containers::border_container;"),
+            doc::code(
+                ctx,
+                "use oito2_ui_iced::widget::containers::border_container;",
+            ),
             doc::heading("Examples"),
             doc::subheading("Custom color"),
             doc::prose(
@@ -208,9 +211,9 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::containers::border_container",
-                    "oito2_iced::widget::containers::BorderContainer",
-                    "oito2_iced::widget::containers::TINT_OPACITY",
+                    "oito2_ui_iced::widget::containers::border_container",
+                    "oito2_ui_iced::widget::containers::BorderContainer",
+                    "oito2_ui_iced::widget::containers::TINT_OPACITY",
                 ],
             ),
         ],

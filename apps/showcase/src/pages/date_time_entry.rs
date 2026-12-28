@@ -18,10 +18,10 @@
 use iced::widget::{column, container};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::date::{Date, Time};
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::entries::{Part, date_entry, date_time_entry, time_entry};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::date::{Date, Time};
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::entries::{Part, date_entry, date_time_entry, time_entry};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -250,7 +250,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::entries::{date_entry, time_entry};",
+                "use oito2_ui_iced::widget::entries::{date_entry, time_entry};",
             ),
             doc::prose(
                 "The format, the hint, the labels and the error messages come from \
@@ -287,14 +287,14 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::entries::date_entry",
-                    "oito2_iced::widget::entries::DateEntry",
-                    "oito2_iced::widget::entries::time_entry",
-                    "oito2_iced::widget::entries::TimeEntry",
-                    "oito2_iced::widget::entries::date_time_entry",
-                    "oito2_iced::widget::entries::DateTimeEntry",
-                    "oito2_iced::widget::entries::Part",
-                    "oito2_iced::date::Time",
+                    "oito2_ui_iced::widget::entries::date_entry",
+                    "oito2_ui_iced::widget::entries::DateEntry",
+                    "oito2_ui_iced::widget::entries::time_entry",
+                    "oito2_ui_iced::widget::entries::TimeEntry",
+                    "oito2_ui_iced::widget::entries::date_time_entry",
+                    "oito2_ui_iced::widget::entries::DateTimeEntry",
+                    "oito2_ui_iced::widget::entries::Part",
+                    "oito2_ui_iced::date::Time",
                 ],
             ),
         ],

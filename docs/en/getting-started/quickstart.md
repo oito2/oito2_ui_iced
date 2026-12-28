@@ -18,8 +18,8 @@ Add the dependencies to `Cargo.toml`:
 ```toml
 [dependencies]
 iced = "0.14"
-oito2_iced = { git = "https://github.com/oito2/oito2_iced" }
-oito2_iced_settings = { git = "https://github.com/oito2/oito2_iced" }
+oito2_ui_iced = { git = "https://github.com/oito2/oito2_ui_iced" }
+oito2_ui_iced_settings = { git = "https://github.com/oito2/oito2_ui_iced" }
 ```
 
 ## 2. Write the app
@@ -29,13 +29,13 @@ Replace `src/main.rs`:
 ```rust
 use iced::widget::{column, container};
 use iced::{Element, Length, Subscription, Task, window};
-use oito2_iced::l10n::Localizations;
-use oito2_iced::theme::Brightness;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::{controls, toggles};
-use oito2_iced::window::{Labels, Placement, WindowState};
-use oito2_iced::{Theme, density, focus, font};
-use oito2_iced_settings::SystemSettings;
+use oito2_ui_iced::l10n::Localizations;
+use oito2_ui_iced::theme::Brightness;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::{controls, toggles};
+use oito2_ui_iced::window::{Labels, Placement, WindowState};
+use oito2_ui_iced::{Theme, density, focus, font};
+use oito2_ui_iced_settings::SystemSettings;
 
 fn main() -> iced::Result {
     let app = iced::application(App::new, App::update, App::view)
@@ -64,7 +64,7 @@ struct App {
 #[derive(Debug, Clone)]
 enum Message {
     Settings(SystemSettings),
-    Window(oito2_iced::window::Action),
+    Window(oito2_ui_iced::window::Action),
     WindowEvent(window::Id, window::Event),
     Placement(Placement),
     Wifi(bool),
@@ -73,19 +73,19 @@ enum Message {
 impl App {
     fn new() -> Self {
         Self {
-            settings: oito2_iced_settings::read(),
+            settings: oito2_ui_iced_settings::read(),
             window: WindowState::default(),
             wifi: true,
         }
     }
 
     fn theme(&self) -> Theme {
-        oito2_iced_settings::theme(&self.settings, None, Brightness::Light)
+        oito2_ui_iced_settings::theme(&self.settings, None, Brightness::Light)
     }
 
     fn subscription(&self) -> Subscription<Message> {
         Subscription::batch([
-            oito2_iced_settings::subscription().map(Message::Settings),
+            oito2_ui_iced_settings::subscription().map(Message::Settings),
             window::events().map(|(id, event)| Message::WindowEvent(id, event)),
         ])
     }
@@ -93,7 +93,7 @@ impl App {
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::Settings(settings) => self.settings = settings,
-            Message::Window(action) => return oito2_iced::window::perform_latest(action),
+            Message::Window(action) => return oito2_ui_iced::window::perform_latest(action),
             Message::WindowEvent(id, event) => {
                 if self.window.update(&event) {
                     return WindowState::query(id).map(Message::Placement);
@@ -108,9 +108,9 @@ impl App {
 
     fn view(&self) -> Element<'_, Message, Theme> {
         // The widgets measure themselves with the density of the theme.
-        density::set(self.settings.platform.density());
+        density::set(self.settings.platform.input_density());
 
-        let header = oito2_iced::window::header_bar(Message::Window)
+        let header = oito2_ui_iced::window::header_bar(Message::Window)
             .title("Hello OITO2")
             .control_style(self.settings.window_control_style)
             .button_layout(self.settings.window_button_layout.clone())
@@ -125,7 +125,7 @@ impl App {
         .width(Length::Fill)
         .height(Length::Fill);
 
-        oito2_iced::window::resize_handles(
+        oito2_ui_iced::window::resize_handles(
             focus::navigation(column![header, content]),
             Message::Window,
         )
@@ -146,8 +146,8 @@ The window opens without system decorations, with the header bar in the style an
 | Piece | Role |
 |---|---|
 | `font::INTER_FONTS`, `font::INTER` | Registers the embedded static Inter faces (family `OITO2 Inter`) and makes them the default font |
-| `oito2_iced_settings::theme` | Builds the theme from the desktop accent, light or dark preference and high contrast |
-| `oito2_iced_settings::subscription` | Delivers the settings right away and after every change |
+| `oito2_ui_iced_settings::theme` | Builds the theme from the desktop accent, light or dark preference and high contrast |
+| `oito2_ui_iced_settings::subscription` | Delivers the settings right away and after every change |
 | `density::set` | Tells the widgets the pointer or touch sizes they lay out with |
 | `focus::navigation` | Moves the keyboard focus with Tab and Shift+Tab |
 | `window::header_bar`, `resize_handles` | The client-side chrome of the undecorated window |
@@ -155,5 +155,5 @@ The window opens without system decorations, with the header bar in the style an
 
 ## Next steps
 
-- Browse the components in the showcase (`cargo run -p oito2_iced_showcase` in a clone of the repository); the [component reference](../reference/components.md) maps each page to its module.
+- Browse the components in the showcase (`cargo run -p oito2_ui_iced_showcase` in a clone of the repository); the [component reference](../reference/components.md) maps each page to its module.
 - Read [Theming](../guides/theming.md) and [Desktop integration](../guides/desktop-integration.md).

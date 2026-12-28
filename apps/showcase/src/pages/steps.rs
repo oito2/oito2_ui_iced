@@ -19,10 +19,10 @@
 use iced::widget::{column, container, row, text};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::button;
-use oito2_iced::widget::steps::{self, Axis, Step, step};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::steps::{self, Axis, Step, step};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -161,7 +161,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  current one show as completed with a check mark; pass the number of steps \
                  when all are done.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::steps::{self, step};"),
+            doc::code(ctx, "use oito2_ui_iced::widget::steps::{self, step};"),
             doc::prose(
                 "With `linear`, the default, only the completed steps and the current one can \
                  be clicked, so the user can go back but not skip ahead. In a row, each step \
@@ -202,14 +202,14 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::steps::steps",
-                    "oito2_iced::widget::steps::Steps",
-                    "oito2_iced::widget::steps::step",
-                    "oito2_iced::widget::steps::Step",
-                    "oito2_iced::widget::steps::Axis",
-                    "oito2_iced::widget::steps::StepState",
-                    "oito2_iced::widget::steps::state_of",
-                    "oito2_iced::widget::steps::description",
+                    "oito2_ui_iced::widget::steps::steps",
+                    "oito2_ui_iced::widget::steps::Steps",
+                    "oito2_ui_iced::widget::steps::step",
+                    "oito2_ui_iced::widget::steps::Step",
+                    "oito2_ui_iced::widget::steps::Axis",
+                    "oito2_ui_iced::widget::steps::StepState",
+                    "oito2_ui_iced::widget::steps::state_of",
+                    "oito2_ui_iced::widget::steps::description",
                 ],
             ),
         ],

@@ -18,11 +18,11 @@
 use iced::widget::{column, container, text};
 use iced::{Alignment, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::{icon, lucide};
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::containers::border_container;
-use oito2_iced::widget::{button, dialog};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::{icon, lucide};
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::containers::border_container;
+use oito2_ui_iced::widget::{button, dialog};
 
 use crate::catalog::{Action, Shell};
 use crate::doc::{self, Context};
@@ -240,13 +240,13 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::dialog::dialog",
-                    "oito2_iced::widget::dialog::Dialog",
-                    "oito2_iced::widget::dialog::host",
-                    "oito2_iced::widget::dialog::title_bar",
-                    "oito2_iced::widget::dialog::MIN_WIDTH",
-                    "oito2_iced::widget::dialog::INSET",
-                    "oito2_iced::widget::dialog::SCRIM_OPACITY",
+                    "oito2_ui_iced::widget::dialog::dialog",
+                    "oito2_ui_iced::widget::dialog::Dialog",
+                    "oito2_ui_iced::widget::dialog::host",
+                    "oito2_ui_iced::widget::dialog::title_bar",
+                    "oito2_ui_iced::widget::dialog::MIN_WIDTH",
+                    "oito2_ui_iced::widget::dialog::INSET",
+                    "oito2_ui_iced::widget::dialog::SCRIM_OPACITY",
                 ],
             ),
         ],

@@ -4,7 +4,7 @@
 
 ## Versões suportadas
 
-O oito2_iced ainda não tem nenhuma versão lançada: todo crate está na versão `0.0.0` e os apps os usam como dependências Git. Até o primeiro lançamento, as correções de segurança chegam somente ao branch `main`.
+O oito2_ui_iced ainda não tem nenhuma versão lançada: todo crate está na versão `0.9.0-alpha.1` e os apps os usam como dependências Git. Até o primeiro lançamento, as correções de segurança chegam somente ao branch `main`.
 
 | Versão | Suportada |
 |---|---|
@@ -15,11 +15,11 @@ O oito2_iced ainda não tem nenhuma versão lançada: todo crate está na versã
 
 Relate vulnerabilidades **em particular**, nunca por uma issue, pull request ou discussão pública.
 
-Use o relato privado de vulnerabilidades do GitHub: abra a [aba **Security**](https://github.com/oito2/oito2_iced/security) do repositório e escolha **Report a vulnerability**.
+Use o relato privado de vulnerabilidades do GitHub: abra a [aba **Security**](https://github.com/oito2/oito2_ui_iced/security) do repositório e escolha **Report a vulnerability**.
 
 ## O que incluir
 
-- O crate afetado (`oito2_iced`, `oito2_iced_settings`, `oito2_iced_themes`, `oito2_iced_syntax`, `oito2_iced_extras`, `oito2_iced_files`) ou o showcase, e o commit que você usa.
+- O crate afetado (`oito2_ui_iced`, `oito2_ui_iced_settings`, `oito2_ui_iced_themes`, `oito2_ui_iced_syntax`, `oito2_ui_iced_extras`, `oito2_ui_iced_files`) ou o showcase, e o commit que você usa.
 - O sistema operacional e, no Linux, a distribuição, o ambiente desktop e a sessão (X11 ou Wayland), quando for relevante.
 - Os passos para reproduzir, uma prova de conceito se você tiver, e o impacto que você espera.
 

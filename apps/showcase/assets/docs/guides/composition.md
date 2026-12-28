@@ -1,14 +1,14 @@
 # Composition
 
-oito2_iced components are built to be combined. They take elements for their parts, an anchor and a panel for the things that pop up, and collections for their data, so a few pieces cover many layouts.
+oito2_ui_iced components are built to be combined. They take elements for their parts, an anchor and a panel for the things that pop up, and collections for their data, so a few pieces cover many layouts.
 
 ## Slots
 
 Most components take their parts as builder methods, such as `title`, `subtitle`, `leading` or `trailing`. Any element fits a slot that takes one: an icon, a text, a badge or a whole row.
 
 ```rust
-use oito2_iced::icon::{self, lucide};
-use oito2_iced::widget::{list_tile, toggles};
+use oito2_ui_iced::icon::{self, lucide};
+use oito2_ui_iced::widget::{list_tile, toggles};
 
 let wifi = list_tile::list_tile()
     .leading(icon::icon(lucide::WIFI))
@@ -23,7 +23,7 @@ Components that open something next to an element take that element as their anc
 
 ```rust
 use iced::widget::column;
-use oito2_iced::widget::{button, popover::popover};
+use oito2_ui_iced::widget::{button, popover::popover};
 
 let filters = popover(
     button::filled("Filters").on_press(Message::ToggleFilters),
@@ -43,8 +43,8 @@ The same pattern opens menus, selects, hover cards, date pickers and color picke
 Lists of choices are described once as a `ListCollection` and shared by the components that show them. A collection says how to read each item's value, label, group and whether it is disabled.
 
 ```rust
-use oito2_iced::collections::ListCollection;
-use oito2_iced::widget::menu;
+use oito2_ui_iced::collections::ListCollection;
+use oito2_ui_iced::widget::menu;
 
 let desktops = ListCollection::with_value_of(
     [("gnome", "GNOME"), ("kde", "KDE Plasma"), ("xfce", "Xfce")],
@@ -67,7 +67,7 @@ Some components add one behavior to any child instead of drawing their own conte
 
 ```rust
 use iced::widget::scrollable;
-use oito2_iced::widget::scroll_area;
+use oito2_ui_iced::widget::scroll_area;
 
 let list = scroll_area::undershoot(scrollable(items));
 ```

@@ -13,7 +13,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! Desktop integration recipes for applications built on [`oito2_iced`]: a
+//! Desktop integration recipes for applications built on [`oito2_ui_iced`]: a
 //! tray icon, desktop notifications and an autostart entry. They are not
 //! part of the design system; each recipe is a binary of this crate
 //! (`src/bin`), and this library holds what they share.
@@ -22,11 +22,11 @@ pub mod autostart;
 
 use iced::widget::{column, container};
 use iced::{Length, Size, window};
-use oito2_iced::theme::container::Class as ContainerClass;
-use oito2_iced::theme::text::Class as TextClass;
-use oito2_iced::tokens::{spacing, typography};
-use oito2_iced::widget::styled_text;
-use oito2_iced::{Element, Theme, focus};
+use oito2_ui_iced::theme::container::Class as ContainerClass;
+use oito2_ui_iced::theme::text::Class as TextClass;
+use oito2_ui_iced::tokens::{spacing, typography};
+use oito2_ui_iced::widget::styled_text;
+use oito2_ui_iced::{Element, Theme, focus};
 
 /// The theme of every example window: the OITO2 light theme.
 pub fn theme() -> Theme {

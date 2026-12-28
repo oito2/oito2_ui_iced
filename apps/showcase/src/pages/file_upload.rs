@@ -19,12 +19,12 @@
 use iced::widget::{Column, column, container, text};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::format::{ByteUnits, Format};
-use oito2_iced::tokens::spacing;
-use oito2_iced_files::drop_zone::{self, drop_zone};
-use oito2_iced_files::file::{File, TypeGroup};
-use oito2_iced_files::upload::{self, Controller, file_upload};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::format::{ByteUnits, Format};
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced_files::drop_zone::{self, drop_zone};
+use oito2_ui_iced_files::file::{File, TypeGroup};
+use oito2_ui_iced_files::upload::{self, Controller, file_upload};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -85,7 +85,7 @@ pub fn update(state: &mut State, message: Message, _shell: &mut Shell) -> Task<M
         // #endregion
         Message::Document(event) => state.document.update(event).map(Message::Document),
         // #region zone-update
-        Message::Choose => oito2_iced_files::pick(&[], true).map(Message::Received),
+        Message::Choose => oito2_ui_iced_files::pick(&[], true).map(Message::Received),
         Message::Received(files) => {
             state.received = files;
             Task::none()
@@ -194,8 +194,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced_files::file::TypeGroup;\n\
-                 use oito2_iced_files::upload::{self, Controller, file_upload};",
+                "use oito2_ui_iced_files::file::TypeGroup;\n\
+                 use oito2_ui_iced_files::upload::{self, Controller, file_upload};",
             ),
             doc::prose(
                 "`add` keeps the files that pass the checks and lists the others, with the \
@@ -228,7 +228,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::subheading("Bare drop zone"),
             doc::prose(
                 "`drop_zone` is the dashed zone alone: `on_choose` asks the application to open \
-                 the file chooser, for example with `oito2_iced_files::pick`, and `on_drop` \
+                 the file chooser, for example with `oito2_ui_iced_files::pick`, and `on_drop` \
                  receives dropped files unchecked, for your own handling. `multiple` says \
                  whether it takes several files.",
             ),
@@ -247,19 +247,19 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced_files::upload::file_upload",
-                    "oito2_iced_files::upload::FileUpload",
-                    "oito2_iced_files::upload::Controller",
-                    "oito2_iced_files::upload::Event",
-                    "oito2_iced_files::upload::Rejection",
-                    "oito2_iced_files::upload::RejectedFile",
-                    "oito2_iced_files::drop_zone::drop_zone",
-                    "oito2_iced_files::drop_zone::DropZone",
-                    "oito2_iced_files::drop_zone::can_drop_files",
-                    "oito2_iced_files::file::File",
-                    "oito2_iced_files::file::TypeGroup",
-                    "oito2_iced_files::file::matches_types",
-                    "oito2_iced_files::pick",
+                    "oito2_ui_iced_files::upload::file_upload",
+                    "oito2_ui_iced_files::upload::FileUpload",
+                    "oito2_ui_iced_files::upload::Controller",
+                    "oito2_ui_iced_files::upload::Event",
+                    "oito2_ui_iced_files::upload::Rejection",
+                    "oito2_ui_iced_files::upload::RejectedFile",
+                    "oito2_ui_iced_files::drop_zone::drop_zone",
+                    "oito2_ui_iced_files::drop_zone::DropZone",
+                    "oito2_ui_iced_files::drop_zone::can_drop_files",
+                    "oito2_ui_iced_files::file::File",
+                    "oito2_ui_iced_files::file::TypeGroup",
+                    "oito2_ui_iced_files::file::matches_types",
+                    "oito2_ui_iced_files::pick",
                 ],
             ),
         ],

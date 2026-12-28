@@ -19,10 +19,10 @@
 use iced::widget::row;
 use iced::{Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::helpers::ReadingDirection;
-use oito2_iced::widget::toggles;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::helpers::ReadingDirection;
+use oito2_ui_iced::widget::toggles;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -127,7 +127,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  `on_toggle`, which receives the new value. Without `on_toggle`, or with \
                  `enabled(false)`, the switch is disabled.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::toggles;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::toggles;"),
             doc::note(
                 "A switch usually comes with a label. `controls::switch_button` adds a \
                  clickable one before it, and `list_tile::switch_list_tile` puts the \
@@ -168,8 +168,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::toggles::switch",
-                    "oito2_iced::widget::toggles::Switch",
+                    "oito2_ui_iced::widget::toggles::switch",
+                    "oito2_ui_iced::widget::toggles::Switch",
                 ],
             ),
         ],

@@ -18,13 +18,13 @@
 use iced::widget::{column, container, row, svg};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::{Icon, icon, lucide};
-use oito2_iced::theme::svg::Class as SvgClass;
-use oito2_iced::tokens::{Accent, spacing, typography};
-use oito2_iced::widget::containers::watermark;
-use oito2_iced::widget::info::{banner, banner_tile};
-use oito2_iced::widget::styled_text;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::{Icon, icon, lucide};
+use oito2_ui_iced::theme::svg::Class as SvgClass;
+use oito2_ui_iced::tokens::{Accent, spacing, typography};
+use oito2_ui_iced::widget::containers::watermark;
+use oito2_ui_iced::widget::info::{banner, banner_tile};
+use oito2_ui_iced::widget::styled_text;
 
 use crate::catalog::{Action, Shell};
 use crate::doc::{self, Context};
@@ -231,7 +231,10 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  border strengthens on hover. `banner_tile` lays out an `icon` before a \
                  title and an optional `subtitle`.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::info::{banner, banner_tile};"),
+            doc::code(
+                ctx,
+                "use oito2_ui_iced::widget::info::{banner, banner_tile};",
+            ),
             doc::note(
                 "For a choice without a border at rest, such as an option in a picker, use \
                  a selectable container.",
@@ -274,9 +277,9 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::info::banner",
-                    "oito2_iced::widget::info::banner_tile",
-                    "oito2_iced::widget::info::Banner",
+                    "oito2_ui_iced::widget::info::banner",
+                    "oito2_ui_iced::widget::info::banner_tile",
+                    "oito2_ui_iced::widget::info::Banner",
                 ],
             ),
         ],

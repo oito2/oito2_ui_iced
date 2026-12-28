@@ -1,12 +1,12 @@
-# oito2_iced
+# oito2_ui_iced
 
 Um design system pensado primeiro para o Linux, para apps desktop nativos em Rust feitos com [Iced](https://iced.rs) 0.14, com a identidade do [oito2_ui](https://github.com/oito2/oito2_ui): papéis de cor do Material 3, densidade desktop de 34 px, 13 presets de cor, contraste verificado pela WCAG e chrome de janela no lado do cliente em seis estilos.
 
-[![CI](https://github.com/oito2/oito2_iced/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_iced/actions/workflows/ci.yml)
+[![CI](https://github.com/oito2/oito2_ui_iced/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui_iced/actions/workflows/ci.yml)
 [![Rust](https://img.shields.io/badge/rust-1.97%2B-orange?logo=rust)](https://www.rust-lang.org)
 [![Iced](https://img.shields.io/badge/iced-0.14-3645FF)](https://iced.rs)
 [![Plataforma](https://img.shields.io/badge/plataforma-Linux-informational?logo=linux)](getting-started/installation.md)
-[![Licença](https://img.shields.io/github/license/oito2/oito2_iced?label=licen%C3%A7a)](../../LICENSE)
+[![Licença](https://img.shields.io/github/license/oito2/oito2_ui_iced?label=licen%C3%A7a)](../../LICENSE)
 
 🌐 **Idioma:** [English](../../README.md) · Português
 
@@ -20,11 +20,11 @@ Um design system pensado primeiro para o Linux, para apps desktop nativos em Rus
 
 ## Visão geral
 
-Os apps OITO2 são escritos em Dart + Flutter ([oito2_ui](https://github.com/oito2/oito2_ui)), em Rust com Tauri v2 e Svelte ([oito2_uikit](https://github.com/oito2/oito2_uikit)) e em Rust puro. O oito2_iced cobre o último caso: apps desktop sem webview, desenhados pelo Iced, com a mesma aparência dos outros dois. O oito2_ui continua sendo a fonte de verdade do design; suas fixtures de paridade (tokens, esquemas de cor, contraste, strings, formatos, cores de sintaxe, matrizes de QR) são copiadas para este repositório e conferidas pelos testes, e um workflow semanal as compara com o `main` do oito2_ui.
+Os apps OITO2 são escritos em Dart + Flutter ([oito2_ui](https://github.com/oito2/oito2_ui)), em Rust com Tauri v2 e Svelte ([oito2_uikit](https://github.com/oito2/oito2_uikit)) e em Rust puro. O oito2_ui_iced cobre o último caso: apps desktop sem webview, desenhados pelo Iced, com a mesma aparência dos outros dois. O oito2_ui continua sendo a fonte de verdade do design; suas fixtures de paridade (tokens, esquemas de cor, contraste, strings, formatos, cores de sintaxe, matrizes de QR) são copiadas para este repositório e conferidas pelos testes, e um workflow semanal as compara com o `main` do oito2_ui.
 
 O que ele oferece:
 
-- **Um tema para cada widget do Iced** — `oito2_iced::Theme` implementa o catálogo de estilos de todos os widgets nativos do Iced, com os papéis de cor do Material 3, as superfícies da janela, as cores de status e as cores de sintaxe do oito2_ui, claro e escuro, nove cores de destaque, contraste padrão e alto.
+- **Um tema para cada widget do Iced** — `oito2_ui_iced::Theme` implementa o catálogo de estilos de todos os widgets nativos do Iced, com os papéis de cor do Material 3, as superfícies da janela, as cores de status e as cores de sintaxe do oito2_ui, claro e escuro, nove cores de destaque, contraste padrão e alto.
 - **84 componentes no crate principal** — botões, alternadores, campos, seletores, menus, popovers, diálogos, painéis, toasts, abas, trilho de navegação, mestre-detalhe, caixa de lista, árvore, carrossel, tour, painel flutuante e mais, cada um com foco de teclado, navegação com Tab e anel de foco.
 - **Chrome da janela** — barra de título, barra de cabeçalho e controles da janela nos estilos GNOME, Breeze, Xfwm, COSMIC, Windows e macOS, e alças de redimensionamento para janelas sem decoração.
 - **Configurações do sistema** — cor de destaque, preferência por claro ou escuro, alto contraste, estilo dos controles da janela e layout dos botões, lidos do desktop e acompanhados enquanto o app roda.
@@ -32,21 +32,21 @@ O que ele oferece:
 - **Crates satélites** — realce de sintaxe com blocos de código, QR codes, um painel de assinatura, um recortador de imagens, um menu de navegação, e envio de arquivos, área de soltar e download.
 - **Ainda sem suporte a tecnologias assistivas** — o Iced 0.14 não tem árvore de acessibilidade (não há AccessKit no upstream), então leitores de tela não conseguem ler os widgets. O uso pelo teclado é totalmente suportado.
 
-O oito2_iced é licenciado sob a GPL-3.0-or-later: um app que o usa precisa ser distribuído sob uma licença compatível.
+O oito2_ui_iced é licenciado sob a GPL-3.0-or-later: um app que o usa precisa ser distribuído sob uma licença compatível.
 
-![O showcase do oito2_iced](../img/showcase.png)
+![O showcase do oito2_ui_iced](../img/showcase.png)
 <!-- TODO: capturar uma imagem da janela principal do showcase -->
 
 ### Crates
 
 | Crate | Conteúdo |
 |---|---|
-| [`oito2_iced`](../../crates/oito2_iced) | Tema, tokens, fontes, ícones, foco, overlay, widgets, chrome da janela, animação, coleções, formatos, atalhos e strings |
-| [`oito2_iced_settings`](../../crates/oito2_iced_settings) | Configurações do desktop como uma subscription do Iced, e o tema que as acompanha |
-| [`oito2_iced_themes`](../../crates/oito2_iced_themes) | Os 13 presets de cor |
-| [`oito2_iced_syntax`](../../crates/oito2_iced_syntax) | Realce de sintaxe, o bloco de código e a fonte JetBrains Mono |
-| [`oito2_iced_extras`](../../crates/oito2_iced_extras) | QR code, painel de assinatura, recortador de imagens e menu de navegação |
-| [`oito2_iced_files`](../../crates/oito2_iced_files) | Área de soltar, envio de arquivos, seletor de arquivos e download |
+| [`oito2_ui_iced`](../../crates/oito2_ui_iced) | Tema, tokens, fontes, ícones, foco, overlay, widgets, chrome da janela, animação, coleções, formatos, atalhos e strings |
+| [`oito2_ui_iced_settings`](../../crates/oito2_ui_iced_settings) | Configurações do desktop como uma subscription do Iced, e o tema que as acompanha |
+| [`oito2_ui_iced_themes`](../../crates/oito2_ui_iced_themes) | Os 13 presets de cor |
+| [`oito2_ui_iced_syntax`](../../crates/oito2_ui_iced_syntax) | Realce de sintaxe, o bloco de código e a fonte JetBrains Mono |
+| [`oito2_ui_iced_extras`](../../crates/oito2_ui_iced_extras) | QR code, painel de assinatura, recortador de imagens e menu de navegação |
+| [`oito2_ui_iced_files`](../../crates/oito2_ui_iced_files) | Área de soltar, envio de arquivos, seletor de arquivos e download |
 
 ## Pré-requisitos e instalação rápida
 
@@ -74,9 +74,9 @@ O [guia de instalação](getting-started/installation.md) cobre todos os sistema
 ### Experimente o showcase
 
 ```bash
-git clone https://github.com/oito2/oito2_iced.git
-cd oito2_iced
-cargo run -p oito2_iced_showcase
+git clone https://github.com/oito2/oito2_ui_iced.git
+cd oito2_ui_iced
+cargo run -p oito2_ui_iced_showcase
 ```
 
 Defina `ICED_BACKEND=tiny-skia` para forçar o renderizador por software.
@@ -88,18 +88,18 @@ Os crates ainda não estão no crates.io; adicione-os a partir do repositório G
 ```toml
 [dependencies]
 iced = "0.14"
-oito2_iced = { git = "https://github.com/oito2/oito2_iced" }
+oito2_ui_iced = { git = "https://github.com/oito2/oito2_ui_iced" }
 # Crates opcionais, conforme a necessidade:
-oito2_iced_settings = { git = "https://github.com/oito2/oito2_iced" }
-oito2_iced_themes = { git = "https://github.com/oito2/oito2_iced" }
+oito2_ui_iced_settings = { git = "https://github.com/oito2/oito2_ui_iced" }
+oito2_ui_iced_themes = { git = "https://github.com/oito2/oito2_ui_iced" }
 ```
 
 Registre as fontes embutidas, use o tema OITO2 e envolva a view na navegação de foco:
 
 ```rust
 use iced::Element;
-use oito2_iced::{Theme, focus, font};
-use oito2_iced::widget::button;
+use oito2_ui_iced::{Theme, focus, font};
+use oito2_ui_iced::widget::button;
 
 fn main() -> iced::Result {
     font::INTER_FONTS
@@ -140,16 +140,16 @@ impl App {
 
 ## Atualização e manutenção
 
-- **Um app** que depende do repositório Git passa para o commit mais recente com `cargo update -p oito2_iced` (um `-p` para cada crate OITO2 que ele usa).
-- **O showcase** compilado a partir de um clone é atualizado com `git pull` seguido de `cargo run -p oito2_iced_showcase`.
+- **Um app** que depende do repositório Git passa para o commit mais recente com `cargo update -p oito2_ui_iced` (um `-p` para cada crate OITO2 que ele usa).
+- **O showcase** compilado a partir de um clone é atualizado com `git pull` seguido de `cargo run -p oito2_ui_iced_showcase`.
 
-Cada crate registra suas mudanças no próprio `CHANGELOG.md` (por exemplo, [`crates/oito2_iced/CHANGELOG.md`](../../crates/oito2_iced/CHANGELOG.md)).
+Cada crate registra suas mudanças no próprio `CHANGELOG.md` (por exemplo, [`crates/oito2_ui_iced/CHANGELOG.md`](../../crates/oito2_ui_iced/CHANGELOG.md)).
 
 ## Documentação
 
 - [Índice da documentação](index.md) — tudo o que está abaixo, e mais.
 - [Instalação](getting-started/installation.md) e [Início rápido](getting-started/quickstart.md).
-- [Por que o oito2_iced](concepts/why-oito2_iced.md) — incluindo quando escolher o oito2_uikit no lugar dele.
+- [Por que o oito2_ui_iced](concepts/why-oito2_ui_iced.md) — incluindo quando escolher o oito2_uikit no lugar dele.
 - [Visão geral da arquitetura](concepts/architecture.md).
 - [Guias](index.md#-guias) — temas, layout e densidade, localização, arquivos e integração com o desktop.
 - [Componentes](reference/components.md) — todas as páginas do showcase e o módulo Rust por trás de cada uma.

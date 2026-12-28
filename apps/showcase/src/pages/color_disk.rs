@@ -18,10 +18,10 @@
 use iced::widget::row;
 use iced::{Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::focus::edge_interceptor;
-use oito2_iced::tokens::{Accent, spacing};
-use oito2_iced::widget::controls::color_disk;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::focus::edge_interceptor;
+use oito2_ui_iced::tokens::{Accent, spacing};
+use oito2_ui_iced::widget::controls::color_disk;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -127,8 +127,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::focus::edge_interceptor;\n\
-                 use oito2_iced::widget::controls::color_disk;",
+                "use oito2_ui_iced::focus::edge_interceptor;\n\
+                 use oito2_ui_iced::widget::controls::color_disk;",
             ),
             doc::note(
                 "Wrap a group of disks in an `edge_interceptor`: the arrow keys then move \
@@ -168,12 +168,12 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::controls::color_disk",
-                    "oito2_iced::widget::controls::ColorDisk",
-                    "oito2_iced::widget::controls::COLOR_DISK_SIZE",
-                    "oito2_iced::widget::controls::color_disk_ring",
-                    "oito2_iced::widget::controls::color_disk_blends",
-                    "oito2_iced::focus::edge_interceptor",
+                    "oito2_ui_iced::widget::controls::color_disk",
+                    "oito2_ui_iced::widget::controls::ColorDisk",
+                    "oito2_ui_iced::widget::controls::COLOR_DISK_SIZE",
+                    "oito2_ui_iced::widget::controls::color_disk_ring",
+                    "oito2_ui_iced::widget::controls::color_disk_blends",
+                    "oito2_ui_iced::focus::edge_interceptor",
                 ],
             ),
         ],

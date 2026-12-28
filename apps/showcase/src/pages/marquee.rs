@@ -19,11 +19,11 @@
 use iced::widget::{column, container, row, text};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::{self, lucide};
-use oito2_iced::tokens::{radius, spacing};
-use oito2_iced::widget::button;
-use oito2_iced::widget::marquee::{Axis, marquee};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::{self, lucide};
+use oito2_ui_iced::tokens::{radius, spacing};
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::marquee::{Axis, marquee};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -96,7 +96,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             frame(
                 // #region preview
                 marquee(text(
-                    "oito2_iced 0.1.0 · Linux, Windows and macOS · GPL-3.0-or-later · Lucide icons",
+                    "oito2_ui_iced 0.1.0 · Linux, Windows and macOS · GPL-3.0-or-later · Lucide icons",
                 ))
                 .fade_color(|theme| theme.roles().surface_container)
                 // #endregion
@@ -199,7 +199,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  it or the focus is inside it, and stays at its start with `animated(false)`, \
                  for reduced motion.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::marquee::{Axis, marquee};"),
+            doc::code(ctx, "use oito2_ui_iced::widget::marquee::{Axis, marquee};"),
             doc::note(
                 "The marquees on this page stay still until the Play button above starts \
                  them, through `animated`. The copy is the same content drawn a second time, \
@@ -239,12 +239,12 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::marquee::marquee",
-                    "oito2_iced::widget::marquee::Marquee",
-                    "oito2_iced::widget::marquee::Axis",
-                    "oito2_iced::widget::marquee::SPEED",
-                    "oito2_iced::widget::marquee::GAP",
-                    "oito2_iced::widget::marquee::FADE_EXTENT",
+                    "oito2_ui_iced::widget::marquee::marquee",
+                    "oito2_ui_iced::widget::marquee::Marquee",
+                    "oito2_ui_iced::widget::marquee::Axis",
+                    "oito2_ui_iced::widget::marquee::SPEED",
+                    "oito2_ui_iced::widget::marquee::GAP",
+                    "oito2_ui_iced::widget::marquee::FADE_EXTENT",
                 ],
             ),
         ],

@@ -4,11 +4,11 @@
 
 # Animação
 
-Como os widgets do OITO2 se animam e como um app anima o próprio estado com o mesmo movimento. Código: `crates/oito2_iced/src/animation.rs`, além de cada widget animado.
+Como os widgets do OITO2 se animam e como um app anima o próprio estado com o mesmo movimento. Código: `crates/oito2_ui_iced/src/animation.rs`, além de cada widget animado.
 
 ## Movimento do Material sobre a `Animation` do Iced
 
-O Iced 0.14 tem `iced::animation::Animation<T>`, construída sobre o crate `lilt`, com uma variante `Easing::Custom(fn(f32) -> f32)`. O `oito2_iced::animation` reexporta `Animation` e `Easing` e acrescenta o movimento do Material do oito2_ui:
+O Iced 0.14 tem `iced::animation::Animation<T>`, construída sobre o crate `lilt`, com uma variante `Easing::Custom(fn(f32) -> f32)`. O `oito2_ui_iced::animation` reexporta `Animation` e `Easing` e acrescenta o movimento do Material do oito2_ui:
 
 | Item | Valor |
 |---|---|
@@ -50,7 +50,7 @@ Para o estado que pertence ao app, mantenha uma `Animation` no modelo e assine `
 ```rust
 use iced::time::Instant;
 use iced::{Subscription, window};
-use oito2_iced::animation::{self, Animation};
+use oito2_ui_iced::animation::{self, Animation};
 
 struct App {
     open: Animation<bool>,
@@ -95,4 +95,4 @@ impl App {
 
 ## Limites do Iced 0.14
 
-O Iced 0.14 não consegue desenhar uma subárvore com opacidade ou rotação. Onde o oito2_ui esmaece ou gira, o oito2_iced aproxima: os toasts deslizam sem esmaecer, diálogos e sheets somem sem animação de saída, e os efeitos do swap mostram o filho mais visível a cada momento ou o escalam e recortam.
+O Iced 0.14 não consegue desenhar uma subárvore com opacidade ou rotação. Onde o oito2_ui esmaece ou gira, o oito2_ui_iced aproxima: os toasts deslizam sem esmaecer, diálogos e sheets somem sem animação de saída, e os efeitos do swap mostram o filho mais visível a cada momento ou o escalam e recortam.

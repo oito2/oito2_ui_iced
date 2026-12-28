@@ -21,14 +21,14 @@ use iced::widget::canvas::Path;
 use iced::widget::{column, keyed_column, row, text};
 use iced::{Alignment, Color, Element, Length, Point, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::animation::ease_out;
-use oito2_iced::icon::animated::{self, Canvas, Data, Mode};
-use oito2_iced::icon::lucide;
-use oito2_iced::theme::text::Class as TextClass;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::button;
-use oito2_iced::widget::segment_group::{segment, segment_group};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::animation::ease_out;
+use oito2_ui_iced::icon::animated::{self, Canvas, Data, Mode};
+use oito2_ui_iced::icon::lucide;
+use oito2_ui_iced::theme::text::Class as TextClass;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::segment_group::{segment, segment_group};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -231,7 +231,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  default it plays once, when it first shows and again whenever its data or \
                  mode changes.",
             ),
-            doc::code(ctx, "use oito2_iced::icon::animated::{self, Mode};"),
+            doc::code(ctx, "use oito2_ui_iced::icon::animated::{self, Mode};"),
             doc::note(
                 "A new widget state plays the animation from the start. The Replay buttons \
                  of this page put each icon in a `keyed_column` whose key changes on every \
@@ -308,12 +308,12 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::icon::animated::icon",
-                    "oito2_iced::icon::animated::AnimatedIcon",
-                    "oito2_iced::icon::animated::Mode",
-                    "oito2_iced::icon::animated::Data",
-                    "oito2_iced::icon::animated::Painter",
-                    "oito2_iced::icon::animated::Canvas",
+                    "oito2_ui_iced::icon::animated::icon",
+                    "oito2_ui_iced::icon::animated::AnimatedIcon",
+                    "oito2_ui_iced::icon::animated::Mode",
+                    "oito2_ui_iced::icon::animated::Data",
+                    "oito2_ui_iced::icon::animated::Painter",
+                    "oito2_ui_iced::icon::animated::Canvas",
                 ],
             ),
         ],

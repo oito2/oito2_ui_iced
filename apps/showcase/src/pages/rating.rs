@@ -19,9 +19,9 @@
 use iced::widget::column;
 use iced::{Alignment, Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::{Accent, spacing};
-use oito2_iced::widget::rating;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::{Accent, spacing};
+use oito2_ui_iced::widget::rating;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -173,7 +173,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  the pointer, and a click picks it and focuses the stars, so the keys work \
                  next. Without `on_change` the rating is read-only.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::rating;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::rating;"),
             doc::prose(
                 "`value_text` gives the localized description of a value, such as \"3 of 5 \
                  stars\", shown under the examples.",
@@ -232,11 +232,11 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::rating::rating",
-                    "oito2_iced::widget::rating::Rating",
-                    "oito2_iced::widget::rating::value_text",
-                    "oito2_iced::widget::rating::STAR_SIZE",
-                    "oito2_iced::widget::rating::DEFAULT_MAX",
+                    "oito2_ui_iced::widget::rating::rating",
+                    "oito2_ui_iced::widget::rating::Rating",
+                    "oito2_ui_iced::widget::rating::value_text",
+                    "oito2_ui_iced::widget::rating::STAR_SIZE",
+                    "oito2_ui_iced::widget::rating::DEFAULT_MAX",
                 ],
             ),
         ],

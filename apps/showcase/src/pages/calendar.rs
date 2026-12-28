@@ -18,11 +18,11 @@
 use iced::widget::{column, container, row};
 use iced::{Alignment, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::date::Date;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::calendar::{DateRange, calendar, date_picker};
-use oito2_iced::widget::entries::date_entry;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::date::Date;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::calendar::{DateRange, calendar, date_picker};
+use oito2_ui_iced::widget::entries::date_entry;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -241,8 +241,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::date::Date;\n\
-                 use oito2_iced::widget::calendar::{DateRange, calendar, date_picker};",
+                "use oito2_ui_iced::date::Date;\n\
+                 use oito2_ui_iced::widget::calendar::{DateRange, calendar, date_picker};",
             ),
             doc::prose(
                 "`localizations` sets the month and weekday names and the first day of the \
@@ -311,12 +311,12 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::calendar::calendar",
-                    "oito2_iced::widget::calendar::Calendar",
-                    "oito2_iced::widget::calendar::date_picker",
-                    "oito2_iced::widget::calendar::DatePicker",
-                    "oito2_iced::widget::calendar::DateRange",
-                    "oito2_iced::date::Date",
+                    "oito2_ui_iced::widget::calendar::calendar",
+                    "oito2_ui_iced::widget::calendar::Calendar",
+                    "oito2_ui_iced::widget::calendar::date_picker",
+                    "oito2_ui_iced::widget::calendar::DatePicker",
+                    "oito2_ui_iced::widget::calendar::DateRange",
+                    "oito2_ui_iced::date::Date",
                 ],
             ),
         ],

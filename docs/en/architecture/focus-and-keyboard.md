@@ -4,11 +4,11 @@
 
 # Focus and keyboard
 
-How every OITO2 control takes the keyboard focus, how the focus moves, and how shortcuts reach commands. Code: `crates/oito2_iced/src/{focus/,widget/focusable.rs,shortcuts/}`.
+How every OITO2 control takes the keyboard focus, how the focus moves, and how shortcuts reach commands. Code: `crates/oito2_ui_iced/src/{focus/,widget/focusable.rs,shortcuts/}`.
 
 ## What Iced 0.14 gives and what it lacks
 
-Iced 0.14 implements the `Focusable` operation only in `text_input` and `text_editor`: buttons, checkboxes, radios and togglers never take the focus. Tab is not bound by default — an app has to run `focus_next` itself — and Escape only leaves a text input. oito2_iced fills these gaps with its own layer.
+Iced 0.14 implements the `Focusable` operation only in `text_input` and `text_editor`: buttons, checkboxes, radios and togglers never take the focus. Tab is not bound by default — an app has to run `focus_next` itself — and Escape only leaves a text input. oito2_ui_iced fills these gaps with its own layer.
 
 ## `focusable`
 
@@ -43,7 +43,7 @@ Iced doesn't move the focus into overlays, so menus keep the focus on their butt
 
 ## Shortcuts and commands
 
-`oito2_iced::shortcuts` works without a user interface:
+`oito2_ui_iced::shortcuts` works without a user interface:
 
 - `KeyChord` is one key press with modifiers; `Shortcut` is a chord or a sequence of chords, parsed from text such as `Mod+K` or `G H`. `Mod` means Command on Apple systems and Control elsewhere.
 - `KeyChord::from_keyboard_event` and `KeyChord::matches_event` connect them to Iced keyboard events.

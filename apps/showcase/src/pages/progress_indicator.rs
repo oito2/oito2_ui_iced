@@ -19,10 +19,10 @@
 use iced::widget::{column, row};
 use iced::{Alignment, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::theme::progress_bar::Class;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::{button, progress, slider};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::theme::progress_bar::Class;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::{button, progress, slider};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -172,7 +172,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  progress; `circular_indeterminate` and `linear_indeterminate` show that a \
                  task is running while the amount is unknown.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::progress;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::progress;"),
             doc::prose(
                 "Without a value, the circular indicator spins an arc of changing length \
                  and the linear one sweeps a short pill back and forth. With \
@@ -216,13 +216,13 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::progress::circular",
-                    "oito2_iced::widget::progress::circular_indeterminate",
-                    "oito2_iced::widget::progress::Circular",
-                    "oito2_iced::widget::progress::linear",
-                    "oito2_iced::widget::progress::linear_indeterminate",
-                    "oito2_iced::widget::progress::Linear",
-                    "oito2_iced::theme::progress_bar::Class",
+                    "oito2_ui_iced::widget::progress::circular",
+                    "oito2_ui_iced::widget::progress::circular_indeterminate",
+                    "oito2_ui_iced::widget::progress::Circular",
+                    "oito2_ui_iced::widget::progress::linear",
+                    "oito2_ui_iced::widget::progress::linear_indeterminate",
+                    "oito2_ui_iced::widget::progress::Linear",
+                    "oito2_ui_iced::theme::progress_bar::Class",
                 ],
             ),
         ],

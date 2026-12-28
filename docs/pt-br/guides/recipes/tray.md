@@ -9,7 +9,7 @@ Uma **aplicação residente** inicia sem janela e vive na bandeja do sistema; o 
 Código: [`examples/desktop/src/bin/tray.rs`](../../../../examples/desktop/src/bin/tray.rs).
 
 ```bash
-cargo run -p oito2_iced_desktop_example --bin tray
+cargo run -p oito2_ui_iced_desktop_example --bin tray
 ```
 
 ## Como funciona
@@ -27,12 +27,12 @@ cargo run -p oito2_iced_desktop_example --bin tray
 
 ```rust
 let daemon = iced::daemon(Resident::default, Resident::update, Resident::view)
-    .title("OITO2 Iced tray")
+    .title("OITO2 UI for Iced tray")
     .theme(Resident::theme)
     .subscription(Resident::subscription);
 ```
 
-As fontes OITO2 são registradas com `.font(...)` para cada item de `oito2_iced::font::INTER_FONTS`, e `.default_font(oito2_iced::font::INTER)`, como em qualquer aplicação OITO2.
+As fontes OITO2 são registradas com `.font(...)` para cada item de `oito2_ui_iced::font::INTER_FONTS`, e `.default_font(oito2_ui_iced::font::INTER)`, como em qualquer aplicação OITO2.
 
 ### 2. Da thread da bandeja para o daemon
 

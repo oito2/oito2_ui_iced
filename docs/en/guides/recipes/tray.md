@@ -9,7 +9,7 @@ A **resident application** starts without a window and lives in the system tray;
 Source: [`examples/desktop/src/bin/tray.rs`](../../../../examples/desktop/src/bin/tray.rs).
 
 ```bash
-cargo run -p oito2_iced_desktop_example --bin tray
+cargo run -p oito2_ui_iced_desktop_example --bin tray
 ```
 
 ## How it works
@@ -27,12 +27,12 @@ cargo run -p oito2_iced_desktop_example --bin tray
 
 ```rust
 let daemon = iced::daemon(Resident::default, Resident::update, Resident::view)
-    .title("OITO2 Iced tray")
+    .title("OITO2 UI for Iced tray")
     .theme(Resident::theme)
     .subscription(Resident::subscription);
 ```
 
-The OITO2 fonts are registered with `.font(...)` for each entry of `oito2_iced::font::INTER_FONTS`, and `.default_font(oito2_iced::font::INTER)`, as in any OITO2 application.
+The OITO2 fonts are registered with `.font(...)` for each entry of `oito2_ui_iced::font::INTER_FONTS`, and `.default_font(oito2_ui_iced::font::INTER)`, as in any OITO2 application.
 
 ### 2. From the tray thread to the daemon
 

@@ -21,13 +21,13 @@ use std::sync::LazyLock;
 use iced::widget::{column, text};
 use iced::{Alignment, Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::lucide;
-use oito2_iced::shortcuts::{Command, OperatingSystem, Shortcut};
-use oito2_iced::theme::text::Class as TextClass;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::button;
-use oito2_iced::widget::command_palette::command_palette;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::lucide;
+use oito2_ui_iced::shortcuts::{Command, OperatingSystem, Shortcut};
+use oito2_ui_iced::theme::text::Class as TextClass;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::command_palette::command_palette;
 
 use crate::catalog::{Action, Shell};
 use crate::doc::{self, Context};
@@ -199,7 +199,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::shortcuts::{Command, CommandRegistry, SequenceMatcher, Shortcut};",
+                "use oito2_ui_iced::shortcuts::{Command, CommandRegistry, SequenceMatcher, Shortcut};",
             ),
             doc::prose(
                 "The application runs the shortcuts: it listens to `iced::keyboard::listen()`, \
@@ -270,15 +270,15 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::shortcuts::Command",
-                    "oito2_iced::shortcuts::CommandRegistry",
-                    "oito2_iced::shortcuts::Shortcut",
-                    "oito2_iced::shortcuts::KeyChord",
-                    "oito2_iced::shortcuts::SequenceMatcher",
-                    "oito2_iced::shortcuts::KeyMatch",
-                    "oito2_iced::shortcuts::uses_command_key",
-                    "oito2_iced::widget::command_palette::command_palette",
-                    "oito2_iced::widget::command_palette::matching_commands",
+                    "oito2_ui_iced::shortcuts::Command",
+                    "oito2_ui_iced::shortcuts::CommandRegistry",
+                    "oito2_ui_iced::shortcuts::Shortcut",
+                    "oito2_ui_iced::shortcuts::KeyChord",
+                    "oito2_ui_iced::shortcuts::SequenceMatcher",
+                    "oito2_ui_iced::shortcuts::KeyMatch",
+                    "oito2_ui_iced::shortcuts::uses_command_key",
+                    "oito2_ui_iced::widget::command_palette::command_palette",
+                    "oito2_ui_iced::widget::command_palette::matching_commands",
                 ],
             ),
         ],

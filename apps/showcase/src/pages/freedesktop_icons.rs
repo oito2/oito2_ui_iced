@@ -20,12 +20,12 @@
 use iced::widget::{column, container, row, text};
 use iced::{Alignment, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::{Freedesktop, Icon, icon, lucide, placeholder};
-use oito2_iced::tokens::{spacing, typography};
-use oito2_iced::widget::highlighted_text::highlighted_text;
-use oito2_iced::widget::search::search_field;
-use oito2_iced::widget::tooltip;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::{Freedesktop, Icon, icon, lucide, placeholder};
+use oito2_ui_iced::tokens::{spacing, typography};
+use oito2_ui_iced::widget::highlighted_text::highlighted_text;
+use oito2_ui_iced::widget::search::search_field;
+use oito2_ui_iced::widget::tooltip;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -244,7 +244,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
     doc::page(
         "FreedesktopIcons",
         "Icons named after the freedesktop.org Icon Naming Specification, drawn with the \
-         Lucide icons of oito2_iced.",
+         Lucide icons of oito2_ui_iced.",
         [
             preview,
             doc::heading("Usage"),
@@ -253,11 +253,11 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  `document-open`, and the Lucide `Icon` that draws it, from `icon`. Draw it with \
                  the `icon` widget, which takes the text color of its parent.",
             ),
-            doc::code(ctx, "use oito2_iced::icon::{Freedesktop, icon};"),
+            doc::code(ctx, "use oito2_ui_iced::icon::{Freedesktop, icon};"),
             doc::note(
                 "Use these names when an icon comes from a Linux integration, such as a \
                  `.desktop` file, a notification or a tray item. For icons chosen in code, \
-                 `oito2_iced::icon::lucide` has a constant for every Lucide icon.",
+                 `oito2_ui_iced::icon::lucide` has a constant for every Lucide icon.",
             ),
             doc::heading("Examples"),
             doc::subheading("Lookup by name"),
@@ -293,12 +293,12 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::icon::Freedesktop",
-                    "oito2_iced::icon::Icon",
-                    "oito2_iced::icon::icon",
-                    "oito2_iced::icon::Glyph",
-                    "oito2_iced::icon::placeholder",
-                    "oito2_iced::icon::lucide",
+                    "oito2_ui_iced::icon::Freedesktop",
+                    "oito2_ui_iced::icon::Icon",
+                    "oito2_ui_iced::icon::icon",
+                    "oito2_ui_iced::icon::Glyph",
+                    "oito2_ui_iced::icon::placeholder",
+                    "oito2_ui_iced::icon::lucide",
                 ],
             ),
         ],

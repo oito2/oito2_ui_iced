@@ -19,10 +19,10 @@
 use iced::widget::{column, row};
 use iced::{Alignment, Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::{icon, lucide};
-use oito2_iced::tokens::{Accent, spacing};
-use oito2_iced::widget::controls::{option_button, option_color};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::{icon, lucide};
+use oito2_ui_iced::tokens::{Accent, spacing};
+use oito2_ui_iced::widget::controls::{option_button, option_color};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -130,7 +130,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::controls::{option_button, option_color};",
+                "use oito2_ui_iced::widget::controls::{option_button, option_color};",
             ),
             doc::heading("Examples"),
             doc::subheading("Color swatch"),
@@ -156,9 +156,9 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::controls::option_button",
-                    "oito2_iced::widget::controls::option_color",
-                    "oito2_iced::widget::controls::OptionButton",
+                    "oito2_ui_iced::widget::controls::option_button",
+                    "oito2_ui_iced::widget::controls::option_color",
+                    "oito2_ui_iced::widget::controls::OptionButton",
                 ],
             ),
         ],

@@ -20,14 +20,14 @@ use iced::widget::image::Handle;
 use iced::widget::{column, container, text};
 use iced::{Color, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::theme::qr_code::Class as QrClass;
-use oito2_iced::tokens::{Accent, spacing};
-use oito2_iced::widget::controls::check_button;
-use oito2_iced::widget::segment_group::{segment, segment_group};
-use oito2_iced::widget::text_field::text_field;
-use oito2_iced::widget::toggles;
-use oito2_iced_extras::qr_code::{self, ErrorLevel, qr_code};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::theme::qr_code::Class as QrClass;
+use oito2_ui_iced::tokens::{Accent, spacing};
+use oito2_ui_iced::widget::controls::check_button;
+use oito2_ui_iced::widget::segment_group::{segment, segment_group};
+use oito2_ui_iced::widget::text_field::text_field;
+use oito2_ui_iced::widget::toggles;
+use oito2_ui_iced_extras::qr_code::{self, ErrorLevel, qr_code};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -207,7 +207,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced_extras::qr_code::{ErrorLevel, qr_code};",
+                "use oito2_ui_iced_extras::qr_code::{ErrorLevel, qr_code};",
             ),
             doc::note(
                 "The default black on white is what every scanner reads, in light and dark \
@@ -265,14 +265,14 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced_extras::qr_code::qr_code",
-                    "oito2_iced_extras::qr_code::QrCode",
-                    "oito2_iced_extras::qr_code::ErrorLevel",
-                    "oito2_iced_extras::qr_code::modules",
-                    "oito2_iced_extras::qr_code::Modules",
-                    "oito2_iced_extras::qr_code::DataTooLong",
-                    "oito2_iced_extras::qr_code::SIZE",
-                    "oito2_iced::theme::qr_code::Class",
+                    "oito2_ui_iced_extras::qr_code::qr_code",
+                    "oito2_ui_iced_extras::qr_code::QrCode",
+                    "oito2_ui_iced_extras::qr_code::ErrorLevel",
+                    "oito2_ui_iced_extras::qr_code::modules",
+                    "oito2_ui_iced_extras::qr_code::Modules",
+                    "oito2_ui_iced_extras::qr_code::DataTooLong",
+                    "oito2_ui_iced_extras::qr_code::SIZE",
+                    "oito2_ui_iced::theme::qr_code::Class",
                 ],
             ),
         ],

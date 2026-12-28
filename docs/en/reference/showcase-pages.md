@@ -4,10 +4,10 @@
 
 # Showcase pages
 
-The showcase (`apps/showcase`, package `oito2_iced_showcase`) lists its pages in `apps/showcase/src/catalog.rs`, in seven groups, in the order of the sidebar. Each page is a module of `apps/showcase/src/pages/` with the same name as its identifier, which the command palette also uses (`Go to <page>`).
+The showcase (`apps/showcase`, package `oito2_ui_iced_showcase`) lists its pages in `apps/showcase/src/catalog.rs`, in seven groups, in the order of the sidebar. Each page is a module of `apps/showcase/src/pages/` with the same name as its identifier, which the command palette also uses (`Go to <page>`).
 
 ```bash
-cargo run -p oito2_iced_showcase
+cargo run -p oito2_ui_iced_showcase
 ```
 
 ## Overview
@@ -33,23 +33,23 @@ The patterns every component shares, from `apps/showcase/assets/docs/guides/`.
 
 ## Components, Extras and Files
 
-84 component pages for `oito2_iced`, four for `oito2_iced_extras` and two for `oito2_iced_files`. [Components](./components.md) lists them all with their Rust modules.
+84 component pages for `oito2_ui_iced`, four for `oito2_ui_iced_extras` and two for `oito2_ui_iced_files`. [Components](./components.md) lists them all with their Rust modules.
 
 ## Utilities
 
 | Page | Identifier | Rust module |
 |---|---|---|
-| Collections | `collections` | `oito2_iced::collections` |
-| Commands | `commands` | `oito2_iced::shortcuts`, `oito2_iced::widget::command_palette` |
-| Format | `format` | `oito2_iced::format` |
-| FreedesktopIcons | `freedesktop_icons` | `oito2_iced::icon::Freedesktop` |
+| Collections | `collections` | `oito2_ui_iced::collections` |
+| Commands | `commands` | `oito2_ui_iced::shortcuts`, `oito2_ui_iced::widget::command_palette` |
+| Format | `format` | `oito2_ui_iced::format` |
+| FreedesktopIcons | `freedesktop_icons` | `oito2_ui_iced::icon::Freedesktop` |
 
 ## Theme
 
 | Page | Identifier | Rust module |
 |---|---|---|
-| Material theme | `material_theme` | `oito2_iced::theme`, `oito2_iced::tokens` |
-| Foundation | `foundation` | `oito2_iced::foundation` (re-export of `oito2_foundation`) |
+| Material theme | `material_theme` | `oito2_ui_iced::theme`, `oito2_ui_iced::tokens` |
+| Foundation | `foundation` | `oito2_ui_iced::foundation` (re-export of `oito2_ui_core`) |
 
 ## Window-wide features
 

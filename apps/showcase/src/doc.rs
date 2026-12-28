@@ -31,15 +31,15 @@ use iced::widget::text::Span;
 use iced::widget::{Column, column, container, rich_text, row, span, text};
 use iced::{Element, Font, Length, Padding};
 
-use oito2_iced::l10n::Localizations;
-use oito2_iced::theme::text::Class as TextClass;
-use oito2_iced::tokens::{radius, spacing, typography};
-use oito2_iced::widget::containers::border_container;
-use oito2_iced::widget::helpers::ReadingDirection;
-use oito2_iced::widget::info::{InfoType, info_box};
-use oito2_iced::widget::styled_text;
-use oito2_iced::{Theme, font};
-use oito2_iced_syntax::code_block::code_block;
+use oito2_ui_iced::l10n::Localizations;
+use oito2_ui_iced::theme::text::Class as TextClass;
+use oito2_ui_iced::tokens::{radius, spacing, typography};
+use oito2_ui_iced::widget::containers::border_container;
+use oito2_ui_iced::widget::helpers::ReadingDirection;
+use oito2_ui_iced::widget::info::{InfoType, info_box};
+use oito2_ui_iced::widget::styled_text;
+use oito2_ui_iced::{Theme, font};
+use oito2_ui_iced_syntax::code_block::code_block;
 
 use crate::api;
 
@@ -164,8 +164,9 @@ fn inline(markdown: &str, font: Font) -> Vec<Span<'static, ()>> {
             && let Some(end) = rest[1..].find('`')
         {
             flush(&mut plain, &mut spans, bold);
-            spans
-                .push(span(rest[1..=end].to_owned()).font(oito2_iced_syntax::font::JETBRAINS_MONO));
+            spans.push(
+                span(rest[1..=end].to_owned()).font(oito2_ui_iced_syntax::font::JETBRAINS_MONO),
+            );
             rest = &rest[end + 2..];
         } else if rest.starts_with("**") {
             flush(&mut plain, &mut spans, bold);
@@ -184,7 +185,9 @@ fn inline(markdown: &str, font: Font) -> Vec<Span<'static, ()>> {
             && let Some(end) = rest.find("`]")
         {
             flush(&mut plain, &mut spans, bold);
-            spans.push(span(rest[2..end].to_owned()).font(oito2_iced_syntax::font::JETBRAINS_MONO));
+            spans.push(
+                span(rest[2..end].to_owned()).font(oito2_ui_iced_syntax::font::JETBRAINS_MONO),
+            );
             rest = &rest[end + 2..];
         } else {
             plain.push(character);
@@ -529,7 +532,7 @@ fn markdown_table<'a, Message: 'a>(lines: &[&'a str]) -> Element<'a, Message, Th
 }
 
 /// The API reference of the items at `paths`, such as
-/// `oito2_iced::widget::copy::copy_button`, under an "API reference"
+/// `oito2_ui_iced::widget::copy::copy_button`, under an "API reference"
 /// heading; paths missing from the generated reference are skipped.
 pub fn api<'a, Message: Clone + 'a>(ctx: &Context, paths: &[&str]) -> Element<'a, Message, Theme> {
     let items = paths.iter().filter_map(|path| api::find(path));
@@ -550,7 +553,7 @@ pub fn caption<'a, Message: 'a>(label: impl text::IntoFragment<'a>) -> Element<'
 /// Text in the monospace font.
 pub fn mono<'a, Message: 'a>(content: impl text::IntoFragment<'a>) -> Element<'a, Message, Theme> {
     text(content)
-        .font(oito2_iced_syntax::font::JETBRAINS_MONO)
+        .font(oito2_ui_iced_syntax::font::JETBRAINS_MONO)
         .size(typography::BODY_MEDIUM.size)
         .into()
 }

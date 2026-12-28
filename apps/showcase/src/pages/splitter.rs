@@ -19,10 +19,10 @@
 use iced::widget::{container, text};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::theme::container::Class as ContainerClass;
-use oito2_iced::widget::containers::border_container;
-use oito2_iced::widget::splitter::{self, Axis, pane};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::theme::container::Class as ContainerClass;
+use oito2_ui_iced::widget::containers::border_container;
+use oito2_ui_iced::widget::splitter::{self, Axis, pane};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -197,7 +197,10 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  bound each pane in pixels, 48 pixels at least by default, and a divider keeps \
                  both of its panes within their limits.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::splitter::{self, Axis, pane};"),
+            doc::code(
+                ctx,
+                "use oito2_ui_iced::widget::splitter::{self, Axis, pane};",
+            ),
             doc::prose(
                 "The sizes live in the application as a `splitter::State`: the splitter shows \
                  the state it is given and publishes the next one through `on_change`. A new \
@@ -250,14 +253,14 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::splitter::splitter",
-                    "oito2_iced::widget::splitter::Splitter",
-                    "oito2_iced::widget::splitter::pane",
-                    "oito2_iced::widget::splitter::Pane",
-                    "oito2_iced::widget::splitter::State",
-                    "oito2_iced::widget::splitter::Axis",
-                    "oito2_iced::widget::splitter::DEFAULT_MIN_SIZE",
-                    "oito2_iced::widget::splitter::DEFAULT_KEYBOARD_STEP",
+                    "oito2_ui_iced::widget::splitter::splitter",
+                    "oito2_ui_iced::widget::splitter::Splitter",
+                    "oito2_ui_iced::widget::splitter::pane",
+                    "oito2_ui_iced::widget::splitter::Pane",
+                    "oito2_ui_iced::widget::splitter::State",
+                    "oito2_ui_iced::widget::splitter::Axis",
+                    "oito2_ui_iced::widget::splitter::DEFAULT_MIN_SIZE",
+                    "oito2_ui_iced::widget::splitter::DEFAULT_KEYBOARD_STEP",
                 ],
             ),
         ],

@@ -24,17 +24,17 @@ use std::path::PathBuf;
 
 use iced::Task;
 use iced::widget::column;
-use oito2_iced::theme::text::Class as TextClass;
-use oito2_iced::tokens::{spacing, typography};
-use oito2_iced::widget::list_tile::switch_list_tile;
-use oito2_iced::widget::{styled_text, toggles};
-use oito2_iced::{Element, Theme, font};
-use oito2_iced_desktop_example as example;
-use oito2_iced_desktop_example::autostart::{self, Entry};
+use oito2_ui_iced::theme::text::Class as TextClass;
+use oito2_ui_iced::tokens::{spacing, typography};
+use oito2_ui_iced::widget::list_tile::switch_list_tile;
+use oito2_ui_iced::widget::{styled_text, toggles};
+use oito2_ui_iced::{Element, Theme, font};
+use oito2_ui_iced_desktop_example as example;
+use oito2_ui_iced_desktop_example::autostart::{self, Entry};
 
 fn main() -> iced::Result {
     let application = iced::application(Autostart::new, Autostart::update, Autostart::view)
-        .title("OITO2 Iced autostart")
+        .title("OITO2 UI for Iced autostart")
         .theme(Autostart::theme);
 
     font::INTER_FONTS
@@ -143,8 +143,8 @@ fn target() -> Result<(PathBuf, Entry), String> {
         .map_err(|error| format!("The path of this program is unknown: {error}"))?;
 
     let entry = Entry {
-        id: "io.github.oito2.oito2_iced.autostart_example".into(),
-        name: "OITO2 Iced autostart example".into(),
+        id: "io.github.oito2.oito2_ui_iced.autostart_example".into(),
+        name: "OITO2 UI for Iced autostart example".into(),
         program,
         args: Vec::new(),
     };

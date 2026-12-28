@@ -23,14 +23,14 @@ use iced::font::Weight;
 use iced::widget::{Space, column, container, row, text};
 use iced::{Alignment, Color, Element, Length, Task, border};
 
-use oito2_iced::animation;
-use oito2_iced::density::{self, Density};
-use oito2_iced::theme::ColorRoles;
-use oito2_iced::tokens::{Accent, radius, sizes, spacing, typography};
-use oito2_iced::widget::button;
-use oito2_iced::widget::styled_text;
-use oito2_iced::{Theme, font};
-use oito2_iced_themes::Preset;
+use oito2_ui_iced::animation;
+use oito2_ui_iced::density::{self, InputDensity};
+use oito2_ui_iced::theme::ColorRoles;
+use oito2_ui_iced::tokens::{Accent, radius, sizes, spacing, typography};
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::styled_text;
+use oito2_ui_iced::{Theme, font};
+use oito2_ui_iced_themes::Preset;
 
 use crate::catalog::{Action, Shell};
 use crate::doc::{self, Context};
@@ -138,10 +138,10 @@ static SIZES: LazyLock<Vec<[String; 2]>> = LazyLock::new(|| {
 
 /// The control height and icon size of each density.
 static DENSITIES: LazyLock<Vec<[String; 3]>> = LazyLock::new(|| {
-    [Density::Pointer, Density::Touch]
+    [InputDensity::Pointer, InputDensity::Touch]
         .map(|density| {
             [
-                format!("`Density::{density:?}`"),
+                format!("`InputDensity::{density:?}`"),
                 density::control_height_of(density).to_string(),
                 density::icon_size_of(density).to_string(),
             ]
@@ -441,9 +441,9 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::Theme;\n\
-                 use oito2_iced::theme::{Brightness, Contrast};\n\
-                 use oito2_iced::tokens::Accent;\n\n\
+                "use oito2_ui_iced::Theme;\n\
+                 use oito2_ui_iced::theme::{Brightness, Contrast};\n\
+                 use oito2_ui_iced::tokens::Accent;\n\n\
                  let theme = Theme::base(Brightness::Dark, Accent::Teal.color(), Contrast::High);",
             ),
             doc::prose(
@@ -473,7 +473,7 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
             swatches(&CHROME),
             doc::prose(
                 "`syntax` holds the colors of code highlighting, used by the code blocks of \
-                 `oito2_iced_syntax`.",
+                 `oito2_ui_iced_syntax`.",
             ),
             doc::subheading("Accents"),
             doc::prose(
@@ -515,7 +515,7 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
             density_table,
             doc::heading("Preset themes"),
             doc::prose(
-                "`oito2_iced_themes::Preset` lists thirteen named themes: Everforest, Rosé \
+                "`oito2_ui_iced_themes::Preset` lists thirteen named themes: Everforest, Rosé \
                  Pine, Nord, Dracula and Catppuccin in their light and dark variants. \
                  `preset.theme(contrast)` builds the theme and `preset.palette()` gives its \
                  colors.",
@@ -533,18 +533,18 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::Theme",
-                    "oito2_iced::theme::ColorRoles",
-                    "oito2_iced::theme::Brightness",
-                    "oito2_iced::theme::Contrast",
-                    "oito2_iced::theme::Palette",
-                    "oito2_iced::tokens::Accent",
-                    "oito2_iced::tokens::typography::TextStyle",
-                    "oito2_iced::widget::styled_text",
-                    "oito2_iced::font::inter",
-                    "oito2_iced::density::set",
-                    "oito2_iced_themes::Preset",
-                    "oito2_iced::animation::emphasized_animation",
+                    "oito2_ui_iced::Theme",
+                    "oito2_ui_iced::theme::ColorRoles",
+                    "oito2_ui_iced::theme::Brightness",
+                    "oito2_ui_iced::theme::Contrast",
+                    "oito2_ui_iced::theme::Palette",
+                    "oito2_ui_iced::tokens::Accent",
+                    "oito2_ui_iced::tokens::typography::TextStyle",
+                    "oito2_ui_iced::widget::styled_text",
+                    "oito2_ui_iced::font::inter",
+                    "oito2_ui_iced::density::set",
+                    "oito2_ui_iced_themes::Preset",
+                    "oito2_ui_iced::animation::emphasized_animation",
                 ],
             ),
         ],

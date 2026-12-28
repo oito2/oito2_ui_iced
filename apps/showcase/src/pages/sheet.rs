@@ -19,9 +19,9 @@
 use iced::widget::row;
 use iced::{Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::button;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::button;
 
 use crate::catalog::{Action, Shell};
 use crate::doc::{self, Context};
@@ -116,7 +116,7 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
                  header with the `title`, optional actions and a close button, above the body. \
                  `on_dismiss` publishes the message that closes the sheet.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::sheet;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::sheet;"),
             doc::code(ctx, HOST),
             doc::prose(
                 "Wrap the host in `focus::navigation`, so Tab also reaches a non-modal sheet. \
@@ -176,14 +176,14 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::sheet::host",
-                    "oito2_iced::widget::sheet::sheet",
-                    "oito2_iced::widget::sheet::Sheet",
-                    "oito2_iced::widget::sheet::Side",
-                    "oito2_iced::widget::sheet::content",
-                    "oito2_iced::widget::sheet::Content",
-                    "oito2_iced::widget::sheet::SIDE_WIDTH",
-                    "oito2_iced::widget::sheet::BOTTOM_MAX_WIDTH",
+                    "oito2_ui_iced::widget::sheet::host",
+                    "oito2_ui_iced::widget::sheet::sheet",
+                    "oito2_ui_iced::widget::sheet::Sheet",
+                    "oito2_ui_iced::widget::sheet::Side",
+                    "oito2_ui_iced::widget::sheet::content",
+                    "oito2_ui_iced::widget::sheet::Content",
+                    "oito2_ui_iced::widget::sheet::SIDE_WIDTH",
+                    "oito2_ui_iced::widget::sheet::BOTTOM_MAX_WIDTH",
                 ],
             ),
         ],

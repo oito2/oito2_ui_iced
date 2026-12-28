@@ -18,12 +18,12 @@
 use iced::widget::{Space, container, row, stack, text};
 use iced::{Alignment, Element, Length, Point, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::{icon, lucide};
-use oito2_iced::theme::container::Class as ContainerClass;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::containers::border_container;
-use oito2_iced::widget::draggable::{self, Move, draggable};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::{icon, lucide};
+use oito2_ui_iced::theme::container::Class as ContainerClass;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::containers::border_container;
+use oito2_ui_iced::widget::draggable::{self, Move, draggable};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -159,7 +159,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  through `on_move`, as does each arrow key press while the content has the \
                  focus. Without `on_move` the content stays still and Tab skips it.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::draggable::draggable;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::draggable::draggable;"),
             doc::note(
                 "The position is not limited to the parent: the content can be moved past \
                  its edges, where it is clipped. Clamp the position in `update` to keep it \
@@ -196,11 +196,11 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::draggable::draggable",
-                    "oito2_iced::widget::draggable::Draggable",
-                    "oito2_iced::widget::draggable::Move",
-                    "oito2_iced::widget::draggable::hint",
-                    "oito2_iced::widget::draggable::KEYBOARD_STEP",
+                    "oito2_ui_iced::widget::draggable::draggable",
+                    "oito2_ui_iced::widget::draggable::Draggable",
+                    "oito2_ui_iced::widget::draggable::Move",
+                    "oito2_ui_iced::widget::draggable::hint",
+                    "oito2_ui_iced::widget::draggable::KEYBOARD_STEP",
                 ],
             ),
         ],

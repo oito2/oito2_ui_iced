@@ -21,11 +21,11 @@ use std::time::Duration;
 use iced::widget::{column, text};
 use iced::{Alignment, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::theme::text::Class as TextClass;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::text_field::text_field;
-use oito2_iced_files::download::{self, download_trigger};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::theme::text::Class as TextClass;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::text_field::text_field;
+use oito2_ui_iced_files::download::{self, download_trigger};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -45,7 +45,7 @@ pub struct State {
 impl Default for State {
     fn default() -> Self {
         Self {
-            content: "Hello from oito2_iced_files!".to_owned(),
+            content: "Hello from oito2_ui_iced_files!".to_owned(),
             saving: false,
             exporting: false,
             status: String::new(),
@@ -175,7 +175,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced_files::download::{self, download_trigger};",
+                "use oito2_ui_iced_files::download::{self, download_trigger};",
             ),
             doc::note(
                 "Saving works on Linux and the other free Unix systems, Windows and macOS. \
@@ -206,11 +206,11 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced_files::download::download_trigger",
-                    "oito2_iced_files::download::DownloadTrigger",
-                    "oito2_iced_files::download::save",
-                    "oito2_iced_files::download::is_supported",
-                    "oito2_iced_files::download::Error",
+                    "oito2_ui_iced_files::download::download_trigger",
+                    "oito2_ui_iced_files::download::DownloadTrigger",
+                    "oito2_ui_iced_files::download::save",
+                    "oito2_ui_iced_files::download::is_supported",
+                    "oito2_ui_iced_files::download::Error",
                 ],
             ),
         ],

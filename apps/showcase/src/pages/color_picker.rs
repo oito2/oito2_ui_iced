@@ -18,9 +18,9 @@
 use iced::widget::{column, row, text};
 use iced::{Alignment, Color, Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::color_picker::{
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::color_picker::{
     ColorFormat, color_picker, color_picker_button, from_hex, to_hex,
 };
 
@@ -172,7 +172,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::color_picker::{color_picker, color_picker_button};",
+                "use oito2_ui_iced::widget::color_picker::{color_picker, color_picker_button};",
             ),
             doc::note(
                 "The picker keeps the color as HSV, so the hue survives while the color is \
@@ -227,15 +227,15 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::color_picker::color_picker",
-                    "oito2_iced::widget::color_picker::ColorPicker",
-                    "oito2_iced::widget::color_picker::color_picker_button",
-                    "oito2_iced::widget::color_picker::ColorPickerButton",
-                    "oito2_iced::widget::color_picker::ColorFormat",
-                    "oito2_iced::widget::color_picker::to_hex",
-                    "oito2_iced::widget::color_picker::from_hex",
-                    "oito2_iced::widget::color_picker::Hsv",
-                    "oito2_iced::widget::color_picker::Hsl",
+                    "oito2_ui_iced::widget::color_picker::color_picker",
+                    "oito2_ui_iced::widget::color_picker::ColorPicker",
+                    "oito2_ui_iced::widget::color_picker::color_picker_button",
+                    "oito2_ui_iced::widget::color_picker::ColorPickerButton",
+                    "oito2_ui_iced::widget::color_picker::ColorFormat",
+                    "oito2_ui_iced::widget::color_picker::to_hex",
+                    "oito2_ui_iced::widget::color_picker::from_hex",
+                    "oito2_ui_iced::widget::color_picker::Hsv",
+                    "oito2_ui_iced::widget::color_picker::Hsl",
                 ],
             ),
         ],

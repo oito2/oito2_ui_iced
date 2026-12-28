@@ -19,8 +19,8 @@
 use iced::widget::container;
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::widget::number_entry::number_entry;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::widget::number_entry::number_entry;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -131,7 +131,10 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  text that isn't a number is replaced by the current value. The text being \
                  typed lives in the entry, the value in the application.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::number_entry::number_entry;"),
+            doc::code(
+                ctx,
+                "use oito2_ui_iced::widget::number_entry::number_entry;",
+            ),
             doc::prose(
                 "The buttons change the value by `step`, 1 by default, and turn off at the \
                  bounds; their tooltips, \"Decrease\" and \"Increase\", come from the strings \
@@ -172,8 +175,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::number_entry::number_entry",
-                    "oito2_iced::widget::number_entry::NumberEntry",
+                    "oito2_ui_iced::widget::number_entry::number_entry",
+                    "oito2_ui_iced::widget::number_entry::NumberEntry",
                 ],
             ),
         ],

@@ -18,14 +18,14 @@
 use iced::widget::{column, container, text, text_editor};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::chips::{BarStyle, choice_chip_bar};
-use oito2_iced::widget::controls::switch_button;
-use oito2_iced::widget::toggles::switch;
-use oito2_iced_syntax::code_block::code_block;
-use oito2_iced_syntax::highlighter::{self, Highlighter, Settings};
-use oito2_iced_syntax::{font, language};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::chips::{BarStyle, choice_chip_bar};
+use oito2_ui_iced::widget::controls::switch_button;
+use oito2_ui_iced::widget::toggles::switch;
+use oito2_ui_iced_syntax::code_block::code_block;
+use oito2_ui_iced_syntax::highlighter::{self, Highlighter, Settings};
+use oito2_ui_iced_syntax::{font, language};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -76,7 +76,7 @@ const SAMPLES: [(&str, &str); 8] = [
     ),
     (
         "yaml",
-        "name: oito2_iced\n\
+        "name: oito2_ui_iced\n\
          version: 0.1.0\n\
          features:\n  \
            - svg     # on by default\n  \
@@ -99,7 +99,7 @@ const SAMPLES: [(&str, &str); 8] = [
         "<!doctype html>\n\
          <html lang=\"en\">\n  \
            <body class=\"page\">\n    \
-             <a href=\"https://github.com/oito2/oito2_iced\">Showcase</a>\n  \
+             <a href=\"https://github.com/oito2/oito2_ui_iced\">Showcase</a>\n  \
            </body>\n\
          </html>",
     ),
@@ -234,7 +234,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
         &["style"],
         container(
             // #region style
-            code_block(l10n, "{\"name\": \"oito2_iced\", \"private\": true}")
+            code_block(l10n, "{\"name\": \"oito2_ui_iced\", \"private\": true}")
                 .language("json")
                 .text_size(16)
                 .line_height(1.6)
@@ -268,13 +268,13 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             preview,
             doc::heading("Usage"),
             doc::prose(
-                "`code_block` of the `oito2_iced_syntax` crate takes the strings of the \
+                "`code_block` of the `oito2_ui_iced_syntax` crate takes the strings of the \
                  current language, for the copy tooltip, and the code; `language` names its \
                  grammar, by name, alias such as `yml` or `sh`, or file extension such as \
                  `rs`, in any letter case. An unknown language, or none, shows plain text. \
                  The block scrolls sideways when a line is too long.",
             ),
-            doc::code(ctx, "use oito2_iced_syntax::code_block::code_block;"),
+            doc::code(ctx, "use oito2_ui_iced_syntax::code_block::code_block;"),
             doc::prose(
                 "The colors come from the syntax colors of the theme, applied when the \
                  block is drawn, so a theme change recolors it without tokenizing again. \
@@ -326,15 +326,15 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced_syntax::code_block::code_block",
-                    "oito2_iced_syntax::code_block::CodeBlock",
-                    "oito2_iced_syntax::highlighter::Highlighter",
-                    "oito2_iced_syntax::highlighter::Settings",
-                    "oito2_iced_syntax::highlighter::to_format",
-                    "oito2_iced_syntax::highlighter::highlight",
-                    "oito2_iced_syntax::language::LANGUAGES",
-                    "oito2_iced_syntax::language::supports",
-                    "oito2_iced_syntax::font::JETBRAINS_MONO",
+                    "oito2_ui_iced_syntax::code_block::code_block",
+                    "oito2_ui_iced_syntax::code_block::CodeBlock",
+                    "oito2_ui_iced_syntax::highlighter::Highlighter",
+                    "oito2_ui_iced_syntax::highlighter::Settings",
+                    "oito2_ui_iced_syntax::highlighter::to_format",
+                    "oito2_ui_iced_syntax::highlighter::highlight",
+                    "oito2_ui_iced_syntax::language::LANGUAGES",
+                    "oito2_ui_iced_syntax::language::supports",
+                    "oito2_ui_iced_syntax::font::JETBRAINS_MONO",
                 ],
             ),
         ],

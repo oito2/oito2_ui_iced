@@ -19,15 +19,15 @@
 use iced::widget::{column, container, scrollable, text};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::lucide;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::button::icon_button;
-use oito2_iced::widget::containers::border_container;
-use oito2_iced::widget::menu;
-use oito2_iced::widget::search::search_title_field;
-use oito2_iced::widget::tab_bar::{TabBarStyle, tab, tab_bar};
-use oito2_iced::window::{self, Labels, header_bar};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::lucide;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::button::icon_button;
+use oito2_ui_iced::widget::containers::border_container;
+use oito2_ui_iced::widget::menu;
+use oito2_ui_iced::widget::search::search_title_field;
+use oito2_ui_iced::widget::tab_bar::{TabBarStyle, tab, tab_bar};
+use oito2_ui_iced::window::{self, Labels, header_bar};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -287,7 +287,10 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  trailing ones; the middle shows `title`, or `title_element` for any element \
                  such as tabs.",
             ),
-            doc::code(ctx, "use oito2_iced::window::{self, Labels, header_bar};"),
+            doc::code(
+                ctx,
+                "use oito2_ui_iced::window::{self, Labels, header_bar};",
+            ),
             doc::prose(
                 "The bar publishes every request as a `window::Action` through the closure it \
                  is given; the application turns it into a window task with `window::perform` \
@@ -360,13 +363,13 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::window::header_bar",
-                    "oito2_iced::window::title_bar",
-                    "oito2_iced::window::TitleBar",
-                    "oito2_iced::window::Action",
-                    "oito2_iced::window::perform_latest",
-                    "oito2_iced::window::Labels",
-                    "oito2_iced::widget::search::search_title_field",
+                    "oito2_ui_iced::window::header_bar",
+                    "oito2_ui_iced::window::title_bar",
+                    "oito2_ui_iced::window::TitleBar",
+                    "oito2_ui_iced::window::Action",
+                    "oito2_ui_iced::window::perform_latest",
+                    "oito2_ui_iced::window::Labels",
+                    "oito2_ui_iced::widget::search::search_title_field",
                 ],
             ),
         ],

@@ -4,9 +4,9 @@
 
 # Empacotar uma Aplicação
 
-Como uma aplicação construída sobre o `oito2_iced` é empacotada para Linux como `.deb`, `.rpm` e Flatpak, com o desktop entry, o metainfo AppStream e o ícone.
+Como uma aplicação construída sobre o `oito2_ui_iced` é empacotada para Linux como `.deb`, `.rpm` e Flatpak, com o desktop entry, o metainfo AppStream e o ícone.
 
-> **Estes são modelos.** O `oito2_iced` é uma biblioteca: nem o projeto nem a sua CI geram pacotes, e nada nesta página é testado pela CI. Substitua cada marcador — o crate `my-app`, o binário `my-app`, o id da aplicação `io.github.example.MyApp`, nomes, URLs, versões — e confira a documentação atual de cada ferramenta antes de confiar numa chave ou opção.
+> **Estes são modelos.** O `oito2_ui_iced` é uma biblioteca: nem o projeto nem a sua CI geram pacotes, e nada nesta página é testado pela CI. Substitua cada marcador — o crate `my-app`, o binário `my-app`, o id da aplicação `io.github.example.MyApp`, nomes, URLs, versões — e confira a documentação atual de cada ferramenta antes de confiar numa chave ou opção.
 
 Versões das ferramentas conferidas quando este guia foi escrito: `cargo-deb` 3.8, `cargo-generate-rpm` 0.21, runtime Flatpak `org.freedesktop.Platform` 25.08.
 
@@ -31,7 +31,7 @@ fn platform_specific() -> iced::window::settings::PlatformSpecific {
 }
 ```
 
-O showcase OITO2 faz o mesmo em [`apps/showcase/src/main.rs`](../../../../apps/showcase/src/main.rs). As fontes OITO2 são embutidas no binário pelo `oito2_iced`, então o pacote não precisa de dependência de fontes.
+O showcase OITO2 faz o mesmo em [`apps/showcase/src/main.rs`](../../../../apps/showcase/src/main.rs). As fontes OITO2 são embutidas no binário pelo `oito2_ui_iced`, então o pacote não precisa de dependência de fontes.
 
 ## Desktop entry
 

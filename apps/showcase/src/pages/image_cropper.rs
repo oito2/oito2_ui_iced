@@ -20,12 +20,12 @@ use iced::widget::image::Handle;
 use iced::widget::{column, image, row};
 use iced::{Alignment, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::button;
-use oito2_iced::widget::controls::check_button;
-use oito2_iced::widget::toggles;
-use oito2_iced_extras::image_cropper::{Crop, Event, Source, image_cropper, preview};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::controls::check_button;
+use oito2_ui_iced::widget::toggles;
+use oito2_ui_iced_extras::image_cropper::{Crop, Event, Source, image_cropper, preview};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -233,7 +233,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced_extras::image_cropper::{Crop, Source, image_cropper};",
+                "use oito2_ui_iced_extras::image_cropper::{Crop, Source, image_cropper};",
             ),
             doc::prose(
                 "The crop box has the aspect ratio of the `Crop` (`with_aspect_ratio`, width \
@@ -276,14 +276,14 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced_extras::image_cropper::image_cropper",
-                    "oito2_iced_extras::image_cropper::ImageCropper",
-                    "oito2_iced_extras::image_cropper::Source",
-                    "oito2_iced_extras::image_cropper::Crop",
-                    "oito2_iced_extras::image_cropper::Event",
-                    "oito2_iced_extras::image_cropper::preview",
-                    "oito2_iced_extras::image_cropper::Preview",
-                    "oito2_iced_extras::image_cropper::crop",
+                    "oito2_ui_iced_extras::image_cropper::image_cropper",
+                    "oito2_ui_iced_extras::image_cropper::ImageCropper",
+                    "oito2_ui_iced_extras::image_cropper::Source",
+                    "oito2_ui_iced_extras::image_cropper::Crop",
+                    "oito2_ui_iced_extras::image_cropper::Event",
+                    "oito2_ui_iced_extras::image_cropper::preview",
+                    "oito2_ui_iced_extras::image_cropper::Preview",
+                    "oito2_ui_iced_extras::image_cropper::crop",
                 ],
             ),
         ],

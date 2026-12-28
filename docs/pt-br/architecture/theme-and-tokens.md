@@ -4,7 +4,7 @@
 
 # Tema e tokens
 
-Como o `oito2_iced` transforma uma cor de destaque ou um preset nas cores de cada widget, e onde ficam os números compartilhados. Código: `crates/oito2_iced/src/{tokens.rs,theme/,font.rs,density.rs}` e `crates/oito2_iced_themes/src/`.
+Como o `oito2_ui_iced` transforma uma cor de destaque ou um preset nas cores de cada widget, e onde ficam os números compartilhados. Código: `crates/oito2_ui_iced/src/{tokens.rs,theme/,font.rs,density.rs}` e `crates/oito2_ui_iced_themes/src/`.
 
 ## Tokens
 
@@ -76,16 +76,16 @@ pub enum Class<'a> {
 }
 ```
 
-`impl From<StyleFn> for Class` mantém funcionando o builder `.style(|theme, status| …)` de cada widget do Iced; escolher uma classe com `.class(…)` exige a feature `advanced` do Iced, que o `oito2_iced` ativa. As camadas de estado seguem o Material: `HOVER_OPACITY` 0.08, `PRESSED_OPACITY` 0.10, contêineres desativados a 0.12 e conteúdo desativado a 0.38.
+`impl From<StyleFn> for Class` mantém funcionando o builder `.style(|theme, status| …)` de cada widget do Iced; escolher uma classe com `.class(…)` exige a feature `advanced` do Iced, que o `oito2_ui_iced` ativa. As camadas de estado seguem o Material: `HOVER_OPACITY` 0.08, `PRESSED_OPACITY` 0.10, contêineres desativados a 0.12 e conteúdo desativado a 0.38.
 
 ## Presets
 
-`oito2_iced_themes::Preset` lista os 13 presets. Cada um tem sua paleta oficial (`palettes::catppuccin` lê o crate `catppuccin`, os outros estão escritos por extenso), transformada em `FamilyColors`, depois em uma `Palette` (`Palette::from_family`), depois em `ColorRoles` com as mesmas regras de contraste dos temas base. Os testes de paridade comparam os 13 presets × contraste padrão e alto com o `schemes.json`, além das 212 cores das paletas.
+`oito2_ui_iced_themes::Preset` lista os 13 presets. Cada um tem sua paleta oficial (`palettes::catppuccin` lê o crate `catppuccin`, os outros estão escritos por extenso), transformada em `FamilyColors`, depois em uma `Palette` (`Palette::from_family`), depois em `ColorRoles` com as mesmas regras de contraste dos temas base. Os testes de paridade comparam os 13 presets × contraste padrão e alto com o `schemes.json`, além das 212 cores das paletas.
 
 ## Fontes
 
-O `font.rs` embute oito instâncias estáticas da Inter (Regular, Medium, SemiBold, Bold e seus itálicos) na família `OITO2 Inter`; o `oito2_iced_syntax::font` embute quatro da JetBrains Mono (Regular, Bold e itálicos) em `OITO2 JetBrains Mono`. Instâncias estáticas são obrigatórias: a pilha de texto do Iced encontra uma face pelo peso exato, então os outros pesos de uma fonte variável caem para uma fonte do sistema. Os nomes de família próprios impedem que uma cópia da Inter instalada no sistema as substitua. As fontes estão sob a SIL Open Font License (`assets/fonts/OFL.txt`).
+O `font.rs` embute oito instâncias estáticas da Inter (Regular, Medium, SemiBold, Bold e seus itálicos) na família `OITO2 Inter`; o `oito2_ui_iced_syntax::font` embute quatro da JetBrains Mono (Regular, Bold e itálicos) em `OITO2 JetBrains Mono`. Instâncias estáticas são obrigatórias: a pilha de texto do Iced encontra uma face pelo peso exato, então os outros pesos de uma fonte variável caem para uma fonte do sistema. Os nomes de família próprios impedem que uma cópia da Inter instalada no sistema as substitua. As fontes estão sob a SIL Open Font License (`assets/fonts/OFL.txt`).
 
 ## Densidade
 
-`density::set(Density)` guarda a densidade de ponteiro ou de toque em uma thread-local; os widgets leem `density::control_height()` e `density::icon_size()` enquanto fazem o layout. O app a chama no início do `view`, com a densidade do seu tema, para que layout e estilo concordem.
+`density::set(InputDensity)` guarda a densidade de ponteiro ou de toque em uma thread-local; os widgets leem `density::control_height()` e `density::icon_size()` enquanto fazem o layout. O app a chama no início do `view`, com a densidade do seu tema, para que layout e estilo concordem.

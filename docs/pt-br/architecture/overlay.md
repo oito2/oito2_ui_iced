@@ -4,11 +4,11 @@
 
 # Overlay
 
-Como os popups abrem ao lado da sua âncora e como as superfícies que cobrem a janela ficam sobre a view. Código: `crates/oito2_iced/src/overlay/anchored.rs` e os hosts em `crates/oito2_iced/src/widget/{toast,dialog,sheet,tour,command_palette}.rs`.
+Como os popups abrem ao lado da sua âncora e como as superfícies que cobrem a janela ficam sobre a view. Código: `crates/oito2_ui_iced/src/overlay/anchored.rs` e os hosts em `crates/oito2_ui_iced/src/widget/{toast,dialog,sheet,tour,command_palette}.rs`.
 
 ## Por que uma base própria
 
-O widget `float` do Iced não tem posicionamento nem fechamento e é desenhado abaixo de outros overlays, e o `pick_list` não consegue receber o foco. O oito2_iced implementa `iced::advanced::overlay::Overlay` uma vez, em `overlay::anchored`, e constrói todos os popups sobre ele.
+O widget `float` do Iced não tem posicionamento nem fechamento e é desenhado abaixo de outros overlays, e o `pick_list` não consegue receber o foco. O oito2_ui_iced implementa `iced::advanced::overlay::Overlay` uma vez, em `overlay::anchored`, e constrói todos os popups sobre ele.
 
 ## O painel ancorado
 
@@ -45,7 +45,7 @@ Dois detalhes aprendidos a duras penas:
 | Split button | `widget::split_button` |
 | Autocomplete e sugestões de tags | `widget::autocomplete`, `widget::tags_field` |
 | Seletores de data e de cor | `widget::calendar`, `widget::entries`, `widget::color_picker` |
-| Painéis do menu de navegação | `oito2_iced_extras::navigation_menu` |
+| Painéis do menu de navegação | `oito2_ui_iced_extras::navigation_menu` |
 
 ## Hosts na raiz
 

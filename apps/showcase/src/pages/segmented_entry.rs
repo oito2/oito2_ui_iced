@@ -18,9 +18,9 @@
 use iced::widget::column;
 use iced::{Alignment, Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::entries::{segment, segmented_entry};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::entries::{segment, segmented_entry};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -128,7 +128,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::entries::{segment, segmented_entry};",
+                "use oito2_ui_iced::widget::entries::{segment, segmented_entry};",
             ),
             doc::prose(
                 "The focus moves to the next segment when one fills up or when the delimiter \
@@ -167,10 +167,10 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::entries::segmented_entry",
-                    "oito2_iced::widget::entries::SegmentedEntry",
-                    "oito2_iced::widget::entries::segment",
-                    "oito2_iced::widget::entries::Segment",
+                    "oito2_ui_iced::widget::entries::segmented_entry",
+                    "oito2_ui_iced::widget::entries::SegmentedEntry",
+                    "oito2_ui_iced::widget::entries::segment",
+                    "oito2_ui_iced::widget::entries::Segment",
                 ],
             ),
         ],

@@ -15,14 +15,14 @@
 
 //! The API reference shown at the end of the component pages, generated
 //! from the public items of the workspace crates and their doc comments by
-//! `cargo run -p oito2_iced_gen_docs` into `generated/api_reference.rs`.
+//! `cargo run -p oito2_ui_iced_gen_docs` into `generated/api_reference.rs`.
 
 use iced::widget::{column, row};
 use iced::{Element, Length};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::containers::border_container;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::containers::border_container;
 
 use crate::doc::{self, Context};
 
@@ -99,7 +99,7 @@ pub struct Member {
 /// A public item of a workspace crate.
 #[derive(Debug, Clone, Copy)]
 pub struct Item {
-    /// The full path, such as `oito2_iced::widget::copy::copy_button`.
+    /// The full path, such as `oito2_ui_iced::widget::copy::copy_button`.
     pub path: &'static str,
     /// The name of the item.
     pub name: &'static str,

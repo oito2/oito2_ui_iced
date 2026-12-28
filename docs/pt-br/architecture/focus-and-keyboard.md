@@ -4,11 +4,11 @@
 
 # Foco e teclado
 
-Como cada controle do OITO2 recebe o foco do teclado, como o foco se move e como os atalhos chegam aos comandos. Código: `crates/oito2_iced/src/{focus/,widget/focusable.rs,shortcuts/}`.
+Como cada controle do OITO2 recebe o foco do teclado, como o foco se move e como os atalhos chegam aos comandos. Código: `crates/oito2_ui_iced/src/{focus/,widget/focusable.rs,shortcuts/}`.
 
 ## O que o Iced 0.14 oferece e o que falta
 
-O Iced 0.14 implementa a operação `Focusable` só no `text_input` e no `text_editor`: botões, checkboxes, radios e togglers nunca recebem o foco. O Tab não tem ação por padrão — o app precisa rodar `focus_next` por conta própria — e o Escape só sai de um campo de texto. O oito2_iced preenche essas lacunas com uma camada própria.
+O Iced 0.14 implementa a operação `Focusable` só no `text_input` e no `text_editor`: botões, checkboxes, radios e togglers nunca recebem o foco. O Tab não tem ação por padrão — o app precisa rodar `focus_next` por conta própria — e o Escape só sai de um campo de texto. O oito2_ui_iced preenche essas lacunas com uma camada própria.
 
 ## `focusable`
 
@@ -43,7 +43,7 @@ O Iced não move o foco para dentro de overlays, então os menus mantêm o foco 
 
 ## Atalhos e comandos
 
-O `oito2_iced::shortcuts` funciona sem interface de usuário:
+O `oito2_ui_iced::shortcuts` funciona sem interface de usuário:
 
 - `KeyChord` é um pressionamento de tecla com modificadores; `Shortcut` é um chord ou uma sequência de chords, lida de um texto como `Mod+K` ou `G H`. `Mod` significa Command nos sistemas da Apple e Control nos demais.
 - `KeyChord::from_keyboard_event` e `KeyChord::matches_event` os ligam aos eventos de teclado do Iced.

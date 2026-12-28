@@ -19,11 +19,11 @@
 use iced::widget::{column, container, rule};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::{self, Icon, lucide};
-use oito2_iced::widget::containers::border_container;
-use oito2_iced::widget::info::InfoType;
-use oito2_iced::widget::list_tile::list_tile;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::{self, Icon, lucide};
+use oito2_ui_iced::widget::containers::border_container;
+use oito2_ui_iced::widget::info::InfoType;
+use oito2_ui_iced::widget::list_tile::list_tile;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -155,7 +155,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  `Space`; without it the row is static. `selected` fills it with the \
                  secondary container color.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::list_tile::list_tile;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::list_tile::list_tile;"),
             doc::prose(
                 "The row is at least 40 pixels tall, 52 with a subtitle, for a pointer, and 56 \
                  or 72 on a touch screen, following the density when the row is built.",
@@ -190,8 +190,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::list_tile::list_tile",
-                    "oito2_iced::widget::list_tile::ListTile",
+                    "oito2_ui_iced::widget::list_tile::list_tile",
+                    "oito2_ui_iced::widget::list_tile::ListTile",
                 ],
             ),
         ],

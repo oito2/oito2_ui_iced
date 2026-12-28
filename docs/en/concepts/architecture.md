@@ -4,7 +4,7 @@
 
 # Architecture
 
-A high-level overview of oito2_iced: how data flows through it, where each piece lives, which dependencies it uses and the design decisions behind it. The per-subsystem pages for contributors are under [`architecture/`](../architecture/theme-and-tokens.md).
+A high-level overview of oito2_ui_iced: how data flows through it, where each piece lives, which dependencies it uses and the design decisions behind it. The per-subsystem pages for contributors are under [`architecture/`](../architecture/theme-and-tokens.md).
 
 ## Data flow
 
@@ -16,19 +16,19 @@ Operating system
    Windows Runtime, AppKit)
         │  read by
         ▼
-oito2_settings (crates.io, from oito2_rs)
+oito2_ui_platform (crates.io)
   read_system_settings() / watch()  ──►  SystemSettings
         │
         ▼
-oito2_iced_settings
+oito2_ui_iced_settings
   read()          first reading, in the app's `new`
   subscription()  the reading again after every change
         │  Message::Settings(SystemSettings)
         ▼
-App model  ──►  oito2_iced_settings::theme(&settings, accent, fallback)
+App model  ──►  oito2_ui_iced_settings::theme(&settings, accent, fallback)
         │                      or Preset::theme(contrast)
         ▼
-oito2_iced::Theme  ──►  Iced style catalogs of every widget
+oito2_ui_iced::Theme  ──►  Iced style catalogs of every widget
         │
         └──►  header bar: settings.window_control_style, window_button_layout
 ```
@@ -56,18 +56,18 @@ Widgets never keep the value they show: the model is the single source of truth,
 
 | Crate | Depends on | Holds |
 |---|---|---|
-| `oito2_iced` | `iced`, `material-colors`, `oito2_foundation` | Theme, tokens, fonts, icons, density, focus, overlay, widgets, window chrome, animation, collections, formats, shortcuts, strings, dates |
-| `oito2_iced_settings` | `oito2_iced`, `oito2_settings` | `read`, `subscription`, `theme` and helpers |
-| `oito2_iced_themes` | `oito2_iced`, `catppuccin` | `Preset` and the official palettes |
-| `oito2_iced_syntax` | `oito2_iced`, `syntect`, `two-face` | Token roles, languages, highlighter, code block, JetBrains Mono |
-| `oito2_iced_extras` | `oito2_iced`, `qrcode`, `image` | QR code, signature pad, image cropper, navigation menu |
-| `oito2_iced_files` | `oito2_iced`, `rfd` | Files and type groups, file chooser, drop zone, upload, download |
-| `oito2_iced_test_utils` | `oito2_iced`, `iced_test`, `png` | Test helpers; not published |
-| `oito2_iced_showcase` (`apps/showcase`) | every crate above | The showcase app |
-| `oito2_iced_desktop_example` (`examples/desktop`) | `oito2_iced` and desktop crates | The code of the desktop recipes |
-| `oito2_iced_parity`, `oito2_iced_icons`, `oito2_iced_gen_docs` (`tools/`) | `serde_json`, `syn` | Parity fixtures, the Lucide icon module and the showcase API reference |
+| `oito2_ui_iced` | `iced`, `material-colors`, `oito2_ui_core` | Theme, tokens, fonts, icons, density, focus, overlay, widgets, window chrome, animation, collections, formats, shortcuts, strings, dates |
+| `oito2_ui_iced_settings` | `oito2_ui_iced`, `oito2_ui_platform` | `read`, `subscription`, `theme` and helpers |
+| `oito2_ui_iced_themes` | `oito2_ui_iced`, `catppuccin` | `Preset` and the official palettes |
+| `oito2_ui_iced_syntax` | `oito2_ui_iced`, `syntect`, `two-face` | Token roles, languages, highlighter, code block, JetBrains Mono |
+| `oito2_ui_iced_extras` | `oito2_ui_iced`, `qrcode`, `image` | QR code, signature pad, image cropper, navigation menu |
+| `oito2_ui_iced_files` | `oito2_ui_iced`, `rfd` | Files and type groups, file chooser, drop zone, upload, download |
+| `oito2_ui_iced_test_utils` | `oito2_ui_iced`, `iced_test`, `png` | Test helpers; not published |
+| `oito2_ui_iced_showcase` (`apps/showcase`) | every crate above | The showcase app |
+| `oito2_ui_iced_desktop_example` (`examples/desktop`) | `oito2_ui_iced` and desktop crates | The code of the desktop recipes |
+| `oito2_ui_iced_parity`, `oito2_ui_iced_icons`, `oito2_ui_iced_gen_docs` (`tools/`) | `serde_json`, `syn` | Parity fixtures, the Lucide icon module and the showcase API reference |
 
-Inside `oito2_iced`, one module per concern: `theme` (roles, contrast, one submodule per native widget catalog), `tokens`, `font`, `icon`, `density`, `focus`, `overlay`, `widget` (one module per family), `window`, `animation`, `collections`, `format`, `shortcuts`, `l10n`, `date`, and `foundation` (a re-export of `oito2_foundation`).
+Inside `oito2_ui_iced`, one module per concern: `theme` (roles, contrast, one submodule per native widget catalog), `tokens`, `font`, `icon`, `density`, `focus`, `overlay`, `widget` (one module per family), `window`, `animation`, `collections`, `format`, `shortcuts`, `l10n`, `date`, and `foundation` (a re-export of `oito2_ui_core`).
 
 ## Main dependencies
 
@@ -75,7 +75,7 @@ Inside `oito2_iced`, one module per concern: `theme` (roles, contrast, one submo
 |---|---|---|
 | `iced` | 0.14 | The toolkit. The core crate enables only `advanced`, `canvas`, `x11`, `wayland` and `thread-pool`; apps choose the renderers |
 | `material-colors` | 0.5 | Tonal color schemes from a seed (HCT), the base of every role |
-| `oito2_foundation`, `oito2_settings` | 0.1.1 | Platform rules and desktop settings shared by every OITO2 Rust interface |
+| `oito2_ui_core`, `oito2_ui_platform` | 0.9.0-alpha.1 | Platform rules and desktop settings shared by every OITO2 Rust interface |
 | `catppuccin` | 2.8 | The official Catppuccin palettes |
 | `syntect` + `two-face` | 5.3 / 0.5 | TextMate grammars for syntax highlighting, without the Oniguruma C library |
 | `rfd` | 0.18 | File dialogs; on Linux through the XDG desktop portal, in pure Rust |

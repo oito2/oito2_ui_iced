@@ -19,11 +19,11 @@ use iced::alignment::{Horizontal, Vertical};
 use iced::widget::container;
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::{icon, lucide};
-use oito2_iced::tokens::typography;
-use oito2_iced::widget::containers::{border_container, watermark};
-use oito2_iced::widget::styled_text;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::{icon, lucide};
+use oito2_ui_iced::tokens::typography;
+use oito2_ui_iced::widget::containers::{border_container, watermark};
+use oito2_ui_iced::widget::styled_text;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -94,7 +94,7 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
                  covers the area the content takes, so to watermark a whole area give the \
                  content the full size, for example with `container(...).center(Length::Fill)`.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::containers::watermark;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::containers::watermark;"),
             doc::prose(
                 "By default the mark sits at the center of the end side, 20 pixels from the \
                  edges. Text and icons in the mark are drawn in the theme content color at \
@@ -111,8 +111,8 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::containers::watermark",
-                    "oito2_iced::widget::containers::Watermark",
+                    "oito2_ui_iced::widget::containers::watermark",
+                    "oito2_ui_iced::widget::containers::Watermark",
                 ],
             ),
         ],

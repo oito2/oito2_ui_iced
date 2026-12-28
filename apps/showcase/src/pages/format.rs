@@ -21,10 +21,10 @@ use std::time::{Duration, SystemTime};
 use iced::widget::{column, container, row, text};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::font;
-use oito2_iced::format::{ByteUnits, Format};
-use oito2_iced::tokens::spacing;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::font;
+use oito2_ui_iced::format::{ByteUnits, Format};
+use oito2_ui_iced::tokens::spacing;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -171,7 +171,7 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
                  separators and relative times use the localized strings, so switching the \
                  language switches every output.",
             ),
-            doc::code(ctx, "use oito2_iced::format::{ByteUnits, Format};"),
+            doc::code(ctx, "use oito2_ui_iced::format::{ByteUnits, Format};"),
             doc::note(
                 "`Format` covers sizes, compact numbers and relative times only; dates, times \
                  and plain numbers belong to the widgets and crates that show them.",
@@ -213,8 +213,8 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::format::Format",
-                    "oito2_iced::format::ByteUnits",
+                    "oito2_ui_iced::format::Format",
+                    "oito2_ui_iced::format::ByteUnits",
                 ],
             ),
         ],

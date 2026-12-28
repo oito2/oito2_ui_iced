@@ -19,10 +19,10 @@
 use iced::widget::{Space, column, container, row, scrollable, text};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::{spacing, typography};
-use oito2_iced::widget::styled_text;
-use oito2_iced::widget::table_of_contents::{self as toc, Entry};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::{spacing, typography};
+use oito2_ui_iced::widget::styled_text;
+use oito2_ui_iced::widget::table_of_contents::{self as toc, Entry};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -244,7 +244,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::table_of_contents::{self as toc, Entry};",
+                "use oito2_ui_iced::widget::table_of_contents::{self as toc, Entry};",
             ),
             doc::prose(
                 "The current section is the last one whose heading has reached the activation \
@@ -275,14 +275,14 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::table_of_contents::table_of_contents",
-                    "oito2_iced::widget::table_of_contents::TableOfContents",
-                    "oito2_iced::widget::table_of_contents::entry",
-                    "oito2_iced::widget::table_of_contents::Entry",
-                    "oito2_iced::widget::table_of_contents::tracker",
-                    "oito2_iced::widget::table_of_contents::Tracker",
-                    "oito2_iced::widget::table_of_contents::scroll_to",
-                    "oito2_iced::widget::table_of_contents::ACTIVATION_OFFSET",
+                    "oito2_ui_iced::widget::table_of_contents::table_of_contents",
+                    "oito2_ui_iced::widget::table_of_contents::TableOfContents",
+                    "oito2_ui_iced::widget::table_of_contents::entry",
+                    "oito2_ui_iced::widget::table_of_contents::Entry",
+                    "oito2_ui_iced::widget::table_of_contents::tracker",
+                    "oito2_ui_iced::widget::table_of_contents::Tracker",
+                    "oito2_ui_iced::widget::table_of_contents::scroll_to",
+                    "oito2_ui_iced::widget::table_of_contents::ACTIVATION_OFFSET",
                 ],
             ),
         ],

@@ -18,10 +18,10 @@
 use iced::widget::{button as native, row, text};
 use iced::{Alignment, Background, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::lucide;
-use oito2_iced::tokens::{radius, spacing};
-use oito2_iced::widget::button::{self, Class};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::lucide;
+use oito2_ui_iced::tokens::{radius, spacing};
+use oito2_ui_iced::widget::button::{self, Class};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -233,7 +233,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  `danger` for destructive ones. A button is at least as tall as the control \
                  height of the density and grows with its label.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::button;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::button;"),
             doc::prose(
                 "With `on_press` the button takes part in focus traversal, shows the focus \
                  ring while focused and publishes its message on a click, Enter or Space.",
@@ -327,18 +327,18 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::button::button",
-                    "oito2_iced::widget::button::filled",
-                    "oito2_iced::widget::button::tonal",
-                    "oito2_iced::widget::button::elevated",
-                    "oito2_iced::widget::button::outlined",
-                    "oito2_iced::widget::button::text",
-                    "oito2_iced::widget::button::danger",
-                    "oito2_iced::widget::button::fab",
-                    "oito2_iced::widget::button::Button",
-                    "oito2_iced::widget::button::MIN_WIDTH",
-                    "oito2_iced::widget::button::FAB_SIZE",
-                    "oito2_iced::theme::button::Class",
+                    "oito2_ui_iced::widget::button::button",
+                    "oito2_ui_iced::widget::button::filled",
+                    "oito2_ui_iced::widget::button::tonal",
+                    "oito2_ui_iced::widget::button::elevated",
+                    "oito2_ui_iced::widget::button::outlined",
+                    "oito2_ui_iced::widget::button::text",
+                    "oito2_ui_iced::widget::button::danger",
+                    "oito2_ui_iced::widget::button::fab",
+                    "oito2_ui_iced::widget::button::Button",
+                    "oito2_ui_iced::widget::button::MIN_WIDTH",
+                    "oito2_ui_iced::widget::button::FAB_SIZE",
+                    "oito2_ui_iced::theme::button::Class",
                 ],
             ),
         ],

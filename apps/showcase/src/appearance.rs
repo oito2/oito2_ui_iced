@@ -18,13 +18,13 @@
 
 use std::fmt;
 
-use oito2_iced::Theme;
-use oito2_iced::foundation::{Density, WindowButtonLayout, WindowControlStyle};
-use oito2_iced::l10n::Localizations;
-use oito2_iced::theme::Brightness;
-use oito2_iced::tokens::Accent;
-use oito2_iced_settings::{ColorScheme, SystemSettings};
-use oito2_iced_themes::Preset;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::foundation::{InputDensity, WindowButtonLayout, WindowControlStyle};
+use oito2_ui_iced::l10n::Localizations;
+use oito2_ui_iced::theme::Brightness;
+use oito2_ui_iced::tokens::Accent;
+use oito2_ui_iced_settings::{ColorScheme, SystemSettings};
+use oito2_ui_iced_themes::Preset;
 
 /// Light, dark or the system preference.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -197,6 +197,7 @@ impl fmt::Display for Desktop {
             Some(WindowControlStyle::Windows) => "Windows",
             Some(WindowControlStyle::Macos) => "macOS",
             Some(WindowControlStyle::None) => "No buttons",
+            Some(style) => style.as_str(),
         })
     }
 }
@@ -240,8 +241,8 @@ impl Appearance {
         let density = self.density(&settings);
 
         let theme = match self.family.0 {
-            Some(preset) => preset.theme(oito2_iced_settings::contrast(&settings)),
-            None => oito2_iced_settings::theme(
+            Some(preset) => preset.theme(oito2_ui_iced_settings::contrast(&settings)),
+            None => oito2_ui_iced_settings::theme(
                 &settings,
                 self.accent.map(Accent::color),
                 Brightness::Light,
@@ -252,11 +253,11 @@ impl Appearance {
     }
 
     /// The density of these choices under the system `settings`.
-    pub fn density(&self, settings: &SystemSettings) -> Density {
+    pub fn density(&self, settings: &SystemSettings) -> InputDensity {
         match self.density {
-            DensityChoice::System => settings.platform.density(),
-            DensityChoice::Pointer => Density::Pointer,
-            DensityChoice::Touch => Density::Touch,
+            DensityChoice::System => settings.platform.input_density(),
+            DensityChoice::Pointer => InputDensity::Pointer,
+            DensityChoice::Touch => InputDensity::Touch,
         }
     }
 

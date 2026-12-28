@@ -18,13 +18,13 @@
 use iced::widget::{column, container};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::{icon, lucide};
-use oito2_iced::widget::containers::border_container;
-use oito2_iced::widget::list_tile::{
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::{icon, lucide};
+use oito2_ui_iced::widget::containers::border_container;
+use oito2_ui_iced::widget::list_tile::{
     ControlAffinity, checkbox_list_tile, radio_list_tile, switch_list_tile,
 };
-use oito2_iced::widget::toggles::{checkbox, radio, switch};
+use oito2_ui_iced::widget::toggles::{checkbox, radio, switch};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -185,8 +185,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::list_tile::{checkbox_list_tile, switch_list_tile};\n\
-                 use oito2_iced::widget::toggles::{checkbox, switch};",
+                "use oito2_ui_iced::widget::list_tile::{checkbox_list_tile, switch_list_tile};\n\
+                 use oito2_ui_iced::widget::toggles::{checkbox, switch};",
             ),
             doc::note(
                 "Use these tiles in lists and settings panels. For a compact row outside a \
@@ -227,11 +227,11 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::list_tile::checkbox_list_tile",
-                    "oito2_iced::widget::list_tile::radio_list_tile",
-                    "oito2_iced::widget::list_tile::switch_list_tile",
-                    "oito2_iced::widget::list_tile::ToggleListTile",
-                    "oito2_iced::widget::list_tile::ControlAffinity",
+                    "oito2_ui_iced::widget::list_tile::checkbox_list_tile",
+                    "oito2_ui_iced::widget::list_tile::radio_list_tile",
+                    "oito2_ui_iced::widget::list_tile::switch_list_tile",
+                    "oito2_ui_iced::widget::list_tile::ToggleListTile",
+                    "oito2_ui_iced::widget::list_tile::ControlAffinity",
                 ],
             ),
         ],

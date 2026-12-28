@@ -22,15 +22,15 @@
 
 use iced::Task;
 use iced::widget::column;
-use oito2_iced::theme::text::Class as TextClass;
-use oito2_iced::tokens::{spacing, typography};
-use oito2_iced::widget::{button, styled_text};
-use oito2_iced::{Element, Theme, font};
-use oito2_iced_desktop_example as example;
+use oito2_ui_iced::theme::text::Class as TextClass;
+use oito2_ui_iced::tokens::{spacing, typography};
+use oito2_ui_iced::widget::{button, styled_text};
+use oito2_ui_iced::{Element, Theme, font};
+use oito2_ui_iced_desktop_example as example;
 
 fn main() -> iced::Result {
     let application = iced::application(Notify::default, Notify::update, Notify::view)
-        .title("OITO2 Iced notifications")
+        .title("OITO2 UI for Iced notifications")
         .theme(Notify::theme);
 
     font::INTER_FONTS
@@ -102,8 +102,8 @@ impl Notify {
 async fn send() -> Result<(), String> {
     let mut notification = notify_rust::Notification::new();
     notification
-        .appname("OITO2 Iced")
-        .summary("Hello from OITO2 Iced")
+        .appname("OITO2 UI for Iced")
+        .summary("Hello from OITO2 UI for Iced")
         .body("This notification was sent from an iced::Task.")
         .icon("dialog-information");
 

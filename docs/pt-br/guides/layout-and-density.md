@@ -8,10 +8,10 @@ Como dimensionar e espaçar um app para que ele se alinhe aos widgets do OITO2, 
 
 ## Densidade
 
-Os controles do OITO2 têm 34 pixels de altura para ponteiro e 40 em tela de toque; caixas de seleção, botões de opção e interruptores têm alvos quadrados de 34 e 48 pixels. O Iced faz o layout dos widgets sem o tema, então a densidade fica em `oito2_iced::density`, e o app a define no início de cada `view`:
+Os controles do OITO2 têm 34 pixels de altura para ponteiro e 40 em tela de toque; caixas de seleção, botões de opção e interruptores têm alvos quadrados de 34 e 48 pixels. O Iced faz o layout dos widgets sem o tema, então a densidade fica em `oito2_ui_iced::density`, e o app a define no início de cada `view`:
 
 ```rust
-use oito2_iced::density;
+use oito2_ui_iced::density;
 
 fn view(&self) -> Element<'_, Message, Theme> {
     density::set(self.theme().density());
@@ -21,12 +21,12 @@ fn view(&self) -> Element<'_, Message, Theme> {
 
 | Função | Retorna |
 |---|---|
-| `density::set(Density)`, `density::get()` | Guarda e lê a densidade da thread atual |
+| `density::set(InputDensity)`, `density::get()` | Guarda e lê a densidade da thread atual |
 | `density::control_height()` | 34 (ponteiro) ou 40 (toque) |
 | `density::icon_size()` | O tamanho de ícone da densidade |
 | `control_height_of(density)`, `icon_size_of(density)` | O mesmo, para uma densidade dada |
 
-Escolha a densidade pela plataforma (`settings.platform.density()` no `oito2_iced_settings`), deixe o usuário escolhê-la e leve-a no tema com `theme.with_density(density)`, para que o tema e o layout concordem.
+Escolha a densidade pela plataforma (`settings.platform.input_density()` no `oito2_ui_iced_settings`), deixe o usuário escolhê-la e leve-a no tema com `theme.with_density(density)`, para que o tema e o layout concordem.
 
 ## Espaçamento, raios e tamanhos
 
@@ -40,7 +40,7 @@ Use os tokens em vez de números, para que layouts personalizados se alinhem aos
 
 ```rust
 use iced::widget::{column, container};
-use oito2_iced::tokens::spacing;
+use oito2_ui_iced::tokens::spacing;
 
 let page = container(column![title, body].spacing(spacing::MD)).padding(spacing::PAGE);
 ```

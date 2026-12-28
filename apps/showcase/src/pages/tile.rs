@@ -18,12 +18,12 @@
 use iced::widget::{container, text};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::{icon, lucide};
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::containers::{tile, tile_list};
-use oito2_iced::widget::info::InfoType;
-use oito2_iced::widget::toggles;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::{icon, lucide};
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::containers::{tile, tile_list};
+use oito2_ui_iced::widget::info::InfoType;
+use oito2_ui_iced::widget::toggles;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -153,7 +153,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::containers::{tile, tile_list};",
+                "use oito2_ui_iced::widget::containers::{tile, tile_list};",
             ),
             doc::prose(
                 "A tile is static by default: the controls inside it handle their own input. \
@@ -194,9 +194,9 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::containers::tile",
-                    "oito2_iced::widget::containers::Tile",
-                    "oito2_iced::widget::containers::tile_list",
+                    "oito2_ui_iced::widget::containers::tile",
+                    "oito2_ui_iced::widget::containers::Tile",
+                    "oito2_ui_iced::widget::containers::tile_list",
                 ],
             ),
         ],

@@ -165,7 +165,7 @@ mod tests {
     /// the test `name` and to this process.
     fn temp_dir(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "oito2_iced_autostart-{}-{name}",
+            "oito2_ui_iced_autostart-{}-{name}",
             std::process::id()
         ));
         let _ = fs::remove_dir_all(&dir);

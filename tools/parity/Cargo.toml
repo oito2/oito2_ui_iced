@@ -1,5 +1,5 @@
 [package]
-name = "oito2_iced_parity"
+name = "oito2_ui_iced_parity"
 description = "Copies and checks the parity fixtures exported by oito2_ui."
 version.workspace = true
 edition.workspace = true

@@ -17,9 +17,9 @@
 
 use iced::{Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::widget::controls::check_button;
-use oito2_iced::widget::toggles::checkbox;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::widget::controls::check_button;
+use oito2_ui_iced::widget::toggles::checkbox;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -145,8 +145,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::controls::check_button;\n\
-                 use oito2_iced::widget::toggles::checkbox;",
+                "use oito2_ui_iced::widget::controls::check_button;\n\
+                 use oito2_ui_iced::widget::toggles::checkbox;",
             ),
             doc::note(
                 "Use a bare `checkbox` when the label is elsewhere, such as in a table \
@@ -187,9 +187,9 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::controls::check_button",
-                    "oito2_iced::widget::controls::ToggleButton",
-                    "oito2_iced::widget::toggles::checkbox",
+                    "oito2_ui_iced::widget::controls::check_button",
+                    "oito2_ui_iced::widget::controls::ToggleButton",
+                    "oito2_ui_iced::widget::toggles::checkbox",
                 ],
             ),
         ],

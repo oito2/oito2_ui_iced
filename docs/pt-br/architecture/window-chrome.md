@@ -4,7 +4,7 @@
 
 # Chrome da janela
 
-Como uma janela do Iced sem decorações ganha barra de título, controles da janela e bordas de redimensionamento no estilo de cada desktop. Código: `crates/oito2_iced/src/window/`.
+Como uma janela do Iced sem decorações ganha barra de título, controles da janela e bordas de redimensionamento no estilo de cada desktop. Código: `crates/oito2_ui_iced/src/window/`.
 
 ## Ações em vez de efeitos colaterais
 
@@ -36,7 +36,7 @@ O título fica centralizado, exceto no estilo Windows. Enquanto a janela não es
 
 ## Controles da janela
 
-`window::controls` e `window::window_control` desenham os botões de sete `WindowControlStyle`s — GNOME, Breeze, Xfwm, COSMIC, Windows, macOS e nenhum — como geometria de canvas (por isso o crate principal ativa a feature `canvas` do Iced). O `WindowButtonLayout` (do `oito2_foundation`) define quais botões aparecem e em que lado, lido da configuração do próprio desktop quando ela existe (por exemplo o `button-layout` do GNOME).
+`window::controls` e `window::window_control` desenham os botões de sete `WindowControlStyle`s — GNOME, Breeze, Xfwm, COSMIC, Windows, macOS e nenhum — como geometria de canvas (por isso o crate principal ativa a feature `canvas` do Iced). O `WindowButtonLayout` (do `oito2_ui_core`) define quais botões aparecem e em que lado, lido da configuração do próprio desktop quando ela existe (por exemplo o `button-layout` do GNOME).
 
 ## Alças de redimensionamento
 
@@ -52,7 +52,7 @@ O Iced upstream não tem borda de redimensionamento para janelas sem decoraçõe
 
 ## Notas por plataforma
 
-- **Linux** é o alvo principal, no X11 e no Wayland, em todo ambiente desktop. Defina o application id do Wayland por meio de `window::Settings::platform_specific` (o showcase usa `io.github.oito2.oito2_iced.showcase`).
+- **Linux** é o alvo principal, no X11 e no Wayland, em todo ambiente desktop. Defina o application id do Wayland por meio de `window::Settings::platform_specific` (o showcase usa `io.github.oito2.oito2_ui_iced.showcase`).
 - **Windows** recebe o estilo de controles do Windows, com o título no início.
 - **macOS** recebe o estilo de controles do macOS desenhado pelo chrome; não há semáforos nativos.
 

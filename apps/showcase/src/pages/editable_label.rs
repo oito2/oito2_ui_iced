@@ -18,9 +18,9 @@
 use iced::widget::{column, container};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::typography;
-use oito2_iced::widget::editable_label::editable_label;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::typography;
+use oito2_ui_iced::widget::editable_label::editable_label;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -150,7 +150,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::editable_label::editable_label;",
+                "use oito2_ui_iced::widget::editable_label::editable_label;",
             ),
             doc::prose(
                 "The text belongs to the application; whether the label is being edited \
@@ -188,8 +188,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::editable_label::editable_label",
-                    "oito2_iced::widget::editable_label::EditableLabel",
+                    "oito2_ui_iced::widget::editable_label::editable_label",
+                    "oito2_ui_iced::widget::editable_label::EditableLabel",
                 ],
             ),
         ],

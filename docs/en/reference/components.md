@@ -4,9 +4,9 @@
 
 # Components
 
-Every component page of the showcase catalog (`apps/showcase/src/catalog.rs`) and the Rust items behind it. Paths are relative to the crate named in the heading; `widget::` means `oito2_iced::widget::`. The other pages of the showcase are listed in [Showcase pages](./showcase-pages.md).
+Every component page of the showcase catalog (`apps/showcase/src/catalog.rs`) and the Rust items behind it. Paths are relative to the crate named in the heading; `widget::` means `oito2_ui_iced::widget::`. The other pages of the showcase are listed in [Showcase pages](./showcase-pages.md).
 
-## Components (`oito2_iced`)
+## Components (`oito2_ui_iced`)
 
 | Showcase page | Module | Main items |
 |---|---|---|
@@ -23,7 +23,7 @@ Every component page of the showcase catalog (`apps/showcase/src/catalog.rs`) an
 | Checkbox | `widget::toggles` | `checkbox` |
 | CheckboxListTile | `widget::list_tile` | `checkbox_list_tile` |
 | ChoiceChipBar | `widget::chips` | `choice_chip_bar`, `BarStyle` |
-| CodeBlock | `oito2_iced_syntax::code_block` | `code_block` |
+| CodeBlock | `oito2_ui_iced_syntax::code_block` | `code_block` |
 | ColorDisk | `widget::controls` | `color_disk` |
 | ColorPicker | `widget::color_picker` | `color_picker`, `color_picker_button`, `ColorFormat` |
 | ContextMenuRegion | `widget::context_menu` | `context_menu` |
@@ -95,7 +95,7 @@ Every component page of the showcase catalog (`apps/showcase/src/catalog.rs`) an
 | VerticalTabs | `widget::tab_bar` | `vertical_tabs`, `vertical_tab_bar` |
 | Watermark | `widget::containers` | `watermark` |
 
-## Extras (`oito2_iced_extras`)
+## Extras (`oito2_ui_iced_extras`)
 
 | Showcase page | Module | Main items |
 |---|---|---|
@@ -104,7 +104,7 @@ Every component page of the showcase catalog (`apps/showcase/src/catalog.rs`) an
 | QrCode | `qr_code` | `qr_code`, `ErrorLevel`, `Modules` |
 | SignaturePad | `signature_pad` | `signature_pad`, `Signature` |
 
-## Files (`oito2_iced_files`)
+## Files (`oito2_ui_iced_files`)
 
 | Showcase page | Module | Main items |
 |---|---|---|

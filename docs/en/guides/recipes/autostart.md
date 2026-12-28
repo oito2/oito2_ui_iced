@@ -12,7 +12,7 @@ Sources:
 - [`examples/desktop/src/bin/autostart.rs`](../../../../examples/desktop/src/bin/autostart.rs) — the window.
 
 ```bash
-cargo run -p oito2_iced_desktop_example --bin autostart
+cargo run -p oito2_ui_iced_desktop_example --bin autostart
 ```
 
 ## The autostart directory
@@ -33,7 +33,7 @@ Following the XDG Base Directory specification, the directory is:
 ```ini
 [Desktop Entry]
 Type=Application
-Name=OITO2 Iced autostart example
+Name=OITO2 UI for Iced autostart example
 Exec=/path/to/autostart
 Terminal=false
 ```
@@ -53,7 +53,7 @@ Terminal=false
 Every function takes the directory, so the unit tests run on a temporary directory and never touch the real home:
 
 ```bash
-cargo test -p oito2_iced_desktop_example
+cargo test -p oito2_ui_iced_desktop_example
 ```
 
 ## Platforms and sandboxes

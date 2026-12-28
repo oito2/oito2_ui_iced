@@ -4,7 +4,7 @@
 
 # Pré-requisitos
 
-O que uma máquina precisa para compilar um app com o oito2_iced, ou o showcase. O Linux é a plataforma principal; Windows e macOS são de melhor esforço: os crates compilam e passam nos testes nesses sistemas na CI, sem promessa de integração nativa.
+O que uma máquina precisa para compilar um app com o oito2_ui_iced, ou o showcase. O Linux é a plataforma principal; Windows e macOS são de melhor esforço: os crates compilam e passam nos testes nesses sistemas na CI, sem promessa de integração nativa.
 
 ## Rust
 
@@ -33,7 +33,7 @@ Em tempo de execução, um app precisa de:
 
 - uma sessão X11 ou Wayland;
 - um driver Vulkan ou OpenGL para o renderizador padrão `wgpu`, ou o renderizador por software (`ICED_BACKEND=tiny-skia`) quando o caminho pela GPU falha;
-- para os diálogos de seleção de arquivos e "Salvar como" do `oito2_iced_files`, um [XDG desktop portal](https://flatpak.github.io/xdg-desktop-portal/) em execução, com um backend para o desktop, que a maioria dos ambientes desktop instala por padrão.
+- para os diálogos de seleção de arquivos e "Salvar como" do `oito2_ui_iced_files`, um [XDG desktop portal](https://flatpak.github.io/xdg-desktop-portal/) em execução, com um backend para o desktop, que a maioria dos ambientes desktop instala por padrão.
 
 ## Windows
 

@@ -1,6 +1,6 @@
 # Styling
 
-oito2_iced is styled through the Iced theme. One `oito2_iced::Theme` styles every OITO2 component and the native Iced widgets alike, so an app changes its look in one place: the theme function of the application.
+oito2_ui_iced is styled through the Iced theme. One `oito2_ui_iced::Theme` styles every OITO2 component and the native Iced widgets alike, so an app changes its look in one place: the theme function of the application.
 
 ## Build the theme
 
@@ -11,13 +11,13 @@ oito2_iced is styled through the Iced theme. One `oito2_iced::Theme` styles ever
 | `Theme::light()` / `Theme::dark()` | The OITO2 base scheme with the blue accent |
 | `Theme::new(brightness, Accent::Green)` | One of the nine OITO2 accents |
 | `Theme::base(brightness, color, Contrast::High)` | Any accent color, standard or high contrast |
-| `oito2_iced_settings::theme(&settings, None, fallback)` | The system accent, color scheme and contrast, read by `oito2_iced_settings` |
-| `Preset::Dracula.theme(contrast)` | A named preset of `oito2_iced_themes` |
+| `oito2_ui_iced_settings::theme(&settings, None, fallback)` | The system accent, color scheme and contrast, read by `oito2_ui_iced_settings` |
+| `Preset::Dracula.theme(contrast)` | A named preset of `oito2_ui_iced_themes` |
 
 ```rust
-use oito2_iced::Theme;
-use oito2_iced::theme::{Brightness, Contrast};
-use oito2_iced::tokens::Accent;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::theme::{Brightness, Contrast};
+use oito2_ui_iced::tokens::Accent;
 
 fn theme(dark: bool) -> Theme {
     let brightness = if dark { Brightness::Dark } else { Brightness::Light };
@@ -27,11 +27,11 @@ fn theme(dark: bool) -> Theme {
 
 ## Color schemes
 
-A theme holds `ColorRoles`: the Material 3 roles plus the OITO2 extras, with every text role checked for WCAG AA contrast. `Theme::from_palette` builds one from the dozen colors a theme family defines; the `oito2_iced_themes` crate ships 13 named presets built that way.
+A theme holds `ColorRoles`: the Material 3 roles plus the OITO2 extras, with every text role checked for WCAG AA contrast. `Theme::from_palette` builds one from the dozen colors a theme family defines; the `oito2_ui_iced_themes` crate ships 13 named presets built that way.
 
 ```rust
-use oito2_iced::theme::Contrast;
-use oito2_iced_themes::Preset;
+use oito2_ui_iced::theme::Contrast;
+use oito2_ui_iced_themes::Preset;
 
 let theme = Preset::CatppuccinMocha.theme(Contrast::Standard);
 ```
@@ -48,7 +48,7 @@ Colors the Material roles don't cover live in groups of `ColorRoles`. Read them 
 
 ```rust
 use iced::widget::text;
-use oito2_iced::Theme;
+use oito2_ui_iced::Theme;
 
 let saved = text("Saved").style(|theme: &Theme| text::Style {
     color: Some(theme.roles().semantic.success),
@@ -67,8 +67,8 @@ Spacing, radii and sizes are constants, so custom layouts line up with the compo
 
 ```rust
 use iced::widget::{container, text};
-use oito2_iced::theme::container::Class as ContainerClass;
-use oito2_iced::tokens::spacing;
+use oito2_ui_iced::theme::container::Class as ContainerClass;
+use oito2_ui_iced::tokens::spacing;
 
 let card = container(text("Storage"))
     .padding(spacing::MD)
@@ -80,10 +80,10 @@ let card = container(text("Storage"))
 Components offer their variations as builder methods instead of separate widgets: a style enum, a variant function or a color.
 
 ```rust
-use oito2_iced::widget::button;
-use oito2_iced::widget::containers::border_container;
-use oito2_iced::widget::tab_bar::{self, TabBarStyle};
-use oito2_iced::widget::tags_field::{self, TagsFieldStyle};
+use oito2_ui_iced::widget::button;
+use oito2_ui_iced::widget::containers::border_container;
+use oito2_ui_iced::widget::tab_bar::{self, TabBarStyle};
+use oito2_ui_iced::widget::tags_field::{self, TagsFieldStyle};
 
 let save = button::tonal("Save").on_press(Message::Save);
 let tabs = tab_bar::tab_bar([tab_bar::tab("Files"), tab_bar::tab("Shared")], selected)
@@ -107,8 +107,8 @@ Every native Iced widget picks a class of the OITO2 catalog with `.class(…)`; 
 
 ```rust
 use iced::widget::{button, text};
-use oito2_iced::theme::button::Class as ButtonClass;
-use oito2_iced::theme::text::Class as TextClass;
+use oito2_ui_iced::theme::button::Class as ButtonClass;
+use oito2_ui_iced::theme::text::Class as TextClass;
 
 let chrome = button(text("Menu")).class(ButtonClass::Chrome);
 let hint = text("Optional").class(TextClass::Variant);

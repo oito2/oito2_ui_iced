@@ -19,12 +19,12 @@
 use iced::widget::{column, container, text};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::foundation::{WindowButton, WindowButtonLayout, WindowControlStyle};
-use oito2_iced::icon::{animated, icon, lucide};
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::dialog::{self, TitleBar};
-use oito2_iced::window::Labels;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::foundation::{WindowButton, WindowButtonLayout, WindowControlStyle};
+use oito2_ui_iced::icon::{animated, icon, lucide};
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::dialog::{self, TitleBar};
+use oito2_ui_iced::window::Labels;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -184,7 +184,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  bottom border and does not move the window when dragged. The title is \
                  centered, except with the Windows style.",
             ),
-            doc::code(ctx, "use oito2_iced::widget::dialog;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::dialog;"),
             doc::prose(
                 "The close button follows the window control style of `control_style`, \
                  GNOME by default, with the GNOME style in place of none and of macOS, and \
@@ -224,9 +224,9 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::dialog::title_bar",
-                    "oito2_iced::widget::dialog::TitleBar",
-                    "oito2_iced::window::Labels",
+                    "oito2_ui_iced::widget::dialog::title_bar",
+                    "oito2_ui_iced::widget::dialog::TitleBar",
+                    "oito2_ui_iced::window::Labels",
                 ],
             ),
         ],

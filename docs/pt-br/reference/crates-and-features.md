@@ -4,11 +4,11 @@
 
 # Crates e features
 
-Todos os crates do workspace, com seus módulos públicos, features do Cargo e dependências. Todos os crates compartilham a versão `0.0.0`, a edição 2024, `rust-version = "1.97"` e a licença GPL-3.0-or-later, e nenhum foi publicado ainda (`publish = false`). O rustdoc de cada item é a referência completa da API: `cargo doc --workspace --no-deps --all-features --open`.
+Todos os crates do workspace, com seus módulos públicos, features do Cargo e dependências. Todos os crates compartilham a versão `0.9.0-alpha.1`, a edição 2024, `rust-version = "1.97"` e a licença GPL-3.0-or-later, e nenhum foi publicado ainda (`publish = false`). O rustdoc de cada item é a referência completa da API: `cargo doc --workspace --no-deps --all-features --open`.
 
-## `oito2_iced`
+## `oito2_ui_iced`
 
-Caminho `crates/oito2_iced`. O crate principal.
+Caminho `crates/oito2_ui_iced`. O crate principal.
 
 | Módulo | Conteúdo |
 |---|---|
@@ -16,7 +16,7 @@ Caminho `crates/oito2_iced`. O crate principal.
 | `tokens` | `radius`, `spacing`, `sizes`, `typography`, `Accent`, `Neutrals`, `Status` |
 | `font` | As oito faces Inter embutidas (`INTER_FONTS`), `INTER`, `inter(weight)`, `inter_italic(weight)`, `INTER_FAMILY` |
 | `icon` | `Icon`, `lucide` (todos os ícones Lucide, gerado), `Freedesktop` (nomes do freedesktop.org), `icon` e `Glyph` (com `svg`), `placeholder`, `animated` |
-| `density` | `set`, `get`, `control_height`, `icon_size` e o reexport de `Density` |
+| `density` | `set`, `get`, `control_height`, `icon_size` e o reexport de `InputDensity` |
 | `focus` | `navigation`, `focusable`, `ring`, `edge_interceptor`, `operations` |
 | `overlay` | `anchored`, `place`, `Placement`, `Alignment`, `Side` |
 | `widget` | Todos os widgets do OITO2, um módulo por família; veja [Componentes](./components.md) |
@@ -27,7 +27,7 @@ Caminho `crates/oito2_iced`. O crate principal.
 | `shortcuts` | `KeyChord`, `Shortcut`, `Command`, `CommandRegistry`, `SequenceMatcher` |
 | `l10n` | `Localizations` em inglês e português do Brasil |
 | `date` | `Date` e `Time` |
-| `foundation` | Reexport de `oito2_foundation`: plataforma, ambiente desktop, estilo dos controles da janela e layout dos botões |
+| `foundation` | Reexport de `oito2_ui_core`: plataforma, ambiente desktop, estilo dos controles da janela e layout dos botões |
 
 A raiz do crate também exporta `Theme` e o alias `Element<'a, Message>` (um elemento do Iced com o tema do OITO2).
 
@@ -37,14 +37,14 @@ A raiz do crate também exporta `Theme` e o alias `Element<'a, Message>` (um ele
 |---|---|---|---|
 | `svg` | Sim | O `svg` do Iced: o catálogo de estilos de SVG e os glifos Lucide | Botões de ícone e FAB, `icon::icon`, botão e campo de cópia, campos de senha e de busca, calendário, seletor de data e entradas de data/hora, paginação, e os ícones de menus, abas, toasts, caixas de informação e outros widgets |
 | `image` | Não | O `image` do Iced | Fotos em `avatar` |
-| `qr_code` | Não | O `qr_code` do Iced | O catálogo de estilos de QR code (usado pelo `oito2_iced_extras`) |
+| `qr_code` | Não | O `qr_code` do Iced | O catálogo de estilos de QR code (usado pelo `oito2_ui_iced_extras`) |
 | `markdown` | Não | O `markdown` do Iced | O catálogo de estilos de Markdown |
 
 O Iced é uma dependência sem as features padrão, mais `advanced`, `canvas`, `x11`, `wayland` e `thread-pool`; o app habilita um renderizador (`wgpu` e/ou `tiny-skia`, ambos nas features padrão do Iced).
 
-## `oito2_iced_settings`
+## `oito2_ui_iced_settings`
 
-Caminho `crates/oito2_iced_settings`. Depende de `oito2_iced` e de `oito2_settings` (feature `watch`).
+Caminho `crates/oito2_ui_iced_settings`. Depende de `oito2_ui_iced` e de `oito2_ui_platform` (feature `watch`).
 
 | Item | Descrição |
 |---|---|
@@ -52,20 +52,20 @@ Caminho `crates/oito2_iced_settings`. Depende de `oito2_iced` e de `oito2_settin
 | `subscription()` | As configurações logo de início e após cada mudança |
 | `theme(&settings, accent, fallback)` | O tema base que acompanha as configurações |
 | `brightness`, `contrast`, `accent` | Cada regra isoladamente |
-| `SystemSettings`, `ColorScheme`, `Platform` | Reexports de `oito2_settings` |
+| `SystemSettings`, `ColorScheme`, `Platform` | Reexports de `oito2_ui_platform` |
 
-## `oito2_iced_themes`
+## `oito2_ui_iced_themes`
 
-Caminho `crates/oito2_iced_themes`. Depende de `oito2_iced` e de `catppuccin`.
+Caminho `crates/oito2_ui_iced_themes`. Depende de `oito2_ui_iced` e de `catppuccin`.
 
 | Item | Descrição |
 |---|---|
 | `Preset` | Os 13 presets: `ALL`, `label`, `name`, `from_name`, `is_dark`, `brightness`, `with_brightness`, `family`, `palette`, `theme(contrast)` |
 | `palettes` | As paletas oficiais de Catppuccin, Dracula/Alucard, Everforest, Nord e Rosé Pine |
 
-## `oito2_iced_syntax`
+## `oito2_ui_iced_syntax`
 
-Caminho `crates/oito2_iced_syntax`. Depende de `oito2_iced`, `syntect` e `two-face`.
+Caminho `crates/oito2_ui_iced_syntax`. Depende de `oito2_ui_iced`, `syntect` e `two-face`.
 
 | Módulo | Conteúdo |
 |---|---|
@@ -75,9 +75,9 @@ Caminho `crates/oito2_iced_syntax`. Depende de `oito2_iced`, `syntect` e `two-fa
 | `role` | `Role` (11 papéis de token) e a tabela de escopos TextMate |
 | `font` | Quatro faces JetBrains Mono (`JETBRAINS_MONO_FONTS`), `JETBRAINS_MONO`, `JETBRAINS_MONO_LICENSE` |
 
-## `oito2_iced_extras`
+## `oito2_ui_iced_extras`
 
-Caminho `crates/oito2_iced_extras`. Depende de `oito2_iced` (features `image` e `qr_code`), `qrcode` e `image`.
+Caminho `crates/oito2_ui_iced_extras`. Depende de `oito2_ui_iced` (features `image` e `qr_code`), `qrcode` e `image`.
 
 | Módulo | Conteúdo |
 |---|---|
@@ -86,9 +86,9 @@ Caminho `crates/oito2_iced_extras`. Depende de `oito2_iced` (features `image` e 
 | `image_cropper` | `image_cropper`, `preview` e o modelo `Crop`; `crop()` devolve a imagem recortada |
 | `navigation_menu` | `navigation_menu` com itens de link e de painel, e o modelo `MenuState` |
 
-## `oito2_iced_files`
+## `oito2_ui_iced_files`
 
-Caminho `crates/oito2_iced_files`. Depende de `oito2_iced` e de `rfd` (features `xdg-portal` e `wayland`).
+Caminho `crates/oito2_ui_iced_files`. Depende de `oito2_ui_iced` e de `rfd` (features `xdg-portal` e `wayland`).
 
 | Item | Conteúdo |
 |---|---|
@@ -102,9 +102,9 @@ Caminho `crates/oito2_iced_files`. Depende de `oito2_iced` e de `rfd` (features 
 
 | Crate | Caminho | Finalidade |
 |---|---|---|
-| `oito2_iced_test_utils` | `crates/oito2_iced_test_utils` | Configurações do simulador com as fontes embutidas, pixels de snapshot, goldens com tolerância (`golden!`), leitura do cursor |
-| `oito2_iced_showcase` | `apps/showcase` | O app showcase |
-| `oito2_iced_desktop_example` | `examples/desktop` | O código das [receitas](../guides/recipes/index.md) de desktop: ícone na bandeja, notificações, início automático |
-| `oito2_iced_parity` | `tools/parity` | Fixtures de paridade |
-| `oito2_iced_icons` | `tools/icons` | Módulo de ícones Lucide |
-| `oito2_iced_gen_docs` | `tools/gen_docs` | Referência da API do showcase |
+| `oito2_ui_iced_test_utils` | `crates/oito2_ui_iced_test_utils` | Configurações do simulador com as fontes embutidas, pixels de snapshot, goldens com tolerância (`golden!`), leitura do cursor |
+| `oito2_ui_iced_showcase` | `apps/showcase` | O app showcase |
+| `oito2_ui_iced_desktop_example` | `examples/desktop` | O código das [receitas](../guides/recipes/index.md) de desktop: ícone na bandeja, notificações, início automático |
+| `oito2_ui_iced_parity` | `tools/parity` | Fixtures de paridade |
+| `oito2_ui_iced_icons` | `tools/icons` | Módulo de ícones Lucide |
+| `oito2_ui_iced_gen_docs` | `tools/gen_docs` | Referência da API do showcase |

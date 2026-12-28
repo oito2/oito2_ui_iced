@@ -5,18 +5,18 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the report! Security problems must not be reported here: follow the [Security Policy](https://github.com/oito2/oito2_iced/security/policy).
+        Thanks for the report! Security problems must not be reported here: follow the [Security Policy](https://github.com/oito2/oito2_ui_iced/security/policy).
   - type: dropdown
     id: crate
     attributes:
       label: Crate
       options:
-        - oito2_iced
-        - oito2_iced_settings
-        - oito2_iced_themes
-        - oito2_iced_syntax
-        - oito2_iced_extras
-        - oito2_iced_files
+        - oito2_ui_iced
+        - oito2_ui_iced_settings
+        - oito2_ui_iced_themes
+        - oito2_ui_iced_syntax
+        - oito2_ui_iced_extras
+        - oito2_ui_iced_files
         - Showcase
     validations:
       required: true
@@ -24,7 +24,7 @@ body:
     id: commit
     attributes:
       label: Commit
-      description: The commit of oito2_iced you use (the `rev` in your `Cargo.lock`, or `git rev-parse HEAD` in a clone).
+      description: The commit of oito2_ui_iced you use (the `rev` in your `Cargo.lock`, or `git rev-parse HEAD` in a clone).
       placeholder: e.g. 090ff59
     validations:
       required: true

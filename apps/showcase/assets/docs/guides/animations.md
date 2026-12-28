@@ -1,13 +1,13 @@
 # Animations
 
-oito2_iced components animate their changes, such as a sliding marker, an opening section or a toast, with the Material curves and durations of oito2_ui, and keep every motion short so the interface stays responsive. They ask Iced for a frame only while something moves, so an app needs no subscription for them.
+oito2_ui_iced components animate their changes, such as a sliding marker, an opening section or a toast, with the Material curves and durations of oito2_ui, and keep every motion short so the interface stays responsive. They ask Iced for a frame only while something moves, so an app needs no subscription for them.
 
 ## Reduced motion
 
 Iced 0.14 doesn't report the system preference for reduced motion, so there is no global switch. Components whose motion matters take `.animated(false)`, which shows the final state at once: the carousel, the expandable, the marquee, the page indicator, the progress indicators, the rating, the scroll area, the swap, the tour, the tree view and the animated icons.
 
 ```rust
-use oito2_iced::widget::expandable::expandable;
+use oito2_ui_iced::widget::expandable::expandable;
 
 let details = expandable("Details", content, self.expanded)
     .on_toggle(Message::Expanded)
@@ -21,8 +21,8 @@ let details = expandable("Details", content, self.expanded)
 `swap` switches between two elements with a fade, scale, rotation or flip, such as a play and a pause icon. It shows `on` while the value is true and `off` otherwise.
 
 ```rust
-use oito2_iced::icon::{self, lucide};
-use oito2_iced::widget::swap::{self, SwapEffect};
+use oito2_ui_iced::icon::{self, lucide};
+use oito2_ui_iced::widget::swap::{self, SwapEffect};
 
 let play = swap::swap(self.playing, icon::icon(lucide::PLAY), icon::icon(lucide::PAUSE))
     .effect(SwapEffect::Rotate);
@@ -33,19 +33,19 @@ let play = swap::swap(self.playing, icon::icon(lucide::PLAY), icon::icon(lucide:
 `icon::animated::icon` plays a drawn icon once, in a loop, or holds it still.
 
 ```rust
-use oito2_iced::icon::animated::{self, Mode};
+use oito2_ui_iced::icon::animated::{self, Mode};
 
 let heart = animated::icon(animated::HEART).mode(Mode::Repeat);
 ```
 
 ## Your own animations
 
-`oito2_iced::animation` adds the Material curves (`EMPHASIZED`, `EASE_OUT_CUBIC`, `EASE_IN_OUT_CUBIC`, `EASE_IN_OUT`) and durations (`duration::SHORT` to `EXTRA_LONG`) to Iced's `Animation`. Keep the animation in the model and subscribe to `window::frames()` only while it runs:
+`oito2_ui_iced::animation` adds the Material curves (`EMPHASIZED`, `EASE_OUT_CUBIC`, `EASE_IN_OUT_CUBIC`, `EASE_IN_OUT`) and durations (`duration::SHORT` to `EXTRA_LONG`) to Iced's `Animation`. Keep the animation in the model and subscribe to `window::frames()` only while it runs:
 
 ```rust
 use iced::time::Instant;
 use iced::{Subscription, window};
-use oito2_iced::animation::{self, Animation};
+use oito2_ui_iced::animation::{self, Animation};
 
 struct Panel {
     open: Animation<bool>,

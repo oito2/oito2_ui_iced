@@ -18,8 +18,8 @@
 use iced::widget::column;
 use iced::{Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::spacing;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::spacing;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -27,28 +27,28 @@ use crate::doc::{self, Context};
 /// The changelog of every published crate, in the order of the page.
 const CHANGELOGS: [(&str, &str); 6] = [
     (
-        "oito2_iced",
-        include_str!("../../../../crates/oito2_iced/CHANGELOG.md"),
+        "oito2_ui_iced",
+        include_str!("../../../../crates/oito2_ui_iced/CHANGELOG.md"),
     ),
     (
-        "oito2_iced_settings",
-        include_str!("../../../../crates/oito2_iced_settings/CHANGELOG.md"),
+        "oito2_ui_iced_settings",
+        include_str!("../../../../crates/oito2_ui_iced_settings/CHANGELOG.md"),
     ),
     (
-        "oito2_iced_themes",
-        include_str!("../../../../crates/oito2_iced_themes/CHANGELOG.md"),
+        "oito2_ui_iced_themes",
+        include_str!("../../../../crates/oito2_ui_iced_themes/CHANGELOG.md"),
     ),
     (
-        "oito2_iced_syntax",
-        include_str!("../../../../crates/oito2_iced_syntax/CHANGELOG.md"),
+        "oito2_ui_iced_syntax",
+        include_str!("../../../../crates/oito2_ui_iced_syntax/CHANGELOG.md"),
     ),
     (
-        "oito2_iced_extras",
-        include_str!("../../../../crates/oito2_iced_extras/CHANGELOG.md"),
+        "oito2_ui_iced_extras",
+        include_str!("../../../../crates/oito2_ui_iced_extras/CHANGELOG.md"),
     ),
     (
-        "oito2_iced_files",
-        include_str!("../../../../crates/oito2_iced_files/CHANGELOG.md"),
+        "oito2_ui_iced_files",
+        include_str!("../../../../crates/oito2_ui_iced_files/CHANGELOG.md"),
     ),
 ];
 

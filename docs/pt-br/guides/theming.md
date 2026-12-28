@@ -8,12 +8,12 @@ Como escolher as cores de um app: destaques, claro e escuro, alto contraste, pre
 
 ## Entregue o tema ao Iced
 
-Retorne um `oito2_iced::Theme` da função de tema da aplicação. As views o usam como tipo de tema dos seus elementos (`Element<'_, Message, Theme>`, ou o alias `oito2_iced::Element<'_, Message>`).
+Retorne um `oito2_ui_iced::Theme` da função de tema da aplicação. As views o usam como tipo de tema dos seus elementos (`Element<'_, Message, Theme>`, ou o alias `oito2_ui_iced::Element<'_, Message>`).
 
 ```rust
-use oito2_iced::Theme;
-use oito2_iced::theme::Brightness;
-use oito2_iced::tokens::Accent;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::theme::Brightness;
+use oito2_ui_iced::tokens::Accent;
 
 fn theme(state: &App) -> Theme {
     if state.dark {
@@ -29,17 +29,17 @@ fn theme(state: &App) -> Theme {
 | `Theme::light()`, `Theme::dark()` | Os temas base do OITO2 com o destaque azul |
 | `Theme::new(brightness, Accent)` | Um dos nove destaques: azul, verde-azulado, verde, amarelo, laranja, vermelho, rosa, roxo, ardósia |
 | `Theme::base(brightness, color, Contrast)` | Qualquer cor de destaque, com contraste padrão ou alto |
-| `Preset::theme(Contrast)` | Um preset nomeado do `oito2_iced_themes` |
-| `oito2_iced_settings::theme(&settings, accent, fallback)` | O destaque do desktop, a preferência por claro ou escuro e o contraste |
+| `Preset::theme(Contrast)` | Um preset nomeado do `oito2_ui_iced_themes` |
+| `oito2_ui_iced_settings::theme(&settings, accent, fallback)` | O destaque do desktop, a preferência por claro ou escuro e o contraste |
 | `Theme::from_palette`, `Theme::from_roles` | Sua própria família de cores ou seus próprios papéis |
 
 ## Acompanhe o desktop
 
-Com o `oito2_iced_settings`, mantenha as `SystemSettings` no modelo, atualize-as a partir de `subscription()` e construa o tema a partir delas. Passar `Some(color)` como destaque substitui o destaque do desktop; o brilho de fallback vale quando o desktop não declara preferência.
+Com o `oito2_ui_iced_settings`, mantenha as `SystemSettings` no modelo, atualize-as a partir de `subscription()` e construa o tema a partir delas. Passar `Some(color)` como destaque substitui o destaque do desktop; o brilho de fallback vale quando o desktop não declara preferência.
 
 ```rust
 fn theme(&self) -> Theme {
-    oito2_iced_settings::theme(&self.settings, None, Brightness::Light)
+    oito2_ui_iced_settings::theme(&self.settings, None, Brightness::Light)
 }
 ```
 
@@ -47,13 +47,13 @@ Veja [Integração com o desktop](./desktop-integration.md) para a subscription.
 
 ## Alto contraste
 
-`Contrast::High` aumenta o contraste do texto e dos contornos em todas as superfícies. `oito2_iced_settings::contrast(&settings)` o retorna quando o desktop pede alto contraste; passe-o para `Theme::base` ou para um preset.
+`Contrast::High` aumenta o contraste do texto e dos contornos em todas as superfícies. `oito2_ui_iced_settings::contrast(&settings)` o retorna quando o desktop pede alto contraste; passe-o para `Theme::base` ou para um preset.
 
 ## Presets
 
 ```rust
-use oito2_iced::theme::Contrast;
-use oito2_iced_themes::Preset;
+use oito2_ui_iced::theme::Contrast;
+use oito2_ui_iced_themes::Preset;
 
 let theme = Preset::Dracula.theme(Contrast::Standard);
 ```
@@ -76,11 +76,11 @@ let theme = Preset::Dracula.theme(Contrast::Standard);
 |---|---|
 | `roles.chrome` | `background`, `sidebar`, `mainbar`, `title_bar`, `dialog`: as superfícies da janela |
 | `roles.semantic` | `primary_text`, `error_text`, `success`, `warning`, `info`, `link`: tons seguros para texto |
-| `roles.syntax` | As cores de código usadas pelo `oito2_iced_syntax` |
+| `roles.syntax` | As cores de código usadas pelo `oito2_ui_iced_syntax` |
 
 ```rust
 use iced::widget::text;
-use oito2_iced::Theme;
+use oito2_ui_iced::Theme;
 
 let saved = text("Saved").style(|theme: &Theme| text::Style {
     color: Some(theme.roles().semantic.success),
@@ -99,8 +99,8 @@ Cada widget nativo do Iced escolhe uma classe do catálogo do OITO2 com `.class(
 
 ```rust
 use iced::widget::{container, text};
-use oito2_iced::theme::container::Class as ContainerClass;
-use oito2_iced::theme::text::Class as TextClass;
+use oito2_ui_iced::theme::container::Class as ContainerClass;
+use oito2_ui_iced::theme::text::Class as TextClass;
 
 let sidebar = container(text("Library").class(TextClass::Variant)).class(ContainerClass::Sidebar);
 ```
@@ -109,7 +109,7 @@ Todo enum de classe também tem `Custom` e aceita uma closure via `From`, então
 
 ## Utilitários de contraste
 
-`oito2_iced::theme::contrast` confere seus próprios pares de cores com as fórmulas da WCAG: `ratio(a, b)`, `foreground_for(background)` e `ensure(color, &backgrounds, target)`, com as metas `TEXT_AA` (4,5), `NON_TEXT_AA` (3,0) e `TEXT_AAA` (7,0).
+`oito2_ui_iced::theme::contrast` confere seus próprios pares de cores com as fórmulas da WCAG: `ratio(a, b)`, `foreground_for(background)` e `ensure(color, &backgrounds, target)`, com as metas `TEXT_AA` (4,5), `NON_TEXT_AA` (3,0) e `TEXT_AAA` (7,0).
 
 ## Densidade
 

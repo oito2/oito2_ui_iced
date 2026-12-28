@@ -18,10 +18,10 @@
 use iced::widget::{Space, column, container, row, stack, text};
 use iced::{Alignment, Color, Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::containers::border_container;
-use oito2_iced::widget::diagonal_clip::{DiagonalCorner, diagonal_clip};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::containers::border_container;
+use oito2_ui_iced::widget::diagonal_clip::{DiagonalCorner, diagonal_clip};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -136,7 +136,7 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::diagonal_clip::{DiagonalCorner, diagonal_clip};",
+                "use oito2_ui_iced::widget::diagonal_clip::{DiagonalCorner, diagonal_clip};",
             ),
             doc::note(
                 "The corners are physical: `TopLeft` stays at the top left in right-to-left \
@@ -158,10 +158,10 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::diagonal_clip::diagonal_clip",
-                    "oito2_iced::widget::diagonal_clip::DiagonalClip",
-                    "oito2_iced::widget::diagonal_clip::DiagonalCorner",
-                    "oito2_iced::widget::diagonal_clip::MAX_STRIPS",
+                    "oito2_ui_iced::widget::diagonal_clip::diagonal_clip",
+                    "oito2_ui_iced::widget::diagonal_clip::DiagonalClip",
+                    "oito2_ui_iced::widget::diagonal_clip::DiagonalCorner",
+                    "oito2_ui_iced::widget::diagonal_clip::MAX_STRIPS",
                 ],
             ),
         ],

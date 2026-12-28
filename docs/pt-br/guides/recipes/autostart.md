@@ -12,7 +12,7 @@ Código:
 - [`examples/desktop/src/bin/autostart.rs`](../../../../examples/desktop/src/bin/autostart.rs) — a janela.
 
 ```bash
-cargo run -p oito2_iced_desktop_example --bin autostart
+cargo run -p oito2_ui_iced_desktop_example --bin autostart
 ```
 
 ## O diretório de autostart
@@ -33,7 +33,7 @@ Seguindo a especificação XDG Base Directory, o diretório é:
 ```ini
 [Desktop Entry]
 Type=Application
-Name=OITO2 Iced autostart example
+Name=OITO2 UI for Iced autostart example
 Exec=/path/to/autostart
 Terminal=false
 ```
@@ -53,7 +53,7 @@ Terminal=false
 Toda função recebe o diretório, então os testes unitários rodam num diretório temporário e nunca tocam a home real:
 
 ```bash
-cargo test -p oito2_iced_desktop_example
+cargo test -p oito2_ui_iced_desktop_example
 ```
 
 ## Plataformas e sandboxes

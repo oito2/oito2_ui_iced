@@ -4,7 +4,7 @@
 
 # Prerequisites
 
-What a machine needs to build an app with oito2_iced, or the showcase. Linux is the primary platform; Windows and macOS are best effort: the crates build and pass the tests there in CI, with no promise of native integration.
+What a machine needs to build an app with oito2_ui_iced, or the showcase. Linux is the primary platform; Windows and macOS are best effort: the crates build and pass the tests there in CI, with no promise of native integration.
 
 ## Rust
 
@@ -33,7 +33,7 @@ At run time an app needs:
 
 - an X11 or Wayland session;
 - a Vulkan or OpenGL driver for the default `wgpu` renderer, or the software renderer (`ICED_BACKEND=tiny-skia`) when the GPU path fails;
-- for the file chooser and "Save as" dialogs of `oito2_iced_files`, a running [XDG desktop portal](https://flatpak.github.io/xdg-desktop-portal/) with a backend for the desktop, which most desktop environments install by default.
+- for the file chooser and "Save as" dialogs of `oito2_ui_iced_files`, a running [XDG desktop portal](https://flatpak.github.io/xdg-desktop-portal/) with a backend for the desktop, which most desktop environments install by default.
 
 ## Windows
 

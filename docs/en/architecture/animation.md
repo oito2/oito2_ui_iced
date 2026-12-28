@@ -4,11 +4,11 @@
 
 # Animation
 
-How OITO2 widgets animate, and how an app animates its own state with the same motion. Code: `crates/oito2_iced/src/animation.rs`, plus each animated widget.
+How OITO2 widgets animate, and how an app animates its own state with the same motion. Code: `crates/oito2_ui_iced/src/animation.rs`, plus each animated widget.
 
 ## Material motion on Iced's `Animation`
 
-Iced 0.14 has `iced::animation::Animation<T>`, built on the `lilt` crate, with an `Easing::Custom(fn(f32) -> f32)` variant. `oito2_iced::animation` re-exports `Animation` and `Easing` and adds the Material motion of oito2_ui:
+Iced 0.14 has `iced::animation::Animation<T>`, built on the `lilt` crate, with an `Easing::Custom(fn(f32) -> f32)` variant. `oito2_ui_iced::animation` re-exports `Animation` and `Easing` and adds the Material motion of oito2_ui:
 
 | Item | Value |
 |---|---|
@@ -50,7 +50,7 @@ For state the app owns, keep an `Animation` in the model and subscribe to `iced:
 ```rust
 use iced::time::Instant;
 use iced::{Subscription, window};
-use oito2_iced::animation::{self, Animation};
+use oito2_ui_iced::animation::{self, Animation};
 
 struct App {
     open: Animation<bool>,
@@ -95,4 +95,4 @@ impl App {
 
 ## Limits of Iced 0.14
 
-Iced 0.14 can't draw a subtree with opacity or rotation. Where oito2_ui fades or rotates, oito2_iced approximates: toasts slide without a fade, dialogs and sheets disappear without an exit animation, and the swap effects show the more visible child at each moment or scale and clip it.
+Iced 0.14 can't draw a subtree with opacity or rotation. Where oito2_ui fades or rotates, oito2_ui_iced approximates: toasts slide without a fade, dialogs and sheets disappear without an exit animation, and the swap effects show the more visible child at each moment or scale and clip it.

@@ -124,7 +124,7 @@ pub mod watermark;
 
 use iced::Element;
 
-use oito2_iced::Theme;
+use oito2_ui_iced::Theme;
 
 use crate::doc::{self, Context};
 

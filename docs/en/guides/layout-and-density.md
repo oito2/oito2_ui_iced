@@ -8,10 +8,10 @@ How to size and space an app so it lines up with the OITO2 widgets, on a pointer
 
 ## Density
 
-OITO2 controls are 34 pixels tall for a pointer and 40 on a touch screen; check boxes, radios and switches have square targets of 34 and 48 pixels. Iced lays widgets out without the theme, so the density lives in `oito2_iced::density`, and the app sets it at the start of every `view`:
+OITO2 controls are 34 pixels tall for a pointer and 40 on a touch screen; check boxes, radios and switches have square targets of 34 and 48 pixels. Iced lays widgets out without the theme, so the density lives in `oito2_ui_iced::density`, and the app sets it at the start of every `view`:
 
 ```rust
-use oito2_iced::density;
+use oito2_ui_iced::density;
 
 fn view(&self) -> Element<'_, Message, Theme> {
     density::set(self.theme().density());
@@ -21,12 +21,12 @@ fn view(&self) -> Element<'_, Message, Theme> {
 
 | Function | Returns |
 |---|---|
-| `density::set(Density)`, `density::get()` | Stores and reads the density of the current thread |
+| `density::set(InputDensity)`, `density::get()` | Stores and reads the density of the current thread |
 | `density::control_height()` | 34 (pointer) or 40 (touch) |
 | `density::icon_size()` | The icon size of the density |
 | `control_height_of(density)`, `icon_size_of(density)` | The same, for a given density |
 
-Pick the density from the platform (`settings.platform.density()` in `oito2_iced_settings`), let the user choose it, and carry it in the theme with `theme.with_density(density)`, so the theme and the layout agree.
+Pick the density from the platform (`settings.platform.input_density()` in `oito2_ui_iced_settings`), let the user choose it, and carry it in the theme with `theme.with_density(density)`, so the theme and the layout agree.
 
 ## Spacing, radii and sizes
 
@@ -40,7 +40,7 @@ Use the tokens instead of numbers, so custom layouts line up with the widgets:
 
 ```rust
 use iced::widget::{column, container};
-use oito2_iced::tokens::spacing;
+use oito2_ui_iced::tokens::spacing;
 
 let page = container(column![title, body].spacing(spacing::MD)).padding(spacing::PAGE);
 ```

@@ -1,6 +1,6 @@
 [package]
-name = "oito2_iced_icons"
-description = "Generates the Lucide icon module of oito2_iced from a Lucide checkout."
+name = "oito2_ui_iced_icons"
+description = "Generates the Lucide icon module of oito2_ui_iced from a Lucide checkout."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

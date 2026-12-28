@@ -4,11 +4,11 @@
 
 # Overlay
 
-How popups open next to their anchor, and how window-wide surfaces sit over the view. Code: `crates/oito2_iced/src/overlay/anchored.rs` and the hosts in `crates/oito2_iced/src/widget/{toast,dialog,sheet,tour,command_palette}.rs`.
+How popups open next to their anchor, and how window-wide surfaces sit over the view. Code: `crates/oito2_ui_iced/src/overlay/anchored.rs` and the hosts in `crates/oito2_ui_iced/src/widget/{toast,dialog,sheet,tour,command_palette}.rs`.
 
 ## Why a foundation of its own
 
-Iced's `float` widget has no placement, no dismissal and draws below other overlays, and `pick_list` can't take the focus. oito2_iced implements `iced::advanced::overlay::Overlay` once, in `overlay::anchored`, and builds every popup on it.
+Iced's `float` widget has no placement, no dismissal and draws below other overlays, and `pick_list` can't take the focus. oito2_ui_iced implements `iced::advanced::overlay::Overlay` once, in `overlay::anchored`, and builds every popup on it.
 
 ## The anchored panel
 
@@ -45,7 +45,7 @@ Two details learned the hard way:
 | Split button | `widget::split_button` |
 | Autocomplete and tag suggestions | `widget::autocomplete`, `widget::tags_field` |
 | Date and color pickers | `widget::calendar`, `widget::entries`, `widget::color_picker` |
-| Navigation menu panels | `oito2_iced_extras::navigation_menu` |
+| Navigation menu panels | `oito2_ui_iced_extras::navigation_menu` |
 
 ## Root hosts
 

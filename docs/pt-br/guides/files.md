@@ -4,22 +4,22 @@
 
 # Arquivos
 
-Como permitir que usuários escolham, soltem, enviem e salvem arquivos com o `oito2_iced_files`. Adicione o crate primeiro:
+Como permitir que usuários escolham, soltem, enviem e salvem arquivos com o `oito2_ui_iced_files`. Adicione o crate primeiro:
 
 ```toml
 [dependencies]
-oito2_iced_files = { git = "https://github.com/oito2/oito2_iced" }
+oito2_ui_iced_files = { git = "https://github.com/oito2/oito2_ui_iced" }
 ```
 
 Os widgets nunca abrem um diálogo sozinhos: os diálogos são `iced::Task`s que o app retorna de `update`.
 
 ## Escolher arquivos
 
-`oito2_iced_files::pick(&types, multiple)` abre o seletor de arquivos da plataforma e entrega os `File`s escolhidos (uma lista vazia quando cancelado). No Linux ele passa pelo portal XDG do desktop; no Windows e no macOS, pelo diálogo nativo.
+`oito2_ui_iced_files::pick(&types, multiple)` abre o seletor de arquivos da plataforma e entrega os `File`s escolhidos (uma lista vazia quando cancelado). No Linux ele passa pelo portal XDG do desktop; no Windows e no macOS, pelo diálogo nativo.
 
 ```rust
 use iced::Task;
-use oito2_iced_files::file::{File, TypeGroup};
+use oito2_ui_iced_files::file::{File, TypeGroup};
 
 #[derive(Debug, Clone)]
 enum Message {
@@ -31,7 +31,7 @@ fn update(message: Message) -> Task<Message> {
     match message {
         Message::Choose => {
             let pdf = TypeGroup::new().label("PDF").extensions(["pdf"]);
-            oito2_iced_files::pick(&[pdf], true).map(Message::Chosen)
+            oito2_ui_iced_files::pick(&[pdf], true).map(Message::Chosen)
         }
         Message::Chosen(files) => {
             println!("{} files", files.len());
@@ -48,7 +48,7 @@ fn update(message: Message) -> Task<Message> {
 `drop_zone::drop_zone(&l10n)` é uma caixa tracejada que publica `on_choose` num clique, Enter ou Espaço, e `on_drop` com os arquivos soltos na janela.
 
 ```rust
-use oito2_iced_files::drop_zone::drop_zone;
+use oito2_ui_iced_files::drop_zone::drop_zone;
 
 let zone = drop_zone(&l10n)
     .hint("PNG or JPEG, up to 5 MB")
@@ -68,9 +68,9 @@ O que saber sobre arquivos soltos:
 
 ```rust
 use iced::Task;
-use oito2_iced::l10n::Localizations;
-use oito2_iced_files::file::TypeGroup;
-use oito2_iced_files::upload::{self, Controller};
+use oito2_ui_iced::l10n::Localizations;
+use oito2_ui_iced_files::file::TypeGroup;
+use oito2_ui_iced_files::upload::{self, Controller};
 
 #[derive(Debug, Clone)]
 enum Message {
@@ -102,7 +102,7 @@ impl App {
         }
     }
 
-    fn view(&self) -> oito2_iced::Element<'_, Message> {
+    fn view(&self) -> oito2_ui_iced::Element<'_, Message> {
         upload::file_upload(&self.images, &Localizations::en())
             .on_event(Message::Upload)
             .into()

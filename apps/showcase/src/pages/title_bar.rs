@@ -19,15 +19,15 @@
 use iced::widget::{Space, column, container, row, text};
 use iced::{Alignment, Element, Length, Task, border};
 
-use oito2_iced::Theme;
-use oito2_iced::foundation::{WindowButtonLayout, WindowControlStyle};
-use oito2_iced::icon::lucide;
-use oito2_iced::tokens::{radius, spacing};
-use oito2_iced::widget::button::icon_button;
-use oito2_iced::widget::containers::border_container;
-use oito2_iced::widget::info::InfoType;
-use oito2_iced::widget::toggles;
-use oito2_iced::window::{self, Labels, TitleBar, WindowState, title_bar};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::foundation::{WindowButtonLayout, WindowControlStyle};
+use oito2_ui_iced::icon::lucide;
+use oito2_ui_iced::tokens::{radius, spacing};
+use oito2_ui_iced::widget::button::icon_button;
+use oito2_ui_iced::widget::containers::border_container;
+use oito2_ui_iced::widget::info::InfoType;
+use oito2_ui_iced::widget::toggles;
+use oito2_ui_iced::window::{self, Labels, TitleBar, WindowState, title_bar};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -244,7 +244,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::window::{self, title_bar};\n\n\
+                "use oito2_ui_iced::window::{self, title_bar};\n\n\
                  // In `view`:\n\
                  title_bar(\"My app\", Space::new(), Message::Window)\n    \
                      .state(self.window)\n\n\
@@ -312,18 +312,18 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::window::title_bar",
-                    "oito2_iced::window::TitleBar",
-                    "oito2_iced::window::Action",
-                    "oito2_iced::window::perform",
-                    "oito2_iced::window::perform_latest",
-                    "oito2_iced::window::resize_handles",
-                    "oito2_iced::window::WindowState",
-                    "oito2_iced::window::Labels",
-                    "oito2_iced::window::controls",
-                    "oito2_iced::window::window_control",
-                    "oito2_iced::window::ControlType",
-                    "oito2_iced::window::INACTIVE_OPACITY",
+                    "oito2_ui_iced::window::title_bar",
+                    "oito2_ui_iced::window::TitleBar",
+                    "oito2_ui_iced::window::Action",
+                    "oito2_ui_iced::window::perform",
+                    "oito2_ui_iced::window::perform_latest",
+                    "oito2_ui_iced::window::resize_handles",
+                    "oito2_ui_iced::window::WindowState",
+                    "oito2_ui_iced::window::Labels",
+                    "oito2_ui_iced::window::controls",
+                    "oito2_ui_iced::window::window_control",
+                    "oito2_ui_iced::window::ControlType",
+                    "oito2_ui_iced::window::INACTIVE_OPACITY",
                 ],
             ),
         ],

@@ -19,10 +19,10 @@
 use iced::widget::{column, container, text};
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::lucide;
-use oito2_iced::tokens::spacing;
-use oito2_iced::widget::tab_bar::{TabBarStyle, tab, tab_bar};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::lucide;
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::tab_bar::{TabBarStyle, tab, tab_bar};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -142,7 +142,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::tab_bar::{TabBarStyle, tab, tab_bar};",
+                "use oito2_ui_iced::widget::tab_bar::{TabBarStyle, tab, tab_bar};",
             ),
             doc::note(
                 "For tabs at the side of their content, use `vertical_tabs`; for a few short \
@@ -183,11 +183,11 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::tab_bar::tab_bar",
-                    "oito2_iced::widget::tab_bar::TabBar",
-                    "oito2_iced::widget::tab_bar::tab",
-                    "oito2_iced::widget::tab_bar::Tab",
-                    "oito2_iced::widget::tab_bar::TabBarStyle",
+                    "oito2_ui_iced::widget::tab_bar::tab_bar",
+                    "oito2_ui_iced::widget::tab_bar::TabBar",
+                    "oito2_ui_iced::widget::tab_bar::tab",
+                    "oito2_ui_iced::widget::tab_bar::Tab",
+                    "oito2_ui_iced::widget::tab_bar::TabBarStyle",
                 ],
             ),
         ],

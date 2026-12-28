@@ -18,9 +18,9 @@
 
 use iced::{Element, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::icon::lucide;
-use oito2_iced::widget::toggle_group::{icon_item, item, toggle_group};
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::icon::lucide;
+use oito2_ui_iced::widget::toggle_group::{icon_item, item, toggle_group};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -155,7 +155,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(
                 ctx,
-                "use oito2_iced::widget::toggle_group::{icon_item, item, toggle_group};",
+                "use oito2_ui_iced::widget::toggle_group::{icon_item, item, toggle_group};",
             ),
             doc::prose(
                 "With `multiple(true)`, as above, each item turns on and off by itself. \
@@ -204,12 +204,12 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::toggle_group::toggle_group",
-                    "oito2_iced::widget::toggle_group::ToggleGroup",
-                    "oito2_iced::widget::toggle_group::item",
-                    "oito2_iced::widget::toggle_group::icon_item",
-                    "oito2_iced::widget::toggle_group::custom_item",
-                    "oito2_iced::widget::toggle_group::Item",
+                    "oito2_ui_iced::widget::toggle_group::toggle_group",
+                    "oito2_ui_iced::widget::toggle_group::ToggleGroup",
+                    "oito2_ui_iced::widget::toggle_group::item",
+                    "oito2_ui_iced::widget::toggle_group::icon_item",
+                    "oito2_ui_iced::widget::toggle_group::custom_item",
+                    "oito2_ui_iced::widget::toggle_group::Item",
                 ],
             ),
         ],

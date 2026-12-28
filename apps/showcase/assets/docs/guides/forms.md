@@ -1,6 +1,6 @@
 # Forms
 
-oito2_iced fields report a value and, when the text doesn't parse, an error. A form is plain app state: keep the value and the error of each field in the model, show the errors under the fields, and check them when the form is submitted.
+oito2_ui_iced fields report a value and, when the text doesn't parse, an error. A form is plain app state: keep the value and the error of each field in the model, show the errors under the fields, and check them when the form is submitted.
 
 ## Text fields
 
@@ -20,8 +20,8 @@ Use `text_field` for free text: it adds a label above the input, a helper or err
 Entries publish `on_change` only with valid values, and `on_error_change` with the error message when the text stops parsing, or `None` when it parses again. Errors show under the field once it loses the focus or is submitted with Enter, so partial input isn't flagged while typing.
 
 ```rust
-use oito2_iced::date::Date;
-use oito2_iced::widget::entries;
+use oito2_ui_iced::date::Date;
+use oito2_ui_iced::widget::entries;
 
 let due = entries::date_entry(self.today, self.due)
     .label("Due date")
@@ -32,7 +32,7 @@ let due = entries::date_entry(self.today, self.due)
     .on_open_change(Message::CalendarOpen);
 ```
 
-`today` comes from the app: oito2_iced has no clock or time zone of its own.
+`today` comes from the app: oito2_ui_iced has no clock or time zone of its own.
 
 ## Validating a form
 
@@ -40,9 +40,9 @@ Keep the latest value and error of each field in the model, validate free text i
 
 ```rust
 use iced::widget::column;
-use oito2_iced::widget::{button, text_field};
+use oito2_ui_iced::widget::{button, text_field};
 
-fn view(&self) -> oito2_iced::Element<'_, Message> {
+fn view(&self) -> oito2_ui_iced::Element<'_, Message> {
     let name_error = self.name.trim().is_empty().then_some("Enter a name");
     let valid = name_error.is_none() && self.due.is_some() && self.due_error.is_none();
 

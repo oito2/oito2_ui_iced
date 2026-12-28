@@ -19,11 +19,11 @@
 use iced::widget::column;
 use iced::{Element, Length, Task};
 
-use oito2_iced::Theme;
-use oito2_iced::tokens::{spacing, typography};
-use oito2_iced::widget::highlighted_text::{self, highlighted_text};
-use oito2_iced::widget::search;
-use oito2_iced::widget::styled_text;
+use oito2_ui_iced::Theme;
+use oito2_ui_iced::tokens::{spacing, typography};
+use oito2_ui_iced::widget::highlighted_text::{self, highlighted_text};
+use oito2_ui_iced::widget::search;
+use oito2_ui_iced::widget::styled_text;
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -187,7 +187,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  there is text: it publishes the empty text to `on_input` and then the \
                  message of `on_clear`. The hint defaults to the localized \"Search\".",
             ),
-            doc::code(ctx, "use oito2_iced::widget::search;"),
+            doc::code(ctx, "use oito2_ui_iced::widget::search;"),
             doc::heading("Examples"),
             doc::subheading("Hint and submit"),
             doc::prose(
@@ -230,11 +230,11 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::api(
                 ctx,
                 &[
-                    "oito2_iced::widget::search::search_field",
-                    "oito2_iced::widget::search::SearchField",
-                    "oito2_iced::widget::search::search_title_field",
-                    "oito2_iced::widget::search::SearchTitleField",
-                    "oito2_iced::widget::search::TITLE_FIELD_WIDTH",
+                    "oito2_ui_iced::widget::search::search_field",
+                    "oito2_ui_iced::widget::search::SearchField",
+                    "oito2_ui_iced::widget::search::search_title_field",
+                    "oito2_ui_iced::widget::search::SearchTitleField",
+                    "oito2_ui_iced::widget::search::TITLE_FIELD_WIDTH",
                 ],
             ),
         ],

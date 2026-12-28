@@ -56,11 +56,11 @@ use super::toggles::{Checkbox, Radio, Switch, Toggle};
 use super::{focusable, styled_text};
 use crate::density::{self, InputDensity};
 use crate::theme::{DISABLED_CONTENT_OPACITY, button, state_layer};
-use crate::tokens::{radius, spacing, typography};
+use crate::tokens::{opacity, radius, spacing, typography};
 use crate::{Element, Theme};
 
 /// Opacity of the tone laid over a row while the pointer is on it.
-pub const ROW_HOVER_OPACITY: f32 = 0.04;
+pub const ROW_HOVER_OPACITY: f32 = opacity::HOVER;
 
 /// The style of a transparent clickable row with `radius` corners: the
 /// `base` background, if any, with the hover tone over it while the pointer
@@ -125,7 +125,7 @@ pub fn list_tile<'a, Message>() -> ListTile<'a, Message> {
         selected: false,
         enabled: true,
         center_title: false,
-        radius: radius::MEDIUM,
+        radius: radius::ROUND_S,
         padding: None,
         spacing: spacing::MD,
         id: None,

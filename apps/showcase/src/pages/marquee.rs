@@ -64,7 +64,7 @@ fn frame<'a>(
         .style(|theme: &Theme| {
             container::Style::default()
                 .background(theme.roles().surface_container)
-                .border(iced::Border::default().rounded(radius::MEDIUM))
+                .border(iced::Border::default().rounded(radius::ROUND_S))
         })
         .into()
 }

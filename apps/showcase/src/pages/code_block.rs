@@ -305,7 +305,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             plain,
             doc::subheading("Text size, line height and padding"),
             doc::prose(
-                "`text_size` replaces the 13-pixel size and `line_height` the 1.45 line \
+                "`text_size` replaces the 12-pixel size and `line_height` the 1.5 line \
                  height; `padding` is the space around the code, 16 pixels by default.",
             ),
             style,

@@ -68,7 +68,7 @@ use super::min_size::{Minimum, min_size};
 use super::toggles::{Checkbox, Radio, Switch, Toggle};
 use super::{focusable, styled_text, tooltip};
 use crate::theme::{DISABLED_CONTENT_OPACITY, button, contrast};
-use crate::tokens::{radius, sizes, spacing, typography};
+use crate::tokens::{radius, size, spacing, typography};
 use crate::{Element, Theme};
 
 /// Space around the content of a toggle button.
@@ -251,7 +251,7 @@ impl<'a, Message: Clone + 'a> From<ToggleButton<'a, Message>> for Element<'a, Me
                     None,
                     foreground(theme),
                     enabled,
-                    radius::SMALL,
+                    radius::ROUND_S,
                 )
             })));
 
@@ -265,7 +265,7 @@ impl<'a, Message: Clone + 'a> From<ToggleButton<'a, Message>> for Element<'a, Me
             native.into()
         };
 
-        let mut wrapper = focusable(native).radius(radius::SMALL).enabled(enabled);
+        let mut wrapper = focusable(native).radius(radius::ROUND_S).enabled(enabled);
 
         if let Some(message) = button.on_toggle {
             wrapper = wrapper.on_activate(message);
@@ -441,14 +441,14 @@ pub fn option_color<'a, Message: 'a>(
     label: impl IntoFragment<'a>,
 ) -> OptionButton<'a, Message> {
     let swatch = container(iced::widget::Space::new())
-        .width(sizes::ICON_SIZE)
-        .height(sizes::ICON_SIZE)
+        .width(size::ICON_SIZE)
+        .height(size::ICON_SIZE)
         .style(move |theme: &Theme| container::Style {
             background: Some(color.into()),
             border: Border::default()
                 .color(theme.roles().outline)
                 .width(1.0)
-                .rounded(radius::CHECK),
+                .rounded(radius::ROUND_XS),
             ..container::Style::default()
         });
 
@@ -493,14 +493,14 @@ impl<'a, Message> OptionButton<'a, Message> {
 
 impl<'a, Message: Clone + 'a> From<OptionButton<'a, Message>> for Element<'a, Message> {
     fn from(button: OptionButton<'a, Message>) -> Self {
-        let side = Minimum::Fixed(sizes::BUTTON_HEIGHT);
+        let side = Minimum::Fixed(size::BUTTON_HEIGHT);
         let native = iced::widget::Button::new(min_size(button.content, side, side))
             .padding(0)
             .class(button::Class::Outlined)
             .on_press_maybe(button.on_press.clone());
 
         let mut wrapper = focusable(native)
-            .radius(radius::MEDIUM)
+            .radius(radius::ROUND_FULL)
             .enabled(button.on_press.is_some());
 
         if let Some(message) = button.on_press {
@@ -696,7 +696,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Disk<Message> {
     }
 
     fn size(&self) -> Size<Length> {
-        let side = self.size + 2.0 * (sizes::FOCUS_BORDER_WIDTH + COLOR_DISK_GAP);
+        let side = self.size + 2.0 * (size::FOCUS_BORDER_WIDTH + COLOR_DISK_GAP);
 
         Size::new(Length::Fixed(side), Length::Fixed(side))
     }
@@ -819,7 +819,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Disk<Message> {
         let state = tree.state.downcast_ref::<DiskState>();
         let surface = theme.roles().surface;
         let bounds = layout.bounds();
-        let ring = sizes::FOCUS_BORDER_WIDTH;
+        let ring = size::FOCUS_BORDER_WIDTH;
 
         let ring_alpha = if self.selected {
             1.0

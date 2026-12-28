@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The crate is now `oito2_ui_iced_syntax` (it was `oito2_iced_syntax`), at version `0.9.0-alpha.1`.
+- `code_block` text is 12 pixels with 18-pixel lines, from the design tokens.
 
 ### Added
 

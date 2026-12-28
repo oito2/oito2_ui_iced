@@ -37,6 +37,7 @@ pub mod radio;
 mod roles;
 pub mod rule;
 pub mod scrollable;
+mod selection;
 pub mod slider;
 #[cfg(feature = "svg")]
 pub mod svg;
@@ -53,20 +54,21 @@ use iced::{Color, color};
 
 use oito2_ui_core::InputDensity;
 
-use crate::tokens::Accent;
+use crate::tokens::{Accent, opacity};
 
 pub use roles::{
     ChromeColors, ColorRoles, FamilyColors, Palette, SemanticColors, SyntaxColors, tonal_spot,
 };
+pub use selection::SelectionColors;
 
 /// Hover state layer opacity.
-pub const HOVER_OPACITY: f32 = 0.08;
+pub const HOVER_OPACITY: f32 = opacity::HOVER;
 /// Pressed state layer opacity.
-pub const PRESSED_OPACITY: f32 = 0.10;
+pub const PRESSED_OPACITY: f32 = opacity::PRESSED;
 /// Opacity of the background of a disabled control.
 pub const DISABLED_CONTAINER_OPACITY: f32 = 0.12;
 /// Opacity of the content of a disabled control.
-pub const DISABLED_CONTENT_OPACITY: f32 = 0.38;
+pub const DISABLED_CONTENT_OPACITY: f32 = opacity::DISABLED_CONTENT;
 /// Opacity of the primary color behind selected text.
 pub const SELECTION_OPACITY: f32 = 0.35;
 

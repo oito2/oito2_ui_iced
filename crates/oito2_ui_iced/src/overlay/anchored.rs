@@ -451,7 +451,8 @@ impl<Message, Renderer> Anchored<'_, Message, Renderer> {
         self.open = open;
     }
 
-    /// Draws the panel as a menu: the menu surface with the medium radius.
+    /// Draws the panel as a menu: the menu surface with the
+    /// extra-small radius.
     #[must_use]
     pub fn menu(mut self) -> Self {
         self.class = Panel::Menu;
@@ -595,9 +596,9 @@ where
         }
 
         let radius = match self.class {
-            Panel::Popover => radius::LARGE,
-            Panel::Menu => radius::MEDIUM,
-            Panel::Tooltip => radius::SMALL,
+            Panel::Popover => radius::ROUND_M,
+            Panel::Menu => radius::ROUND_XS,
+            Panel::Tooltip => radius::ROUND_S,
         };
 
         Some(overlay::Element::new(Box::new(Overlay {

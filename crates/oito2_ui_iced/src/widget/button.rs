@@ -97,7 +97,7 @@ pub fn button<'a, Message>(content: impl Into<Element<'a, Message>>) -> Button<'
         padding: Padding::from([0.0, spacing::LG]),
         min_width: Minimum::Fixed(MIN_WIDTH - 2.0 * spacing::LG),
         min_height: Minimum::Control(0.0),
-        ring_radius: radius::MEDIUM,
+        ring_radius: radius::ROUND_FULL,
         tooltip: None,
     }
 }
@@ -161,7 +161,7 @@ pub fn fab<'a, Message: 'a>(icon: Icon) -> Button<'a, Message> {
         padding: Padding::ZERO,
         min_width: Minimum::Fixed(FAB_SIZE),
         min_height: Minimum::Fixed(FAB_SIZE),
-        ring_radius: radius::LARGE,
+        ring_radius: radius::ROUND_M,
         tooltip: None,
     }
 }
@@ -435,7 +435,7 @@ impl<'a, Message: Clone + 'a> From<IconButton<'a, Message>> for Element<'a, Mess
             Length::Shrink,
             Padding::ZERO,
             (Minimum::Control(0.0), Minimum::Control(0.0)),
-            radius::MEDIUM,
+            radius::ROUND_FULL,
             button.tooltip,
         )
     }

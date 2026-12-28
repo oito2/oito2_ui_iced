@@ -15,7 +15,7 @@
 
 //! Check boxes, radios and switches drawn in the OITO2 style.
 //!
-//! Each control is a square target (34 pixels for a pointer, 48 for touch,
+//! Each control is a square target (40 pixels for a pointer, 48 for touch,
 //! following the [density]) with the painted control
 //! centered in it. A control takes part in focus traversal while it has a
 //! change callback, shows the focus ring around the painted shape while
@@ -58,15 +58,15 @@ use iced::keyboard::{self, key};
 use iced::time::Instant;
 use iced::{Border, Color, Event, Length, Point, Rectangle, Size, Vector, mouse, touch, window};
 
-use crate::animation::{Animation, EASE_IN_OUT_CUBIC};
+use crate::animation::{Animation, STANDARD};
 use crate::density::{self, InputDensity};
 use crate::theme::{Brightness, DISABLED_CONTENT_OPACITY, HOVER_OPACITY, state_layer};
-use crate::tokens::{radius, sizes, spacing};
+use crate::tokens::{motion, opacity, radius, size, spacing};
 use crate::widget::helpers::{ReadingDirection, activate_radio, next_check_value};
 use crate::{Element, Theme};
 
 /// Duration of the selection animation of every control.
-pub const TOGGLE_DURATION: Duration = Duration::from_millis(150);
+pub const TOGGLE_DURATION: Duration = motion::DURATION_FAST;
 
 /// Side of the check box and of the radio ring for a pointer.
 pub const BOX_SIZE: f32 = 20.0;
@@ -81,7 +81,7 @@ pub const SWITCH_TRACK: (f32, f32) = (42.0, 24.0);
 pub const TOUCH_SWITCH_TRACK: (f32, f32) = (52.0, 30.0);
 
 /// Opacity of the tone blended over a control while it is pressed.
-const PRESSED_OVERLAY: f32 = 0.16;
+const PRESSED_OVERLAY: f32 = opacity::PRESSED;
 
 /// Width of the outline of unselected controls.
 const OUTLINE_WIDTH: f32 = 1.5;
@@ -223,9 +223,9 @@ fn mix(from: Color, to: Color, t: f32) -> Color {
 /// the height of a switch.
 fn target(touch: bool) -> f32 {
     if touch {
-        sizes::MIN_TOUCH_TARGET
+        size::MIN_TOUCH_TARGET
     } else {
-        sizes::BUTTON_HEIGHT
+        size::BUTTON_HEIGHT
     }
 }
 
@@ -357,7 +357,7 @@ fn draw_checkbox<Renderer: geometry::Renderer>(
     quad(
         renderer,
         rect,
-        radius::CHECK,
+        radius::ROUND_XS,
         state_layer(colors.surface, colors.on_surface, overlay).scale_alpha(opacity),
         Some((colors.outline.scale_alpha(opacity), OUTLINE_WIDTH)),
     );
@@ -367,7 +367,7 @@ fn draw_checkbox<Renderer: geometry::Renderer>(
         quad(
             renderer,
             rect,
-            radius::CHECK,
+            radius::ROUND_XS,
             fill.scale_alpha(t * opacity),
             None,
         );
@@ -416,7 +416,7 @@ fn draw_checkbox<Renderer: geometry::Renderer>(
             renderer,
             theme,
             rect.expand(RING_GAP),
-            radius::CHECK + RING_GAP,
+            radius::ROUND_XS + RING_GAP,
         );
     }
 }
@@ -437,7 +437,7 @@ where
             touch: false,
             animation: Animation::new(self.selected)
                 .duration(TOGGLE_DURATION)
-                .easing(EASE_IN_OUT_CUBIC),
+                .easing(STANDARD),
             now: None,
             drawn: None,
         })

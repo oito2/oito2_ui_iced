@@ -82,10 +82,10 @@ pub fn update(state: &mut State, message: Message, shell: &mut Shell) -> Task<Me
 /// A miniature window with `bar`, its top corners rounded, above an empty
 /// page.
 fn frame(bar: TitleBar<'_, Message>) -> Element<'_, Message, Theme> {
-    let bar = bar.radius(border::top(radius::WINDOW - 1.0));
+    let bar = bar.radius(border::top(radius::ROUND_M - 1.0));
 
     border_container(column![bar, Space::new().height(48)])
-        .radius(radius::WINDOW)
+        .radius(radius::ROUND_M)
         .padding(1)
         .width(Length::Fixed(560.0))
         .into()

@@ -194,7 +194,7 @@ fn file_icon<'a>(node: &TreeNode<()>, open: bool) -> Option<Element<'a, Message,
 fn frame<'a>(tree: TreeView<'a, (), Message>) -> Element<'a, Message, Theme> {
     container(
         border_container(tree.height(Length::Shrink))
-            .radius(radius::MEDIUM)
+            .radius(radius::ROUND_S)
             .clip(true)
             .width(Length::Fixed(300.0)),
     )

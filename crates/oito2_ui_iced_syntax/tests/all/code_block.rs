@@ -26,7 +26,7 @@ use iced::{Event, Length, Point, Settings, Size, mouse};
 use iced_test::runtime::user_interface::{self, UserInterface};
 use iced_test::simulator::Simulator;
 use oito2_ui_iced::l10n::Localizations;
-use oito2_ui_iced::tokens::{sizes, spacing};
+use oito2_ui_iced::tokens::{size, spacing};
 use oito2_ui_iced::{Element, Theme};
 use oito2_ui_iced_syntax::code_block::{self, CodeBlock};
 use oito2_ui_iced_syntax::font;
@@ -58,7 +58,7 @@ fn block(code: &str) -> CodeBlock<'_, Message> {
 
 /// The center of the copy button of a block at the origin `width` wide.
 fn copy_button_center(width: f32) -> Point {
-    let half = sizes::BUTTON_HEIGHT / 2.0;
+    let half = size::BUTTON_HEIGHT / 2.0;
     Point::new(width - spacing::XS - half, spacing::XS + half)
 }
 

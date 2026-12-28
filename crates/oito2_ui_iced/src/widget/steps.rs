@@ -339,7 +339,7 @@ impl<'a, Message: Clone + 'a> Header<'a, Message> {
             .class(Class::Custom(Box::new(header_style)));
 
         let mut wrapper = focusable(button)
-            .radius(radius::SMALL)
+            .radius(radius::ROUND_S)
             .enabled(self.message.is_some());
 
         if let Some(message) = &self.message {
@@ -363,7 +363,7 @@ fn header_style(theme: &Theme, status: ButtonStatus) -> ButtonStyle {
     ButtonStyle {
         background: background.map(Background::Color),
         text_color: roles.on_surface,
-        border: Border::default().rounded(radius::SMALL),
+        border: Border::default().rounded(radius::ROUND_S),
         ..ButtonStyle::default()
     }
 }

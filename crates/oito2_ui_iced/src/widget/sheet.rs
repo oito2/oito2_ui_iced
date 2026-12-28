@@ -82,10 +82,10 @@ use iced::{
 
 use super::dialog::layer::{self, DRAG_SLOP, Edge, Layer, Placement, Surface};
 use super::styled_text;
-use crate::animation::{duration, motion_duration};
+use crate::animation::motion_duration;
 use crate::l10n::Localizations;
 use crate::theme::container::elevation;
-use crate::tokens::{radius, sizes, spacing, typography};
+use crate::tokens::{motion, opacity, radius, size, spacing, typography};
 use crate::widget::helpers::ReadingDirection;
 use crate::{Element, Theme};
 
@@ -115,10 +115,10 @@ pub const BOTTOM_MAX_WIDTH: f32 = 640.0;
 pub const BOTTOM_MAX_HEIGHT: f32 = 0.9;
 
 /// Opacity of the scrim color behind a modal sheet.
-pub const SCRIM_OPACITY: f32 = 0.32;
+pub const SCRIM_OPACITY: f32 = opacity::SCRIM;
 
 /// Duration of the slide in.
-pub const ENTRANCE: Duration = Duration::from_millis(250);
+pub const ENTRANCE: Duration = motion::DURATION_SLOW;
 
 /// Elevation of the sheet surface.
 const ELEVATION: f32 = 8.0;
@@ -255,9 +255,9 @@ fn edge(side: Side, direction: ReadingDirection) -> Edge {
 fn surface_style(theme: &Theme, edge: Edge) -> container::Style {
     let roles = theme.roles();
     let corners = match edge {
-        Edge::Left => iced::border::right(radius::WINDOW),
-        Edge::Right => iced::border::left(radius::WINDOW),
-        Edge::Bottom => iced::border::top(radius::WINDOW),
+        Edge::Left => iced::border::right(radius::ROUND_M),
+        Edge::Right => iced::border::left(radius::ROUND_M),
+        Edge::Bottom => iced::border::top(radius::ROUND_M),
     };
 
     container::Style {
@@ -347,7 +347,7 @@ where
                 on_snap: Box::new(move |index| on_snap(index)),
             }),
             entrance: motion_duration(ENTRANCE, sheet.reduce_motion),
-            settle: motion_duration(duration::MEDIUM, sheet.reduce_motion),
+            settle: motion_duration(motion::DURATION_NORMAL, sheet.reduce_motion),
         }
     });
 
@@ -680,7 +680,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Handle<'_, Message> {
         );
 
         if self.snaps.is_some() && tree.state.downcast_ref::<HandleState>().focused {
-            let width = sizes::FOCUS_BORDER_WIDTH;
+            let width = size::FOCUS_BORDER_WIDTH;
 
             renderer.fill_quad(
                 renderer::Quad {
@@ -688,7 +688,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Handle<'_, Message> {
                     border: Border::default()
                         .color(roles.primary)
                         .width(width)
-                        .rounded(radius::SMALL),
+                        .rounded(radius::ROUND_S),
                     ..renderer::Quad::default()
                 },
                 Color::TRANSPARENT,

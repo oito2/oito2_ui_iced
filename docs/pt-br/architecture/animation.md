@@ -6,17 +6,16 @@
 
 Como os widgets do OITO2 se animam e como um app anima o próprio estado com o mesmo movimento. Código: `crates/oito2_ui_iced/src/animation.rs`, além de cada widget animado.
 
-## Movimento do Material sobre a `Animation` do Iced
+## Movimento do OITO2 sobre a `Animation` do Iced
 
-O Iced 0.14 tem `iced::animation::Animation<T>`, construída sobre o crate `lilt`, com uma variante `Easing::Custom(fn(f32) -> f32)`. O `oito2_ui_iced::animation` reexporta `Animation` e `Easing` e acrescenta o movimento do Material do oito2_ui:
+O Iced 0.14 tem `iced::animation::Animation<T>`, construída sobre o crate `lilt`, com uma variante `Easing::Custom(fn(f32) -> f32)`. O `oito2_ui_iced::animation` reexporta `Animation` e `Easing` e acrescenta o movimento do oito2_ui:
 
 | Item | Valor |
 |---|---|
-| `EMPHASIZED` | A curva enfatizada do Material: dois segmentos cúbicos unidos em (0.166666, 0.4), um início rápido e uma longa desaceleração |
-| `EASE_OUT_CUBIC`, `EASE_IN_OUT_CUBIC`, `EASE_IN_OUT` | As outras curvas que os widgets usam; `ease_out` e `ease_out_back` estão disponíveis como funções |
-| `duration::SHORT`, `MEDIUM`, `LONG`, `EXTRA_LONG` | 100, 200, 300 e 500 ms |
+| `STANDARD`, `standard(t)` | A curva dos design tokens, Bézier cúbica (0.2, 0, 0, 1): um início rápido e uma longa desaceleração |
+| `ease_out(t)`, `ease_out_back(t)` | As curvas dos ícones animados |
+| `tokens::motion::DURATION_FAST`, `_NORMAL`, `_SLOW`, `_EMPHASIS` | 100, 160, 240 e 360 ms |
 | `motion_duration(duration, reduce_motion)` | `duration`, ou zero quando se pede movimento reduzido |
-| `emphasized_animation(state, duration)` | Uma `Animation` com a curva enfatizada |
 
 As curvas são testadas nas pontas, no ponto médio e quanto à monotonicidade.
 
@@ -26,16 +25,16 @@ Os widgets animados guardam o progresso no estado da sua árvore e pedem ao Iced
 
 | Widget | Movimento |
 |---|---|
-| Checkbox, radio, switch | `TOGGLE_DURATION` a cada mudança |
-| Grupo de segmentos, barra de abas | O marcador da seleção desliza (barra de abas: 300 ms) |
-| Expansível | A seta gira e a altura do conteúdo entra e sai suavemente em 200 ms |
-| Undershoot da área de rolagem | Sombras nas bordas aparecem e somem em 150 ms |
-| Toasts, sheets | Deslizam ao entrar; os toasts também deslizam ao sair |
+| Checkbox, radio, switch | 100 ms a cada mudança |
+| Grupo de segmentos, barra de abas | O marcador da seleção desliza (segmentos: 100 ms, barra de abas: 160 ms) |
+| Expansível | A seta gira e a altura do conteúdo entra e sai suavemente em 160 ms |
+| Undershoot da área de rolagem | Sombras nas bordas aparecem e somem em 160 ms |
+| Toasts, sheets | Deslizam em 240 ms ao entrar; os toasts também deslizam ao sair |
 | Avaliação | Preenchimento em 700 ms |
-| Carrossel, indicador de página | Deslize da página e troca do ponto |
-| Swap | Esmaecer, escalar, girar ou virar entre dois filhos |
+| Carrossel, indicador de página | Deslize da página em 360 ms e troca do ponto em 240 ms |
+| Swap | Esmaecer, escalar, girar ou virar entre dois filhos em 160 ms |
 | Marquee | Rola a 40 px/s, pausado com o mouse em cima e com o foco |
-| Tour | O holofote se move em 250 ms com uma curva ease-out cúbica |
+| Tour | O holofote se move em 240 ms |
 | Ícones animados | Dez ícones desenhados em um canvas, tocados uma vez, repetidos ou parados |
 | Indicadores de progresso | Ciclos indeterminados lineares e circulares |
 
@@ -51,6 +50,7 @@ Para o estado que pertence ao app, mantenha uma `Animation` no modelo e assine `
 use iced::time::Instant;
 use iced::{Subscription, window};
 use oito2_ui_iced::animation::{self, Animation};
+use oito2_ui_iced::tokens::motion;
 
 struct App {
     open: Animation<bool>,
@@ -65,7 +65,9 @@ enum Message {
 impl App {
     fn new() -> Self {
         Self {
-            open: animation::emphasized_animation(false, animation::duration::MEDIUM),
+            open: Animation::new(false)
+                .duration(motion::DURATION_NORMAL)
+                .easing(animation::STANDARD),
         }
     }
 

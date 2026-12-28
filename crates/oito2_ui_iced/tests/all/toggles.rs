@@ -168,7 +168,7 @@ fn tab_focuses_and_space_or_enter_toggles() {
 #[test]
 fn controls_follow_the_target_of_the_density() {
     for (density, target, switch_width) in [
-        (InputDensity::Pointer, 34.0, 50.0),
+        (InputDensity::Pointer, 40.0, 50.0),
         (InputDensity::Touch, 48.0, 60.0),
     ] {
         density::set(density);

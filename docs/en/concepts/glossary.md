@@ -6,7 +6,7 @@
 
 | Term | Meaning |
 |---|---|
-| **Accent** | The seed color of a theme's primary roles: one of the nine `tokens::Accent` values (blue, teal, green, yellow, orange, red, pink, purple, slate) or any color, such as the desktop accent. |
+| **Accent** | The seed color of a theme's primary roles: one of the six `tokens::Accent` values (blue, cyan, green, orange, purple, pink) or any color, such as the desktop accent. |
 | **Anchored panel** | The overlay of `overlay::anchored`: a panel placed next to an anchor element, flipped and clamped to stay in the window, closed by Escape or a click outside. |
 | **Catalog** | The Iced trait a theme implements to style a widget (`button::Catalog`, `container::Catalog`…). `oito2_ui_iced::Theme` implements the catalog of every native Iced widget. |
 | **Chrome colors** | The window surfaces of a theme: background, sidebar, mainbar, title bar and dialog (`ColorRoles::chrome`). |
@@ -15,7 +15,7 @@
 | **Contrast** | `Contrast::Standard` or `Contrast::High`; high contrast strengthens borders and text against their surfaces. |
 | **Controller** | A plain struct with the state of a richer widget, kept in the app model: `SelectionController`, `TreeState`, `Tour`, `Toasts`, `upload::Controller`, `Crop`, `Signature`… |
 | **CSD** | Client-side decorations: the app draws its own title bar and window controls in an undecorated window. |
-| **Density** | Pointer (34-pixel controls) or touch (40-pixel controls) sizes, set per thread with `density::set`. |
+| **Density** | Pointer or touch sizes: the controls are 40 pixels tall in both, with larger icons and targets for touch, set per thread with `density::set`. |
 | **Desktop environment** | The Linux desktop the app runs on (GNOME, KDE, Xfce, COSMIC, Cinnamon, MATE, Budgie, LXQt, Pantheon, Unity), detected by `oito2_ui_core`. |
 | **Focus ring** | The outline drawn around the element that has the keyboard focus, shown while the keyboard is in use. |
 | **Focusable** | The `focus::focusable` wrapper that gives keyboard focus, a focus ring and Enter/Space activation to any element. |

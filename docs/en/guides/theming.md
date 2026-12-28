@@ -27,7 +27,7 @@ fn theme(state: &App) -> Theme {
 | Constructor | Use it for |
 |---|---|
 | `Theme::light()`, `Theme::dark()` | The OITO2 base themes with the blue accent |
-| `Theme::new(brightness, Accent)` | One of the nine accents: blue, teal, green, yellow, orange, red, pink, purple, slate |
+| `Theme::new(brightness, Accent)` | One of the six accents: blue, cyan, green, orange, purple, pink |
 | `Theme::base(brightness, color, Contrast)` | Any accent color, standard or high contrast |
 | `Preset::theme(Contrast)` | A named preset of `oito2_ui_iced_themes` |
 | `oito2_ui_iced_settings::theme(&settings, accent, fallback)` | The desktop accent, light or dark preference and contrast |

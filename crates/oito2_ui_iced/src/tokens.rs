@@ -13,95 +13,356 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! Design tokens: radii, spacing, sizes, accent colors and the neutral and
-//! status palettes, and the type scale.
+//! Design tokens: the values of the `oito2_ui` crate in the types of Iced.
+//!
+//! One module per token group, with the accent colors and the neutral and
+//! status palettes.
 
 use iced::Color;
+use oito2_ui::tokens::color;
 
-/// Corner radii, in logical pixels.
+/// `color` as an Iced color.
+pub(crate) const fn convert(color: oito2_ui::Color) -> Color {
+    Color::from_rgba8(color.r, color.g, color.b, color.a as f32 / 255.0)
+}
+
+/// Corner radii per roundness profile (the COSMIC Roundness scale).
 pub mod radius {
-    /// Radius of check boxes.
-    pub const CHECK: f32 = 4.0;
-    /// Small radius.
-    pub const SMALL: f32 = 6.0;
-    /// Medium radius: buttons and text inputs.
-    pub const MEDIUM: f32 = 8.0;
-    /// Large radius: cards, popovers and dialogs.
-    pub const LARGE: f32 = 12.0;
-    /// Radius of the window corners.
-    pub const WINDOW: f32 = 14.0;
+    use oito2_ui::tokens::radius as product;
+
+    /// Check boxes, and menus and dropdown lists with their items.
+    pub const ROUND_XS: f32 = product::ROUND_XS as f32;
+
+    /// Text fields, navigation and sidebar items, chips, tooltips and islands.
+    pub const ROUND_S: f32 = product::ROUND_S as f32;
+
+    /// Cards, popovers, dialogs and sheets.
+    pub const ROUND_M: f32 = product::ROUND_M as f32;
+
+    /// Large app surfaces.
+    pub const ROUND_L: f32 = product::ROUND_L as f32;
+
+    /// Buttons, the command search button and badges: a pill at the round level.
+    pub const ROUND_FULL: f32 = product::ROUND_FULL as f32;
+
+    /// Check boxes, and menus and dropdown lists with their items.
+    pub const SLIGHTLY_ROUND_XS: f32 = product::SLIGHTLY_ROUND_XS as f32;
+
+    /// Text fields, navigation and sidebar items, chips, tooltips and islands.
+    pub const SLIGHTLY_ROUND_S: f32 = product::SLIGHTLY_ROUND_S as f32;
+
+    /// Cards, popovers, dialogs and sheets.
+    pub const SLIGHTLY_ROUND_M: f32 = product::SLIGHTLY_ROUND_M as f32;
+
+    /// Large app surfaces.
+    pub const SLIGHTLY_ROUND_L: f32 = product::SLIGHTLY_ROUND_L as f32;
+
+    /// Buttons, the command search button and badges: a pill at the round level.
+    pub const SLIGHTLY_ROUND_FULL: f32 = product::SLIGHTLY_ROUND_FULL as f32;
+
+    /// Check boxes, and menus and dropdown lists with their items.
+    pub const SQUARE_XS: f32 = product::SQUARE_XS as f32;
+
+    /// Text fields, navigation and sidebar items, chips, tooltips and islands.
+    pub const SQUARE_S: f32 = product::SQUARE_S as f32;
+
+    /// Cards, popovers, dialogs and sheets.
+    pub const SQUARE_M: f32 = product::SQUARE_M as f32;
+
+    /// Large app surfaces.
+    pub const SQUARE_L: f32 = product::SQUARE_L as f32;
+
+    /// Buttons, the command search button and badges: a pill at the round level.
+    pub const SQUARE_FULL: f32 = product::SQUARE_FULL as f32;
 }
 
-/// Spacing steps, in logical pixels.
+/// Fixed spacing scale on a 4 px grid (2 px for xxs); page is the page margin.
 pub mod spacing {
-    /// 2 px.
-    pub const XXS: f32 = 2.0;
-    /// 4 px.
-    pub const XS: f32 = 4.0;
-    /// 8 px.
-    pub const SM: f32 = 8.0;
-    /// 12 px.
-    pub const MD: f32 = 12.0;
-    /// 16 px.
-    pub const LG: f32 = 16.0;
-    /// 20 px: page padding.
-    pub const PAGE: f32 = 20.0;
-    /// 24 px.
-    pub const XL: f32 = 24.0;
-    /// 32 px.
-    pub const XXL: f32 = 32.0;
-    /// 48 px.
-    pub const XXXL: f32 = 48.0;
+    use oito2_ui::tokens::spacing as product;
+
+    /// The smallest fixed spacing.
+    pub const XXS: f32 = product::XXS as f32;
+
+    /// Extra-small fixed spacing.
+    pub const XS: f32 = product::XS as f32;
+
+    /// Small fixed spacing.
+    pub const SM: f32 = product::SM as f32;
+
+    /// Medium fixed spacing.
+    pub const MD: f32 = product::MD as f32;
+
+    /// Large fixed spacing.
+    pub const LG: f32 = product::LG as f32;
+
+    /// The default padding around page content.
+    pub const PAGE: f32 = product::PAGE as f32;
+
+    /// Extra-large fixed spacing.
+    pub const XL: f32 = product::XL as f32;
+
+    /// Extra-extra-large fixed spacing.
+    pub const XXL: f32 = product::XXL as f32;
+
+    /// The largest fixed spacing.
+    pub const XXXL: f32 = product::XXXL as f32;
 }
 
-/// Component sizes, in logical pixels.
-pub mod sizes {
-    /// Minimum height of a control with a pointer.
-    pub const BUTTON_HEIGHT: f32 = 34.0;
-    /// Minimum height of a control on a touch screen.
-    pub const TOUCH_BUTTON_HEIGHT: f32 = 40.0;
+/// Spacing per density profile (the COSMIC Density scale); standard equals the fixed scale.
+pub mod density {
+    use oito2_ui::tokens::density as product;
+
+    /// Extra-small spacing at the compact density.
+    pub const COMPACT_XS: f32 = product::COMPACT_XS as f32;
+
+    /// Small spacing at the compact density.
+    pub const COMPACT_SM: f32 = product::COMPACT_SM as f32;
+
+    /// Medium spacing at the compact density.
+    pub const COMPACT_MD: f32 = product::COMPACT_MD as f32;
+
+    /// Large spacing at the compact density.
+    pub const COMPACT_LG: f32 = product::COMPACT_LG as f32;
+
+    /// Extra-large spacing at the compact density.
+    pub const COMPACT_XL: f32 = product::COMPACT_XL as f32;
+
+    /// Extra-extra-large spacing at the compact density.
+    pub const COMPACT_XXL: f32 = product::COMPACT_XXL as f32;
+
+    /// The largest spacing at the compact density.
+    pub const COMPACT_XXXL: f32 = product::COMPACT_XXXL as f32;
+
+    /// Extra-small spacing at the standard (the default) density.
+    pub const STANDARD_XS: f32 = product::STANDARD_XS as f32;
+
+    /// Small spacing at the standard (the default) density.
+    pub const STANDARD_SM: f32 = product::STANDARD_SM as f32;
+
+    /// Medium spacing at the standard (the default) density.
+    pub const STANDARD_MD: f32 = product::STANDARD_MD as f32;
+
+    /// Large spacing at the standard (the default) density.
+    pub const STANDARD_LG: f32 = product::STANDARD_LG as f32;
+
+    /// Extra-large spacing at the standard (the default) density.
+    pub const STANDARD_XL: f32 = product::STANDARD_XL as f32;
+
+    /// Extra-extra-large spacing at the standard (the default) density.
+    pub const STANDARD_XXL: f32 = product::STANDARD_XXL as f32;
+
+    /// The largest spacing at the standard (the default) density.
+    pub const STANDARD_XXXL: f32 = product::STANDARD_XXXL as f32;
+
+    /// Extra-small spacing at the spacious density.
+    pub const SPACIOUS_XS: f32 = product::SPACIOUS_XS as f32;
+
+    /// Small spacing at the spacious density.
+    pub const SPACIOUS_SM: f32 = product::SPACIOUS_SM as f32;
+
+    /// Medium spacing at the spacious density.
+    pub const SPACIOUS_MD: f32 = product::SPACIOUS_MD as f32;
+
+    /// Large spacing at the spacious density.
+    pub const SPACIOUS_LG: f32 = product::SPACIOUS_LG as f32;
+
+    /// Extra-large spacing at the spacious density.
+    pub const SPACIOUS_XL: f32 = product::SPACIOUS_XL as f32;
+
+    /// Extra-extra-large spacing at the spacious density.
+    pub const SPACIOUS_XXL: f32 = product::SPACIOUS_XXL as f32;
+
+    /// The largest spacing at the spacious density.
+    pub const SPACIOUS_XXXL: f32 = product::SPACIOUS_XXXL as f32;
+}
+
+/// Component sizes.
+pub mod size {
+    use oito2_ui::tokens::size as product;
+
+    /// Height of buttons and single-line controls on pointer platforms.
+    pub const BUTTON_HEIGHT: f32 = product::BUTTON_HEIGHT as f32;
+
+    /// Height of buttons and single-line controls on touch platforms.
+    pub const TOUCH_BUTTON_HEIGHT: f32 = product::TOUCH_BUTTON_HEIGHT as f32;
+
     /// Height of the window title bar.
-    pub const TITLE_BAR_HEIGHT: f32 = 46.0;
-    /// Height of the items inside the title bar.
-    pub const TITLE_BAR_ITEM_HEIGHT: f32 = 34.0;
-    /// Size of icons.
-    pub const ICON_SIZE: f32 = 20.0;
-    /// Width of the focus border and of the focus ring.
-    pub const FOCUS_BORDER_WIDTH: f32 = 2.0;
-    /// Size of the window control buttons.
-    pub const WINDOW_CONTROL_SIZE: f32 = 24.0;
-    /// Height of progress bars.
-    pub const PROGRESS_HEIGHT: f32 = 6.0;
-    /// Width of the window control buttons in the Windows style.
-    pub const WINDOWS_WINDOW_CONTROL_WIDTH: f32 = 46.0;
-    /// Smallest target of a control used with a pointer.
-    pub const MIN_POINTER_TARGET: f32 = 24.0;
-    /// Smallest target of a control used by touch.
-    pub const MIN_TOUCH_TARGET: f32 = 48.0;
+    pub const TITLE_BAR_HEIGHT: f32 = product::TITLE_BAR_HEIGHT as f32;
+
+    /// Height of controls inside the title bar on pointer platforms.
+    pub const TITLE_BAR_ITEM_HEIGHT: f32 = product::TITLE_BAR_ITEM_HEIGHT as f32;
+
+    /// Height of the status bar.
+    pub const STATUS_BAR_HEIGHT: f32 = product::STATUS_BAR_HEIGHT as f32;
+
+    /// Default icon size.
+    pub const ICON_SIZE: f32 = product::ICON_SIZE as f32;
+
+    /// Large icon size.
+    pub const ICON_SIZE_LARGE: f32 = product::ICON_SIZE_LARGE as f32;
+
+    /// Icon size of navigation destinations on touch platforms.
+    pub const ICON_SIZE_TOUCH: f32 = product::ICON_SIZE_TOUCH as f32;
+
+    /// Thickness of linear progress indicators.
+    pub const PROGRESS_HEIGHT: f32 = product::PROGRESS_HEIGHT as f32;
+
+    /// Width of the focus ring.
+    pub const FOCUS_BORDER_WIDTH: f32 = product::FOCUS_BORDER_WIDTH as f32;
+
+    /// Size of the window control buttons (close, maximize, minimize).
+    pub const WINDOW_CONTROL_SIZE: f32 = product::WINDOW_CONTROL_SIZE as f32;
+
+    /// Width of the window control buttons on Windows.
+    pub const WINDOWS_WINDOW_CONTROL_WIDTH: f32 = product::WINDOWS_WINDOW_CONTROL_WIDTH as f32;
+
+    /// Minimum target size on pointer platforms.
+    pub const MIN_POINTER_TARGET: f32 = product::MIN_POINTER_TARGET as f32;
+
+    /// Minimum target size on touch platforms.
+    pub const MIN_TOUCH_TARGET: f32 = product::MIN_TOUCH_TARGET as f32;
 }
 
-/// Typography: text sizes and the type scale.
+/// Widths and breakpoints of the app layout: navigation rail, sidebar and master-detail panes.
+pub mod layout {
+    use oito2_ui::tokens::layout as product;
+
+    /// Width of a navigation rail with icons only.
+    pub const RAIL_WIDTH: f32 = product::RAIL_WIDTH as f32;
+
+    /// Width of a navigation rail with labels under the icons.
+    pub const RAIL_WIDTH_LABELLED: f32 = product::RAIL_WIDTH_LABELLED as f32;
+
+    /// Width of an expanded navigation rail, with labels beside the icons.
+    pub const RAIL_WIDTH_EXPANDED: f32 = product::RAIL_WIDTH_EXPANDED as f32;
+
+    /// Default width of the sidebar.
+    pub const SIDEBAR_WIDTH: f32 = product::SIDEBAR_WIDTH as f32;
+
+    /// Width of a collapsed sidebar, with icons only.
+    pub const SIDEBAR_WIDTH_COLLAPSED: f32 = product::SIDEBAR_WIDTH_COLLAPSED as f32;
+
+    /// Height of a sidebar item on pointer platforms; on touch platforms it is size.minTouchTarget.
+    pub const SIDEBAR_ITEM_HEIGHT: f32 = product::SIDEBAR_ITEM_HEIGHT as f32;
+
+    /// Window width from which a master-detail layout shows both panes side by side.
+    pub const MASTER_DETAIL_BREAKPOINT: f32 = product::MASTER_DETAIL_BREAKPOINT as f32;
+
+    /// Default width of the master pane.
+    pub const MASTER_PANE_SIZE: f32 = product::MASTER_PANE_SIZE as f32;
+
+    /// Smallest width a resizable pane can take.
+    pub const MIN_PANE_SIZE: f32 = product::MIN_PANE_SIZE as f32;
+
+    /// Smallest width left to the page beside a resizable pane.
+    pub const MIN_PAGE_SIZE: f32 = product::MIN_PAGE_SIZE as f32;
+
+    /// Distance a pane divider moves for each arrow key press.
+    pub const PANE_RESIZE_STEP: f32 = product::PANE_RESIZE_STEP as f32;
+}
+
+/// Opacities, from 0 (transparent) to 1 (opaque): disabled controls, state layers and scrims.
+pub mod opacity {
+    use oito2_ui::tokens::opacity as product;
+
+    /// A whole widget that is disabled, faded as one piece.
+    pub const DISABLED: f32 = product::DISABLED as f32;
+
+    /// Text and icons of a disabled control, applied to the content color.
+    pub const DISABLED_CONTENT: f32 = product::DISABLED_CONTENT as f32;
+
+    /// State layer of a control under the pointer.
+    pub const HOVER: f32 = product::HOVER as f32;
+
+    /// State layer of a control that has the keyboard focus.
+    pub const FOCUS: f32 = product::FOCUS as f32;
+
+    /// State layer of a control being pressed.
+    pub const PRESSED: f32 = product::PRESSED as f32;
+
+    /// State layer of a selected item.
+    pub const SELECTED: f32 = product::SELECTED as f32;
+
+    /// Black layer that dims the content behind a modal, a tour step or outside a crop area.
+    pub const SCRIM: f32 = product::SCRIM as f32;
+
+    /// Title bar content of a window that is not focused.
+    pub const INACTIVE_WINDOW: f32 = product::INACTIVE_WINDOW as f32;
+}
+
+/// Animation durations and delays. The easing curve is
+/// [`animation::STANDARD`](crate::animation::STANDARD).
+pub mod motion {
+    use std::time::Duration;
+
+    use oito2_ui::tokens::motion as product;
+
+    /// Small state changes, such as hover and press.
+    pub const DURATION_FAST: Duration = product::DURATION_FAST;
+
+    /// Default transitions.
+    pub const DURATION_NORMAL: Duration = product::DURATION_NORMAL;
+
+    /// Larger movements, such as panels and sheets.
+    pub const DURATION_SLOW: Duration = product::DURATION_SLOW;
+
+    /// Emphasized transitions.
+    pub const DURATION_EMPHASIS: Duration = product::DURATION_EMPHASIS;
+
+    /// Time the pointer rests on a control before its tooltip appears.
+    pub const DELAY_TOOLTIP: Duration = product::DELAY_TOOLTIP;
+
+    /// Time the pointer rests on an element before its hover card opens.
+    pub const DELAY_HOVER_CARD_OPEN: Duration = product::DELAY_HOVER_CARD_OPEN;
+
+    /// Time a hover card stays open after the pointer leaves it and its element.
+    pub const DELAY_HOVER_CARD_CLOSE: Duration = product::DELAY_HOVER_CARD_CLOSE;
+
+    /// Time a toast stays on screen before it closes by itself.
+    pub const DELAY_TOAST: Duration = product::DELAY_TOAST;
+
+    /// Time a copy button shows that the text was copied.
+    pub const DELAY_COPIED: Duration = product::DELAY_COPIED;
+
+    /// Pause after which the next key typed in a list or a tree starts a new search.
+    pub const DELAY_TYPE_AHEAD: Duration = product::DELAY_TYPE_AHEAD;
+}
+
+/// Typography: font families, text sizes and the type scale.
 pub mod typography {
     use iced::font::Weight;
+    use oito2_ui::tokens::typography as product;
 
-    /// Body text, large.
-    pub const BODY_LARGE_SIZE: f32 = 16.0;
-    /// Body text, medium: the default size.
-    pub const BODY_MEDIUM_SIZE: f32 = 14.0;
-    /// Body text, small.
-    pub const BODY_SMALL_SIZE: f32 = 12.0;
-    /// Weight of emphasized text: titles, headlines and large labels.
-    pub const EMPHASIS_WEIGHT: Weight = Weight::Semibold;
-    /// System font families tried, in order, for glyphs the embedded font
+    /// The font families tried, in order, for glyphs the embedded font
     /// lacks.
-    pub const FONT_FAMILY_FALLBACK: [&str; 6] = [
-        "Ubuntu",
-        "Cantarell",
-        "Roboto",
-        "Segoe UI",
-        "SF Pro Text",
-        "Noto Sans",
-    ];
+    pub const FONT_FAMILY_FALLBACK: &[&str] = product::FONT_FAMILY_FALLBACK;
+
+    /// Page title; the size of the titleLarge style.
+    pub const FONT_SIZE_PAGE_TITLE: f32 = product::FONT_SIZE_PAGE_TITLE as f32;
+
+    /// Section title; the size of the titleMedium style.
+    pub const FONT_SIZE_SECTION_TITLE: f32 = product::FONT_SIZE_SECTION_TITLE as f32;
+
+    /// Large body text; the size of the bodyLarge style.
+    pub const FONT_SIZE_BODY_LARGE: f32 = product::FONT_SIZE_BODY_LARGE as f32;
+
+    /// Body text; the size of the bodyMedium style.
+    pub const FONT_SIZE_BODY_MEDIUM: f32 = product::FONT_SIZE_BODY_MEDIUM as f32;
+
+    /// Small body text; the size of the bodySmall style.
+    pub const FONT_SIZE_BODY_SMALL: f32 = product::FONT_SIZE_BODY_SMALL as f32;
+
+    /// Caption; the size of the labelSmall style.
+    pub const FONT_SIZE_CAPTION: f32 = product::FONT_SIZE_CAPTION as f32;
+
+    /// Monospace text, such as code.
+    pub const FONT_SIZE_MONO: f32 = product::FONT_SIZE_MONO as f32;
+
+    /// Line height of code blocks and code editors, in pixels.
+    pub const CODE_LINE_HEIGHT: f32 = product::CODE_LINE_HEIGHT as f32;
+
+    /// Weight of headlines, titles and large labels.
+    pub const FONT_WEIGHT_EMPHASIS: Weight = weight(product::FONT_WEIGHT_EMPHASIS);
 
     /// One style of the type scale.
     #[derive(Debug, Clone, Copy, PartialEq)]
@@ -116,45 +377,74 @@ pub mod typography {
         pub letter_spacing: f32,
     }
 
-    const fn style(size: f32, line_height: f32, weight: Weight, letter_spacing: f32) -> TextStyle {
-        TextStyle {
-            size,
-            line_height,
-            weight,
-            letter_spacing,
+    /// The named weight closest to `value`, from 1 to 1000.
+    const fn weight(value: u16) -> Weight {
+        match value {
+            0..=149 => Weight::Thin,
+            150..=249 => Weight::ExtraLight,
+            250..=349 => Weight::Light,
+            350..=449 => Weight::Normal,
+            450..=549 => Weight::Medium,
+            550..=649 => Weight::Semibold,
+            650..=749 => Weight::Bold,
+            750..=849 => Weight::ExtraBold,
+            _ => Weight::Black,
         }
     }
 
-    /// Display, large.
-    pub const DISPLAY_LARGE: TextStyle = style(57.0, 63.84, Weight::Normal, -0.25);
-    /// Display, medium.
-    pub const DISPLAY_MEDIUM: TextStyle = style(45.0, 52.2, Weight::Normal, 0.0);
-    /// Display, small.
-    pub const DISPLAY_SMALL: TextStyle = style(36.0, 43.92, Weight::Normal, 0.0);
-    /// Headline, large.
-    pub const HEADLINE_LARGE: TextStyle = style(32.0, 40.0, Weight::Semibold, 0.0);
-    /// Headline, medium.
-    pub const HEADLINE_MEDIUM: TextStyle = style(28.0, 36.12, Weight::Semibold, 0.0);
-    /// Headline, small.
-    pub const HEADLINE_SMALL: TextStyle = style(24.0, 31.92, Weight::Semibold, 0.0);
-    /// Title, large.
-    pub const TITLE_LARGE: TextStyle = style(22.0, 27.94, Weight::Semibold, 0.0);
-    /// Title, medium.
-    pub const TITLE_MEDIUM: TextStyle = style(16.0, 24.0, Weight::Semibold, 0.15);
-    /// Title, small.
-    pub const TITLE_SMALL: TextStyle = style(14.0, 20.02, Weight::Semibold, 0.1);
-    /// Body, large.
-    pub const BODY_LARGE: TextStyle = style(16.0, 24.0, Weight::Normal, 0.5);
-    /// Body, medium: the default text style.
-    pub const BODY_MEDIUM: TextStyle = style(14.0, 20.02, Weight::Normal, 0.25);
-    /// Body, small.
-    pub const BODY_SMALL: TextStyle = style(12.0, 15.96, Weight::Normal, 0.4);
-    /// Label, large: buttons.
-    pub const LABEL_LARGE: TextStyle = style(14.0, 20.02, Weight::Semibold, 0.1);
-    /// Label, medium.
-    pub const LABEL_MEDIUM: TextStyle = style(12.0, 15.96, Weight::Medium, 0.5);
-    /// Label, small.
-    pub const LABEL_SMALL: TextStyle = style(11.0, 15.95, Weight::Medium, 0.5);
+    const fn style(style: oito2_ui::TextStyle) -> TextStyle {
+        TextStyle {
+            size: style.font_size as f32,
+            line_height: (style.font_size * style.line_height) as f32,
+            weight: weight(style.font_weight),
+            letter_spacing: style.letter_spacing as f32,
+        }
+    }
+
+    /// The largest display text.
+    pub const DISPLAY_LARGE: TextStyle = style(product::SCALE_DISPLAY_LARGE);
+
+    /// Medium display text.
+    pub const DISPLAY_MEDIUM: TextStyle = style(product::SCALE_DISPLAY_MEDIUM);
+
+    /// Small display text.
+    pub const DISPLAY_SMALL: TextStyle = style(product::SCALE_DISPLAY_SMALL);
+
+    /// The largest headline.
+    pub const HEADLINE_LARGE: TextStyle = style(product::SCALE_HEADLINE_LARGE);
+
+    /// Medium headline.
+    pub const HEADLINE_MEDIUM: TextStyle = style(product::SCALE_HEADLINE_MEDIUM);
+
+    /// Small headline.
+    pub const HEADLINE_SMALL: TextStyle = style(product::SCALE_HEADLINE_SMALL);
+
+    /// Page title.
+    pub const TITLE_LARGE: TextStyle = style(product::SCALE_TITLE_LARGE);
+
+    /// Section title.
+    pub const TITLE_MEDIUM: TextStyle = style(product::SCALE_TITLE_MEDIUM);
+
+    /// Small title.
+    pub const TITLE_SMALL: TextStyle = style(product::SCALE_TITLE_SMALL);
+
+    /// Large body text, for reading-focused content.
+    pub const BODY_LARGE: TextStyle = style(product::SCALE_BODY_LARGE);
+
+    /// Body text, the default for the interface.
+    pub const BODY_MEDIUM: TextStyle = style(product::SCALE_BODY_MEDIUM);
+
+    /// Small body text, such as secondary lines.
+    pub const BODY_SMALL: TextStyle = style(product::SCALE_BODY_SMALL);
+
+    /// Labels of buttons and fields.
+    pub const LABEL_LARGE: TextStyle = style(product::SCALE_LABEL_LARGE);
+
+    /// Medium labels.
+    pub const LABEL_MEDIUM: TextStyle = style(product::SCALE_LABEL_MEDIUM);
+
+    /// Caption, the smallest text.
+    pub const LABEL_SMALL: TextStyle = style(product::SCALE_LABEL_SMALL);
 
     /// Every style of the scale with its name, from display large to label
     /// small.
@@ -180,68 +470,53 @@ pub mod typography {
 /// The accent colors a theme can use as its primary color.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Accent {
-    /// Blue, the fallback accent.
+    /// Blue, the default accent.
     #[default]
     Blue,
-    /// Teal.
-    Teal,
+    /// Cyan.
+    Cyan,
     /// Green.
     Green,
-    /// Yellow.
-    Yellow,
     /// Orange.
     Orange,
-    /// Red.
-    Red,
-    /// Pink.
-    Pink,
     /// Purple.
     Purple,
-    /// Slate.
-    Slate,
+    /// Pink.
+    Pink,
 }
 
 impl Accent {
     /// Every accent, in the order of the design tokens.
-    pub const ALL: [Accent; 9] = [
+    pub const ALL: [Accent; 6] = [
         Accent::Blue,
-        Accent::Teal,
+        Accent::Cyan,
         Accent::Green,
-        Accent::Yellow,
         Accent::Orange,
-        Accent::Red,
-        Accent::Pink,
         Accent::Purple,
-        Accent::Slate,
+        Accent::Pink,
     ];
 
     /// The raw accent color, before any contrast adjustment.
     pub const fn color(self) -> Color {
-        match self {
-            Accent::Blue => Color::from_rgb8(0x35, 0x84, 0xE4),
-            Accent::Teal => Color::from_rgb8(0x21, 0x90, 0xA4),
-            Accent::Green => Color::from_rgb8(0x3A, 0x94, 0x4A),
-            Accent::Yellow => Color::from_rgb8(0xC8, 0x88, 0x00),
-            Accent::Orange => Color::from_rgb8(0xED, 0x5B, 0x00),
-            Accent::Red => Color::from_rgb8(0xE6, 0x2D, 0x42),
-            Accent::Pink => Color::from_rgb8(0xD5, 0x61, 0x99),
-            Accent::Purple => Color::from_rgb8(0x91, 0x41, 0xAC),
-            Accent::Slate => Color::from_rgb8(0x6F, 0x83, 0x96),
-        }
+        convert(match self {
+            Accent::Blue => color::ACCENT_BLUE,
+            Accent::Cyan => color::ACCENT_CYAN,
+            Accent::Green => color::ACCENT_GREEN,
+            Accent::Orange => color::ACCENT_ORANGE,
+            Accent::Purple => color::ACCENT_PURPLE,
+            Accent::Pink => color::ACCENT_PINK,
+        })
     }
 
     /// The lowercase name used by the design tokens.
     pub const fn name(self) -> &'static str {
         match self {
             Accent::Blue => "blue",
-            Accent::Teal => "teal",
+            Accent::Cyan => "cyan",
             Accent::Green => "green",
-            Accent::Yellow => "yellow",
             Accent::Orange => "orange",
-            Accent::Red => "red",
-            Accent::Pink => "pink",
             Accent::Purple => "purple",
-            Accent::Slate => "slate",
+            Accent::Pink => "pink",
         }
     }
 }
@@ -276,32 +551,32 @@ pub struct Neutrals {
 impl Neutrals {
     /// The light neutrals.
     pub const LIGHT: Neutrals = Neutrals {
-        surface: Color::from_rgb8(0xFF, 0xFF, 0xFF),
-        surface_container_lowest: Color::from_rgb8(0xFF, 0xFF, 0xFF),
-        surface_container_low: Color::from_rgb8(0xFA, 0xFA, 0xFA),
-        surface_container: Color::from_rgb8(0xF5, 0xF5, 0xF5),
-        surface_container_high: Color::from_rgb8(0xEF, 0xEF, 0xEF),
-        surface_container_highest: Color::from_rgb8(0xE8, 0xE8, 0xE8),
-        title_bar: Color::from_rgb8(0xEB, 0xEB, 0xEB),
-        on_surface: Color::from_rgb8(0x20, 0x20, 0x20),
-        on_surface_variant: Color::from_rgb8(0x5E, 0x5E, 0x5E),
-        outline: Color::from_rgb8(0x7E, 0x7E, 0x7E),
-        outline_variant: Color::from_rgb8(0xD9, 0xD9, 0xD9),
+        surface: convert(color::NEUTRAL_LIGHT_SURFACE),
+        surface_container_lowest: convert(color::NEUTRAL_LIGHT_SURFACE_CONTAINER_LOWEST),
+        surface_container_low: convert(color::NEUTRAL_LIGHT_SURFACE_CONTAINER_LOW),
+        surface_container: convert(color::NEUTRAL_LIGHT_SURFACE_CONTAINER),
+        surface_container_high: convert(color::NEUTRAL_LIGHT_SURFACE_CONTAINER_HIGH),
+        surface_container_highest: convert(color::NEUTRAL_LIGHT_SURFACE_CONTAINER_HIGHEST),
+        title_bar: convert(color::NEUTRAL_LIGHT_TITLE_BAR),
+        on_surface: convert(color::NEUTRAL_LIGHT_ON_SURFACE),
+        on_surface_variant: convert(color::NEUTRAL_LIGHT_ON_SURFACE_VARIANT),
+        outline: convert(color::NEUTRAL_LIGHT_OUTLINE),
+        outline_variant: convert(color::NEUTRAL_LIGHT_OUTLINE_VARIANT),
     };
 
     /// The dark neutrals.
     pub const DARK: Neutrals = Neutrals {
-        surface: Color::from_rgb8(0x20, 0x20, 0x20),
-        surface_container_lowest: Color::from_rgb8(0x1A, 0x1A, 0x1A),
-        surface_container_low: Color::from_rgb8(0x24, 0x24, 0x24),
-        surface_container: Color::from_rgb8(0x2A, 0x2A, 0x2A),
-        surface_container_high: Color::from_rgb8(0x30, 0x30, 0x30),
-        surface_container_highest: Color::from_rgb8(0x38, 0x38, 0x38),
-        title_bar: Color::from_rgb8(0x30, 0x30, 0x30),
-        on_surface: Color::from_rgb8(0xF7, 0xF7, 0xF7),
-        on_surface_variant: Color::from_rgb8(0xBD, 0xBD, 0xBD),
-        outline: Color::from_rgb8(0x8A, 0x8A, 0x8A),
-        outline_variant: Color::from_rgb8(0x3D, 0x3D, 0x3D),
+        surface: convert(color::NEUTRAL_DARK_SURFACE),
+        surface_container_lowest: convert(color::NEUTRAL_DARK_SURFACE_CONTAINER_LOWEST),
+        surface_container_low: convert(color::NEUTRAL_DARK_SURFACE_CONTAINER_LOW),
+        surface_container: convert(color::NEUTRAL_DARK_SURFACE_CONTAINER),
+        surface_container_high: convert(color::NEUTRAL_DARK_SURFACE_CONTAINER_HIGH),
+        surface_container_highest: convert(color::NEUTRAL_DARK_SURFACE_CONTAINER_HIGHEST),
+        title_bar: convert(color::NEUTRAL_DARK_TITLE_BAR),
+        on_surface: convert(color::NEUTRAL_DARK_ON_SURFACE),
+        on_surface_variant: convert(color::NEUTRAL_DARK_ON_SURFACE_VARIANT),
+        outline: convert(color::NEUTRAL_DARK_OUTLINE),
+        outline_variant: convert(color::NEUTRAL_DARK_OUTLINE_VARIANT),
     };
 }
 
@@ -323,19 +598,19 @@ pub struct Status {
 impl Status {
     /// The light status colors.
     pub const LIGHT: Status = Status {
-        success: Color::from_rgb8(0x18, 0x75, 0x49),
-        warning: Color::from_rgb8(0x88, 0x60, 0x03),
-        error: Color::from_rgb8(0xC0, 0x1C, 0x28),
-        info: Color::from_rgb8(0x19, 0x66, 0xC2),
-        link: Color::from_rgb8(0x19, 0x66, 0xC2),
+        success: convert(color::STATUS_LIGHT_SUCCESS),
+        warning: convert(color::STATUS_LIGHT_WARNING),
+        error: convert(color::STATUS_LIGHT_ERROR),
+        info: convert(color::STATUS_LIGHT_INFO),
+        link: convert(color::STATUS_LIGHT_LINK),
     };
 
     /// The dark status colors.
     pub const DARK: Status = Status {
-        success: Color::from_rgb8(0x8F, 0xF0, 0xA4),
-        warning: Color::from_rgb8(0xF8, 0xE4, 0x5C),
-        error: Color::from_rgb8(0xFF, 0x7B, 0x63),
-        info: Color::from_rgb8(0x78, 0xAE, 0xED),
-        link: Color::from_rgb8(0x78, 0xAE, 0xED),
+        success: convert(color::STATUS_DARK_SUCCESS),
+        warning: convert(color::STATUS_DARK_WARNING),
+        error: convert(color::STATUS_DARK_ERROR),
+        info: convert(color::STATUS_DARK_INFO),
+        link: convert(color::STATUS_DARK_LINK),
     };
 }

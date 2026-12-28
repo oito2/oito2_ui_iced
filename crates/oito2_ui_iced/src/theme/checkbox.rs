@@ -84,7 +84,7 @@ impl Catalog for Theme {
             border: Border::default()
                 .color(border_color)
                 .width(if is_checked { 0.0 } else { 1.5 })
-                .rounded(radius::CHECK),
+                .rounded(radius::ROUND_XS),
             text_color: Some(if disabled {
                 roles.on_surface.scale_alpha(DISABLED_CONTENT_OPACITY)
             } else {

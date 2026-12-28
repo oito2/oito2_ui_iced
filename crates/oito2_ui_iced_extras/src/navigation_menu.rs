@@ -78,9 +78,9 @@ use iced::{
     Alignment, Border, Element as IcedElement, Event as IcedEvent, Length, Point, Rectangle, Size,
     Vector, mouse, window,
 };
-use oito2_ui_iced::animation::{Animation, Easing, ease_out_cubic};
+use oito2_ui_iced::animation::{Animation, STANDARD, standard};
 use oito2_ui_iced::theme::button::Class;
-use oito2_ui_iced::tokens::{radius, spacing, typography};
+use oito2_ui_iced::tokens::{motion, radius, spacing, typography};
 use oito2_ui_iced::widget::button;
 use oito2_ui_iced::widget::helpers::ReadingDirection;
 use oito2_ui_iced::widget::{Minimum, min_size, popover, styled_text};
@@ -97,10 +97,10 @@ pub const LEAVE_DELAY: Duration = Duration::from_millis(250);
 pub const PANEL_MAX_WIDTH: f32 = 560.0;
 
 /// The time the line under the selected item takes to slide.
-pub const SLIDE_DURATION: Duration = Duration::from_millis(220);
+pub const SLIDE_DURATION: Duration = motion::DURATION_NORMAL;
 
 /// The time a trigger's chevron takes to turn.
-pub const CHEVRON_DURATION: Duration = Duration::from_millis(150);
+pub const CHEVRON_DURATION: Duration = motion::DURATION_NORMAL;
 
 /// The thickness of the line under the selected item.
 pub const LINE_HEIGHT: f32 = 2.0;
@@ -345,7 +345,7 @@ fn trigger_style(theme: &Theme, status: Status, selected: bool) -> Style {
     let style = theme.style(&class, status);
 
     Style {
-        border: Border::default().rounded(radius::MEDIUM),
+        border: Border::default().rounded(radius::ROUND_S),
         ..style
     }
 }
@@ -442,7 +442,7 @@ impl State {
         let t = (now.saturating_duration_since(started).as_secs_f32()
             / SLIDE_DURATION.as_secs_f32())
         .clamp(0.0, 1.0);
-        let t = ease_out_cubic(t);
+        let t = standard(t);
         let mix = |a: f32, b: f32| a + (b - a) * t;
 
         Some(Rectangle {
@@ -1010,7 +1010,7 @@ where
         tree::State::new(ChevronState {
             turn: Animation::new(self.open)
                 .duration(CHEVRON_DURATION)
-                .easing(Easing::Linear),
+                .easing(STANDARD),
             now: None,
         })
     }

@@ -13,7 +13,7 @@ Caminho `crates/oito2_ui_iced`. O crate principal.
 | Módulo | Conteúdo |
 |---|---|
 | `theme` | `Theme`, `ColorRoles` (com `ChromeColors`, `SemanticColors`, `SyntaxColors`), `Palette`, `FamilyColors`, `Brightness`, `Contrast`, funções auxiliares de `contrast`, um submódulo de catálogo por widget nativo com sua `Class` |
-| `tokens` | `radius`, `spacing`, `sizes`, `typography`, `Accent`, `Neutrals`, `Status` |
+| `tokens` | `radius`, `spacing`, `density`, `size`, `layout`, `motion`, `opacity`, `typography`, `Accent`, `Neutrals`, `Status` |
 | `font` | As oito faces Inter embutidas (`INTER_FONTS`), `INTER`, `inter(weight)`, `inter_italic(weight)`, `INTER_FAMILY` |
 | `icon` | `Icon`, `lucide` (todos os ícones Lucide, gerado), `Freedesktop` (nomes do freedesktop.org), `icon` e `Glyph` (com `svg`), `placeholder`, `animated` |
 | `density` | `set`, `get`, `control_height`, `icon_size` e o reexport de `InputDensity` |

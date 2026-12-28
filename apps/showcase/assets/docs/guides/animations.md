@@ -40,12 +40,13 @@ let heart = animated::icon(animated::HEART).mode(Mode::Repeat);
 
 ## Your own animations
 
-`oito2_ui_iced::animation` adds the Material curves (`EMPHASIZED`, `EASE_OUT_CUBIC`, `EASE_IN_OUT_CUBIC`, `EASE_IN_OUT`) and durations (`duration::SHORT` to `EXTRA_LONG`) to Iced's `Animation`. Keep the animation in the model and subscribe to `window::frames()` only while it runs:
+`oito2_ui_iced::animation` adds the standard OITO2 curve (`STANDARD`) to Iced's `Animation`, and `tokens::motion` has the durations (`DURATION_FAST` to `DURATION_EMPHASIS`). Keep the animation in the model and subscribe to `window::frames()` only while it runs:
 
 ```rust
 use iced::time::Instant;
 use iced::{Subscription, window};
 use oito2_ui_iced::animation::{self, Animation};
+use oito2_ui_iced::tokens::motion;
 
 struct Panel {
     open: Animation<bool>,
@@ -54,7 +55,9 @@ struct Panel {
 impl Panel {
     fn new() -> Self {
         Self {
-            open: animation::emphasized_animation(false, animation::duration::MEDIUM),
+            open: Animation::new(false)
+                .duration(motion::DURATION_NORMAL)
+                .easing(animation::STANDARD),
         }
     }
 

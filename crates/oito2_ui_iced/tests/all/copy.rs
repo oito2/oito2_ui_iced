@@ -240,7 +240,7 @@ fn the_copy_button_writes_its_text_to_the_clipboard() {
 
 #[test]
 fn copy_buttons_follow_the_control_height_of_the_density() {
-    for (density, side) in [(InputDensity::Pointer, 34.0), (InputDensity::Touch, 40.0)] {
+    for (density, side) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 40.0)] {
         density::set(density);
 
         let mut ui = simulator::Simulator::with_settings(support::settings(), view());
@@ -274,7 +274,7 @@ fn catalog() -> Element<'static, Message> {
 }
 
 fn snapshot(theme: &Theme, name: &str) {
-    let mut ui = simulator::Simulator::with_size(support::settings(), (360.0, 200.0), catalog());
+    let mut ui = simulator::Simulator::with_size(support::settings(), (360.0, 210.0), catalog());
 
     let copied = ui.find(selector::id("copied")).expect("button").bounds();
     ui.point_at(copied.center());

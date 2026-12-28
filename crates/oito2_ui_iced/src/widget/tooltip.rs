@@ -22,11 +22,11 @@ use iced::widget::{Tooltip, container};
 
 use super::styled_text;
 use crate::theme::container::Class;
-use crate::tokens::{spacing, typography};
+use crate::tokens::{motion, spacing, typography};
 use crate::{Element, Theme};
 
 /// How long the pointer rests on an element before its tooltip shows.
-pub const TOOLTIP_DELAY: Duration = Duration::from_millis(500);
+pub const TOOLTIP_DELAY: Duration = motion::DELAY_TOOLTIP;
 
 /// Shows `label` below `content` while the pointer rests on it: small text
 /// on the inverse surface with the small radius, after [`TOOLTIP_DELAY`].

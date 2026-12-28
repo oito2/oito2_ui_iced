@@ -281,11 +281,11 @@ fn sizes_follow_the_density() {
         assert!(one.height < one_line + 1.0, "{density:?} {one:?}");
         assert!(two.height >= two_lines, "{density:?} {two:?}");
         assert!(two.height < two_lines + 1.0, "{density:?} {two:?}");
-        assert_eq!((option.width, option.height), (34.0, 34.0), "{density:?}");
+        assert_eq!((option.width, option.height), (40.0, 40.0), "{density:?}");
         let target = if density == InputDensity::Touch {
             48.0
         } else {
-            34.0
+            40.0
         };
         assert_eq!(row.height, target + 4.0, "{density:?}");
     }
@@ -363,7 +363,7 @@ fn catalog() -> Element<'static, Message> {
 fn snapshot(theme: &Theme, name: &str) {
     let mut ui = simulator::Simulator::with_size(
         support::settings(),
-        (600.0, 340.0),
+        (600.0, 360.0),
         oito2_ui_iced::focus::navigation(catalog()),
     );
     ui.tap_key(Named::Tab);

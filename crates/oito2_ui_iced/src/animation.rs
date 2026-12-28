@@ -13,39 +13,18 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! Material motion: easing curves and durations for
-//! [`iced::animation::Animation`].
+//! Motion: the standard easing curve and the curves of the animated icons,
+//! for [`iced::animation::Animation`]. The durations are in
+//! [`tokens::motion`](crate::tokens::motion).
 
 use std::time::Duration;
 
+use oito2_ui::tokens::motion;
+
 pub use iced::animation::{Animation, Easing};
 
-/// Standard durations.
-pub mod duration {
-    use std::time::Duration;
-
-    /// 100 ms: small state changes (hover, press).
-    pub const SHORT: Duration = Duration::from_millis(100);
-    /// 200 ms: switches, checks and small panels.
-    pub const MEDIUM: Duration = Duration::from_millis(200);
-    /// 300 ms: popovers and expanding content.
-    pub const LONG: Duration = Duration::from_millis(300);
-    /// 500 ms: large transitions.
-    pub const EXTRA_LONG: Duration = Duration::from_millis(500);
-}
-
-/// The Material "emphasized" curve: a fast start, then a long, gentle
-/// deceleration.
-pub const EMPHASIZED: Easing = Easing::Custom(emphasized);
-
-/// Cubic ease-out.
-pub const EASE_OUT_CUBIC: Easing = Easing::Custom(ease_out_cubic);
-
-/// Cubic ease-in-out.
-pub const EASE_IN_OUT_CUBIC: Easing = Easing::Custom(ease_in_out_cubic);
-
-/// The standard ease-in-out curve.
-pub const EASE_IN_OUT: Easing = Easing::Custom(ease_in_out);
+/// The standard easing curve of the design tokens.
+pub const STANDARD: Easing = Easing::Custom(standard);
 
 /// Returns `duration`, or zero when the user asked for reduced motion, so
 /// the animation jumps to its end.
@@ -57,54 +36,17 @@ pub fn motion_duration(duration: Duration, reduce_motion: bool) -> Duration {
     }
 }
 
-/// An [`Animation`] with the emphasized curve and the given duration.
-pub fn emphasized_animation<T>(state: T, duration: Duration) -> Animation<T>
-where
-    T: Clone + Copy + PartialEq + iced::animation::Float,
-{
-    Animation::new(state).easing(EMPHASIZED).duration(duration)
-}
+/// The standard curve at progress `t` (0 to 1).
+pub fn standard(t: f32) -> f32 {
+    let curve = motion::EASING_STANDARD;
 
-/// The emphasized curve at progress `t` (0 to 1): two cubic segments joined
-/// at (0.166666, 0.4).
-pub fn emphasized(t: f32) -> f32 {
-    const A1: (f32, f32) = (0.05, 0.0);
-    const B1: (f32, f32) = (0.133333, 0.06);
-    const MID: (f32, f32) = (0.166666, 0.4);
-    const A2: (f32, f32) = (0.208333, 0.82);
-    const B2: (f32, f32) = (0.25, 1.0);
-
-    if t < MID.0 {
-        let (sx, sy) = (MID.0, MID.1);
-
-        cubic(A1.0 / sx, A1.1 / sy, B1.0 / sx, B1.1 / sy, t / sx) * sy
-    } else {
-        let (sx, sy) = (1.0 - MID.0, 1.0 - MID.1);
-
-        cubic(
-            (A2.0 - MID.0) / sx,
-            (A2.1 - MID.1) / sy,
-            (B2.0 - MID.0) / sx,
-            (B2.1 - MID.1) / sy,
-            (t - MID.0) / sx,
-        ) * sy
-            + MID.1
-    }
-}
-
-/// Cubic ease-out: control points (0.215, 0.61) and (0.355, 1).
-pub fn ease_out_cubic(t: f32) -> f32 {
-    cubic(0.215, 0.61, 0.355, 1.0, t)
-}
-
-/// Cubic ease-in-out: control points (0.645, 0.045) and (0.355, 1).
-pub fn ease_in_out_cubic(t: f32) -> f32 {
-    cubic(0.645, 0.045, 0.355, 1.0, t)
-}
-
-/// The standard ease-in-out: control points (0.42, 0) and (0.58, 1).
-pub fn ease_in_out(t: f32) -> f32 {
-    cubic(0.42, 0.0, 0.58, 1.0, t)
+    cubic(
+        curve.x1 as f32,
+        curve.y1 as f32,
+        curve.x2 as f32,
+        curve.y2 as f32,
+        t,
+    )
 }
 
 /// The Material ease-out curve: control points (0.25, 0.1) and (0.25, 1).
@@ -158,14 +100,7 @@ mod tests {
 
     #[test]
     fn curves_start_at_zero_and_end_at_one() {
-        for curve in [
-            emphasized,
-            ease_out_cubic,
-            ease_in_out_cubic,
-            ease_in_out,
-            ease_out,
-            ease_out_back,
-        ] {
+        for curve in [standard, ease_out, ease_out_back] {
             assert_eq!(curve(0.0), 0.0);
             assert_eq!(curve(1.0), 1.0);
         }
@@ -177,16 +112,13 @@ mod tests {
     }
 
     #[test]
-    fn emphasized_passes_through_its_midpoint() {
-        assert!((emphasized(0.166666) - 0.4).abs() < 0.002);
-    }
+    fn standard_starts_fast_and_never_goes_back() {
+        assert!(standard(0.25) > 0.5);
 
-    #[test]
-    fn emphasized_is_monotonic() {
         let mut previous = 0.0;
 
         for step in 1..=100 {
-            let value = emphasized(step as f32 / 100.0);
+            let value = standard(step as f32 / 100.0);
             assert!(value + 0.002 >= previous, "decreases at step {step}");
             previous = value;
         }

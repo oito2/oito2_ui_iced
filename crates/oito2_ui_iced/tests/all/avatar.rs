@@ -57,10 +57,11 @@ fn the_color_comes_from_a_stable_hash_of_the_name() {
     assert!(
         Accent::ALL
             .iter()
-            .any(|accent| accent.color() == avatar::color_for("Bruno Lima"))
+            .any(|accent| Some(accent.color()) == avatar::color_for("Bruno Lima"))
     );
-    // "A" is code unit 65, and 65 % 9 picks the third accent.
-    assert_eq!(avatar::color_for("A"), Accent::Green.color());
+    // "A" is code unit 65, and 65 % 6 picks the sixth accent.
+    assert_eq!(avatar::color_for("A"), Some(Accent::Pink.color()));
+    assert_eq!(avatar::color_for("  "), None);
 }
 
 #[test]

@@ -8,16 +8,20 @@ How `oito2_ui_iced` turns an accent or a preset into the colors of every widget,
 
 ## Tokens
 
-`tokens.rs` holds the values of the oito2_ui tokens:
+`tokens.rs` gives the design tokens of the `oito2_ui` crate in the types of Iced; no value is written in this repository:
 
 | Module | Contents |
 |---|---|
-| `tokens::radius` | `CHECK` 4, `SMALL` 6, `MEDIUM` 8, `LARGE` 12, `WINDOW` 14 |
+| `tokens::radius` | Three roundness levels, `ROUND_*` (the one the widgets use), `SLIGHTLY_ROUND_*` and `SQUARE_*`, each with `XS`, `S`, `M`, `L` and `FULL`; `ROUND_XS` 4 (menus, check boxes), `ROUND_S` 8 (fields, rows, tabs), `ROUND_M` 16 (cards, popovers, dialogs), `ROUND_L` 32, `ROUND_FULL` (buttons) |
 | `tokens::spacing` | `XXS` 2, `XS` 4, `SM` 8, `MD` 12, `LG` 16, `PAGE` 20, `XL` 24, `XXL` 32, `XXXL` 48 |
-| `tokens::sizes` | Button height 34 (touch 40), title bar 46, icon 20, focus border 2, window control 24, progress 6, minimum targets 24 (pointer) and 48 (touch) |
+| `tokens::density` | The spacing scale at three densities, `COMPACT_*`, `STANDARD_*` and `SPACIOUS_*` |
+| `tokens::size` | Button height 40, title bar 40, icons 16, 20 (large) and 24 (touch), focus border 2, window control 24, progress 6, minimum targets 24 (pointer) and 48 (touch) |
+| `tokens::layout` | Navigation rail and sidebar widths, the master-detail breakpoint and the pane limits |
+| `tokens::motion` | `DURATION_FAST` 100 ms, `DURATION_NORMAL` 160, `DURATION_SLOW` 240, `DURATION_EMPHASIS` 360, and the delays of tooltips, hover cards, toasts, copy feedback and type-ahead |
+| `tokens::opacity` | Hover, focus, pressed, selected, disabled, scrim and inactive window opacities |
 | `tokens::typography` | The 15 Material type styles (`DISPLAY_LARGE` … `LABEL_SMALL`), the emphasis weight and the font fallback list |
-| `tokens::Accent` | The nine accents and their colors |
-| `tokens::Neutrals`, `tokens::Status` | The GTK-style neutral surfaces and the status colors, light and dark |
+| `tokens::Accent` | The six accents (blue, cyan, green, orange, purple, pink) and their colors |
+| `tokens::Neutrals`, `tokens::Status` | The neutral surfaces and the status colors, light and dark |
 
 ## From an accent to the color roles
 
@@ -40,6 +44,7 @@ ColorRoles  ──►  Theme
 ```
 
 - `ColorRoles::base(brightness, accent, contrast)` builds the roles of the OITO2 base themes; `ColorRoles::resolve(&Palette, contrast)` builds them from the raw colors of a family (`Palette`), which is how presets work.
+- `theme::SelectionColors::over(background, &roles)` gives the colors of a selected item on any background.
 - `theme::contrast` holds the WCAG helpers: `ratio`, `foreground_for`, `min_ratio`, `ensure`, and the targets `TEXT_AA` (4.5), `NON_TEXT_AA` (3.0) and `TEXT_AAA` (7.0).
 - The tests compare every role of the base themes with the `schemes/base` conformance vectors; the contrast vectors run in `oito2_ui_core`, whose formulas `theme::contrast` uses.
 
@@ -49,7 +54,7 @@ ColorRoles  ──►  Theme
 
 | Constructor | Builds |
 |---|---|
-| `Theme::new(brightness, Accent)` | A base theme from one of the nine accents |
+| `Theme::new(brightness, Accent)` | A base theme from one of the six accents |
 | `Theme::base(brightness, Color, Contrast)` | A base theme from any accent color and a contrast level |
 | `Theme::light()`, `Theme::dark()` | The base themes with the fallback (blue) accent |
 | `Theme::from_palette(name, &Palette, Contrast)` | A theme from the raw colors of a family |

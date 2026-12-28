@@ -19,6 +19,7 @@ use iced::widget::slider::{Catalog, Handle, HandleShape, Rail, Status, Style, St
 use iced::{Background, Border};
 
 use super::{PRESSED_OPACITY, TRANSPARENT, Theme, state_layer};
+use crate::tokens::opacity;
 
 /// The style class of a slider.
 pub enum Class<'a> {
@@ -51,7 +52,7 @@ impl Catalog for Theme {
 
         let (handle_border_width, handle_border_color) = match status {
             Status::Active => (0.0, TRANSPARENT),
-            Status::Hovered => (4.0, indicator.scale_alpha(0.12)),
+            Status::Hovered => (4.0, indicator.scale_alpha(opacity::FOCUS)),
             Status::Dragged => (
                 6.0,
                 state_layer(TRANSPARENT, indicator, PRESSED_OPACITY * 2.0),

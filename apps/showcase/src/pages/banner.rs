@@ -186,7 +186,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
         .map(|(index, (title, description, mark))| {
             let tint = match index % 3 {
                 1 => Some(Accent::Purple.color()),
-                2 => Some(Accent::Teal.color()),
+                2 => Some(Accent::Cyan.color()),
                 _ => None,
             };
             let hovered = state.hovered == Some(index);

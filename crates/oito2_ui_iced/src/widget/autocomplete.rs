@@ -345,10 +345,10 @@ where
 fn chevrons<'a, Message: 'a>() -> Element<'a, Message> {
     use crate::icon::{icon, lucide};
     use crate::theme::container::Class as ContainerClass;
-    use crate::tokens::sizes;
+    use crate::tokens::size;
     use iced::widget::container;
 
-    container(icon(lucide::CHEVRONS_UP_DOWN).size(sizes::ICON_SIZE))
+    container(icon(lucide::CHEVRONS_UP_DOWN).size(size::ICON_SIZE))
         .class(ContainerClass::Custom(Box::new(|theme: &Theme| {
             container::Style::default().color(theme.roles().on_surface_variant)
         })))

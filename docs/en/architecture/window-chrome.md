@@ -30,7 +30,7 @@ The app turns them into tasks with `window::perform(id, action)`, or `window::pe
 - `control_style(WindowControlStyle)` and `button_layout(WindowButtonLayout)` from the desktop settings (or chosen by the app);
 - `state(WindowState)` for the maximize/restore glyph and the inactive look;
 - `labels(Labels::new(&localizations))` for the button tooltips;
-- `center_title`, `leading_inset`, `height` (46 by default) and `radius`.
+- `center_title`, `leading_inset`, `height` (40 by default) and `radius`.
 
 The title is centered except in the Windows style. While the window is not focused, the title and the buttons are drawn at `INACTIVE_OPACITY` (0.7). A line in the `outline_variant` role runs along the bottom edge.
 

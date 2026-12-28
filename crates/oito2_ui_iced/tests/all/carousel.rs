@@ -337,7 +337,7 @@ fn colored(controller: &Controller) -> carousel::Carousel<'static, Message> {
                 .height(Length::Fill)
                 .style(move |theme: &Theme| container::Style {
                     background: Some(color(theme).into()),
-                    border: Border::default().rounded(radius::LARGE),
+                    border: Border::default().rounded(radius::ROUND_M),
                     ..container::Style::default()
                 }),
         )

@@ -1,6 +1,6 @@
 # Getting Started
 
-oito2_ui_iced is the OITO2 design system for Iced 0.14: a Material 3 theme for every Iced widget, desktop-grade density, GTK-style surfaces, keyboard focus for every control and client-side window chrome, for native Rust apps on Linux, with Windows and macOS on a best-effort basis. This page sets up an app with the theme, the fonts, keyboard navigation and a first component.
+oito2_ui_iced is the OITO2 design system for Iced 0.14: a Material 3 theme for every Iced widget, desktop-grade density, neutral surfaces, keyboard focus for every control and client-side window chrome, for native Rust apps on Linux, with Windows and macOS on a best-effort basis. This page sets up an app with the theme, the fonts, keyboard navigation and a first component.
 
 ## Requirements
 

@@ -101,17 +101,17 @@ use iced::{
 
 use super::button;
 use super::typography::styled_text;
-use crate::animation::ease_out_cubic;
+use crate::animation::standard;
 use crate::focus::operations::{focus_first, focus_last, has_focus};
 use crate::l10n::Localizations;
 use crate::overlay::anchored::{self, Geometry, Placement, Side, place};
 use crate::theme::container::Class as ContainerClass;
-use crate::tokens::{radius, spacing, typography};
+use crate::tokens::{motion, opacity, radius, spacing, typography};
 use crate::widget::helpers::ReadingDirection;
 use crate::{Element, Theme};
 
 /// How long the spotlight takes to move from one target to the next.
-pub const MOVE_DURATION: Duration = Duration::from_millis(250);
+pub const MOVE_DURATION: Duration = motion::DURATION_SLOW;
 
 /// The default space around the target inside the spotlight.
 pub const SPOTLIGHT_PADDING: f32 = 6.0;
@@ -120,7 +120,7 @@ pub const SPOTLIGHT_PADDING: f32 = 6.0;
 pub const CARD_MAX_WIDTH: f32 = 320.0;
 
 /// The opacity of the scrim that dims the view around the spotlight.
-pub const SCRIM_OPACITY: f32 = 0.5;
+pub const SCRIM_OPACITY: f32 = opacity::SCRIM;
 
 /// The space between the target and the tip of the card arrow.
 const CARD_GAP: f32 = 2.0;
@@ -680,7 +680,7 @@ impl State {
         let target = self.target?;
 
         match self.moving {
-            Some(Move { from, .. }) => Some(lerp(from, target, ease_out_cubic(self.progress()))),
+            Some(Move { from, .. }) => Some(lerp(from, target, standard(self.progress()))),
             None => Some(target),
         }
     }
@@ -978,7 +978,7 @@ fn geometry(placement: Placement, direction: ReadingDirection) -> Geometry {
         gap: CARD_GAP,
         margin: spacing::SM,
         arrow: Some(ARROW),
-        radius: radius::MEDIUM,
+        radius: radius::ROUND_M,
     }
 }
 
@@ -1420,7 +1420,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Layer<'_, Messag
             .map(|hole| hole + Vector::new(origin.x, origin.y));
         let inside = |point: Point| {
             !card_bounds.contains(point)
-                && hole.is_some_and(|hole| rounded_contains(hole, radius::MEDIUM, point))
+                && hole.is_some_and(|hole| rounded_contains(hole, radius::ROUND_M, point))
         };
         let content_cursor = match cursor.position() {
             Some(point) if inside(point) => cursor,
@@ -1527,7 +1527,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Layer<'_, Messag
         let content_cursor = match cursor.position() {
             Some(point)
                 if !card_bounds.contains(point)
-                    && hole.is_some_and(|hole| rounded_contains(hole, radius::MEDIUM, point)) =>
+                    && hole.is_some_and(|hole| rounded_contains(hole, radius::ROUND_M, point)) =>
             {
                 cursor
             }
@@ -1550,7 +1550,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Layer<'_, Messag
                 builder.rectangle(Point::ORIGIN, bounds.size());
 
                 if let Some(hole) = state.displayed() {
-                    builder.rounded_rectangle(hole.position(), hole.size(), radius::MEDIUM.into());
+                    builder.rounded_rectangle(hole.position(), hole.size(), radius::ROUND_M.into());
                 }
             });
 
@@ -1571,7 +1571,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Layer<'_, Messag
 
         // The card goes on a layer of its own, above the scrim.
         renderer.with_layer(bounds, |renderer| {
-            let surface = <Theme as container::Catalog>::style(theme, &ContainerClass::Menu);
+            let surface = <Theme as container::Catalog>::style(theme, &ContainerClass::Popover);
 
             container::draw_background(renderer, &surface, card_bounds);
 
@@ -1660,7 +1660,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Layer<'_, Messag
         let inside = state
             .displayed()
             .map(|hole| hole + Vector::new(bounds.x, bounds.y))
-            .is_some_and(|hole| rounded_contains(hole, radius::MEDIUM, point));
+            .is_some_and(|hole| rounded_contains(hole, radius::ROUND_M, point));
 
         if inside {
             content(cursor)
@@ -1814,7 +1814,7 @@ mod tests {
 
         state.now = Some(start + MOVE_DURATION / 2);
         let half = state.displayed().unwrap_or(from);
-        let eased = ease_out_cubic(0.5);
+        let eased = standard(0.5);
         assert!((half.x - 100.0 * eased).abs() < 0.01);
         assert!(half.x > 50.0, "ease-out runs ahead of linear");
 

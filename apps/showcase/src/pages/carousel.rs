@@ -119,7 +119,7 @@ fn slides<'a>() -> Vec<Element<'a, Message, Theme>> {
                 container::Style {
                     background: Some(background.into()),
                     text_color: Some(foreground),
-                    border: Border::default().rounded(radius::LARGE),
+                    border: Border::default().rounded(radius::ROUND_M),
                     ..container::Style::default()
                 }
             })

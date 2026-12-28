@@ -347,7 +347,7 @@ fn a_disabled_entry_takes_no_focus_and_no_input() {
 
 #[test]
 fn cells_follow_the_control_height_of_the_density() {
-    for (density, height) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 46.0)] {
+    for (density, height) in [(InputDensity::Pointer, 46.0), (InputDensity::Touch, 46.0)] {
         density::set(density);
 
         let mut ui = Harness::new(Entry::new(4));

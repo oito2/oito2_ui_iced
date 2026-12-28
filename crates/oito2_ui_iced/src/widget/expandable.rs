@@ -62,13 +62,13 @@ use iced::{
 
 use super::selectable::{HOVER_OVERLAY_OPACITY, blend};
 use super::{containers, focusable, styled_text};
-use crate::animation::{Animation, ease_in_out};
+use crate::animation::{Animation, STANDARD, standard};
 use crate::theme::{DISABLED_CONTENT_OPACITY, TRANSPARENT};
-use crate::tokens::{radius, sizes, spacing, typography};
+use crate::tokens::{motion, radius, size, spacing, typography};
 use crate::{Element, Theme};
 
 /// The time the content takes to grow or shrink and the chevron to turn.
-pub const DURATION: Duration = Duration::from_millis(200);
+pub const DURATION: Duration = motion::DURATION_NORMAL;
 
 /// Where an [`Expandable`] places its chevron.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -240,12 +240,12 @@ impl<'a, Message: Clone + 'a> From<Expandable<'a, Message>> for Element<'a, Mess
                 button::Style {
                     background: Some(background.into()),
                     text_color,
-                    border: Border::default().rounded(radius::MEDIUM),
+                    border: Border::default().rounded(radius::ROUND_S),
                     ..button::Style::default()
                 }
             });
 
-        let mut header = focusable(native).radius(radius::MEDIUM).enabled(enabled);
+        let mut header = focusable(native).radius(radius::ROUND_S).enabled(enabled);
 
         if let Some(message) = message {
             header = header.on_activate(message);
@@ -303,15 +303,17 @@ where
 
     fn state(&self) -> tree::State {
         tree::State::new(ChevronState {
-            turn: Animation::new(self.expanded).duration(DURATION),
+            turn: Animation::new(self.expanded)
+                .easing(STANDARD)
+                .duration(DURATION),
             now: None,
         })
     }
 
     fn size(&self) -> Size<Length> {
         Size::new(
-            Length::Fixed(sizes::ICON_SIZE),
-            Length::Fixed(sizes::ICON_SIZE),
+            Length::Fixed(size::ICON_SIZE),
+            Length::Fixed(size::ICON_SIZE),
         )
     }
 
@@ -321,7 +323,7 @@ where
         _renderer: &Renderer,
         limits: &layout::Limits,
     ) -> layout::Node {
-        layout::atomic(limits, sizes::ICON_SIZE, sizes::ICON_SIZE)
+        layout::atomic(limits, size::ICON_SIZE, size::ICON_SIZE)
     }
 
     fn update(
@@ -461,7 +463,7 @@ impl RevealState {
                     self.started = None;
                     natural
                 } else {
-                    self.from + (natural - self.from) * ease_in_out(t)
+                    self.from + (natural - self.from) * standard(t)
                 }
             }
             None => natural,

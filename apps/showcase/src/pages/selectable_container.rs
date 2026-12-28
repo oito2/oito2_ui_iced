@@ -125,7 +125,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             selectable::selectable_container(text(*name), state.size == index)
                 .selection_color(Accent::Purple.color().scale_alpha(0.2))
                 .padding([spacing::SM, spacing::LG])
-                .radius(radius::MEDIUM)
+                .radius(radius::ROUND_S)
                 .on_press(Message::Size(index))
                 .into()
             // #endregion

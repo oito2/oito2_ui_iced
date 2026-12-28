@@ -75,7 +75,7 @@ use iced::{
 
 use crate::foundation::{WindowButton, WindowButtonLayout, WindowControlStyle};
 use crate::theme::container::elevation;
-use crate::tokens::{radius, sizes};
+use crate::tokens::{radius, size};
 use crate::window::{self, Action, Labels, RESIZE_BORDER, RESIZE_CORNER, WindowState};
 use crate::{Element, Theme};
 
@@ -100,7 +100,7 @@ const ELEVATION: f32 = 8.0;
 const BORDER_WIDTH: f32 = 1.0;
 
 /// The height of the title bar.
-const BAR_HEIGHT: f32 = sizes::TITLE_BAR_HEIGHT;
+const BAR_HEIGHT: f32 = size::TITLE_BAR_HEIGHT;
 
 /// The rectangle and the minimized and maximized flags of a floating
 /// panel, kept by the application.
@@ -791,7 +791,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Panel<'_, Messag
         let corner = if self.state.maximized {
             0.0
         } else {
-            radius::WINDOW
+            radius::ROUND_M
         };
 
         renderer.fill_quad(
@@ -845,7 +845,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Panel<'_, Messag
         );
 
         if state.focused && self.on_change.is_some() {
-            let width = sizes::FOCUS_BORDER_WIDTH;
+            let width = size::FOCUS_BORDER_WIDTH;
 
             renderer.fill_quad(
                 renderer::Quad {
@@ -976,9 +976,9 @@ impl<'a, Message: Clone + 'a> From<FloatingPanel<'a, Message>> for Element<'a, M
             .radius(if state.maximized {
                 border::Radius::default()
             } else if state.minimized {
-                border::radius(radius::WINDOW)
+                border::radius(radius::ROUND_M)
             } else {
-                border::top(radius::WINDOW)
+                border::top(radius::ROUND_M)
             })
             .into();
 

@@ -108,7 +108,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
         SOURCE,
         &["disabled"],
         // #region disabled
-        color_disk::<Message>(Accent::Slate.color(), "slate").selected(true),
+        color_disk::<Message>(Accent::Purple.color(), "purple").selected(true),
         // #endregion
     );
 

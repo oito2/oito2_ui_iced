@@ -195,10 +195,10 @@ mod palette {
     use crate::{Element, Theme};
 
     /// The opacity of the scrim over the view behind the palette.
-    const SCRIM_OPACITY: f32 = 138.0 / 255.0;
+    const SCRIM_OPACITY: f32 = crate::tokens::opacity::SCRIM;
 
     /// The opacity of the primary color behind the highlighted command.
-    const HIGHLIGHT_OPACITY: f32 = 0.12;
+    const HIGHLIGHT_OPACITY: f32 = crate::tokens::opacity::SELECTED;
 
     /// The space between the palette panel and the window edges.
     const INSET: Padding = Padding {
@@ -334,7 +334,7 @@ mod palette {
                     border: Border::default()
                         .color(roles.outline_variant)
                         .width(1.0)
-                        .rounded(radius::SMALL),
+                        .rounded(radius::ROUND_S),
                     ..container::Style::default()
                 }
             })
@@ -439,12 +439,12 @@ mod palette {
                 move |theme, status| {
                     let roles = theme.roles();
                     let base = highlighted.then(|| roles.primary.scale_alpha(HIGHLIGHT_OPACITY));
-                    row_style(theme, status, base, secondary(theme), true, radius::MEDIUM)
+                    row_style(theme, status, base, secondary(theme), true, radius::ROUND_S)
                 },
             )));
 
         let row: Element<'a, Msg<M, Own>> = focusable(native)
-            .radius(radius::MEDIUM)
+            .radius(radius::ROUND_S)
             .on_activate(message)
             .into();
 

@@ -4,7 +4,7 @@
 
 ---
 
-oito2_ui_iced is a design system for native Rust desktop apps built on Iced 0.14, Linux first, with Windows and macOS on a best-effort basis. It gives apps without a webview the same visual identity as the Flutter design system oito2_ui and the Tauri design system oito2_uikit — GTK-style neutrals, a 34 px desktop density, Material 3 color roles, 13 presets and WCAG-checked contrast — with 84 core components that all take keyboard focus, client-side window chrome in six styles, and satellite crates for system settings, presets, syntax highlighting, extras and files.
+oito2_ui_iced is a design system for native Rust desktop apps built on Iced 0.14, Linux first, with Windows and macOS on a best-effort basis. It gives apps without a webview the same visual identity as the Flutter design system oito2_ui and the Tauri design system oito2_uikit — the OITO2 neutrals, 40 px controls, Material 3 color roles, 13 presets and WCAG-checked contrast — with 84 core components that all take keyboard focus, client-side window chrome in six styles, and satellite crates for system settings, presets, syntax highlighting, extras and files.
 
 ---
 

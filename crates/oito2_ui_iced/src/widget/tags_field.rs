@@ -88,7 +88,7 @@ use crate::theme::button::Class as ButtonClass;
 use crate::theme::text::Class as TextClass;
 use crate::theme::text_input::Class as InputClass;
 use crate::theme::{HOVER_OPACITY, PRESSED_OPACITY, TRANSPARENT, state_layer};
-use crate::tokens::{radius, spacing, typography};
+use crate::tokens::{opacity, radius, spacing, typography};
 use crate::{Element, Theme, density};
 
 /// The narrowest the text input gets.
@@ -110,7 +110,7 @@ const REMOVE_HOVER_RADIUS: f32 = 12.0;
 
 /// The opacity of the accent fill of the focused chip of the subtle style
 /// (the literal of the OITO2 widget).
-const SUBTLE_FOCUS_OPACITY: f32 = 0.12;
+const SUBTLE_FOCUS_OPACITY: f32 = opacity::FOCUS;
 
 /// The width of the suggestion panel outline, kept free so the highlighted
 /// option does not cover it.
@@ -1962,7 +1962,7 @@ impl Widget<Inner, Theme, iced::Renderer> for Chip<'_> {
         renderer.fill_quad(
             renderer::Quad {
                 bounds,
-                border: Border::default().rounded(radius::SMALL),
+                border: Border::default().rounded(radius::ROUND_S),
                 ..renderer::Quad::default()
             },
             fill,
@@ -2025,7 +2025,7 @@ impl Widget<Inner, Theme, iced::Renderer> for Chip<'_> {
         }
 
         if self.enabled && state.focused {
-            crate::focus::draw_ring(renderer, theme, bounds, radius::SMALL);
+            crate::focus::draw_ring(renderer, theme, bounds, radius::ROUND_S);
         }
     }
 

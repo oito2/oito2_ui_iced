@@ -58,7 +58,7 @@ use crate::Element;
 pub const DEFAULT_MIN_SIZE: f32 = 48.0;
 
 /// The divider movement of one arrow key press by default, in pixels.
-pub const DEFAULT_KEYBOARD_STEP: f32 = 16.0;
+pub const DEFAULT_KEYBOARD_STEP: f32 = crate::tokens::layout::PANE_RESIZE_STEP;
 
 /// Differences in pixels below this are ignored when filling the space.
 const EPSILON: f32 = 0.01;

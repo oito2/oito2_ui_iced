@@ -201,7 +201,7 @@ fn snapshot(theme: &Theme, name: &str) {
     let directory = TempDir::new("oito2_upload_golden");
     let controller = catalog_controller(&directory);
     let content = view(upload(&controller).zone_min_height(120.0));
-    let mut ui = simulator::Simulator::with_size(support::settings(), (420.0, 390.0), content);
+    let mut ui = simulator::Simulator::with_size(support::settings(), (420.0, 420.0), content);
 
     let snapshot = ui.snapshot(theme).expect("snapshot");
     support::golden!(&snapshot, name);

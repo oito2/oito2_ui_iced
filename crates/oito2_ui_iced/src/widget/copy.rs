@@ -75,7 +75,7 @@ mod enabled {
     use crate::{Element, Theme};
 
     /// How long the check mark and the "Copied" tooltip show by default.
-    pub const FEEDBACK_DURATION: Duration = Duration::from_millis(1500);
+    pub const FEEDBACK_DURATION: Duration = crate::tokens::motion::DELAY_COPIED;
 
     type Renderer = iced::Renderer;
 

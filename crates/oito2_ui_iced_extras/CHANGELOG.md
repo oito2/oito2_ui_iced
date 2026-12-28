@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The crate is now `oito2_ui_iced_extras` (it was `oito2_iced_extras`), at version `0.9.0-alpha.1`.
 
+### Fixed
+
+- The toolbar of `image_cropper` is centered.
+
 ### Added
 
 - `qr_code`: QR codes with the same matrices as oito2_ui, square or rounded modules, a center image and error correction levels.

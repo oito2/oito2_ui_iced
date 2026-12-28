@@ -493,7 +493,7 @@ impl<'a, Message: Clone + 'a> From<SignaturePad<'a, Message>> for Element<'a, Me
                     border: Border {
                         color: roles.outline,
                         width: 1.0,
-                        radius: radius::MEDIUM.into(),
+                        radius: radius::ROUND_M.into(),
                     },
                     ..container::Style::default()
                 }

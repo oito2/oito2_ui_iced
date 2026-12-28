@@ -82,7 +82,7 @@ impl Catalog for Theme {
             border: Border::default(),
             scroller: Scroller {
                 background: Background::Color(roles.on_surface.scale_alpha(opacity)),
-                border: Border::default().rounded(radius::CHECK),
+                border: Border::default().rounded(radius::ROUND_XS),
             },
         };
 

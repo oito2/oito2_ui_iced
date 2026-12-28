@@ -91,9 +91,9 @@ use iced::{
 
 use super::styled_text;
 use super::toggle_group::ITEM_TEXT;
-use crate::theme::DISABLED_CONTENT_OPACITY;
 use crate::theme::text::Class as TextClass;
-use crate::tokens::{spacing, typography};
+use crate::theme::{DISABLED_CONTAINER_OPACITY, DISABLED_CONTENT_OPACITY};
+use crate::tokens::{opacity, spacing, typography};
 use crate::{Element, Theme};
 
 /// The radius of the thumb, which is also the inset of the track from the
@@ -809,7 +809,7 @@ fn track_colors(theme: &Theme, enabled: bool) -> (Color, Color, Color) {
     } else {
         (
             roles.on_surface.scale_alpha(DISABLED_CONTENT_OPACITY),
-            roles.on_surface.scale_alpha(0.12),
+            roles.on_surface.scale_alpha(DISABLED_CONTAINER_OPACITY),
             blend(
                 roles.surface,
                 roles.on_surface.scale_alpha(DISABLED_CONTENT_OPACITY),
@@ -880,7 +880,7 @@ fn draw_thumb(
                 border: Border::default().rounded(HALO_RADIUS),
                 ..renderer::Quad::default()
             },
-            roles.indicator().scale_alpha(0.12),
+            roles.indicator().scale_alpha(opacity::FOCUS),
         );
     }
 

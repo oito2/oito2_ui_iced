@@ -97,7 +97,7 @@ use crate::theme::{
     TRANSPARENT, state_layer,
 };
 use crate::tokens::typography::{self, TextStyle};
-use crate::tokens::{radius, sizes, spacing};
+use crate::tokens::{radius, size, spacing};
 use crate::{Element, Theme, density};
 
 /// The height of the weekday heading row, as a part of the cell side.
@@ -1193,7 +1193,7 @@ impl<'a, Message: Clone + 'a> Widget<Msg<Message, CalendarEvent>, Theme, iced::R
                 let border = if focus_ring {
                     Border::default()
                         .color(ring)
-                        .width(sizes::FOCUS_BORDER_WIDTH)
+                        .width(size::FOCUS_BORDER_WIDTH)
                 } else if today && !marks.selected {
                     Border::default().color(ring).width(1.0)
                 } else {
@@ -1204,7 +1204,7 @@ impl<'a, Message: Clone + 'a> Widget<Msg<Message, CalendarEvent>, Theme, iced::R
                     renderer.fill_quad(
                         renderer::Quad {
                             bounds,
-                            border: border.rounded(radius::MEDIUM),
+                            border: border.rounded(radius::ROUND_S),
                             ..renderer::Quad::default()
                         },
                         if marks.selected { fill } else { TRANSPARENT },
@@ -1222,7 +1222,7 @@ impl<'a, Message: Clone + 'a> Widget<Msg<Message, CalendarEvent>, Theme, iced::R
                 };
                 let body_style = typography::BODY_MEDIUM;
                 let weight = if today {
-                    typography::EMPHASIS_WEIGHT
+                    typography::FONT_WEIGHT_EMPHASIS
                 } else {
                     body_style.weight
                 };
@@ -1492,7 +1492,7 @@ fn field_style(theme: &Theme, status: iced_button::Status) -> iced_button::Style
         border: Border::default()
             .color(outline)
             .width(1.0)
-            .rounded(radius::MEDIUM),
+            .rounded(radius::ROUND_S),
         ..iced_button::Style::default()
     }
 }
@@ -1548,11 +1548,14 @@ impl<'a, Message: Clone + 'a> From<DatePicker<'a, Message>> for Element<'a, Mess
 
         let height = density::control_height();
         let content: Element<'a, Msg<Message, ()>> = match display {
-            Some(text) => styled_text(text, typography::BODY_LARGE).into(),
+            Some(text) => styled_text(text, typography::BODY_LARGE)
+                .wrapping(text::Wrapping::None)
+                .into(),
             None => styled_text(
                 placeholder.unwrap_or(Cow::Borrowed(localizations.material.date_help)),
                 typography::BODY_LARGE,
             )
+            .wrapping(text::Wrapping::None)
             .class(TextClass::Variant)
             .into(),
         };
@@ -1568,7 +1571,8 @@ impl<'a, Message: Clone + 'a> From<DatePicker<'a, Message>> for Element<'a, Mess
             } else {
                 alignment::Horizontal::Left
             })
-            .center_y(Length::Fixed(height));
+            .center_y(Length::Fixed(height))
+            .clip(true);
         let glyph = container(icon(lucide::CALENDAR))
             .class(crate::theme::container::Class::Custom(Box::new(
                 |theme: &Theme| container::Style::default().color(theme.roles().on_surface_variant),
@@ -1591,7 +1595,7 @@ impl<'a, Message: Clone + 'a> From<DatePicker<'a, Message>> for Element<'a, Mess
         .width(Length::Fill)
         .on_press_maybe(toggle);
 
-        let mut wrapper = focusable(field).radius(radius::MEDIUM).enabled(enabled);
+        let mut wrapper = focusable(field).radius(radius::ROUND_S).enabled(enabled);
         if let Some(message) = open_request.clone() {
             wrapper = wrapper.on_activate(Msg::App(message));
         }

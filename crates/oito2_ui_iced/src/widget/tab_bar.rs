@@ -66,22 +66,22 @@ use iced::{
 
 use super::min_size::{Minimum, min_size};
 use super::styled_text;
-use crate::animation::{duration, ease_in_out_cubic};
+use crate::animation::standard;
 use crate::icon::Icon;
 #[cfg(feature = "svg")]
 use crate::icon::icon;
 use crate::theme::DISABLED_CONTENT_OPACITY;
 #[cfg(feature = "svg")]
-use crate::tokens::sizes;
-use crate::tokens::{radius, spacing, typography};
+use crate::tokens::size;
+use crate::tokens::{motion, opacity, radius, spacing, typography};
 use crate::{Element, Theme};
 
 /// The opacity of the hover layer on a tab.
-const TAB_HOVER_OPACITY: f32 = 0.06;
+const TAB_HOVER_OPACITY: f32 = opacity::HOVER;
 
 /// The opacity of the accent tint behind the selected tab of the subtle
 /// style.
-const SUBTLE_FILL_OPACITY: f32 = 0.12;
+const SUBTLE_FILL_OPACITY: f32 = opacity::SELECTED;
 
 /// The default width of the tab column of [`VerticalTabs`].
 pub const VERTICAL_TABS_WIDTH: f32 = 200.0;
@@ -146,7 +146,7 @@ fn tab_content<'a, Message: 'a>(tab: Tab<'a>, placement: Placement) -> Element<'
 
     #[cfg(feature = "svg")]
     let content: Element<'a, Message> = match tab.icon {
-        Some(glyph) => row![icon(glyph).size(sizes::ICON_SIZE), label]
+        Some(glyph) => row![icon(glyph).size(size::ICON_SIZE), label]
             .spacing(spacing::SM)
             .align_y(Alignment::Center)
             .into(),
@@ -216,7 +216,7 @@ fn tab_look(style: TabBarStyle, inset: f32) -> Look {
         marker: Some(pill_marker),
         marker_inset: 0.0,
         slide: true,
-        radius: radius::MEDIUM,
+        radius: radius::ROUND_S,
         hover: tab_hover,
         text: pill_text,
         target: Target::Item,
@@ -690,7 +690,7 @@ impl<Message> Strip<'_, Message> {
         };
 
         let origin = layout.position();
-        let t = ease_in_out_cubic(progress.clamp(0.0, 1.0));
+        let t = standard(progress.clamp(0.0, 1.0));
         let lerp = |a: f32, b: f32| a + (b - a) * t;
 
         Some(Rectangle {
@@ -1015,7 +1015,7 @@ where
                 {
                     let started = *marker.started.get_or_insert(*now);
                     marker.progress = now.saturating_duration_since(started).as_secs_f32()
-                        / duration::LONG.as_secs_f32();
+                        / motion::DURATION_NORMAL.as_secs_f32();
 
                     if marker.progress >= 1.0 {
                         marker.from = None;

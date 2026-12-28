@@ -364,7 +364,7 @@ fn a_sheet_opened_later_slides_in_from_its_edge() {
 }
 
 fn snapshot(sheet: sheet::Sheet<'static, Message>, theme: &Theme, name: &str) {
-    let mut ui = simulator_sized((640.0, 400.0), Some(sheet));
+    let mut ui = simulator_sized((640.0, 480.0), Some(sheet));
     let snapshot = ui.snapshot(theme).expect("snapshot");
 
     support::golden!(&snapshot, name);

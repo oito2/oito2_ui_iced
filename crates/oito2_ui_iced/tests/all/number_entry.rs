@@ -413,7 +413,7 @@ fn the_buttons_are_reached_by_tab_and_step_on_enter() {
 
 #[test]
 fn entries_are_as_tall_as_the_controls_of_the_density() {
-    for (density, height) in [(InputDensity::Pointer, 34.0), (InputDensity::Touch, 40.0)] {
+    for (density, height) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 40.0)] {
         density::set(density);
 
         let mut ui = Harness::new(Entry::new());
@@ -457,7 +457,7 @@ fn catalog() -> Element<'static, Message> {
 }
 
 fn snapshot(theme: &Theme, name: &str) {
-    let mut ui = simulator::Simulator::with_size(support::settings(), (400.0, 160.0), catalog());
+    let mut ui = simulator::Simulator::with_size(support::settings(), (400.0, 180.0), catalog());
     let snapshot = ui.snapshot(theme).expect("snapshot");
 
     support::golden!(&snapshot, name);

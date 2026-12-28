@@ -334,7 +334,7 @@ fn toast_light_high_contrast() {
 fn the_dismiss_button_follows_the_density() {
     let (toasts, _) = one(Toast::new("Saved"));
 
-    for (density, side) in [(InputDensity::Pointer, 34.0), (InputDensity::Touch, 40.0)] {
+    for (density, side) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 40.0)] {
         density::set(density);
         let mut ui = open(&toasts);
         ui.tap_key(Named::Tab);

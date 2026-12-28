@@ -38,14 +38,14 @@ use iced::{Border, Color, Length, Padding};
 
 use super::focusable;
 use crate::theme::TRANSPARENT;
-use crate::tokens::{radius, sizes, spacing};
+use crate::tokens::{opacity, radius, size, spacing};
 use crate::{Element, Theme};
 
 /// Opacity of the default selection tint over the surface.
-pub const SELECTION_TINT_OPACITY: f32 = 0.12;
+pub const SELECTION_TINT_OPACITY: f32 = opacity::SELECTED;
 
 /// Opacity of the content color painted over a hovered surface.
-pub(crate) const HOVER_OVERLAY_OPACITY: f32 = 0.04;
+pub(crate) const HOVER_OVERLAY_OPACITY: f32 = opacity::HOVER;
 
 /// A container that shows whether it is selected. See
 /// [`selectable_container`].
@@ -81,7 +81,7 @@ pub fn selectable_container<'a, Message>(
         on_press: None,
         id: None,
         padding: Padding::new(spacing::SM),
-        radius: radius::LARGE,
+        radius: radius::ROUND_M,
         selection_color: None,
         width: Length::Shrink,
         height: Length::Shrink,
@@ -265,7 +265,7 @@ impl SurfaceColors {
         };
 
         let (border, border_width) = if selected {
-            (roles.indicator(), sizes::FOCUS_BORDER_WIDTH)
+            (roles.indicator(), size::FOCUS_BORDER_WIDTH)
         } else if hovered {
             (hover_border, 1.0)
         } else {
@@ -386,7 +386,7 @@ mod tests {
 
         let selected = colors.resolve(&theme, true, false, true);
         assert_eq!(selected.border, theme.roles().indicator());
-        assert_eq!(selected.border_width, sizes::FOCUS_BORDER_WIDTH);
+        assert_eq!(selected.border_width, size::FOCUS_BORDER_WIDTH);
 
         let idle = colors.resolve(&theme, false, false, true);
         assert_eq!(idle.border, TRANSPARENT);

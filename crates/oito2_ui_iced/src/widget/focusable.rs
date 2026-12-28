@@ -40,7 +40,7 @@ where
         content: content.into(),
         id: None,
         on_activate: None,
-        radius: radius::MEDIUM,
+        radius: radius::ROUND_S,
         enabled: true,
     }
 }

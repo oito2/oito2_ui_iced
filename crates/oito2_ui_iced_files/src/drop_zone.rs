@@ -68,7 +68,7 @@ use iced::{
 };
 use oito2_ui_iced::icon::{icon, lucide};
 use oito2_ui_iced::l10n::Localizations;
-use oito2_ui_iced::tokens::{radius, spacing, typography};
+use oito2_ui_iced::tokens::{opacity, radius, spacing, typography};
 use oito2_ui_iced::widget::button::{Class, MIN_WIDTH};
 use oito2_ui_iced::widget::{Minimum, focusable, min_size, styled_text};
 use oito2_ui_iced::{Element, Theme, density};
@@ -79,10 +79,10 @@ use crate::file::File;
 pub const MIN_HEIGHT: f32 = 160.0;
 
 /// The opacity of the accent tint behind a zone while files are dragged.
-pub const DRAG_TINT_OPACITY: f32 = 0.08;
+pub const DRAG_TINT_OPACITY: f32 = opacity::HOVER;
 
 /// The opacity of a disabled zone.
-pub const DISABLED_OPACITY: f32 = 0.5;
+pub const DISABLED_OPACITY: f32 = opacity::DISABLED;
 
 /// The width of the dashed border.
 const BORDER_WIDTH: f32 = 1.5;
@@ -310,7 +310,7 @@ impl<'a, Message: Clone + 'a> From<DropZone<'a, Message>> for Element<'a, Messag
         };
 
         let mut wrapper = focusable(Element::new(body))
-            .radius(radius::LARGE)
+            .radius(radius::ROUND_M)
             .enabled(clickable);
 
         if let Some(message) = on_choose {
@@ -523,7 +523,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Zone<'_, Message
         renderer.fill_quad(
             renderer::Quad {
                 bounds,
-                border: Border::default().rounded(radius::LARGE),
+                border: Border::default().rounded(radius::ROUND_M),
                 ..renderer::Quad::default()
             },
             faded(background, enabled),
@@ -559,7 +559,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Zone<'_, Message
                 (bounds.width - BORDER_WIDTH).max(0.0),
                 (bounds.height - BORDER_WIDTH).max(0.0),
             ),
-            radius::LARGE.into(),
+            radius::ROUND_M.into(),
         );
 
         frame.stroke(

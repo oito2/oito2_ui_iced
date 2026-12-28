@@ -234,15 +234,19 @@ fn is_regional(character: char) -> bool {
 }
 
 /// The accent color picked for `name` by a stable hash of its UTF-16 code
-/// units.
+/// units, or `None` when the name is blank.
 #[must_use]
-pub fn color_for(name: &str) -> Color {
+pub fn color_for(name: &str) -> Option<Color> {
+    if name.trim().is_empty() {
+        return None;
+    }
+
     let hash = name.encode_utf16().fold(0_u64, |hash, unit| {
         (hash * 31 + u64::from(unit)) & 0x7fff_ffff
     });
     let index = usize::try_from(hash % Accent::ALL.len() as u64).unwrap_or(0);
 
-    Accent::ALL[index].color()
+    Some(Accent::ALL[index].color())
 }
 
 /// The localized description of an avatar: its name and status joined by
@@ -373,14 +377,13 @@ impl Avatar {
     fn colors(&self, theme: &Theme) -> (Color, Color) {
         let roles = theme.roles();
 
-        match (self.background, self.visible_name()) {
-            (Some(background), Some(_)) => (background, contrast::foreground_for(background)),
-            (Some(background), None) => (background, roles.on_surface_variant),
-            (None, Some(name)) => {
-                let background = color_for(name);
+        let color = self.visible_name().and_then(color_for);
 
+        match (self.background, color) {
+            (Some(background), Some(_)) | (None, Some(background)) => {
                 (background, contrast::foreground_for(background))
             }
+            (Some(background), None) => (background, roles.on_surface_variant),
             (None, None) => (roles.surface_container_highest, roles.on_surface_variant),
         }
     }

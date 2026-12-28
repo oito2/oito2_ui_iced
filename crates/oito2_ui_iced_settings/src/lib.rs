@@ -188,7 +188,7 @@ mod tests {
     #[test]
     fn the_system_preferences_drive_the_theme() {
         let mut settings = settings();
-        settings.accent_color = Some("#2190A4".to_owned());
+        settings.accent_color = Some("#12C6EE".to_owned());
         settings.color_scheme = Some(ColorScheme::Light);
         settings.high_contrast = true;
         let theme = theme(&settings, None, Brightness::Dark);
@@ -197,14 +197,14 @@ mod tests {
         assert_eq!(theme.contrast(), Contrast::High);
         assert_eq!(
             theme.roles(),
-            Theme::base(Brightness::Light, Accent::Teal.color(), Contrast::High).roles()
+            Theme::base(Brightness::Light, Accent::Cyan.color(), Contrast::High).roles()
         );
     }
 
     #[test]
     fn an_explicit_accent_wins_over_the_system_one() {
         let mut settings = settings();
-        settings.accent_color = Some("#2190A4".to_owned());
+        settings.accent_color = Some("#12C6EE".to_owned());
         let theme = theme(&settings, Some(Accent::Purple.color()), Brightness::Light);
 
         assert_eq!(

@@ -536,7 +536,7 @@ fn file_row<'a, Message: Clone + 'a>(
             .width(THUMBNAIL_SIZE)
             .height(THUMBNAIL_SIZE)
             .content_fit(ContentFit::Cover)
-            .border_radius(radius::SMALL)
+            .border_radius(radius::ROUND_S)
             .into()
     } else {
         icon(lucide::FILE).into()
@@ -546,7 +546,7 @@ fn file_row<'a, Message: Clone + 'a>(
         .style(|theme: &Theme| container::Style {
             text_color: Some(theme.roles().on_surface_variant),
             background: Some(theme.roles().surface_container_highest.into()),
-            border: Border::default().rounded(radius::SMALL),
+            border: Border::default().rounded(radius::ROUND_S),
             ..container::Style::default()
         });
 
@@ -593,7 +593,7 @@ fn file_row<'a, Message: Clone + 'a>(
         border: Border::default()
             .color(theme.roles().outline_variant)
             .width(1.0)
-            .rounded(radius::MEDIUM),
+            .rounded(radius::ROUND_S),
         ..container::Style::default()
     })
     .into()

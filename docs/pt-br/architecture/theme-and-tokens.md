@@ -8,16 +8,20 @@ Como o `oito2_ui_iced` transforma uma cor de destaque ou um preset nas cores de 
 
 ## Tokens
 
-O `tokens.rs` guarda os valores dos tokens do oito2_ui:
+O `tokens.rs` entrega os design tokens do crate `oito2_ui` nos tipos do Iced; nenhum valor é escrito neste repositório:
 
 | Módulo | Conteúdo |
 |---|---|
-| `tokens::radius` | `CHECK` 4, `SMALL` 6, `MEDIUM` 8, `LARGE` 12, `WINDOW` 14 |
+| `tokens::radius` | Três níveis de arredondamento, `ROUND_*` (o que os widgets usam), `SLIGHTLY_ROUND_*` e `SQUARE_*`, cada um com `XS`, `S`, `M`, `L` e `FULL`; `ROUND_XS` 4 (menus, caixas de seleção), `ROUND_S` 8 (campos, linhas, abas), `ROUND_M` 16 (cards, popovers, diálogos), `ROUND_L` 32, `ROUND_FULL` (botões) |
 | `tokens::spacing` | `XXS` 2, `XS` 4, `SM` 8, `MD` 12, `LG` 16, `PAGE` 20, `XL` 24, `XXL` 32, `XXXL` 48 |
-| `tokens::sizes` | Altura do botão 34 (toque 40), barra de título 46, ícone 20, borda de foco 2, controle da janela 24, progresso 6, alvos mínimos 24 (ponteiro) e 48 (toque) |
+| `tokens::density` | A escala de espaçamento em três densidades, `COMPACT_*`, `STANDARD_*` e `SPACIOUS_*` |
+| `tokens::size` | Altura do botão 40, barra de título 40, ícones 16, 20 (grande) e 24 (toque), borda de foco 2, controle da janela 24, progresso 6, alvos mínimos 24 (ponteiro) e 48 (toque) |
+| `tokens::layout` | Larguras do trilho de navegação e da barra lateral, o ponto de quebra do mestre-detalhe e os limites dos painéis |
+| `tokens::motion` | `DURATION_FAST` 100 ms, `DURATION_NORMAL` 160, `DURATION_SLOW` 240, `DURATION_EMPHASIS` 360, e as esperas de dicas, hover cards, toasts, aviso de cópia e busca por digitação |
+| `tokens::opacity` | Opacidades de hover, foco, pressionado, selecionado, desabilitado, véu e janela inativa |
 | `tokens::typography` | Os 15 estilos de texto do Material (`DISPLAY_LARGE` … `LABEL_SMALL`), o peso de ênfase e a lista de fontes alternativas |
-| `tokens::Accent` | As nove cores de destaque e suas cores |
-| `tokens::Neutrals`, `tokens::Status` | As superfícies neutras no estilo GTK e as cores de status, claras e escuras |
+| `tokens::Accent` | Os seis destaques (azul, ciano, verde, laranja, roxo, rosa) e suas cores |
+| `tokens::Neutrals`, `tokens::Status` | As superfícies neutras e as cores de status, claras e escuras |
 
 ## De uma cor de destaque aos papéis de cor
 
@@ -40,6 +44,7 @@ ColorRoles  ──►  Theme
 ```
 
 - `ColorRoles::base(brightness, accent, contrast)` monta os papéis dos temas base do OITO2; `ColorRoles::resolve(&Palette, contrast)` monta os papéis a partir das cores brutas de uma família (`Palette`), que é como os presets funcionam.
+- `theme::SelectionColors::over(background, &roles)` dá as cores de um item selecionado sobre qualquer fundo.
 - `theme::contrast` reúne os auxiliares da WCAG: `ratio`, `foreground_for`, `min_ratio`, `ensure`, e as metas `TEXT_AA` (4.5), `NON_TEXT_AA` (3.0) e `TEXT_AAA` (7.0).
 - Os testes comparam cada papel dos temas base com os vetores de conformidade `schemes/base`; os vetores de contraste rodam no `oito2_ui_core`, cujas fórmulas o `theme::contrast` usa.
 
@@ -49,7 +54,7 @@ O `Theme` guarda os `ColorRoles` resolvidos, um nome e uma densidade, atrás de 
 
 | Construtor | Monta |
 |---|---|
-| `Theme::new(brightness, Accent)` | Um tema base a partir de uma das nove cores de destaque |
+| `Theme::new(brightness, Accent)` | Um tema base a partir de uma das seis cores de destaque |
 | `Theme::base(brightness, Color, Contrast)` | Um tema base a partir de qualquer cor de destaque e de um nível de contraste |
 | `Theme::light()`, `Theme::dark()` | Os temas base com a cor de destaque padrão (azul) |
 | `Theme::from_palette(name, &Palette, Contrast)` | Um tema a partir das cores brutas de uma família |

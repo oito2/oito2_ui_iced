@@ -22,10 +22,12 @@ use material_colors::color::Rgb;
 use material_colors::hct::Hct;
 use material_colors::scheme::Scheme;
 use material_colors::scheme::variant::SchemeTonalSpot;
+use oito2_ui::tokens::color;
 
 use super::contrast::{self, NON_TEXT_AA, TEXT_AA, TEXT_AAA};
+use super::selection::{SelectionColors, over};
 use super::{Brightness, Contrast};
-use crate::tokens::{Neutrals, Status};
+use crate::tokens::{Neutrals, Status, convert};
 
 /// Every color role a theme resolves.
 ///
@@ -142,7 +144,7 @@ pub struct ColorRoles {
     pub syntax: SyntaxColors,
 }
 
-/// Background colors of the window chrome.
+/// Colors of the window chrome.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ChromeColors {
     /// Page background.
@@ -155,12 +157,29 @@ pub struct ChromeColors {
     pub title_bar: Color,
     /// Dialogs, sheets and drawers.
     pub dialog: Color,
+    /// The window frame around the islands: the darker of the page
+    /// background and the main bar.
+    pub frame: Color,
+    /// The content panels laid over the frame: the lighter of the page
+    /// background and the main bar.
+    pub island: Color,
+    /// Background of the selected item of a sidebar or of a navigation bar
+    /// or rail, over `frame`.
+    pub selection: Color,
+    /// Text and icons on `selection`.
+    pub on_selection: Color,
+    /// The 1 px border of an island: the outline at high contrast, the
+    /// color of the island otherwise.
+    pub island_outline: Color,
 }
+
+/// Opacity of the primary color behind a highlighted line of code.
+const HIGHLIGHTED_LINE_OPACITY: f64 = 0.14;
 
 impl ChromeColors {
     /// The smallest contrast ratio between adjacent chrome surfaces: the
     /// page background, the sidebar and the main bar.
-    pub const MINIMUM_STEP: f32 = 1.04;
+    pub const MINIMUM_STEP: f64 = 1.04;
 }
 
 /// Text colors that reach the contrast target on every surface.
@@ -210,32 +229,32 @@ pub struct SyntaxColors {
 impl SyntaxColors {
     /// Syntax colors of the light base theme.
     pub const LIGHT: SyntaxColors = SyntaxColors {
-        foreground: Color::from_rgb8(0x20, 0x20, 0x20),
-        comment: Color::from_rgb8(0x77, 0x76, 0x7B),
-        keyword: Color::from_rgb8(0x91, 0x41, 0xAC),
-        string: Color::from_rgb8(0x26, 0xA2, 0x69),
-        number: Color::from_rgb8(0xC6, 0x46, 0x00),
-        function: Color::from_rgb8(0x1C, 0x71, 0xD8),
-        r#type: Color::from_rgb8(0x21, 0x90, 0xA4),
-        tag: Color::from_rgb8(0xC0, 0x1C, 0x28),
-        attribute: Color::from_rgb8(0x98, 0x6A, 0x44),
-        constant: Color::from_rgb8(0xD5, 0x61, 0x99),
-        invalid: Color::from_rgb8(0xE0, 0x1B, 0x24),
+        foreground: convert(color::SYNTAX_LIGHT_FOREGROUND),
+        comment: convert(color::SYNTAX_LIGHT_COMMENT),
+        keyword: convert(color::SYNTAX_LIGHT_KEYWORD),
+        string: convert(color::SYNTAX_LIGHT_STRING),
+        number: convert(color::SYNTAX_LIGHT_NUMBER),
+        function: convert(color::SYNTAX_LIGHT_FUNCTION),
+        r#type: convert(color::SYNTAX_LIGHT_TYPE),
+        tag: convert(color::SYNTAX_LIGHT_TAG),
+        attribute: convert(color::SYNTAX_LIGHT_ATTRIBUTE),
+        constant: convert(color::SYNTAX_LIGHT_CONSTANT),
+        invalid: convert(color::SYNTAX_LIGHT_INVALID),
     };
 
     /// Syntax colors of the dark base theme.
     pub const DARK: SyntaxColors = SyntaxColors {
-        foreground: Color::from_rgb8(0xF7, 0xF7, 0xF7),
-        comment: Color::from_rgb8(0x9A, 0x99, 0x96),
-        keyword: Color::from_rgb8(0xDC, 0x8A, 0xDD),
-        string: Color::from_rgb8(0x8F, 0xF0, 0xA4),
-        number: Color::from_rgb8(0xFF, 0xA3, 0x48),
-        function: Color::from_rgb8(0x99, 0xC1, 0xF1),
-        r#type: Color::from_rgb8(0x93, 0xDD, 0xC2),
-        tag: Color::from_rgb8(0xF6, 0x61, 0x51),
-        attribute: Color::from_rgb8(0xF9, 0xF0, 0x6B),
-        constant: Color::from_rgb8(0xF4, 0x9A, 0xC1),
-        invalid: Color::from_rgb8(0xFF, 0x7B, 0x63),
+        foreground: convert(color::SYNTAX_DARK_FOREGROUND),
+        comment: convert(color::SYNTAX_DARK_COMMENT),
+        keyword: convert(color::SYNTAX_DARK_KEYWORD),
+        string: convert(color::SYNTAX_DARK_STRING),
+        number: convert(color::SYNTAX_DARK_NUMBER),
+        function: convert(color::SYNTAX_DARK_FUNCTION),
+        r#type: convert(color::SYNTAX_DARK_TYPE),
+        tag: convert(color::SYNTAX_DARK_TAG),
+        attribute: convert(color::SYNTAX_DARK_ATTRIBUTE),
+        constant: convert(color::SYNTAX_DARK_CONSTANT),
+        invalid: convert(color::SYNTAX_DARK_INVALID),
     };
 
     /// Returns the palette with every color raised to `target` contrast
@@ -266,6 +285,8 @@ pub struct Palette {
     pub brightness: Brightness,
     /// Primary fill.
     pub primary: Color,
+    /// The color the primary text starts from; `primary` when `None`.
+    pub primary_text_source: Option<Color>,
     /// Text and icons on `primary`.
     pub on_primary: Color,
     /// Error fill.
@@ -316,17 +337,11 @@ impl Palette {
             Neutrals::LIGHT
         };
         let status = if is_dark { Status::DARK } else { Status::LIGHT };
-        let high = contrast == Contrast::High;
-
-        let on_surface = match (high, is_dark) {
-            (true, true) => Color::WHITE,
-            (true, false) => Color::BLACK,
-            (false, _) => neutrals.on_surface,
-        };
 
         Self {
             brightness,
             primary: contrast::ensure(accent, &[Color::WHITE], text_target(contrast)),
+            primary_text_source: Some(accent),
             on_primary: Color::WHITE,
             error: status.error,
             background: neutrals.surface_container_low,
@@ -337,7 +352,7 @@ impl Palette {
             surface_container_high: neutrals.surface_container_high,
             surface_container_highest: neutrals.surface_container_highest,
             title_bar: neutrals.title_bar,
-            on_surface,
+            on_surface: neutrals.on_surface,
             on_surface_variant: neutrals.on_surface_variant,
             outline: neutrals.outline,
             outline_variant: neutrals.outline_variant,
@@ -428,6 +443,7 @@ impl Palette {
         Self {
             brightness: family.brightness,
             primary: family.primary,
+            primary_text_source: None,
             on_primary: contrast::foreground_for(family.primary),
             error: family.destructive,
             background: family.background,
@@ -451,17 +467,20 @@ impl Palette {
 }
 
 /// The color `t` of the way from `a` to `b`, channel by channel.
-fn lerp(a: Color, b: Color, t: f32) -> Color {
+fn lerp(a: Color, b: Color, t: f64) -> Color {
+    let channel =
+        |a: f32, b: f32| (f64::from(a) * (1.0 - t) + f64::from(b) * t).clamp(0.0, 1.0) as f32;
+
     Color {
-        r: a.r + (b.r - a.r) * t,
-        g: a.g + (b.g - a.g) * t,
-        b: a.b + (b.b - a.b) * t,
-        a: a.a + (b.a - a.a) * t,
+        r: channel(a.r, b.r),
+        g: channel(a.g, b.g),
+        b: channel(a.b, b.b),
+        a: channel(a.a, b.a),
     }
 }
 
 impl ColorRoles {
-    /// Resolves the roles of the base theme: GTK-style neutrals with
+    /// Resolves the roles of the base theme: the brand neutrals with
     /// `accent` as the primary hue.
     pub fn base(brightness: Brightness, accent: Color, contrast: Contrast) -> Self {
         Self::resolve(&Palette::base(brightness, accent, contrast), contrast)
@@ -479,26 +498,27 @@ impl ColorRoles {
 
         let seed = tonal_spot(palette.primary, is_dark);
 
-        let mainbar = contrast::ensure(
+        let mainbar = contrast::ensure_exact(
             palette.surface_container_highest,
             &[palette.background],
             ChromeColors::MINIMUM_STEP,
         );
-        let chrome = ChromeColors {
-            background: palette.background,
-            sidebar: contrast::ensure(
-                palette.surface_container,
-                &[palette.background, mainbar],
-                ChromeColors::MINIMUM_STEP,
-            ),
-            mainbar,
-            title_bar: palette.title_bar,
-            dialog: if is_dark {
-                palette.surface_container_high
-            } else {
-                palette.surface
-            },
+        let sidebar = contrast::ensure_exact(
+            palette.surface_container,
+            &[palette.background, mainbar],
+            ChromeColors::MINIMUM_STEP,
+        );
+        let dialog = if is_dark {
+            palette.surface_container_high
+        } else {
+            palette.surface
         };
+        let (frame, island) =
+            if contrast::luminance_exact(mainbar) < contrast::luminance_exact(palette.background) {
+                (mainbar, palette.background)
+            } else {
+                (palette.background, mainbar)
+            };
 
         let surfaces = [
             palette.background,
@@ -508,16 +528,38 @@ impl ColorRoles {
             palette.surface_container,
             palette.surface_container_high,
             palette.surface_container_highest,
-            chrome.title_bar,
-            chrome.sidebar,
-            chrome.mainbar,
-            chrome.dialog,
+            palette.title_bar,
+            sidebar,
+            mainbar,
+            dialog,
         ];
         let text = |color| contrast::ensure(color, &surfaces, text_target);
 
         let on_surface = text(palette.on_surface);
         let outline = contrast::ensure(palette.outline, &surfaces, non_text_target);
-        let primary_text = text(palette.primary);
+        let primary_text = text(palette.primary_text_source.unwrap_or(palette.primary));
+
+        let highlighted_line = over(
+            palette.primary,
+            HIGHLIGHTED_LINE_OPACITY,
+            palette.surface_container,
+        );
+        let code_backgrounds: Vec<Color> =
+            surfaces.iter().copied().chain([highlighted_line]).collect();
+
+        let selection = SelectionColors::new(frame, primary_text, contrast);
+        let chrome = ChromeColors {
+            background: palette.background,
+            sidebar,
+            mainbar,
+            title_bar: palette.title_bar,
+            dialog,
+            frame,
+            island,
+            selection: selection.selection,
+            on_selection: selection.on_selection,
+            island_outline: if high_contrast { outline } else { island },
+        };
 
         Self {
             brightness: palette.brightness,
@@ -525,32 +567,32 @@ impl ColorRoles {
             background: palette.background,
             primary: palette.primary,
             on_primary: palette.on_primary,
-            primary_container: color(seed.primary_container),
-            on_primary_container: color(seed.on_primary_container),
-            primary_fixed: color(seed.primary_fixed),
-            primary_fixed_dim: color(seed.primary_fixed_dim),
-            on_primary_fixed: color(seed.on_primary_fixed),
-            on_primary_fixed_variant: color(seed.on_primary_fixed_variant),
-            secondary: color(seed.secondary),
-            on_secondary: color(seed.on_secondary),
-            secondary_container: color(seed.secondary_container),
-            on_secondary_container: color(seed.on_secondary_container),
-            secondary_fixed: color(seed.secondary_fixed),
-            secondary_fixed_dim: color(seed.secondary_fixed_dim),
-            on_secondary_fixed: color(seed.on_secondary_fixed),
-            on_secondary_fixed_variant: color(seed.on_secondary_fixed_variant),
-            tertiary: color(seed.tertiary),
-            on_tertiary: color(seed.on_tertiary),
-            tertiary_container: color(seed.tertiary_container),
-            on_tertiary_container: color(seed.on_tertiary_container),
-            tertiary_fixed: color(seed.tertiary_fixed),
-            tertiary_fixed_dim: color(seed.tertiary_fixed_dim),
-            on_tertiary_fixed: color(seed.on_tertiary_fixed),
-            on_tertiary_fixed_variant: color(seed.on_tertiary_fixed_variant),
+            primary_container: from_rgb(seed.primary_container),
+            on_primary_container: from_rgb(seed.on_primary_container),
+            primary_fixed: from_rgb(seed.primary_fixed),
+            primary_fixed_dim: from_rgb(seed.primary_fixed_dim),
+            on_primary_fixed: from_rgb(seed.on_primary_fixed),
+            on_primary_fixed_variant: from_rgb(seed.on_primary_fixed_variant),
+            secondary: from_rgb(seed.secondary),
+            on_secondary: from_rgb(seed.on_secondary),
+            secondary_container: from_rgb(seed.secondary_container),
+            on_secondary_container: from_rgb(seed.on_secondary_container),
+            secondary_fixed: from_rgb(seed.secondary_fixed),
+            secondary_fixed_dim: from_rgb(seed.secondary_fixed_dim),
+            on_secondary_fixed: from_rgb(seed.on_secondary_fixed),
+            on_secondary_fixed_variant: from_rgb(seed.on_secondary_fixed_variant),
+            tertiary: from_rgb(seed.tertiary),
+            on_tertiary: from_rgb(seed.on_tertiary),
+            tertiary_container: from_rgb(seed.tertiary_container),
+            on_tertiary_container: from_rgb(seed.on_tertiary_container),
+            tertiary_fixed: from_rgb(seed.tertiary_fixed),
+            tertiary_fixed_dim: from_rgb(seed.tertiary_fixed_dim),
+            on_tertiary_fixed: from_rgb(seed.on_tertiary_fixed),
+            on_tertiary_fixed_variant: from_rgb(seed.on_tertiary_fixed_variant),
             error: palette.error,
             on_error: contrast::foreground_for(palette.error),
-            error_container: color(seed.error_container),
-            on_error_container: color(seed.on_error_container),
+            error_container: from_rgb(seed.error_container),
+            on_error_container: from_rgb(seed.on_error_container),
             surface: palette.surface,
             on_surface,
             surface_dim: if is_dark {
@@ -590,7 +632,9 @@ impl ColorRoles {
                 info: text(palette.info),
                 link: primary_text,
             },
-            syntax: palette.syntax.ensure_contrast(&surfaces, text_target),
+            syntax: palette
+                .syntax
+                .ensure_contrast(&code_backgrounds, text_target),
         }
     }
 
@@ -640,7 +684,7 @@ impl ColorRoles {
 }
 
 /// The text contrast target of a contrast level.
-fn text_target(contrast: Contrast) -> f32 {
+pub(super) fn text_target(contrast: Contrast) -> f32 {
     match contrast {
         Contrast::Standard => TEXT_AA,
         Contrast::High => TEXT_AAA,
@@ -656,6 +700,6 @@ pub fn tonal_spot(seed: Color, is_dark: bool) -> Scheme {
 }
 
 /// Converts a material-colors color into an Iced color.
-fn color(rgb: Rgb) -> Color {
+fn from_rgb(rgb: Rgb) -> Color {
     Color::from_rgb8(rgb.red, rgb.green, rgb.blue)
 }

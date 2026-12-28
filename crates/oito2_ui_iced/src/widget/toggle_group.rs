@@ -69,12 +69,12 @@ use iced::{
 
 use super::min_size::{Minimum, min_size};
 use super::{styled_text, tooltip};
-use crate::animation::ease_out_cubic;
+use crate::animation::standard;
 #[cfg(feature = "svg")]
 use crate::icon::{Icon, icon};
 use crate::theme::button::Class;
 use crate::tokens::typography::{self, TextStyle};
-use crate::tokens::{radius, spacing};
+use crate::tokens::{motion, opacity, radius, spacing};
 use crate::{Element, Theme};
 
 /// The text style of group items: the medium body size in the medium
@@ -85,7 +85,7 @@ pub(crate) const ITEM_TEXT: TextStyle = TextStyle {
 };
 
 /// The opacity of a disabled item.
-pub(crate) const DISABLED_ITEM_OPACITY: f32 = 0.5;
+pub(crate) const DISABLED_ITEM_OPACITY: f32 = opacity::DISABLED;
 
 /// A button of a [`ToggleGroup`]. Built by [`item`], [`icon_item`] and
 /// [`custom_item`].
@@ -257,7 +257,7 @@ fn item_style(theme: &Theme, status: Status, on: bool, enabled: bool) -> Style {
     Style {
         background: background.map(|color| Background::Color(color.scale_alpha(opacity))),
         text_color: roles.on_surface.scale_alpha(opacity),
-        border: Border::default().rounded(radius::CHECK),
+        border: Border::default().rounded(radius::ROUND_FULL),
         shadow: if on {
             raised_shadow(roles.shadow.scale_alpha(opacity))
         } else {
@@ -364,18 +364,18 @@ where
             stop: None,
             select_on_move: false,
             marker: None,
-            ring_radius: radius::CHECK,
+            ring_radius: radius::ROUND_FULL,
         };
 
         container(roving)
             .padding(spacing::XXS + 1.0)
-            .style(|theme| track_style(theme, radius::SMALL))
+            .style(|theme| track_style(theme, radius::ROUND_FULL))
             .into()
     }
 }
 
 /// How long the selection marker takes to slide to a new item.
-const MARKER_DURATION: Duration = Duration::from_millis(150);
+const MARKER_DURATION: Duration = motion::DURATION_FAST;
 
 /// A row or column of items that is one stop in keyboard navigation, with
 /// the focus moving between its items. Shared by the toggle and segment
@@ -906,7 +906,7 @@ fn marker_rect(index: usize, marker: Option<Marker>, layout: Layout<'_>) -> Opti
     };
 
     let origin = layout.position();
-    let t = ease_out_cubic(progress.clamp(0.0, 1.0));
+    let t = standard(progress.clamp(0.0, 1.0));
     let lerp = |a: f32, b: f32| a + (b - a) * t;
 
     Some(Rectangle {

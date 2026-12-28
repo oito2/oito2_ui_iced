@@ -1,6 +1,6 @@
 # oito2_ui_iced
 
-A Linux-first design system for native Rust desktop apps built on [Iced](https://iced.rs) 0.14, with the identity of [oito2_ui](https://github.com/oito2/oito2_ui): Material 3 color roles, a 34 px desktop density, 13 color presets, WCAG-checked contrast and client-side window chrome in six styles.
+A Linux-first design system for native Rust desktop apps built on [Iced](https://iced.rs) 0.14, with the identity of [oito2_ui](https://github.com/oito2/oito2_ui): Material 3 color roles, 40 px controls, 13 color presets, WCAG-checked contrast and client-side window chrome in six styles.
 
 [![CI](https://github.com/oito2/oito2_ui_iced/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui_iced/actions/workflows/ci.yml)
 [![Rust](https://img.shields.io/badge/rust-1.97%2B-orange?logo=rust)](https://www.rust-lang.org)
@@ -24,7 +24,7 @@ OITO2 apps are written in Dart + Flutter ([oito2_ui](https://github.com/oito2/oi
 
 What it offers:
 
-- **A theme for every Iced widget** — `oito2_ui_iced::Theme` implements the style catalog of every native Iced widget, with the Material 3 color roles, the window surfaces, status colors and syntax colors of oito2_ui, light and dark, nine accents, standard and high contrast.
+- **A theme for every Iced widget** — `oito2_ui_iced::Theme` implements the style catalog of every native Iced widget, with the Material 3 color roles, the window surfaces, status colors and syntax colors of oito2_ui, light and dark, six accents, standard and high contrast.
 - **84 components in the core crate** — buttons, toggles, entries, pickers, menus, popovers, dialogs, sheets, toasts, tabs, navigation rail, master-detail, list box, tree view, carousel, tour, floating panel and more, each with keyboard focus, Tab traversal and a focus ring.
 - **Window chrome** — title bar, header bar, window controls in the GNOME, Breeze, Xfwm, COSMIC, Windows and macOS styles, and resize handles for undecorated windows.
 - **System settings** — accent color, light or dark preference, high contrast, window control style and button layout, read from the desktop and followed while the app runs.

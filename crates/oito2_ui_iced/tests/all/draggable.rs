@@ -48,7 +48,7 @@ fn square() -> Element<'static, Message> {
         .height(40)
         .style(|theme: &Theme| container::Style {
             background: Some(theme.roles().primary.into()),
-            border: Border::default().rounded(radius::MEDIUM),
+            border: Border::default().rounded(radius::ROUND_S),
             ..container::Style::default()
         })
         .into()

@@ -696,13 +696,13 @@ fn only_the_rows_in_view_are_laid_out_and_the_wheel_scrolls() {
     let view = ui.bounds("tree");
 
     assert_eq!(
-        ui.rows(&["n0", "n5", "n9", "n100"]),
+        ui.rows(&["n0", "n4", "n9", "n100"]),
         [true, true, false, false]
     );
 
     ui.cursor = mouse::Cursor::Available(view.center());
     ui.send([Event::Mouse(mouse::Event::WheelScrolled {
-        delta: mouse::ScrollDelta::Pixels { x: 0.0, y: -3400.0 },
+        delta: mouse::ScrollDelta::Pixels { x: 0.0, y: -4000.0 },
     })]);
 
     assert_eq!(ui.rows(&["n0", "n100", "n102"]), [false, true, true]);

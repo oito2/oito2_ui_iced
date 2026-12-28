@@ -83,7 +83,7 @@ use super::min_size::{Minimum, min_size};
 use super::{scroll_area, styled_text};
 use crate::collections::{SelectionController, SelectionMode};
 use crate::theme::{DISABLED_CONTENT_OPACITY, HOVER_OPACITY, PRESSED_OPACITY};
-use crate::tokens::{radius, sizes, spacing, typography};
+use crate::tokens::{motion, radius, size, spacing, typography};
 use crate::{Element, Theme};
 
 /// The smallest height of a row (a literal in the OITO2 design).
@@ -97,7 +97,7 @@ const ROW_SPACING: f32 = 2.0;
 const CHECK_SIZE: f32 = 16.0;
 
 /// The pause after which the text typed for type-ahead starts over.
-pub const TYPE_AHEAD_TIMEOUT: Duration = Duration::from_millis(600);
+pub const TYPE_AHEAD_TIMEOUT: Duration = motion::DELAY_TYPE_AHEAD;
 
 /// A selection gesture of a [`ListBox`], applied to the application's
 /// [`SelectionController`] with [`SelectionChange::apply`].
@@ -331,7 +331,7 @@ fn row<'a, Message: 'a>(
         container::Style {
             text_color: Some(foreground),
             background: selected.then_some(Background::Color(roles.secondary_container)),
-            border: Border::default().rounded(radius::SMALL),
+            border: Border::default().rounded(radius::ROUND_S),
             ..container::Style::default()
         }
     })
@@ -950,7 +950,7 @@ impl<T: 'static, Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, T
                 renderer.fill_quad(
                     renderer::Quad {
                         bounds: bounds - translation,
-                        border: Border::default().rounded(radius::SMALL),
+                        border: Border::default().rounded(radius::ROUND_S),
                         ..renderer::Quad::default()
                     },
                     roles.on_surface.scale_alpha(opacity),
@@ -999,8 +999,8 @@ impl<T: 'static, Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, T
                             bounds,
                             border: Border::default()
                                 .color(roles.indicator())
-                                .width(sizes::FOCUS_BORDER_WIDTH)
-                                .rounded(radius::SMALL),
+                                .width(size::FOCUS_BORDER_WIDTH)
+                                .rounded(radius::ROUND_S),
                             ..renderer::Quad::default()
                         },
                         Color::TRANSPARENT,

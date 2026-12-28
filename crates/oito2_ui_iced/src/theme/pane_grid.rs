@@ -19,7 +19,7 @@ use iced::widget::pane_grid::{Catalog, Highlight, Line, Style, StyleFn};
 use iced::{Background, Border};
 
 use super::Theme;
-use crate::tokens::{radius, sizes};
+use crate::tokens::{opacity, radius, size};
 
 /// The style class of a pane grid.
 pub enum Class<'a> {
@@ -53,19 +53,19 @@ impl Catalog for Theme {
 
         Style {
             hovered_region: Highlight {
-                background: Background::Color(indicator.scale_alpha(0.12)),
+                background: Background::Color(indicator.scale_alpha(opacity::FOCUS)),
                 border: Border::default()
                     .color(indicator)
-                    .width(sizes::FOCUS_BORDER_WIDTH)
-                    .rounded(radius::MEDIUM),
+                    .width(size::FOCUS_BORDER_WIDTH)
+                    .rounded(radius::ROUND_S),
             },
             picked_split: Line {
                 color: indicator,
-                width: sizes::FOCUS_BORDER_WIDTH,
+                width: size::FOCUS_BORDER_WIDTH,
             },
             hovered_split: Line {
                 color: roles.outline,
-                width: sizes::FOCUS_BORDER_WIDTH,
+                width: size::FOCUS_BORDER_WIDTH,
             },
         }
     }

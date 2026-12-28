@@ -88,7 +88,7 @@ fn snapshot(theme: &Theme, name: &str) {
     .padding(16)
     .into();
     let mut ui =
-        simulator::Simulator::with_size(support::settings(), Size::new(480.0, 70.0), content);
+        simulator::Simulator::with_size(support::settings(), Size::new(480.0, 72.0), content);
 
     let snapshot = ui.snapshot(theme).expect("snapshot");
     support::golden!(&snapshot, name);

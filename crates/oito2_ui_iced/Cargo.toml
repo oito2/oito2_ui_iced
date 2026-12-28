@@ -18,6 +18,7 @@ exclude = ["tests/"]
 # that draws the window control glyphs. Applications pick the renderers.
 iced = { workspace = true, features = ["advanced", "canvas", "x11", "wayland", "thread-pool"] }
 material-colors.workspace = true
+oito2_ui.workspace = true
 oito2_ui_core.workspace = true
 
 [features]

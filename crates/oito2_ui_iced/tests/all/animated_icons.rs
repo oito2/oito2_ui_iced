@@ -254,7 +254,7 @@ fn the_size_follows_the_density_unless_set() {
         }
     };
 
-    for (density, side) in [(InputDensity::Pointer, 20.0), (InputDensity::Touch, 24.0)] {
+    for (density, side) in [(InputDensity::Pointer, 16.0), (InputDensity::Touch, 20.0)] {
         density::set(density);
         assert_eq!(
             size_of(animated::icon(animated::OK), &mut renderer),

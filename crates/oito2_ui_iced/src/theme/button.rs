@@ -98,8 +98,8 @@ impl Catalog for Theme {
 
         let radius = match class {
             Class::Chrome => f32::MAX,
-            Class::Fab => radius::LARGE,
-            _ => radius::MEDIUM,
+            Class::Fab => radius::ROUND_M,
+            _ => radius::ROUND_FULL,
         };
 
         let disabled = status == Status::Disabled;

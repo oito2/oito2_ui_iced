@@ -30,18 +30,24 @@ use oito2_ui_iced::theme::container::Class as ContainerClass;
 use oito2_ui_iced::theme::progress_bar::Class as ProgressClass;
 use oito2_ui_iced::theme::{Brightness, Contrast};
 use oito2_ui_iced::tokens::Accent;
+use oito2_ui_iced::tokens::radius;
 use oito2_ui_iced::widget::focusable;
 use oito2_ui_iced::{Element, Theme, focus};
 
 fn view() -> Element<'static, ()> {
     let buttons = row![
-        focusable(button("Filled").class(ButtonClass::Filled).on_press(())),
-        focusable(button("Tonal").class(ButtonClass::Tonal).on_press(())),
-        focusable(button("Elevated").class(ButtonClass::Elevated).on_press(())),
-        focusable(button("Outlined").class(ButtonClass::Outlined).on_press(())),
-        focusable(button("Text").class(ButtonClass::Text).on_press(())),
-        focusable(button("Danger").class(ButtonClass::Danger).on_press(())),
-        focusable(button("Disabled")),
+        focusable(button("Filled").class(ButtonClass::Filled).on_press(()))
+            .radius(radius::ROUND_FULL),
+        focusable(button("Tonal").class(ButtonClass::Tonal).on_press(()))
+            .radius(radius::ROUND_FULL),
+        focusable(button("Elevated").class(ButtonClass::Elevated).on_press(()))
+            .radius(radius::ROUND_FULL),
+        focusable(button("Outlined").class(ButtonClass::Outlined).on_press(()))
+            .radius(radius::ROUND_FULL),
+        focusable(button("Text").class(ButtonClass::Text).on_press(())).radius(radius::ROUND_FULL),
+        focusable(button("Danger").class(ButtonClass::Danger).on_press(()))
+            .radius(radius::ROUND_FULL),
+        focusable(button("Disabled")).radius(radius::ROUND_FULL),
     ]
     .spacing(8);
 

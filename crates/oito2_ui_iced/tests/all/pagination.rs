@@ -33,7 +33,7 @@ use iced_test::runtime::user_interface::{Cache, UserInterface};
 use iced_test::{selector, simulator};
 use oito2_ui_iced::l10n::Localizations;
 use oito2_ui_iced::theme::{Brightness, Contrast};
-use oito2_ui_iced::tokens::{Accent, sizes};
+use oito2_ui_iced::tokens::{Accent, size};
 use oito2_ui_iced::widget::button;
 use oito2_ui_iced::widget::helpers::ReadingDirection;
 use oito2_ui_iced::widget::pagination;
@@ -236,8 +236,8 @@ fn page_buttons_are_as_tall_and_wide_as_the_control_height() {
     let label = ui.find("1").expect("the label").bounds();
 
     assert!(button.contains(label.center()));
-    assert_eq!(button.height, sizes::BUTTON_HEIGHT);
-    assert_eq!(button.width, sizes::BUTTON_HEIGHT);
+    assert_eq!(button.height, size::BUTTON_HEIGHT);
+    assert_eq!(button.width, size::BUTTON_HEIGHT);
 }
 
 #[test]
@@ -351,7 +351,7 @@ fn catalog() -> Element<'static, ()> {
 }
 
 fn snapshot(theme: &Theme, name: &str) {
-    let mut ui = simulator::Simulator::with_size(support::settings(), (480.0, 260.0), catalog());
+    let mut ui = simulator::Simulator::with_size(support::settings(), (480.0, 340.0), catalog());
     let snapshot = ui.snapshot(theme).expect("snapshot");
 
     support::golden!(&snapshot, name);

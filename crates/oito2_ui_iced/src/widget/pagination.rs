@@ -426,7 +426,7 @@ fn page_button<'a, Message: Clone + 'a>(
         .style(move |theme: &Theme, status| page_style(theme, status, current));
 
     let mut wrapper = focusable(native)
-        .radius(radius::MEDIUM)
+        .radius(radius::ROUND_FULL)
         .enabled(on_press.is_some());
 
     if let Some(message) = on_press {
@@ -471,7 +471,7 @@ fn page_style(theme: &Theme, status: Status, current: bool) -> Style {
     Style {
         background: (background != TRANSPARENT).then_some(Background::Color(background)),
         text_color,
-        border: Border::default().rounded(radius::MEDIUM),
+        border: Border::default().rounded(radius::ROUND_FULL),
         ..Style::default()
     }
 }

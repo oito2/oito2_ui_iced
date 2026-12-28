@@ -78,30 +78,30 @@ impl Catalog for Theme {
             Class::Sidebar => filled(roles.chrome.sidebar, roles.on_surface),
             Class::Mainbar => filled(roles.chrome.mainbar, roles.on_surface),
             Class::Card => Style {
-                border: outlined(radius::LARGE),
+                border: outlined(radius::ROUND_M),
                 ..filled(roles.surface, roles.on_surface)
             },
             Class::Dialog => Style {
-                border: outlined(radius::WINDOW),
+                border: outlined(radius::ROUND_M),
                 shadow: elevation(roles.shadow, 6.0),
                 ..filled(roles.chrome.dialog, roles.on_surface)
             },
             Class::Popover => Style {
-                border: outlined(radius::LARGE),
+                border: outlined(radius::ROUND_M),
                 shadow: elevation(roles.shadow, 4.0),
                 ..filled(roles.surface_container, roles.on_surface)
             },
             Class::Menu => Style {
-                border: outlined(radius::MEDIUM),
+                border: outlined(radius::ROUND_XS),
                 shadow: elevation(roles.shadow, 4.0),
                 ..filled(roles.surface_container, roles.on_surface)
             },
             Class::Tooltip => Style {
-                border: Border::default().rounded(radius::SMALL),
+                border: Border::default().rounded(radius::ROUND_S),
                 ..filled(roles.inverse_surface, roles.on_inverse_surface)
             },
             Class::Inverse => Style {
-                border: Border::default().rounded(radius::MEDIUM),
+                border: Border::default().rounded(radius::ROUND_S),
                 ..filled(roles.inverse_surface, roles.on_inverse_surface)
             },
             Class::Custom(style) => style(self),

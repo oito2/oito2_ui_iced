@@ -642,7 +642,7 @@ mod tests {
         let mut app = showcase();
         let mut dark = app.settings.clone();
         dark.color_scheme = Some(oito2_ui_iced_settings::ColorScheme::Dark);
-        dark.accent_color = Some("#3A944A".to_owned());
+        dark.accent_color = Some("#0FA358".to_owned());
 
         run(&mut app, [Message::System(dark)]);
 
@@ -678,13 +678,13 @@ mod tests {
             Platform::new(OperatingSystem::Linux, false),
             Some(DesktopEnvironment::Kde),
         );
-        kde.accent_color = Some("#3A944A".to_owned());
+        kde.accent_color = Some("#0FA358".to_owned());
         kde.high_contrast = true;
         run(&mut app, [Message::System(kde)]);
 
         assert_eq!(foundation_value(&app, "Desktop environment"), "kde");
         assert_eq!(foundation_value(&app, "Window control style"), "breeze");
-        assert_eq!(foundation_value(&app, "Accent color"), "#3A944A");
+        assert_eq!(foundation_value(&app, "Accent color"), "#0FA358");
         assert_eq!(foundation_value(&app, "High contrast"), "true");
     }
 

@@ -69,12 +69,12 @@ use super::list_tile::{ListTile, list_tile};
 use super::paned_view::{self, clamp_pane_size, paned_view};
 use crate::l10n::Localizations;
 use crate::theme::container::Class as ContainerClass;
-use crate::tokens::{sizes, spacing, typography};
+use crate::tokens::{size, spacing, typography};
 use crate::{Element, Theme};
 
 /// The width at which the master and the detail sit side by side by
 /// default.
-pub const DEFAULT_BREAKPOINT: f32 = 620.0;
+pub const DEFAULT_BREAKPOINT: f32 = crate::tokens::layout::MASTER_DETAIL_BREAKPOINT;
 
 /// The space between master tiles by default.
 pub const DEFAULT_TILE_SPACING: f32 = spacing::XS;
@@ -415,7 +415,7 @@ pub struct DetailPage<'a, Message> {
 
 /// A detail page showing `body`.
 ///
-/// The default bar is [`sizes::TITLE_BAR_HEIGHT`] tall on the title bar
+/// The default bar is [`size::TITLE_BAR_HEIGHT`] tall on the title bar
 /// color, with a line in the `outline_variant` role along its bottom edge,
 /// the centered title in the title medium style, the back button at the
 /// start and the actions at the end. It does not drag the window. The page
@@ -564,7 +564,7 @@ fn detail_bar<'a, Message: Clone + 'a>(
     container(column![
         container(content)
             .width(Length::Fill)
-            .height(sizes::TITLE_BAR_HEIGHT - BAR_BORDER)
+            .height(size::TITLE_BAR_HEIGHT - BAR_BORDER)
             .align_y(Alignment::Center)
             .clip(true),
         container(Space::new().width(Length::Fill).height(BAR_BORDER)).style(|theme: &Theme| {
@@ -576,7 +576,7 @@ fn detail_bar<'a, Message: Clone + 'a>(
     ])
     .class(ContainerClass::TitleBar)
     .width(Length::Fill)
-    .height(sizes::TITLE_BAR_HEIGHT)
+    .height(size::TITLE_BAR_HEIGHT)
     .into()
 }
 

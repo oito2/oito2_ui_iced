@@ -147,7 +147,7 @@ fn the_title_bar_keeps_inside_the_area() {
     assert_eq!(state.rect.x, 0.0);
     assert_eq!(
         state.rect.y,
-        AREA.1 - oito2_ui_iced::tokens::sizes::TITLE_BAR_HEIGHT
+        AREA.1 - oito2_ui_iced::tokens::size::TITLE_BAR_HEIGHT
     );
 }
 
@@ -302,7 +302,7 @@ fn the_arrow_keys_move_and_shift_resizes_from_the_title_bar() {
         .ok()
         .map(|target| target.bounds());
 
-    assert_eq!(focused, Some(rect(50.0, 50.0, 300.0, 46.0)));
+    assert_eq!(focused, Some(rect(50.0, 50.0, 300.0, 40.0)));
 
     ui.tap_key(Named::ArrowRight);
     ui.simulate([shift(Named::ArrowDown)]);

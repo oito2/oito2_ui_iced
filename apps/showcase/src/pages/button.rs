@@ -213,7 +213,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                 native::Style {
                     background: Some(Background::Color(background)),
                     text_color,
-                    border: iced::Border::default().rounded(radius::LARGE),
+                    border: iced::Border::default().rounded(radius::ROUND_M),
                     ..native::Style::default()
                 }
             }))),

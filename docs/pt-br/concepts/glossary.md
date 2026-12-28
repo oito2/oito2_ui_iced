@@ -6,7 +6,7 @@
 
 | Termo | Significado |
 |---|---|
-| **Accent (cor de destaque)** | A cor semente dos papéis primários de um tema: um dos nove valores de `tokens::Accent` (azul, verde-azulado, verde, amarelo, laranja, vermelho, rosa, roxo, ardósia) ou qualquer cor, como a cor de destaque do desktop. |
+| **Accent (cor de destaque)** | A cor semente dos papéis primários de um tema: um dos seis valores de `tokens::Accent` (azul, ciano, verde, laranja, roxo, rosa) ou qualquer cor, como a cor de destaque do desktop. |
 | **Anchored panel (painel ancorado)** | O overlay de `overlay::anchored`: um painel posicionado junto a um elemento âncora, invertido e limitado para ficar dentro da janela, fechado com Escape ou com um clique fora. |
 | **Catalog (catálogo)** | O trait do Iced que um tema implementa para estilizar um widget (`button::Catalog`, `container::Catalog`…). O `oito2_ui_iced::Theme` implementa o catálogo de todo widget nativo do Iced. |
 | **Chrome colors (cores do chrome)** | As superfícies da janela de um tema: fundo, barra lateral, área principal, barra de título e diálogo (`ColorRoles::chrome`). |
@@ -15,7 +15,7 @@
 | **Contrast (contraste)** | `Contrast::Standard` ou `Contrast::High`; o alto contraste reforça bordas e textos em relação às suas superfícies. |
 | **Controller (controlador)** | Uma struct simples com o estado de um widget mais rico, guardada no modelo do app: `SelectionController`, `TreeState`, `Tour`, `Toasts`, `upload::Controller`, `Crop`, `Signature`… |
 | **CSD** | Decorações no lado do cliente (client-side decorations): o app desenha a própria barra de título e os controles da janela em uma janela sem decorações. |
-| **Density (densidade)** | Tamanhos de ponteiro (controles de 34 pixels) ou de toque (controles de 40 pixels), definidos por thread com `density::set`. |
+| **Density (densidade)** | Tamanhos de ponteiro ou de toque: os controles têm 40 pixels de altura nos dois, com ícones e alvos maiores no toque, definidos por thread com `density::set`. |
 | **Desktop environment (ambiente desktop)** | O desktop Linux em que o app roda (GNOME, KDE, Xfce, COSMIC, Cinnamon, MATE, Budgie, LXQt, Pantheon, Unity), detectado pelo `oito2_ui_core`. |
 | **Focus ring (anel de foco)** | O contorno desenhado em volta do elemento que tem o foco de teclado, mostrado enquanto o teclado está em uso. |
 | **Focusable** | O wrapper `focus::focusable`, que dá foco de teclado, anel de foco e ativação por Enter/Espaço a qualquer elemento. |

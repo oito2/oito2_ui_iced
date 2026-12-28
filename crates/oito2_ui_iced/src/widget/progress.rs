@@ -53,7 +53,7 @@ use iced::{
 
 use super::helpers::ReadingDirection;
 use crate::Theme;
-use crate::tokens::sizes;
+use crate::tokens::size;
 
 pub use crate::theme::progress_bar::Class;
 
@@ -233,7 +233,7 @@ pub fn linear_indeterminate<'a>() -> Linear<'a> {
     Linear {
         value: None,
         width: Length::Fill,
-        height: sizes::PROGRESS_HEIGHT,
+        height: size::PROGRESS_HEIGHT,
         class: Class::Default,
         direction: ReadingDirection::LeftToRight,
         animated: true,

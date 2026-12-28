@@ -600,7 +600,7 @@ fn tags_field_remove_tooltip_pt_br() {
 
 #[test]
 fn the_field_is_as_tall_as_a_control_and_grows_with_rows() {
-    for (density, height) in [(InputDensity::Pointer, 34.0), (InputDensity::Touch, 40.0)] {
+    for (density, height) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 40.0)] {
         density::set(density);
 
         let mut ui = Harness::new(App::new(&["dart"]));
@@ -650,7 +650,7 @@ fn catalog() -> Element<'static, Message> {
 }
 
 fn snapshot(theme: &Theme, name: &str) {
-    let mut ui = simulator::Simulator::with_size(support::settings(), (384.0, 210.0), catalog());
+    let mut ui = simulator::Simulator::with_size(support::settings(), (384.0, 250.0), catalog());
 
     // Focus the last chip of the subtle field.
     let _ = ui.click(selector::id("subtle")).expect("subtle field");

@@ -163,7 +163,7 @@ fn segment_style(theme: &Theme, selected: bool, enabled: bool) -> button::Style 
     button::Style {
         background: None::<Background>,
         text_color: foreground.scale_alpha(opacity),
-        border: Border::default().rounded(radius::SMALL),
+        border: Border::default().rounded(radius::ROUND_FULL),
         ..button::Style::default()
     }
 }
@@ -242,12 +242,12 @@ where
             stop: selected_index,
             select_on_move: true,
             marker: selected_index,
-            ring_radius: radius::SMALL,
+            ring_radius: radius::ROUND_FULL,
         };
 
         container(roving)
             .padding(spacing::XS + 1.0)
-            .style(|theme| track_style(theme, radius::MEDIUM))
+            .style(|theme| track_style(theme, radius::ROUND_FULL))
             .into()
     }
 }

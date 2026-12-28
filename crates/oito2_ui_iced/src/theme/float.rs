@@ -49,7 +49,7 @@ impl Catalog for Theme {
 
         Style {
             shadow: elevation(self.roles().shadow, 4.0),
-            shadow_border_radius: radius::LARGE.into(),
+            shadow_border_radius: radius::ROUND_M.into(),
         }
     }
 }

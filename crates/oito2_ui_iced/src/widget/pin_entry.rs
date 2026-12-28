@@ -69,7 +69,7 @@ use iced::{Border, Event, Length, Padding, Pixels, Point, Rectangle, Size, mouse
 use crate::l10n::Localizations;
 use crate::theme::text_input::Class as InputClass;
 use crate::theme::{DISABLED_CONTENT_OPACITY, TRANSPARENT};
-use crate::tokens::{radius, sizes, spacing, typography};
+use crate::tokens::{radius, size, spacing, typography};
 use crate::{Element, Theme, density};
 
 /// The number of cells of an entry, unless set with [`PinEntry::length`].
@@ -610,7 +610,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Cells<'_, Message> {
                 color.scale_alpha(DISABLED_CONTENT_OPACITY)
             };
             let width = if is_active || self.entry.error {
-                sizes::FOCUS_BORDER_WIDTH
+                size::FOCUS_BORDER_WIDTH
             } else {
                 1.0
             };
@@ -621,7 +621,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Cells<'_, Message> {
                     border: Border::default()
                         .color(color)
                         .width(width)
-                        .rounded(radius::MEDIUM),
+                        .rounded(radius::ROUND_S),
                     ..renderer::Quad::default()
                 },
                 roles.surface_container_high,

@@ -60,10 +60,10 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
         &["sizes"],
         // #region sizes
         row![
-            placeholder().size(24.0).radius(radius::CHECK),
-            placeholder().size(32.0).radius(radius::SMALL),
+            placeholder().size(24.0).radius(radius::ROUND_XS),
+            placeholder().size(32.0).radius(radius::ROUND_S),
             placeholder(),
-            placeholder().size(96.0).radius(radius::LARGE),
+            placeholder().size(96.0).radius(radius::ROUND_M),
         ]
         .spacing(spacing::LG)
         .align_y(Alignment::Center),

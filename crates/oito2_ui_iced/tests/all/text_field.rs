@@ -104,7 +104,7 @@ fn the_trailing_element_takes_its_clicks_and_tab_reaches_it() {
 
 #[test]
 fn fields_are_as_tall_as_the_controls_of_the_density() {
-    for (density, height) in [(InputDensity::Pointer, 34.0), (InputDensity::Touch, 40.0)] {
+    for (density, height) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 40.0)] {
         density::set(density);
 
         let mut ui = simulator::Simulator::with_settings(support::settings(), form(""));

@@ -144,7 +144,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             disabled,
             doc::subheading("Size"),
             doc::prose(
-                "The box is 20 pixels in a 34-pixel target for a pointer, and 24 pixels in \
+                "The box is 20 pixels in a 40-pixel target for a pointer, and 24 pixels in \
                  a 48-pixel target on a touch screen, following the density.",
             ),
             doc::heading("Keyboard"),

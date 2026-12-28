@@ -24,7 +24,7 @@ use iced::{Border, Element, Event, Length, Rectangle, Size, Vector, keyboard, mo
 use super::operations::has_focus;
 use super::run;
 use crate::Theme;
-use crate::tokens::{radius, sizes};
+use crate::tokens::{radius, size};
 
 /// Draws the focus ring of the theme around `content` while a widget inside
 /// it has the keyboard focus.
@@ -40,7 +40,7 @@ where
 {
     Ring {
         content: content.into(),
-        radius: radius::MEDIUM,
+        radius: radius::ROUND_S,
         focused: None,
     }
 }
@@ -311,7 +311,7 @@ pub(crate) fn draw_ring<Renderer>(
 ) where
     Renderer: renderer::Renderer,
 {
-    let width = sizes::FOCUS_BORDER_WIDTH;
+    let width = size::FOCUS_BORDER_WIDTH;
 
     renderer.fill_quad(
         renderer::Quad {

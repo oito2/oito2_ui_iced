@@ -20,7 +20,7 @@ use iced::{Color, Element, Length, Task};
 
 use oito2_ui_iced::Theme;
 use oito2_ui_iced::icon::{icon, lucide};
-use oito2_ui_iced::tokens::{Accent, radius, spacing};
+use oito2_ui_iced::tokens::{Accent, Status, radius, spacing};
 use oito2_ui_iced::widget::containers::border_container;
 use oito2_ui_iced::widget::list_tile::list_tile;
 use oito2_ui_iced::widget::slider::slider;
@@ -44,10 +44,10 @@ const LOREM: &str = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, se
 /// The tints of the examples, named by what they stand for.
 const TINTS: [(&str, Color); 5] = [
     ("Accent", Accent::Blue.color()),
-    ("Success", Accent::Green.color()),
-    ("Warning", Accent::Yellow.color()),
-    ("Error", Accent::Red.color()),
-    ("Info", Accent::Teal.color()),
+    ("Success", Status::LIGHT.success),
+    ("Warning", Status::LIGHT.warning),
+    ("Error", Status::LIGHT.error),
+    ("Info", Status::LIGHT.info),
 ];
 // #endregion
 
@@ -109,9 +109,9 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             .width(200)
             .height(120)
             .padding(spacing::MD)
-            .color(Accent::Slate.color().scale_alpha(0.15))
-            .border_color(Accent::Slate.color())
-            .radius(radius::MEDIUM),
+            .color(Accent::Purple.color().scale_alpha(0.15))
+            .border_color(Accent::Purple.color())
+            .radius(radius::ROUND_S),
         // #endregion
     );
 

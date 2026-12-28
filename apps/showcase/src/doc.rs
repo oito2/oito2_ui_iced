@@ -247,7 +247,7 @@ pub fn table<'a, Message: 'a>(
     }
 
     border_container(lines)
-        .radius(radius::MEDIUM)
+        .radius(radius::ROUND_S)
         .width(Length::Fill)
         .into()
 }

@@ -15,8 +15,8 @@
 
 //! Code blocks: highlighted, read-only code on the container surface.
 //!
-//! A [`code_block`] shows code in JetBrains Mono, 13 pixels with a 1.45
-//! line height, colored with the syntax colors of the theme, on the
+//! A [`code_block`] shows code in JetBrains Mono, 12 pixels with
+//! 18-pixel lines, colored with the syntax colors of the theme, on the
 //! `surface_container` color inside a 1-pixel divider border with the
 //! medium radius and 16 pixels of padding. Long lines scroll sideways
 //! instead of wrapping. Line numbers, in the comment color, are optional;
@@ -64,7 +64,7 @@ use iced::{
 };
 use oito2_ui_iced::l10n::Localizations;
 use oito2_ui_iced::theme::SyntaxColors;
-use oito2_ui_iced::tokens::{radius, sizes, spacing};
+use oito2_ui_iced::tokens::{radius, size, spacing, typography};
 use oito2_ui_iced::widget::copy;
 use oito2_ui_iced::widget::helpers::ReadingDirection;
 use oito2_ui_iced::widget::scroll_area::{self, Direction};
@@ -74,10 +74,10 @@ use crate::font::JETBRAINS_MONO;
 use crate::highlighter::{Run, font_of, highlight_cached};
 
 /// The default size of the code text.
-pub const TEXT_SIZE: f32 = 13.0;
+pub const TEXT_SIZE: f32 = typography::FONT_SIZE_MONO;
 
 /// The default line height of the code, relative to the text size.
-pub const LINE_HEIGHT: f32 = 1.45;
+pub const LINE_HEIGHT: f32 = typography::CODE_LINE_HEIGHT / typography::FONT_SIZE_MONO;
 
 type Renderer = iced::Renderer;
 
@@ -234,7 +234,7 @@ impl<'a, Message: Clone + 'a> From<CodeBlock<'a, Message>> for Element<'a, Messa
         }));
 
         if block.copy_button {
-            items.push(space().width(sizes::BUTTON_HEIGHT).into());
+            items.push(space().width(size::BUTTON_HEIGHT).into());
         }
 
         if rtl {
@@ -276,7 +276,7 @@ impl<'a, Message: Clone + 'a> From<CodeBlock<'a, Message>> for Element<'a, Messa
                     border: Border::default()
                         .color(roles.outline_variant)
                         .width(1.0)
-                        .rounded(radius::MEDIUM),
+                        .rounded(radius::ROUND_M),
                     ..container::Style::default()
                 }
             })

@@ -84,7 +84,7 @@ use crate::theme::{
     DISABLED_CONTENT_OPACITY, HOVER_OPACITY, PRESSED_OPACITY, TRANSPARENT, state_layer,
 };
 use crate::tokens::typography::{self, TextStyle};
-use crate::tokens::{radius, spacing};
+use crate::tokens::{opacity, radius, spacing};
 use crate::widget::helpers::ReadingDirection;
 use crate::{Element, Theme};
 
@@ -92,7 +92,7 @@ use crate::{Element, Theme};
 pub const MIN_WIDTH: f32 = 64.0;
 
 /// State layer opacity of the item highlighted from the keyboard.
-const FOCUSED_OPACITY: f32 = 0.10;
+const FOCUSED_OPACITY: f32 = opacity::FOCUS;
 
 /// The label style of a popup menu button: the label style of buttons at
 /// the regular weight.
@@ -958,7 +958,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message
                             renderer.fill_quad(
                                 renderer::Quad {
                                     bounds: row,
-                                    border: Border::default().rounded(radius::SMALL),
+                                    border: Border::default().rounded(radius::ROUND_XS),
                                     ..renderer::Quad::default()
                                 },
                                 Background::Color(roles.on_surface.scale_alpha(opacity)),
@@ -1116,7 +1116,7 @@ fn field_style(theme: &Theme, status: button::Status) -> button::Style {
         border: Border::default()
             .color(roles.outline)
             .width(1.0)
-            .rounded(radius::MEDIUM),
+            .rounded(radius::ROUND_S),
         ..button::Style::default()
     }
 }
@@ -1284,7 +1284,7 @@ impl<'a, Message: Clone + 'a> From<PopupMenuButton<'a, Message>> for Element<'a,
             .width(width)
             .on_press_maybe(toggle.clone());
 
-        let mut wrapper = focusable(native).radius(radius::MEDIUM).enabled(enabled);
+        let mut wrapper = focusable(native).radius(radius::ROUND_S).enabled(enabled);
         if let Some(message) = toggle {
             wrapper = wrapper.on_activate(message);
         }

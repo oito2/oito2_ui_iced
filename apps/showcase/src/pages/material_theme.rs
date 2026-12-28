@@ -26,7 +26,7 @@ use iced::{Alignment, Color, Element, Length, Task, border};
 use oito2_ui_iced::animation;
 use oito2_ui_iced::density::{self, InputDensity};
 use oito2_ui_iced::theme::ColorRoles;
-use oito2_ui_iced::tokens::{Accent, radius, sizes, spacing, typography};
+use oito2_ui_iced::tokens::{Accent, radius, size, spacing, typography};
 use oito2_ui_iced::widget::button;
 use oito2_ui_iced::widget::styled_text;
 use oito2_ui_iced::{Theme, font};
@@ -95,12 +95,19 @@ const SURFACES: [Role; 9] = [
 ];
 
 /// The colors of the window chrome.
-const CHROME: [Role; 5] = [
+const CHROME: [Role; 8] = [
     ("titleBar", |r| r.chrome.title_bar, |r| r.on_surface),
     ("sidebar", |r| r.chrome.sidebar, |r| r.on_surface),
     ("mainbar", |r| r.chrome.mainbar, |r| r.on_surface),
     ("background", |r| r.chrome.background, |r| r.on_surface),
     ("dialog", |r| r.chrome.dialog, |r| r.on_surface),
+    ("frame", |r| r.chrome.frame, |r| r.on_surface),
+    ("island", |r| r.chrome.island, |r| r.on_surface),
+    (
+        "selection",
+        |r| r.chrome.selection,
+        |r| r.chrome.on_selection,
+    ),
 ];
 
 /// The colors that stay readable as text on every surface.
@@ -118,21 +125,25 @@ const TEXT: [(&str, RoleColor); 8] = [
 /// The size tokens with their values.
 static SIZES: LazyLock<Vec<[String; 2]>> = LazyLock::new(|| {
     [
-        ("BUTTON_HEIGHT", sizes::BUTTON_HEIGHT),
-        ("TOUCH_BUTTON_HEIGHT", sizes::TOUCH_BUTTON_HEIGHT),
-        ("TITLE_BAR_HEIGHT", sizes::TITLE_BAR_HEIGHT),
-        ("TITLE_BAR_ITEM_HEIGHT", sizes::TITLE_BAR_ITEM_HEIGHT),
-        ("ICON_SIZE", sizes::ICON_SIZE),
-        ("FOCUS_BORDER_WIDTH", sizes::FOCUS_BORDER_WIDTH),
-        ("WINDOW_CONTROL_SIZE", sizes::WINDOW_CONTROL_SIZE),
+        ("BUTTON_HEIGHT", size::BUTTON_HEIGHT),
+        ("TOUCH_BUTTON_HEIGHT", size::TOUCH_BUTTON_HEIGHT),
+        ("TITLE_BAR_HEIGHT", size::TITLE_BAR_HEIGHT),
+        ("TITLE_BAR_ITEM_HEIGHT", size::TITLE_BAR_ITEM_HEIGHT),
+        ("STATUS_BAR_HEIGHT", size::STATUS_BAR_HEIGHT),
+        ("ICON_SIZE", size::ICON_SIZE),
+        ("ICON_SIZE_LARGE", size::ICON_SIZE_LARGE),
+        ("ICON_SIZE_TOUCH", size::ICON_SIZE_TOUCH),
+        ("PROGRESS_HEIGHT", size::PROGRESS_HEIGHT),
+        ("FOCUS_BORDER_WIDTH", size::FOCUS_BORDER_WIDTH),
+        ("WINDOW_CONTROL_SIZE", size::WINDOW_CONTROL_SIZE),
         (
             "WINDOWS_WINDOW_CONTROL_WIDTH",
-            sizes::WINDOWS_WINDOW_CONTROL_WIDTH,
+            size::WINDOWS_WINDOW_CONTROL_WIDTH,
         ),
-        ("MIN_POINTER_TARGET", sizes::MIN_POINTER_TARGET),
-        ("MIN_TOUCH_TARGET", sizes::MIN_TOUCH_TARGET),
+        ("MIN_POINTER_TARGET", size::MIN_POINTER_TARGET),
+        ("MIN_TOUCH_TARGET", size::MIN_TOUCH_TARGET),
     ]
-    .map(|(name, value)| [format!("`sizes::{name}`"), value.to_string()])
+    .map(|(name, value)| [format!("`size::{name}`"), value.to_string()])
     .to_vec()
 });
 
@@ -182,7 +193,7 @@ fn swatch<'a>((name, fill, on): Role) -> Element<'a, Message, Theme> {
                 .background(fill(roles))
                 .color(on(roles))
                 .border(
-                    border::rounded(radius::MEDIUM)
+                    border::rounded(radius::ROUND_S)
                         .color(roles.outline_variant)
                         .width(1),
                 )
@@ -213,7 +224,7 @@ fn fixed<'a>(
         .style(move |_: &Theme| {
             container::Style::default()
                 .background(color)
-                .border(border::rounded(radius::MEDIUM))
+                .border(border::rounded(radius::ROUND_S))
         })
         .into()
 }
@@ -244,7 +255,7 @@ fn curve<'a>(easing: fn(f32) -> f32) -> Element<'a, Message, Theme> {
             .style(|theme: &Theme| {
                 container::Style::default()
                     .background(theme.roles().primary)
-                    .border(border::rounded(radius::CHECK / 2.0))
+                    .border(border::rounded(radius::ROUND_XS / 2.0))
             })
             .into()
     }))
@@ -331,11 +342,11 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
     );
 
     let radii = row([
-        ("check", radius::CHECK),
-        ("small", radius::SMALL),
-        ("medium", radius::MEDIUM),
-        ("large", radius::LARGE),
-        ("window", radius::WINDOW),
+        ("xs", radius::ROUND_XS),
+        ("s", radius::ROUND_S),
+        ("m", radius::ROUND_M),
+        ("l", radius::ROUND_L),
+        ("full", radius::ROUND_FULL),
     ]
     .map(|(name, value)| {
         container(styled_text(
@@ -411,9 +422,8 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
     );
 
     let curves = row([
-        ("emphasized", animation::emphasized as fn(f32) -> f32),
-        ("ease_out_cubic", animation::ease_out_cubic),
-        ("ease_in_out_cubic", animation::ease_in_out_cubic),
+        ("standard", animation::standard as fn(f32) -> f32),
+        ("ease_out", animation::ease_out),
         ("ease_out_back", animation::ease_out_back),
     ]
     .map(|(name, easing)| {
@@ -444,7 +454,7 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
                 "use oito2_ui_iced::Theme;\n\
                  use oito2_ui_iced::theme::{Brightness, Contrast};\n\
                  use oito2_ui_iced::tokens::Accent;\n\n\
-                 let theme = Theme::base(Brightness::Dark, Accent::Teal.color(), Contrast::High);",
+                 let theme = Theme::base(Brightness::Dark, Accent::Cyan.color(), Contrast::High);",
             ),
             doc::prose(
                 "Style closures read the roles too, so custom styles follow the theme, its \
@@ -477,7 +487,7 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
             ),
             doc::subheading("Accents"),
             doc::prose(
-                "`Accent` lists the nine accents a theme can take as its primary color; the \
+                "`Accent` lists the six accents a theme can take as its primary color; the \
                  theme adjusts the raw color for contrast.",
             ),
             accents.into(),
@@ -523,10 +533,11 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
             presets,
             doc::heading("Motion"),
             doc::prose(
-                "`animation` holds the Material easing curves for `iced::Animation` and the \
-                 durations, from `duration::SHORT` (100 ms) to `duration::EXTRA_LONG` (500 \
-                 ms). `emphasized_animation` builds an animation with the emphasized curve, \
-                 and `motion_duration` drops the duration when the system asks for reduced \
+                "`tokens::motion` holds the durations, from `DURATION_FAST` (100 ms) to \
+                 `DURATION_EMPHASIS` (360 ms), and the delays. `animation::STANDARD` is the \
+                 easing curve of the widgets for `iced::Animation`, `ease_out` and \
+                 `ease_out_back` are the curves of the animated icons, and \
+                 `motion_duration` drops the duration when the system asks for reduced \
                  motion. The bars below plot each curve from start to end.",
             ),
             curves.into(),
@@ -544,7 +555,7 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
                     "oito2_ui_iced::font::inter",
                     "oito2_ui_iced::density::set",
                     "oito2_ui_iced_themes::Preset",
-                    "oito2_ui_iced::animation::emphasized_animation",
+                    "oito2_ui_iced::animation::motion_duration",
                 ],
             ),
         ],

@@ -214,7 +214,7 @@ fn the_windows_style_starts_the_title_and_fills_the_bar() {
     let close = bounds(&mut ui, "Close");
 
     assert!(title.x < 40.0, "{title:?}");
-    assert_eq!(close.size(), Size::new(46.0, 45.0));
+    assert_eq!(close.size(), Size::new(46.0, 39.0));
     assert_eq!(close.x + close.width, SIZE.0);
 }
 

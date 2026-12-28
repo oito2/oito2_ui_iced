@@ -50,13 +50,13 @@ use super::splitter::{Axis, DEFAULT_KEYBOARD_STEP};
 use crate::Element;
 
 /// The initial pane size an application usually starts from, in pixels.
-pub const DEFAULT_PANE_SIZE: f32 = 280.0;
+pub const DEFAULT_PANE_SIZE: f32 = crate::tokens::layout::MASTER_PANE_SIZE;
 
 /// The smallest pane size by default, in pixels.
-pub const DEFAULT_MIN_PANE_SIZE: f32 = 180.0;
+pub const DEFAULT_MIN_PANE_SIZE: f32 = crate::tokens::layout::MIN_PANE_SIZE;
 
 /// The smallest size left for the page by default, in pixels.
-pub const DEFAULT_MIN_PAGE_SIZE: f32 = 320.0;
+pub const DEFAULT_MIN_PAGE_SIZE: f32 = crate::tokens::layout::MIN_PAGE_SIZE;
 
 /// The side of a [`PanedView`] its pane is placed on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]

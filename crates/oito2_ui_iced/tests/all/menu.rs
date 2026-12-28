@@ -222,7 +222,7 @@ fn a_click_on_the_button_while_open_closes_the_menu() {
 
 #[test]
 fn buttons_and_items_follow_the_control_height_of_the_density() {
-    for (density, height) in [(InputDensity::Pointer, 34.0), (InputDensity::Touch, 40.0)] {
+    for (density, height) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 40.0)] {
         density::set(density);
 
         let mut ui = simulator::Simulator::with_settings(support::settings(), popup(true));
@@ -598,7 +598,7 @@ fn select_catalog() -> Element<'static, Message> {
 fn select_light() {
     snapshot(
         select_catalog(),
-        (400.0, 260.0),
+        (400.0, 340.0),
         None,
         &Theme::light(),
         "select_light",
@@ -609,7 +609,7 @@ fn select_light() {
 fn select_dark() {
     snapshot(
         select_catalog(),
-        (400.0, 260.0),
+        (400.0, 340.0),
         None,
         &Theme::dark(),
         "select_dark",
@@ -620,7 +620,7 @@ fn select_dark() {
 fn select_light_high_contrast() {
     snapshot(
         select_catalog(),
-        (400.0, 260.0),
+        (400.0, 340.0),
         None,
         &high_contrast(),
         "select_light_high_contrast",

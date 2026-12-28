@@ -29,7 +29,7 @@ use super::{Action, WindowState};
 use crate::Theme;
 use crate::foundation::{WindowButton, WindowControlStyle};
 use crate::l10n::Localizations;
-use crate::tokens::{radius, sizes, spacing};
+use crate::tokens::{radius, size, spacing};
 
 /// The action and glyph of a window control button.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -187,7 +187,7 @@ pub fn window_control<Message>(
         label: label.into(),
         on_press: None,
         foreground: None,
-        height: sizes::TITLE_BAR_HEIGHT,
+        height: size::TITLE_BAR_HEIGHT,
         active: true,
         opacity: 1.0,
     }
@@ -197,9 +197,9 @@ impl<Message> WindowControl<Message> {
     /// The width a control of `style` takes.
     pub fn width_for(style: WindowControlStyle) -> f32 {
         match style {
-            WindowControlStyle::Windows => sizes::WINDOWS_WINDOW_CONTROL_WIDTH,
+            WindowControlStyle::Windows => size::WINDOWS_WINDOW_CONTROL_WIDTH,
             WindowControlStyle::None => 0.0,
-            _ => sizes::WINDOW_CONTROL_SIZE,
+            _ => size::WINDOW_CONTROL_SIZE,
         }
     }
 
@@ -219,8 +219,8 @@ impl<Message> WindowControl<Message> {
     }
 
     /// The title bar height, which the Windows buttons fill; the other
-    /// styles are [`sizes::WINDOW_CONTROL_SIZE`] tall. Defaults to
-    /// [`sizes::TITLE_BAR_HEIGHT`].
+    /// styles are [`size::WINDOW_CONTROL_SIZE`] tall. Defaults to
+    /// [`size::TITLE_BAR_HEIGHT`].
     #[must_use]
     pub fn height(mut self, height: f32) -> Self {
         self.height = height;
@@ -247,9 +247,9 @@ impl<Message> WindowControl<Message> {
         match self.style {
             WindowControlStyle::None => Size::ZERO,
             WindowControlStyle::Windows => {
-                Size::new(sizes::WINDOWS_WINDOW_CONTROL_WIDTH, self.height)
+                Size::new(size::WINDOWS_WINDOW_CONTROL_WIDTH, self.height)
             }
-            _ => Size::new(sizes::WINDOW_CONTROL_SIZE, sizes::WINDOW_CONTROL_SIZE),
+            _ => Size::new(size::WINDOW_CONTROL_SIZE, size::WINDOW_CONTROL_SIZE),
         }
     }
 
@@ -258,7 +258,7 @@ impl<Message> WindowControl<Message> {
         match self.style {
             WindowControlStyle::Windows => self.box_size(),
             WindowControlStyle::Macos => Size::new(MACOS_BUTTON_SIZE, MACOS_BUTTON_SIZE),
-            _ => Size::new(sizes::WINDOW_CONTROL_SIZE, sizes::WINDOW_CONTROL_SIZE),
+            _ => Size::new(size::WINDOW_CONTROL_SIZE, size::WINDOW_CONTROL_SIZE),
         }
     }
 
@@ -539,7 +539,7 @@ where
         if background.a > 0.0 {
             let radius = match shape {
                 Shape::Circle => button.width.min(button.height) / 2.0,
-                Shape::Rounded => radius::CHECK,
+                Shape::Rounded => radius::ROUND_XS,
                 Shape::Rectangle => 0.0,
             };
 
@@ -589,7 +589,7 @@ where
 /// turn grey while it is not focused. Each button publishes the
 /// [`Action`] of its [`ControlType`] through `on_action`.
 ///
-/// The Windows buttons are [`sizes::TITLE_BAR_HEIGHT`] tall; inside a
+/// The Windows buttons are [`size::TITLE_BAR_HEIGHT`] tall; inside a
 /// [`title_bar`](super::title_bar) they fill the bar instead.
 ///
 /// [`WindowButtonLayout`]: crate::foundation::WindowButtonLayout
@@ -609,7 +609,7 @@ where
         state,
         labels,
         &on_action,
-        sizes::TITLE_BAR_HEIGHT,
+        size::TITLE_BAR_HEIGHT,
         1.0,
     )
 }

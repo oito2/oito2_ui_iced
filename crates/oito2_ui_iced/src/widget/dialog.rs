@@ -62,11 +62,11 @@ use super::styled_text;
 use crate::Element;
 use crate::foundation::{WindowButton, WindowButtonLayout, WindowControlStyle};
 use crate::theme::container::Class as ContainerClass;
-use crate::tokens::{sizes, spacing, typography};
+use crate::tokens::{opacity, size, spacing, typography};
 use crate::window::{ControlType, Labels, window_control};
 
 /// Opacity of the scrim color behind a dialog.
-pub const SCRIM_OPACITY: f32 = 0.54;
+pub const SCRIM_OPACITY: f32 = opacity::SCRIM;
 
 /// Smallest width of a dialog, when the window allows it.
 pub const MIN_WIDTH: f32 = 280.0;
@@ -81,7 +81,7 @@ pub const INSET: [f32; 2] = [24.0, 40.0];
 /// The close button follows the window control style, with the GNOME style
 /// in place of [`WindowControlStyle::None`] and [`WindowControlStyle::Macos`],
 /// and sits on the side the button layout puts the close button on. The bar
-/// is [`sizes::TITLE_BAR_HEIGHT`] tall, transparent and without a border,
+/// is [`size::TITLE_BAR_HEIGHT`] tall, transparent and without a border,
 /// and does not move the window. The title is centered, except with the
 /// Windows style. Built by [`title_bar`].
 pub struct TitleBar<'a, Message> {
@@ -174,7 +174,7 @@ where
 
         let mut close = Some(
             window_control(ControlType::Close, style, bar.labels.close.clone())
-                .height(sizes::TITLE_BAR_HEIGHT),
+                .height(size::TITLE_BAR_HEIGHT),
         )
         .map(|control| match bar.on_close {
             Some(message) => control.on_press(message),
@@ -235,7 +235,7 @@ where
 
         container(content)
             .width(Length::Fill)
-            .height(sizes::TITLE_BAR_HEIGHT)
+            .height(size::TITLE_BAR_HEIGHT)
             .align_y(Alignment::Center)
             .clip(true)
             .into()

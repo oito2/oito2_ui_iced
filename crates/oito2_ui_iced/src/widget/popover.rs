@@ -81,7 +81,6 @@ where
 {
     Popover {
         anchored: crate::overlay::anchored(anchor, panel)
-            .menu()
             .padding(spacing::MD)
             .max_width(MAX_WIDTH),
         open: false,

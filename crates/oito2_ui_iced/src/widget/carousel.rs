@@ -86,9 +86,9 @@ use iced::{
 
 use super::helpers::ReadingDirection;
 use super::page_indicator::{self, PageIndicatorLayout};
-use crate::animation::ease_in_out_cubic;
+use crate::animation::standard;
 use crate::l10n::Localizations;
-use crate::tokens::{radius, spacing};
+use crate::tokens::{motion, radius, spacing};
 use crate::{Element, Theme};
 
 /// The default height of the pages.
@@ -99,7 +99,7 @@ pub const HEIGHT: f32 = 240.0;
 pub const AUTO_SCROLL_INTERVAL: Duration = Duration::from_secs(4);
 
 /// The default length of a page change.
-pub const ANIMATION_DURATION: Duration = Duration::from_millis(400);
+pub const ANIMATION_DURATION: Duration = motion::DURATION_EMPHASIS;
 
 /// The opacity of the background of the previous and next buttons (a
 /// literal in the OITO2 design).
@@ -432,7 +432,7 @@ fn control<'a, Message: Clone + 'a>(
                     .scale_alpha(CONTROL_OPACITY)
                     .into(),
             ),
-            border: iced::Border::default().rounded(radius::MEDIUM),
+            border: iced::Border::default().rounded(radius::ROUND_FULL),
             ..container::Style::default()
         })
         .into()
@@ -619,7 +619,7 @@ impl State {
                     (None, _) => 0.0,
                 };
 
-                slide.from + (slide.to - slide.from) * ease_in_out_cubic(progress.clamp(0.0, 1.0))
+                slide.from + (slide.to - slide.from) * standard(progress.clamp(0.0, 1.0))
             }
             None => self.page as f32,
         }
@@ -1149,7 +1149,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
             }
 
             if self.enabled() && state.keyboard && (state.focused || state.focus_inside) {
-                crate::focus::draw_ring(renderer, theme, bounds, radius::LARGE);
+                crate::focus::draw_ring(renderer, theme, bounds, radius::ROUND_M);
             }
         });
     }

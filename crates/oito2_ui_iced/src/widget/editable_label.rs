@@ -209,7 +209,7 @@ impl<'a, Message: Clone + 'a> From<EditableLabel<'a, Message>> for Element<'a, M
             });
 
             let mut wrapper = focusable(container(content).padding(spacing::XS))
-                .radius(radius::SMALL)
+                .radius(radius::ROUND_S)
                 .enabled(editable);
 
             if let Some(id) = &id {

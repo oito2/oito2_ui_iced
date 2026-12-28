@@ -13,7 +13,7 @@ Path `crates/oito2_ui_iced`. The core crate.
 | Module | Contents |
 |---|---|
 | `theme` | `Theme`, `ColorRoles` (with `ChromeColors`, `SemanticColors`, `SyntaxColors`), `Palette`, `FamilyColors`, `Brightness`, `Contrast`, `contrast` helpers, one catalog submodule per native widget with its `Class` |
-| `tokens` | `radius`, `spacing`, `sizes`, `typography`, `Accent`, `Neutrals`, `Status` |
+| `tokens` | `radius`, `spacing`, `density`, `size`, `layout`, `motion`, `opacity`, `typography`, `Accent`, `Neutrals`, `Status` |
 | `font` | The eight embedded Inter faces (`INTER_FONTS`), `INTER`, `inter(weight)`, `inter_italic(weight)`, `INTER_FAMILY` |
 | `icon` | `Icon`, `lucide` (every Lucide icon, generated), `Freedesktop` (freedesktop.org names), `icon` and `Glyph` (with `svg`), `placeholder`, `animated` |
 | `density` | `set`, `get`, `control_height`, `icon_size` and the `InputDensity` re-export |

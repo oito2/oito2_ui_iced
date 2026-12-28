@@ -315,7 +315,7 @@ fn disabled_toggle_items_are_skipped() {
 
 #[test]
 fn group_items_follow_the_control_height_of_the_density() {
-    for (density, height) in [(InputDensity::Pointer, 34.0), (InputDensity::Touch, 40.0)] {
+    for (density, height) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 40.0)] {
         density::set(density);
 
         let view: Element<'static, Message> = column![
@@ -385,7 +385,7 @@ fn the_forward_arrow_scrolls_the_chips() {
     ui.point_at(Point::new(300.0 - height / 2.0, middle));
     ui.simulate(simulator::click());
 
-    ui.point_at(Point::new(40.0 + height, middle));
+    ui.point_at(Point::new(60.0 + height, middle));
     ui.simulate(simulator::click());
 
     let messages = messages(ui);
@@ -396,7 +396,7 @@ fn the_forward_arrow_scrolls_the_chips() {
 
 #[test]
 fn the_chip_bar_is_as_tall_as_a_control() {
-    for (density, height) in [(InputDensity::Pointer, 34.0), (InputDensity::Touch, 40.0)] {
+    for (density, height) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 40.0)] {
         density::set(density);
 
         let view: Element<'static, Message> = container(chip_bar(2000.0, true)).id("bar").into();

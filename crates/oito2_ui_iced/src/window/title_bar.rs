@@ -23,11 +23,11 @@ use super::control::{self, Labels};
 use super::{Action, WindowState};
 use crate::foundation::{WindowButtonLayout, WindowControlStyle};
 use crate::theme::container::Class as ContainerClass;
-use crate::tokens::{sizes, spacing, typography};
+use crate::tokens::{opacity, size, spacing, typography};
 use crate::{Element, Theme};
 
 /// Opacity of the title bar content while the window is not focused.
-pub const INACTIVE_OPACITY: f32 = 0.7;
+pub const INACTIVE_OPACITY: f32 = opacity::INACTIVE_WINDOW;
 
 /// Thickness of the line along the bottom edge of the title bar.
 const BORDER_WIDTH: f32 = 1.0;
@@ -108,7 +108,7 @@ impl<'a, Message> TitleBar<'a, Message> {
             labels: Labels::default(),
             center_title: None,
             leading_inset: 0.0,
-            height: sizes::TITLE_BAR_HEIGHT,
+            height: size::TITLE_BAR_HEIGHT,
             radius: iced::border::Radius::default(),
             on_action: Box::new(on_action),
         }
@@ -200,7 +200,7 @@ impl<'a, Message> TitleBar<'a, Message> {
     }
 
     /// The bar height, bottom line included; defaults to
-    /// [`sizes::TITLE_BAR_HEIGHT`].
+    /// [`size::TITLE_BAR_HEIGHT`].
     #[must_use]
     pub fn height(mut self, height: f32) -> Self {
         self.height = height;

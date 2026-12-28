@@ -56,7 +56,7 @@ impl Catalog for Theme {
             border: Border::default()
                 .color(roles.outline_variant)
                 .width(1.0)
-                .rounded(radius::MEDIUM),
+                .rounded(radius::ROUND_XS),
             text_color: roles.on_surface,
             selected_text_color: roles.on_surface,
             selected_background: Background::Color(state_layer(

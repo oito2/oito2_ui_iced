@@ -101,7 +101,7 @@ fn sized() -> Element<'static, ()> {
 
 #[test]
 fn icons_take_the_icon_size_of_the_density() {
-    for (density, size) in [(InputDensity::Pointer, 20.0), (InputDensity::Touch, 24.0)] {
+    for (density, size) in [(InputDensity::Pointer, 16.0), (InputDensity::Touch, 20.0)] {
         density::set(density);
 
         let mut ui = simulator::Simulator::with_settings(support::settings(), sized());

@@ -97,7 +97,7 @@ use iced::{
 };
 use oito2_ui_iced::icon::lucide;
 use oito2_ui_iced::l10n::Localizations;
-use oito2_ui_iced::tokens::{radius, spacing};
+use oito2_ui_iced::tokens::{opacity, radius, spacing};
 use oito2_ui_iced::widget::button::icon_button;
 use oito2_ui_iced::widget::slider::slider;
 use oito2_ui_iced::{Element, Theme, focus};
@@ -134,7 +134,7 @@ const WHEEL_ZOOM: f32 = 1.0015;
 const WHEEL_LINE: f32 = 60.0;
 
 /// The opacity of the scrim outside the crop box.
-const SCRIM_OPACITY: f32 = 0.55;
+const SCRIM_OPACITY: f32 = opacity::SCRIM;
 
 /// The opacity of the rule-of-thirds guides.
 const GUIDE_OPACITY: f32 = 0.5;
@@ -811,13 +811,13 @@ impl<'a, Message: Clone + 'a> From<ImageCropper<'a, Message>> for Element<'a, Me
         ]
         .spacing(spacing::XS)
         .align_y(Alignment::Center)
-        .width(Length::Fill)
         .wrap()
         .align_x(Alignment::Center);
 
         column![area, toolbar]
             .spacing(spacing::SM)
             .width(Length::Fill)
+            .align_x(Alignment::Center)
             .into()
     }
 }
@@ -1273,7 +1273,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Preview<'_> {
             let mut pixels = crop(&self.source.pixels, &self.crop, Some(key.1));
 
             if !self.crop.circle() {
-                round_corners(&mut pixels, radius::MEDIUM * PREVIEW_SCALE);
+                round_corners(&mut pixels, radius::ROUND_S * PREVIEW_SCALE);
             }
 
             let handle = Handle::from_rgba(pixels.width(), pixels.height(), pixels.into_raw());

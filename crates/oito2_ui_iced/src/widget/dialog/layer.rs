@@ -38,7 +38,7 @@ use iced::advanced::{Clipboard, Shell, overlay, renderer};
 use iced::keyboard::{self, key};
 use iced::{Event, Length, Padding, Point, Rectangle, Size, Vector, mouse, touch, window};
 
-use crate::animation::ease_out_cubic;
+use crate::animation::standard;
 use crate::focus::operations::{focus_first, focus_last, has_focus};
 use crate::{Element, Theme};
 
@@ -192,7 +192,7 @@ impl Tween {
             (Some(start), Some(now)) => {
                 let elapsed = now.saturating_duration_since(start).as_secs_f32();
 
-                ease_out_cubic((elapsed / self.duration.as_secs_f32()).clamp(0.0, 1.0))
+                standard((elapsed / self.duration.as_secs_f32()).clamp(0.0, 1.0))
             }
             _ => 0.0,
         }

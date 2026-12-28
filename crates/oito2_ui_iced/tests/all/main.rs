@@ -76,6 +76,7 @@ mod text_field;
 mod timer;
 mod toast;
 mod toggles;
+mod tokens;
 mod tour;
 mod tree_view;
 mod window;

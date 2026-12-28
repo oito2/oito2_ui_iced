@@ -34,7 +34,7 @@ const INK_OPACITY: f32 = 0.55;
 pub fn placeholder() -> Placeholder {
     Placeholder {
         size: 48.0,
-        radius: radius::MEDIUM,
+        radius: radius::ROUND_S,
     }
 }
 

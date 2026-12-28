@@ -304,7 +304,7 @@ fn the_toggle_closes_an_open_search() {
 
 #[test]
 fn search_fields_are_as_tall_as_the_controls_of_the_density() {
-    for (density, height) in [(InputDensity::Pointer, 34.0), (InputDensity::Touch, 40.0)] {
+    for (density, height) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 40.0)] {
         density::set(density);
 
         let mut ui = Harness::new(Search {
@@ -338,7 +338,7 @@ fn catalog() -> Element<'static, Message> {
 }
 
 fn snapshot(theme: &Theme, name: &str) {
-    let mut ui = simulator::Simulator::with_size(support::settings(), (360.0, 240.0), catalog());
+    let mut ui = simulator::Simulator::with_size(support::settings(), (360.0, 280.0), catalog());
     let snapshot = ui.snapshot(theme).expect("snapshot");
 
     support::golden!(&snapshot, name);

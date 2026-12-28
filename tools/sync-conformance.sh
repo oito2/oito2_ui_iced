@@ -58,7 +58,6 @@ suites=(
   "oito2_ui_iced layout/tap-target"
   "oito2_ui_iced password/strength"
   "oito2_ui_iced schemes/base"
-  "oito2_ui_iced schemes/selection"
   "oito2_ui_iced search/fold"
   "oito2_ui_iced search/highlight"
   "oito2_ui_iced search/rank-commands"
@@ -84,6 +83,7 @@ suites=(
   "oito2_ui_iced_syntax files/gitignore-trim"
   "oito2_ui_iced_syntax syntax/scope-roles"
   "oito2_ui_iced_themes schemes/presets"
+  "oito2_ui_iced_themes schemes/selection"
 )
 
 commit="$(git -C "$product" rev-parse --verify --quiet "refs/tags/$tag^{commit}")" || {

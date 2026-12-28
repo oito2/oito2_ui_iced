@@ -202,7 +202,7 @@ fn part<'a, Message: Clone + 'a>(
         .on_press_maybe(on_press.clone());
 
     let mut wrapper = focusable(native)
-        .radius(radius::MEDIUM)
+        .radius(radius::ROUND_FULL)
         .enabled(on_press.is_some());
     if let Some(message) = on_press {
         wrapper = wrapper.on_activate(message);
@@ -237,9 +237,15 @@ impl<'a, Message: Clone + 'a> From<SplitButton<'a, Message>> for Element<'a, Mes
         let ltr = direction == ReadingDirection::LeftToRight;
         let rounded = Radius::new(0.0);
         let (start, end) = if ltr {
-            (rounded.left(radius::MEDIUM), rounded.right(radius::MEDIUM))
+            (
+                rounded.left(radius::ROUND_FULL),
+                rounded.right(radius::ROUND_FULL),
+            )
         } else {
-            (rounded.right(radius::MEDIUM), rounded.left(radius::MEDIUM))
+            (
+                rounded.right(radius::ROUND_FULL),
+                rounded.left(radius::ROUND_FULL),
+            )
         };
 
         let main = part(

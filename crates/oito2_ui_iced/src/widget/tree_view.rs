@@ -102,21 +102,22 @@ use super::helpers::{DoubleClick, ReadingDirection};
 use super::highlighted_text::highlighted_text;
 use super::scroll_area::{SCROLLBAR_WIDTH, SCROLLER_WIDTH};
 use super::{progress, styled_text, toggles, tooltip};
+use crate::animation::standard;
 use crate::collections::{SelectionMode, TreeCollection, TreeNode, fold_text};
 use crate::l10n::Localizations;
 use crate::theme::DISABLED_CONTENT_OPACITY;
 use crate::theme::text_input::Class as InputClass;
-use crate::tokens::{radius, sizes, spacing, typography};
+use crate::tokens::{motion, radius, size, spacing, typography};
 use crate::{Element, Theme};
 
 /// The default indent of each level, in logical pixels.
 pub const DEFAULT_INDENT: f32 = 16.0;
 
 /// The time the disclosure arrow takes to turn.
-pub const TURN_DURATION: Duration = Duration::from_millis(150);
+pub const TURN_DURATION: Duration = motion::DURATION_NORMAL;
 
 /// The pause after which type-ahead starts a new prefix.
-pub const TYPE_AHEAD_RESET: Duration = Duration::from_millis(600);
+pub const TYPE_AHEAD_RESET: Duration = motion::DELAY_TYPE_AHEAD;
 
 /// The width of the disclosure column (a literal in the OITO2 design).
 const DISCLOSURE_WIDTH: f32 = 20.0;
@@ -1285,7 +1286,7 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
             Size::new(SCROLLBAR_WIDTH, bounds.height),
         );
         let length = (bounds.height * bounds.height / content)
-            .max(sizes::MIN_POINTER_TARGET)
+            .max(size::MIN_POINTER_TARGET)
             .min(bounds.height);
         let max = content - bounds.height;
         let y = bounds.y + (bounds.height - length) * (offset / max).clamp(0.0, 1.0);
@@ -2039,11 +2040,11 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
                             border: Border {
                                 color: roles.semantic.primary_text,
                                 width: if active {
-                                    sizes::FOCUS_BORDER_WIDTH
+                                    size::FOCUS_BORDER_WIDTH
                                 } else {
                                     0.0
                                 },
-                                radius: radius::SMALL.into(),
+                                radius: radius::ROUND_S.into(),
                             },
                             ..renderer::Quad::default()
                         },
@@ -2087,6 +2088,7 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
                                     (now.saturating_duration_since(started).as_secs_f32()
                                         / TURN_DURATION.as_secs_f32())
                                     .clamp(0.0, 1.0);
+                                let progress = standard(progress);
 
                                 if open { progress } else { 1.0 - progress }
                             })

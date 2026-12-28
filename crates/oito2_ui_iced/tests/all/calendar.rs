@@ -583,6 +583,19 @@ fn a_range_picker_shows_both_ends_and_picks_with_the_keyboard() {
 }
 
 #[test]
+fn a_range_wider_than_the_field_stays_on_one_line() {
+    let picker = calendar::date_picker(day(2026, 3, 20))
+        .range(Some(DateRange::new(day(2026, 3, 2), day(2026, 3, 4))))
+        .on_range_change(Message::Range)
+        .width(160);
+    let element: Element<'_, Message> = picker.into();
+    let mut ui = simulator::Simulator::with_size(support::settings(), SIZE, element);
+
+    let text = ui.find("03/02/2026 – 03/04/2026").expect("range").bounds();
+    assert!(text.height <= density::control_height(), "{text:?}");
+}
+
+#[test]
 fn alt_down_opens_and_escape_closes_the_picker() {
     let mut ui = Harness::new(Picker::new());
 
@@ -682,7 +695,7 @@ fn catalog() -> Element<'static, Message> {
 }
 
 fn snapshot(theme: &Theme, name: &str) {
-    let mut ui = simulator::Simulator::with_size(support::settings(), (580.0, 640.0), catalog());
+    let mut ui = simulator::Simulator::with_size(support::settings(), (640.0, 640.0), catalog());
     let snapshot = ui.snapshot(theme).expect("snapshot");
 
     support::golden!(&snapshot, name);

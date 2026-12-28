@@ -19,7 +19,7 @@ use iced::widget::pick_list::{Catalog, Status, Style, StyleFn};
 use iced::{Background, Border};
 
 use super::{HOVER_OPACITY, Theme, state_layer};
-use crate::tokens::{radius, sizes};
+use crate::tokens::{radius, size};
 
 /// The style class of a pick list.
 pub enum Class<'a> {
@@ -56,7 +56,7 @@ impl Catalog for Theme {
             Status::Opened { is_hovered } => (
                 Border::default()
                     .color(roles.indicator())
-                    .width(sizes::FOCUS_BORDER_WIDTH),
+                    .width(size::FOCUS_BORDER_WIDTH),
                 is_hovered,
             ),
         };
@@ -76,7 +76,7 @@ impl Catalog for Theme {
             placeholder_color: roles.on_surface_variant,
             handle_color: roles.on_surface_variant,
             background: Background::Color(background),
-            border: border.rounded(radius::MEDIUM),
+            border: border.rounded(radius::ROUND_S),
         }
     }
 }

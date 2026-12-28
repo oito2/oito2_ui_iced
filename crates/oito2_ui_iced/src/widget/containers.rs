@@ -83,7 +83,7 @@ pub fn border_container<'a, Message>(
         color: None,
         border_color: None,
         tint: None,
-        radius: radius::LARGE,
+        radius: radius::ROUND_M,
         clip: false,
     }
 }
@@ -520,7 +520,7 @@ pub fn tile_list<'a, Message: Clone + 'a>(
 ) -> BorderContainer<'a, Message> {
     let tiles: Vec<Tile<'a, Message>> = tiles.into_iter().collect();
     let last = tiles.len().saturating_sub(1);
-    let inner = radius::LARGE - 1.0;
+    let inner = radius::ROUND_M - 1.0;
 
     let mut column = Column::new().width(Length::Fill);
 

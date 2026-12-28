@@ -72,7 +72,7 @@ use crate::theme::{
     DISABLED_CONTAINER_OPACITY, DISABLED_CONTENT_OPACITY, HOVER_OPACITY, PRESSED_OPACITY,
     TRANSPARENT, state_layer,
 };
-use crate::tokens::{radius, sizes, spacing, typography};
+use crate::tokens::{radius, size, spacing, typography};
 use crate::{Element, Theme, density};
 
 /// How a [`ChoiceChipBar`] lays out chips that don't fit.
@@ -92,7 +92,7 @@ pub const SCROLL_STEP: f32 = 200.0;
 const UNDERSHOOT_EXTENT: f32 = spacing::MD;
 
 /// The side of the check mark of a selected chip.
-const CHECKMARK_SIZE: f32 = sizes::ICON_SIZE - 2.0;
+const CHECKMARK_SIZE: f32 = size::ICON_SIZE - 2.0;
 
 /// The width of a chip border.
 const BORDER_WIDTH: f32 = 1.0;
@@ -225,7 +225,7 @@ impl<'a, Message> ChoiceChipBar<'a, Message> {
 /// container when selected, with the state layer of the pointer.
 fn chip_style(theme: &Theme, status: Status, selected: bool, pill: bool) -> Style {
     let roles = theme.roles();
-    let corner = if pill { f32::MAX } else { radius::MEDIUM };
+    let corner = if pill { f32::MAX } else { radius::ROUND_S };
 
     if status == Status::Disabled {
         let background = if selected {
@@ -305,7 +305,7 @@ fn chip<'a, Message: Clone + 'a>(
         })));
 
     let mut wrapper = focusable(button)
-        .radius(if pill { f32::MAX } else { radius::MEDIUM })
+        .radius(if pill { f32::MAX } else { radius::ROUND_S })
         .enabled(enabled);
 
     if let Some(message) = message {
@@ -339,7 +339,7 @@ where
             BarStyle::Row => {
                 let content = scrollable(
                     container(row.align_y(Alignment::Center))
-                        .padding([sizes::FOCUS_BORDER_WIDTH, sizes::FOCUS_BORDER_WIDTH]),
+                        .padding([size::FOCUS_BORDER_WIDTH, size::FOCUS_BORDER_WIDTH]),
                 )
                 .direction(Direction::Horizontal(Scrollbar::hidden()))
                 .width(Length::Fill);
@@ -544,7 +544,7 @@ impl Operation for Probe {
 /// The horizontal scroll that brings `target` fully into `viewport` when
 /// the content is shifted by `translation`; zero when it already shows.
 fn reveal_delta(viewport: Rectangle, translation: f32, target: Rectangle) -> f32 {
-    let margin = sizes::FOCUS_BORDER_WIDTH;
+    let margin = size::FOCUS_BORDER_WIDTH;
     let left = target.x - translation - margin;
     let right = target.x + target.width - translation + margin;
 

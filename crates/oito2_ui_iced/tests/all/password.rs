@@ -306,7 +306,7 @@ fn a_disabled_field_ignores_the_button_and_tab() {
 
 #[test]
 fn password_fields_are_as_tall_as_the_controls_of_the_density() {
-    for (density, height) in [(InputDensity::Pointer, 34.0), (InputDensity::Touch, 40.0)] {
+    for (density, height) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 40.0)] {
         density::set(density);
 
         let mut ui = Harness::new(Login::default());

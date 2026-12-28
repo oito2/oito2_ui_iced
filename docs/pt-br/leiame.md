@@ -1,6 +1,6 @@
 # oito2_ui_iced
 
-Um design system pensado primeiro para o Linux, para apps desktop nativos em Rust feitos com [Iced](https://iced.rs) 0.14, com a identidade do [oito2_ui](https://github.com/oito2/oito2_ui): papéis de cor do Material 3, densidade desktop de 34 px, 13 presets de cor, contraste verificado pela WCAG e chrome de janela no lado do cliente em seis estilos.
+Um design system pensado primeiro para o Linux, para apps desktop nativos em Rust feitos com [Iced](https://iced.rs) 0.14, com a identidade do [oito2_ui](https://github.com/oito2/oito2_ui): papéis de cor do Material 3, controles de 40 px, 13 presets de cor, contraste verificado pela WCAG e chrome de janela no lado do cliente em seis estilos.
 
 [![CI](https://github.com/oito2/oito2_ui_iced/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui_iced/actions/workflows/ci.yml)
 [![Rust](https://img.shields.io/badge/rust-1.97%2B-orange?logo=rust)](https://www.rust-lang.org)
@@ -24,7 +24,7 @@ Os apps OITO2 são escritos em Dart + Flutter ([oito2_ui](https://github.com/oit
 
 O que ele oferece:
 
-- **Um tema para cada widget do Iced** — `oito2_ui_iced::Theme` implementa o catálogo de estilos de todos os widgets nativos do Iced, com os papéis de cor do Material 3, as superfícies da janela, as cores de status e as cores de sintaxe do oito2_ui, claro e escuro, nove cores de destaque, contraste padrão e alto.
+- **Um tema para cada widget do Iced** — `oito2_ui_iced::Theme` implementa o catálogo de estilos de todos os widgets nativos do Iced, com os papéis de cor do Material 3, as superfícies da janela, as cores de status e as cores de sintaxe do oito2_ui, claro e escuro, seis cores de destaque, contraste padrão e alto.
 - **84 componentes no crate principal** — botões, alternadores, campos, seletores, menus, popovers, diálogos, painéis, toasts, abas, trilho de navegação, mestre-detalhe, caixa de lista, árvore, carrossel, tour, painel flutuante e mais, cada um com foco de teclado, navegação com Tab e anel de foco.
 - **Chrome da janela** — barra de título, barra de cabeçalho e controles da janela nos estilos GNOME, Breeze, Xfwm, COSMIC, Windows e macOS, e alças de redimensionamento para janelas sem decoração.
 - **Configurações do sistema** — cor de destaque, preferência por claro ou escuro, alto contraste, estilo dos controles da janela e layout dos botões, lidos do desktop e acompanhados enquanto o app roda.

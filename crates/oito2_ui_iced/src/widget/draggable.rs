@@ -459,7 +459,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Draggable<'_, Me
             );
 
             if state.focused && self.enabled() {
-                crate::focus::draw_ring(renderer, theme, content_layout.bounds(), radius::MEDIUM);
+                crate::focus::draw_ring(renderer, theme, content_layout.bounds(), radius::ROUND_S);
             }
         });
     }

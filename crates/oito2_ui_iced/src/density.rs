@@ -25,19 +25,16 @@
 //! use oito2_ui_iced::density::{self, InputDensity};
 //!
 //! density::set(InputDensity::Touch);
-//! assert_eq!(density::control_height(), 40.0);
+//! assert_eq!(density::icon_size(), 20.0);
 //! density::set(InputDensity::Pointer);
-//! assert_eq!(density::control_height(), 34.0);
+//! assert_eq!(density::icon_size(), 16.0);
 //! ```
 
 use std::cell::Cell;
 
 pub use oito2_ui_core::InputDensity;
 
-use crate::tokens::sizes;
-
-/// Size of the icons inside controls on a touch screen.
-const TOUCH_ICON_SIZE: f32 = 24.0;
+use crate::tokens::size;
 
 thread_local! {
     static DENSITY: Cell<InputDensity> = const { Cell::new(InputDensity::Pointer) };
@@ -55,29 +52,38 @@ pub fn get() -> InputDensity {
 }
 
 /// Minimum height of buttons and single-line fields at the current density:
-/// 34 pixels for a pointer, 40 for touch.
+/// 40 pixels for a pointer and for touch.
 pub fn control_height() -> f32 {
     control_height_of(get())
 }
 
-/// Size of the icons inside controls at the current density: 20 pixels for
-/// a pointer, 24 for touch.
+/// Size of the icons inside controls at the current density: 16 pixels for
+/// a pointer, 20 for touch.
 pub fn icon_size() -> f32 {
     icon_size_of(get())
+}
+
+/// Size of the icons of navigation destinations at the current density: 20
+/// pixels for a pointer, 24 for touch.
+pub fn navigation_icon_size() -> f32 {
+    match get() {
+        InputDensity::Pointer => size::ICON_SIZE_LARGE,
+        InputDensity::Touch => size::ICON_SIZE_TOUCH,
+    }
 }
 
 /// Minimum height of buttons and single-line fields at `density`.
 pub const fn control_height_of(density: InputDensity) -> f32 {
     match density {
-        InputDensity::Pointer => sizes::BUTTON_HEIGHT,
-        InputDensity::Touch => sizes::TOUCH_BUTTON_HEIGHT,
+        InputDensity::Pointer => size::BUTTON_HEIGHT,
+        InputDensity::Touch => size::TOUCH_BUTTON_HEIGHT,
     }
 }
 
 /// Size of the icons inside controls at `density`.
 pub const fn icon_size_of(density: InputDensity) -> f32 {
     match density {
-        InputDensity::Pointer => sizes::ICON_SIZE,
-        InputDensity::Touch => TOUCH_ICON_SIZE,
+        InputDensity::Pointer => size::ICON_SIZE,
+        InputDensity::Touch => size::ICON_SIZE_LARGE,
     }
 }

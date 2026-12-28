@@ -113,10 +113,10 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             border_container(container(text("Always on")).center(Length::Fill))
                 .width(Length::Fixed(140.0))
                 .height(Length::Fixed(72.0))
-                .radius(radius::LARGE),
+                .radius(radius::ROUND_M),
         )
         .focused(true)
-        .radius(radius::LARGE),
+        .radius(radius::ROUND_M),
         // #endregion
     );
 

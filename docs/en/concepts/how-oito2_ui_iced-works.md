@@ -26,7 +26,7 @@ let success = theme.roles().semantic.success;
 
 ## 2. Tokens and density
 
-`oito2_ui_iced::tokens` holds the numbers every widget shares: `spacing` (2 to 48 pixels), `radius` (6, 8, 12 and the window radius 14), `sizes` (34-pixel controls for a pointer, 40 on touch) and the `typography` scale. Iced lays widgets out without the theme, so the density lives in `oito2_ui_iced::density`: the app calls `density::set` at the start of `view` and the widgets read it while they measure.
+`oito2_ui_iced::tokens` holds the numbers every widget shares: `spacing` (2 to 48 pixels), `radius` (4, 8, 16, 32 and full), `size` (40-pixel controls), `motion`, `opacity` and the `typography` scale. Iced lays widgets out without the theme, so the density lives in `oito2_ui_iced::density`: the app calls `density::set` at the start of `view` and the widgets read it while they measure.
 
 ## 3. Widgets
 

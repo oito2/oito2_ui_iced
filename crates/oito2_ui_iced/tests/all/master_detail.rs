@@ -238,7 +238,7 @@ fn a_detail_page_without_title_actions_or_back_has_no_bar() {
     let mut ui = Simulator::with_size(support::settings(), NARROW, view);
     let body = ui.find("Body").expect("body").bounds();
 
-    assert_eq!(body.y, oito2_ui_iced::tokens::sizes::TITLE_BAR_HEIGHT);
+    assert_eq!(body.y, oito2_ui_iced::tokens::size::TITLE_BAR_HEIGHT);
 }
 
 fn snapshot(selected: Option<usize>, size: (f32, f32), theme: &Theme, name: &str) {

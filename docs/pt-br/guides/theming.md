@@ -27,7 +27,7 @@ fn theme(state: &App) -> Theme {
 | Construtor | Use para |
 |---|---|
 | `Theme::light()`, `Theme::dark()` | Os temas base do OITO2 com o destaque azul |
-| `Theme::new(brightness, Accent)` | Um dos nove destaques: azul, verde-azulado, verde, amarelo, laranja, vermelho, rosa, roxo, ardósia |
+| `Theme::new(brightness, Accent)` | Um dos seis destaques: azul, ciano, verde, laranja, roxo, rosa |
 | `Theme::base(brightness, color, Contrast)` | Qualquer cor de destaque, com contraste padrão ou alto |
 | `Preset::theme(Contrast)` | Um preset nomeado do `oito2_ui_iced_themes` |
 | `oito2_ui_iced_settings::theme(&settings, accent, fallback)` | O destaque do desktop, a preferência por claro ou escuro e o contraste |

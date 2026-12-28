@@ -60,18 +60,18 @@ use iced::{
 
 use super::helpers::ReadingDirection;
 use super::styled_text;
-use super::swap::ease_out;
-use crate::tokens::{radius, sizes, spacing, typography};
+use crate::animation::standard;
+use crate::tokens::{motion, radius, size, spacing, typography};
 use crate::{Element, Theme};
 
 /// The default diameter of a dot.
 pub const DOT_SIZE: f32 = 8.0;
 
 /// The default smallest width and height of an interactive dot's target.
-pub const MIN_TARGET_SIZE: f32 = sizes::MIN_POINTER_TARGET;
+pub const MIN_TARGET_SIZE: f32 = size::MIN_POINTER_TARGET;
 
 /// The length of the change of the current pill.
-pub const CHANGE_DURATION: Duration = Duration::from_millis(200);
+pub const CHANGE_DURATION: Duration = motion::DURATION_SLOW;
 
 /// How a [`PageIndicator`] spaces its dots.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -352,7 +352,7 @@ impl State {
                 started: Some(started),
                 ..
             }) => self.now.map_or(1.0, |now| {
-                ease_out(
+                standard(
                     now.saturating_duration_since(started).as_secs_f32()
                         / CHANGE_DURATION.as_secs_f32(),
                 )
@@ -620,7 +620,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for PageIndicator<'_, Messa
         }
 
         if state.focused && self.interactive() {
-            crate::focus::draw_ring(renderer, theme, bounds, radius::SMALL);
+            crate::focus::draw_ring(renderer, theme, bounds, radius::ROUND_S);
         }
     }
 

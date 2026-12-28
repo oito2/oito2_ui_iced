@@ -54,10 +54,12 @@ use iced::{
     window,
 };
 
+use crate::animation::standard;
+use crate::tokens::motion;
 use crate::{Element, Theme};
 
 /// The default length of the change.
-pub const DURATION: Duration = Duration::from_millis(200);
+pub const DURATION: Duration = motion::DURATION_NORMAL;
 
 /// How a [`Swap`] changes between its two children.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -429,8 +431,8 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Swap<'_, Message> {
         match state.transition {
             Some(transition) if transition.from != self.swapped => {
                 let progress = state.progress(self.duration);
-                let incoming = ease_out(progress);
-                let outgoing = ease_in(1.0 - progress);
+                let incoming = standard(progress);
+                let outgoing = standard(1.0 - progress);
                 let (look_in, look_out) = looks(self.effect, incoming, outgoing);
 
                 draw(renderer, Self::index(transition.from), look_out);
@@ -498,56 +500,9 @@ impl<'a, Message: 'a> From<Swap<'a, Message>> for Element<'a, Message> {
     }
 }
 
-/// The ease-out curve: control points (0, 0) and (0.58, 1).
-pub(crate) fn ease_out(t: f32) -> f32 {
-    cubic((0.0, 0.0), (0.58, 1.0), t)
-}
-
-/// The ease-in curve: control points (0.42, 0) and (1, 1).
-pub(crate) fn ease_in(t: f32) -> f32 {
-    cubic((0.42, 0.0), (1.0, 1.0), t)
-}
-
-/// A cubic Bézier from (0, 0) to (1, 1) with the control points `a` and
-/// `b`, evaluated at x = `t` by bisection.
-fn cubic(a: (f32, f32), b: (f32, f32), t: f32) -> f32 {
-    let at = |p1: f32, p2: f32, m: f32| {
-        3.0 * p1 * (1.0 - m) * (1.0 - m) * m + 3.0 * p2 * (1.0 - m) * m * m + m * m * m
-    };
-
-    if t <= 0.0 {
-        return 0.0;
-    }
-    if t >= 1.0 {
-        return 1.0;
-    }
-
-    let (mut low, mut high) = (0.0_f32, 1.0_f32);
-
-    for _ in 0..24 {
-        let middle = (low + high) / 2.0;
-
-        if at(a.0, b.0, middle) < t {
-            low = middle;
-        } else {
-            high = middle;
-        }
-    }
-
-    at(a.1, b.1, (low + high) / 2.0)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn curves_start_and_end_in_place() {
-        assert_eq!(ease_out(0.0), 0.0);
-        assert_eq!(ease_in(1.0), 1.0);
-        assert!(ease_out(0.5) > 0.5);
-        assert!(ease_in(0.5) < 0.5);
-    }
 
     #[test]
     fn a_flip_shows_each_child_for_its_half() {

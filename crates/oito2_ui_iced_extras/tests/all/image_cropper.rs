@@ -40,6 +40,9 @@ type Simulator<'a> = simulator::Simulator<'a, Message, Theme>;
 /// The window: a 320 pixel tall crop area over the toolbar.
 const WINDOW: (f32, f32) = (400.0, 400.0);
 
+/// A window with room for the toolbar in one line.
+const WIDE: (f32, f32) = (480.0, 400.0);
+
 /// The side of the square crop box in a 400 × 320 area.
 const BOX: f32 = 272.0;
 
@@ -108,11 +111,11 @@ fn click(ui: &mut Simulator<'_>, at: Point) {
 
 /// The centers of the toolbar buttons, in order: zoom out, zoom in,
 /// rotate left, rotate right, flip and reset. The toolbar is one centered
-/// line: six buttons and the 140 pixel slider, `XS` apart.
+/// line of [`WIDE`]: six buttons and the 140 pixel slider, `XS` apart.
 fn toolbar() -> [Point; 6] {
     let side = density::control_height();
     let width = side * 6.0 + 140.0 + spacing::XS * 6.0;
-    let left = (WINDOW.0 - width) / 2.0;
+    let left = (WIDE.0 - width) / 2.0;
     let y = 320.0 + spacing::SM + side / 2.0;
     let mut x = left + side / 2.0;
     let mut centers = [Point::ORIGIN; 6];
@@ -161,7 +164,7 @@ fn close(a: Vector, b: Vector) -> bool {
 fn the_toolbar_zooms_turns_flips_and_resets() {
     let source = halves();
     let crop = Crop::new(source.size());
-    let mut ui = sim(cropper(&source, &crop));
+    let mut ui = Simulator::with_size(support::settings(), WIDE, cropper(&source, &crop));
 
     for center in toolbar() {
         click(&mut ui, center);
@@ -307,7 +310,8 @@ fn keys_do_nothing_without_the_focus() {
 fn a_cropper_without_on_event_only_shows() {
     let source = halves();
     let crop = Crop::new(source.size());
-    let mut ui = sim(focus::navigation(image_cropper::image_cropper(&source, &crop)).into());
+    let element = focus::navigation(image_cropper::image_cropper(&source, &crop));
+    let mut ui: Simulator<'_> = Simulator::with_size(support::settings(), WIDE, element);
 
     ui.tap_key(Named::Tab);
     key(&mut ui, character("r"), character("r"), false);
@@ -332,7 +336,7 @@ fn without_the_toolbar_only_the_area_shows() {
         .height(240.0)
         .on_event(Message::Cropper)
         .into();
-    let mut ui = sim(element);
+    let mut ui = Simulator::with_size(support::settings(), WIDE, element);
 
     for center in toolbar() {
         click(&mut ui, center);

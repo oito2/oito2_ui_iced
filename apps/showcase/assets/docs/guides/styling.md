@@ -9,7 +9,7 @@ oito2_ui_iced is styled through the Iced theme. One `oito2_ui_iced::Theme` style
 | Builder | Use it for |
 |---|---|
 | `Theme::light()` / `Theme::dark()` | The OITO2 base scheme with the blue accent |
-| `Theme::new(brightness, Accent::Green)` | One of the nine OITO2 accents |
+| `Theme::new(brightness, Accent::Green)` | One of the six OITO2 accents |
 | `Theme::base(brightness, color, Contrast::High)` | Any accent color, standard or high contrast |
 | `oito2_ui_iced_settings::theme(&settings, None, fallback)` | The system accent, color scheme and contrast, read by `oito2_ui_iced_settings` |
 | `Preset::Dracula.theme(contrast)` | A named preset of `oito2_ui_iced_themes` |
@@ -62,8 +62,8 @@ Spacing, radii and sizes are constants, so custom layouts line up with the compo
 | Token module | Examples |
 |---|---|
 | `tokens::spacing` | `XXS` (2), `XS` (4), `SM` (8), `MD` (12), `LG` (16), `PAGE` (20), `XL` (24), `XXL` (32) |
-| `tokens::radius` | `SMALL` (6), `MEDIUM` (8), `LARGE` (12), `WINDOW` (14) |
-| `tokens::sizes` | `BUTTON_HEIGHT` (34), `TOUCH_BUTTON_HEIGHT` (40), `ICON_SIZE` (20) |
+| `tokens::radius` | `ROUND_XS` (4), `ROUND_S` (8), `ROUND_M` (16), `ROUND_L` (32), `ROUND_FULL` |
+| `tokens::size` | `BUTTON_HEIGHT` (40), `TITLE_BAR_HEIGHT` (40), `ICON_SIZE` (16) |
 
 ```rust
 use iced::widget::{container, text};

@@ -283,7 +283,7 @@ fn bottom_bar<'a, Message: Clone + 'a>(
                 };
 
                 column![
-                    container(glyph(item.glyph(selected), density::icon_size()))
+                    container(glyph(item.glyph(selected), density::navigation_icon_size()))
                         .center_x(BAR_INDICATOR.width)
                         .center_y(BAR_INDICATOR.height),
                     label_text(

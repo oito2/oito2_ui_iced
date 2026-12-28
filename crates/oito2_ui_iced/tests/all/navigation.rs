@@ -285,7 +285,7 @@ fn catalog() -> Element<'static, Message> {
 }
 
 fn snapshot(theme: &Theme, name: &str) {
-    let mut ui = Simulator::with_size(support::settings(), (720.0, 360.0), catalog());
+    let mut ui = Simulator::with_size(support::settings(), (720.0, 400.0), catalog());
     let snapshot = ui.snapshot(theme).expect("snapshot");
 
     support::golden!(&snapshot, name);

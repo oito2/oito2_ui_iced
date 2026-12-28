@@ -49,14 +49,14 @@ use iced::{
     Background, Color, Event, Gradient, Length, Padding, Rectangle, Size, Vector, mouse, window,
 };
 
-use crate::animation::Animation;
-use crate::tokens::spacing;
+use crate::animation::{Animation, STANDARD};
+use crate::tokens::{motion, spacing};
 use crate::{Element, Theme};
 
 pub use crate::theme::scrollable::Class;
 
 /// The time an undershoot shadow takes to fade in or out.
-pub const UNDERSHOOT_FADE: Duration = Duration::from_millis(150);
+pub const UNDERSHOOT_FADE: Duration = motion::DURATION_NORMAL;
 
 /// The default depth of an undershoot shadow.
 pub const UNDERSHOOT_EXTENT: f32 = spacing::MD;
@@ -381,7 +381,9 @@ impl State {
 
 /// An undershoot fade resting at `visible`.
 fn fade(visible: bool) -> Animation<bool> {
-    Animation::new(visible).duration(UNDERSHOOT_FADE)
+    Animation::new(visible)
+        .easing(STANDARD)
+        .duration(UNDERSHOOT_FADE)
 }
 
 /// An operation that finds the first scrollable, scrolls it by `delta`

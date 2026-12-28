@@ -24,7 +24,7 @@ use iced::keyboard::key::Named;
 use iced::widget::{column, text};
 use iced_test::{selector, simulator};
 use oito2_ui_iced::theme::{Brightness, Contrast};
-use oito2_ui_iced::tokens::{Accent, sizes, spacing};
+use oito2_ui_iced::tokens::{Accent, size, spacing};
 use oito2_ui_iced::widget::expandable::{self, ButtonPosition};
 use oito2_ui_iced::{Element, Theme};
 
@@ -159,7 +159,7 @@ fn the_chevron_can_sit_before_the_header() {
         } else {
             assert_eq!(
                 label.x,
-                header.x + sizes::ICON_SIZE + spacing::SM,
+                header.x + size::ICON_SIZE + spacing::SM,
                 "{position:?}"
             );
         }

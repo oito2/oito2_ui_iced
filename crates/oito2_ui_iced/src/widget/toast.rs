@@ -86,17 +86,17 @@ use iced::{
 };
 
 use super::{button, progress, styled_text};
-use crate::animation::ease_out_cubic;
+use crate::animation::standard;
 use crate::focus::operations::has_focus;
 use crate::l10n::Localizations;
 use crate::theme::{HOVER_OPACITY, PRESSED_OPACITY, contrast, state_layer};
 use crate::tokens::typography::TextStyle;
-use crate::tokens::{radius, spacing, typography};
+use crate::tokens::{motion, radius, spacing, typography};
 use crate::widget::info::InfoType;
 use crate::{Element, Theme};
 
 /// How long a toast stays when [`Toast::new`] creates it.
-pub const DEFAULT_DURATION: Duration = Duration::from_secs(4);
+pub const DEFAULT_DURATION: Duration = motion::DELAY_TOAST;
 
 /// The largest number of toasts a [`Toasts`] queue shows at a time by
 /// default.
@@ -106,7 +106,7 @@ pub const DEFAULT_MAX_VISIBLE: usize = 3;
 pub const DEFAULT_MAX_WIDTH: f32 = 420.0;
 
 /// How long a toast takes to slide in or out.
-pub const TRANSITION: Duration = Duration::from_millis(220);
+pub const TRANSITION: Duration = motion::DURATION_SLOW;
 
 /// The size of the type icon and of the loading spinner.
 const LEADING_SIZE: f32 = 18.0;
@@ -490,14 +490,14 @@ fn inverse_button(
     iced::widget::button::Style {
         background: background.map(iced::Background::Color),
         text_color: foreground,
-        border: iced::Border::default().rounded(radius::MEDIUM),
+        border: iced::Border::default().rounded(radius::ROUND_FULL),
         ..iced::widget::button::Style::default()
     }
 }
 
 /// The title style: the medium body text in the emphasis weight.
 const TITLE: TextStyle = TextStyle {
-    weight: typography::EMPHASIS_WEIGHT,
+    weight: typography::FONT_WEIGHT_EMPHASIS,
     ..typography::BODY_MEDIUM
 };
 
@@ -602,7 +602,7 @@ fn toast_view<'a, Message: Clone + 'a>(
             container::Style {
                 background: Some(iced::Background::Color(roles.inverse_surface)),
                 text_color: Some(roles.on_inverse_surface),
-                border: iced::Border::default().rounded(radius::LARGE),
+                border: iced::Border::default().rounded(radius::ROUND_M),
                 shadow: crate::theme::container::elevation(roles.shadow, ELEVATION),
                 ..container::Style::default()
             }
@@ -713,8 +713,8 @@ impl Phase {
         match self {
             Phase::Shown | Phase::Leaving(None) => 1.0,
             Phase::Entering(None) | Phase::Gone(_) => 0.0,
-            Phase::Entering(Some(start)) => ease_out_cubic(progress(start)),
-            Phase::Leaving(Some(start)) => ease_out_cubic(1.0 - progress(start)),
+            Phase::Entering(Some(start)) => standard(progress(start)),
+            Phase::Leaving(Some(start)) => standard(1.0 - progress(start)),
         }
     }
 }

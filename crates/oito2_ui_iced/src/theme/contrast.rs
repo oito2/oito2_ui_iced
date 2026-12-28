@@ -54,9 +54,15 @@ pub fn min_ratio(color: Color, backgrounds: &[Color]) -> f32 {
 /// first, each candidate rounded to 8 bits per channel) that reaches it, or
 /// black or white as a last resort.
 pub fn ensure(color: Color, backgrounds: &[Color], target: f32) -> Color {
-    iced(contrast::ensure(
-        shared(color),
-        &all(backgrounds),
-        target.into(),
-    ))
+    ensure_exact(color, backgrounds, target.into())
+}
+
+/// [`ensure`] with a target that needs double precision.
+pub(crate) fn ensure_exact(color: Color, backgrounds: &[Color], target: f64) -> Color {
+    iced(contrast::ensure(shared(color), &all(backgrounds), target))
+}
+
+/// [`luminance`] in double precision.
+pub(crate) fn luminance_exact(color: Color) -> f64 {
+    contrast::luminance(shared(color))
 }

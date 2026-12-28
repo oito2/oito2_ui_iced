@@ -101,7 +101,7 @@ fn tab_skips_disabled_buttons_and_enter_activates() {
 
 #[test]
 fn buttons_follow_the_control_height_of_the_density() {
-    for (density, height) in [(InputDensity::Pointer, 34.0), (InputDensity::Touch, 40.0)] {
+    for (density, height) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 40.0)] {
         density::set(density);
 
         let mut ui = simulator::Simulator::with_settings(support::settings(), form());

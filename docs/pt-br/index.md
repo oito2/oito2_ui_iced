@@ -4,7 +4,7 @@
 
 ---
 
-O oito2_ui_iced é um design system para apps desktop nativos em Rust feitos com o Iced 0.14, com o Linux em primeiro lugar e o Windows e o macOS em regime de melhor esforço. Ele dá aos apps sem webview a mesma identidade visual do design system Flutter oito2_ui e do design system Tauri oito2_uikit — neutros no estilo GTK, densidade desktop de 34 px, papéis de cor do Material 3, 13 presets e contraste verificado pela WCAG — com 84 componentes principais que recebem foco de teclado, chrome de janela no lado do cliente em seis estilos e crates satélites para configurações do sistema, presets, realce de sintaxe, extras e arquivos.
+O oito2_ui_iced é um design system para apps desktop nativos em Rust feitos com o Iced 0.14, com o Linux em primeiro lugar e o Windows e o macOS em regime de melhor esforço. Ele dá aos apps sem webview a mesma identidade visual do design system Flutter oito2_ui e do design system Tauri oito2_uikit — os neutros do OITO2, controles de 40 px, papéis de cor do Material 3, 13 presets e contraste verificado pela WCAG — com 84 componentes principais que recebem foco de teclado, chrome de janela no lado do cliente em seis estilos e crates satélites para configurações do sistema, presets, realce de sintaxe, extras e arquivos.
 
 ---
 

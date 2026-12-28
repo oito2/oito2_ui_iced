@@ -8,7 +8,7 @@ Como dimensionar e espaçar um app para que ele se alinhe aos widgets do OITO2, 
 
 ## Densidade
 
-Os controles do OITO2 têm 34 pixels de altura para ponteiro e 40 em tela de toque; caixas de seleção, botões de opção e interruptores têm alvos quadrados de 34 e 48 pixels. O Iced faz o layout dos widgets sem o tema, então a densidade fica em `oito2_ui_iced::density`, e o app a define no início de cada `view`:
+Os controles do OITO2 têm 40 pixels de altura; caixas de seleção, botões de opção e interruptores têm alvos quadrados de 40 pixels para ponteiro e 48 em tela de toque, onde os ícones também são maiores. O Iced faz o layout dos widgets sem o tema, então a densidade fica em `oito2_ui_iced::density`, e o app a define no início de cada `view`:
 
 ```rust
 use oito2_ui_iced::density;
@@ -22,8 +22,9 @@ fn view(&self) -> Element<'_, Message, Theme> {
 | Função | Retorna |
 |---|---|
 | `density::set(InputDensity)`, `density::get()` | Guarda e lê a densidade da thread atual |
-| `density::control_height()` | 34 (ponteiro) ou 40 (toque) |
-| `density::icon_size()` | O tamanho de ícone da densidade |
+| `density::control_height()` | 40, para ponteiro e para toque |
+| `density::icon_size()` | 16 (ponteiro) ou 20 (toque) |
+| `density::navigation_icon_size()` | Os ícones da navegação: 20 (ponteiro) ou 24 (toque) |
 | `control_height_of(density)`, `icon_size_of(density)` | O mesmo, para uma densidade dada |
 
 Escolha a densidade pela plataforma (`settings.platform.input_density()` no `oito2_ui_iced_settings`), deixe o usuário escolhê-la e leve-a no tema com `theme.with_density(density)`, para que o tema e o layout concordem.
@@ -35,8 +36,8 @@ Use os tokens em vez de números, para que layouts personalizados se alinhem aos
 | Módulo | Valores |
 |---|---|
 | `tokens::spacing` | `XXS` 2, `XS` 4, `SM` 8, `MD` 12, `LG` 16, `PAGE` 20, `XL` 24, `XXL` 32, `XXXL` 48 |
-| `tokens::radius` | `SMALL` 6, `MEDIUM` 8, `LARGE` 12, `WINDOW` 14 |
-| `tokens::sizes` | `BUTTON_HEIGHT` 34, `TOUCH_BUTTON_HEIGHT` 40, `TITLE_BAR_HEIGHT` 46, `ICON_SIZE` 20, `MIN_POINTER_TARGET` 24, `MIN_TOUCH_TARGET` 48 |
+| `tokens::radius` | `ROUND_XS` 4, `ROUND_S` 8, `ROUND_M` 16, `ROUND_L` 32, `ROUND_FULL` |
+| `tokens::size` | `BUTTON_HEIGHT` 40, `TITLE_BAR_HEIGHT` 40, `ICON_SIZE` 16, `ICON_SIZE_LARGE` 20, `MIN_POINTER_TARGET` 24, `MIN_TOUCH_TARGET` 48 |
 
 ```rust
 use iced::widget::{column, container};

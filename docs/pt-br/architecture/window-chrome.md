@@ -30,7 +30,7 @@ O app as transforma em tasks com `window::perform(id, action)`, ou `window::perf
 - `control_style(WindowControlStyle)` e `button_layout(WindowButtonLayout)` vindos das configurações do desktop (ou escolhidos pelo app);
 - `state(WindowState)` para o glifo de maximizar/restaurar e a aparência inativa;
 - `labels(Labels::new(&localizations))` para as tooltips dos botões;
-- `center_title`, `leading_inset`, `height` (46 por padrão) e `radius`.
+- `center_title`, `leading_inset`, `height` (40 por padrão) e `radius`.
 
 O título fica centralizado, exceto no estilo Windows. Enquanto a janela não está em foco, o título e os botões são desenhados com `INACTIVE_OPACITY` (0.7). Uma linha no papel `outline_variant` percorre a borda inferior.
 

@@ -78,8 +78,7 @@ fn the_suites_give_their_expected_results() {
             Suite::new("layout/pane-size", pane_size),
             Suite::missing("layout/tap-target", 5),
             Suite::missing("password/strength", 5),
-            Suite::new("schemes/base", base_scheme).pending(2, "0-23"),
-            Suite::missing("schemes/selection", 2),
+            Suite::new("schemes/base", base_scheme),
             Suite::new("search/fold", fold).pending(5, "21-23"),
             Suite::new("search/highlight", highlight).pending(5, "11,19"),
             Suite::new("search/rank-commands", rank_commands),
@@ -94,9 +93,7 @@ fn the_suites_give_their_expected_results() {
             Suite::new("widgets/avatar", avatar_initials)
                 .part("/initials")
                 .pending(5, "17"),
-            Suite::new("widgets/avatar", avatar_color)
-                .part("/color")
-                .pending(2, "0-5,7-12,15,17-19,21-25,27"),
+            Suite::new("widgets/avatar", avatar_color).part("/color"),
             Suite::missing("widgets/breadcrumb", 5),
             Suite::missing("widgets/column-widths", 5),
             Suite::missing("widgets/info-severity", 5),
@@ -647,7 +644,7 @@ fn avatar_color(input: &Value) -> Value {
 
     Accent::ALL
         .into_iter()
-        .find(|accent| accent.color() == color)
+        .find(|accent| Some(accent.color()) == color)
         .map(Accent::name)
         .into()
 }

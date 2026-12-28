@@ -822,7 +822,7 @@ fn compose<'a, Message: Clone + 'a>(state: &PickerState, props: &Props) -> Compo
 
     column = column.push(
         Row::new()
-            .push(swatch(color, PREVIEW_SIZE, radius::SMALL))
+            .push(swatch(color, PREVIEW_SIZE, radius::ROUND_S))
             .push(fields(state, format, props))
             .spacing(spacing::SM)
             .align_y(Alignment::Center),
@@ -1402,7 +1402,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Area<'_, Message> {
 
         draw_frame(renderer, bounds, |frame| {
             let size = bounds.size();
-            let rect = rounded(Rectangle::new(Point::ORIGIN, size), radius::MEDIUM);
+            let rect = rounded(Rectangle::new(Point::ORIGIN, size), radius::ROUND_S);
 
             frame.fill(&rect, pure);
             frame.fill(
@@ -1432,7 +1432,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Area<'_, Message> {
         });
 
         if state.focused && state.keyboard {
-            crate::focus::draw_ring(renderer, theme, bounds, radius::MEDIUM);
+            crate::focus::draw_ring(renderer, theme, bounds, radius::ROUND_S);
         }
     }
 
@@ -1714,7 +1714,7 @@ impl<'a, Message: Clone + 'a> From<ColorPickerButton<'a, Message>> for Element<'
         let on_open_change = on_open_change.filter(|_| enabled);
 
         let content = Row::new()
-            .push(swatch(value, BUTTON_SWATCH_SIZE, radius::CHECK))
+            .push(swatch(value, BUTTON_SWATCH_SIZE, radius::ROUND_XS))
             .push(styled_text(hex, typography::LABEL_LARGE))
             .spacing(spacing::SM)
             .align_y(Alignment::Center);

@@ -63,11 +63,11 @@ use super::{styled_text, tooltip};
 use crate::icon::Icon;
 use crate::theme::DISABLED_CONTENT_OPACITY;
 use crate::tokens::typography::{self, TextStyle};
-use crate::tokens::{radius, sizes, spacing};
+use crate::tokens::{opacity, radius, spacing};
 use crate::{Element, Theme};
 
 /// The opacity of the hover layer on a destination pill.
-const RAIL_HOVER_OPACITY: f32 = 0.04;
+const RAIL_HOVER_OPACITY: f32 = opacity::HOVER;
 
 /// A destination of a [`NavigationRail`] or a
 /// [`NavigationPage`](super::navigation_page::NavigationPage). Built by
@@ -195,7 +195,7 @@ fn item_content<'a, Message: 'a>(
     style: NavigationRailStyle,
     enabled: bool,
 ) -> Element<'a, Message> {
-    let icon = glyph(item.glyph(selected), sizes::ICON_SIZE);
+    let icon = glyph(item.glyph(selected), crate::density::navigation_icon_size());
 
     match style {
         NavigationRailStyle::Compact => {
@@ -208,7 +208,7 @@ fn item_content<'a, Message: 'a>(
             let (text_style, color): (TextStyle, fn(&Theme) -> Color) = if selected {
                 (
                     TextStyle {
-                        weight: typography::EMPHASIS_WEIGHT,
+                        weight: typography::FONT_WEIGHT_EMPHASIS,
                         ..typography::LABEL_SMALL
                     },
                     |theme| theme.roles().on_surface,
@@ -269,7 +269,7 @@ fn look(style: NavigationRailStyle) -> Look {
         marker: Some(pill_color),
         marker_inset: 0.0,
         slide: false,
-        radius: radius::LARGE,
+        radius: radius::ROUND_S,
         hover: hover_color,
         text: item_color,
         target: if style == NavigationRailStyle::Labelled {

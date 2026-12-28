@@ -202,7 +202,7 @@ impl<'a, Message: 'a> From<InfoBox<'a, Message>> for Element<'a, Message> {
         #[cfg(feature = "svg")]
         let leading: Option<Element<'a, Message>> = Some(info.icon.unwrap_or_else(|| {
             icon(kind.icon())
-                .size(crate::tokens::sizes::ICON_SIZE)
+                .size(crate::tokens::size::ICON_SIZE)
                 .into()
         }));
         #[cfg(not(feature = "svg"))]
@@ -264,7 +264,7 @@ impl<'a, Message: 'a> From<InfoBox<'a, Message>> for Element<'a, Message> {
                     border: Border::default()
                         .color(foreground.scale_alpha(BOX_BORDER_OPACITY))
                         .width(1.0)
-                        .rounded(radius::MEDIUM),
+                        .rounded(radius::ROUND_M),
                     ..container::Style::default()
                 }
             })
@@ -485,7 +485,7 @@ impl<'a, Message: Clone + 'a> From<Banner<'a, Message>> for Element<'a, Message>
             on_hover: banner.on_hover,
             id: banner.id,
             padding: banner.padding,
-            radius: radius::LARGE,
+            radius: radius::ROUND_M,
             width: banner.width,
             height: Length::Shrink,
             colors: SurfaceColors::Banner {

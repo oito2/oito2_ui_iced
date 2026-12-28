@@ -58,17 +58,17 @@ use iced::{Event, Length, Rectangle, Size, Vector, mouse, window};
 
 use super::popover::{Alignment, Placement, run_widget};
 use crate::overlay::anchored::Anchored;
-use crate::tokens::spacing;
+use crate::tokens::{motion, spacing};
 use crate::widget::helpers::ReadingDirection;
 use crate::{Element, Theme};
 
 /// The wait before the card opens, unless set with
 /// [`HoverCard::open_delay`].
-pub const OPEN_DELAY: Duration = Duration::from_millis(500);
+pub const OPEN_DELAY: Duration = motion::DELAY_HOVER_CARD_OPEN;
 
 /// The wait before the card closes, unless set with
 /// [`HoverCard::close_delay`].
-pub const CLOSE_DELAY: Duration = Duration::from_millis(300);
+pub const CLOSE_DELAY: Duration = motion::DELAY_HOVER_CARD_CLOSE;
 
 /// The largest width of the card, unless set with [`HoverCard::max_width`].
 pub const MAX_WIDTH: f32 = 320.0;
@@ -81,7 +81,6 @@ pub fn hover_card<'a, Message: Clone + 'a>(
 ) -> HoverCard<'a, Message> {
     HoverCard {
         anchored: crate::overlay::anchored(anchor, card)
-            .menu()
             .padding(spacing::MD)
             .placement(Placement::Bottom)
             .alignment(Alignment::Center)

@@ -37,8 +37,9 @@ use iced::widget::{button, mouse_area};
 use iced::{Border, Color, Length, Padding};
 
 use super::focusable;
+use crate::appearance;
 use crate::theme::TRANSPARENT;
-use crate::tokens::{opacity, radius, size, spacing};
+use crate::tokens::{opacity, size};
 use crate::{Element, Theme};
 
 /// Opacity of the default selection tint over the surface.
@@ -80,8 +81,8 @@ pub fn selectable_container<'a, Message>(
         selected,
         on_press: None,
         id: None,
-        padding: Padding::new(spacing::SM),
-        radius: radius::ROUND_M,
+        padding: Padding::new(appearance::spacing().sm),
+        radius: appearance::shape().m,
         selection_color: None,
         width: Length::Shrink,
         height: Length::Shrink,

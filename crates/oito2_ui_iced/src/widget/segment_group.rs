@@ -53,11 +53,11 @@ use iced::{Background, Border, Length, Padding};
 
 use super::min_size::{Minimum, min_size};
 use super::styled_text;
-use super::toggle_group::{DISABLED_ITEM_OPACITY, ITEM_TEXT, Roving, track_style};
+use super::toggle_group::{DISABLED_ITEM_OPACITY, ITEM_TEXT, Roving, track_radius, track_style};
+use crate::appearance;
 #[cfg(feature = "svg")]
 use crate::icon::{Icon, icon};
 use crate::theme::button::Class;
-use crate::tokens::{radius, spacing};
 use crate::{Element, Theme};
 
 /// A choice of a [`SegmentGroup`]. Built by [`segment`].
@@ -163,7 +163,7 @@ fn segment_style(theme: &Theme, selected: bool, enabled: bool) -> button::Style 
     button::Style {
         background: None::<Background>,
         text_color: foreground.scale_alpha(opacity),
-        border: Border::default().rounded(radius::ROUND_FULL),
+        border: Border::default().rounded(appearance::shape().full),
         ..button::Style::default()
     }
 }
@@ -200,7 +200,7 @@ where
             #[cfg(feature = "svg")]
             let content: Element<'a, Message> = match segment.icon {
                 Some(leading) => row![icon(leading), segment.label]
-                    .spacing(spacing::SM)
+                    .spacing(appearance::spacing().sm)
                     .align_y(iced::Alignment::Center)
                     .into(),
                 None => segment.label,
@@ -217,7 +217,7 @@ where
             let enabled_look = segment.enabled;
 
             let button = Button::new(content)
-                .padding(Padding::from([0.0, spacing::MD]))
+                .padding(Padding::from([0.0, appearance::spacing().md]))
                 .width(if vertical {
                     Length::Fill
                 } else {
@@ -242,12 +242,12 @@ where
             stop: selected_index,
             select_on_move: true,
             marker: selected_index,
-            ring_radius: radius::ROUND_FULL,
+            ring_radius: appearance::shape().full,
         };
 
         container(roving)
-            .padding(spacing::XS + 1.0)
-            .style(|theme| track_style(theme, radius::ROUND_FULL))
+            .padding(appearance::spacing().xs + 1.0)
+            .style(|theme| track_style(theme, track_radius(appearance::spacing().xs)))
             .into()
     }
 }

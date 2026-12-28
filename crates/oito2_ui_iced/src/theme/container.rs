@@ -19,7 +19,6 @@ use iced::widget::container::{Catalog, Style, StyleFn};
 use iced::{Background, Border, Color, Shadow, Vector};
 
 use super::Theme;
-use crate::tokens::radius;
 
 /// The style class of a container.
 pub enum Class<'a> {
@@ -78,30 +77,30 @@ impl Catalog for Theme {
             Class::Sidebar => filled(roles.chrome.sidebar, roles.on_surface),
             Class::Mainbar => filled(roles.chrome.mainbar, roles.on_surface),
             Class::Card => Style {
-                border: outlined(radius::ROUND_M),
+                border: outlined(self.shape().m),
                 ..filled(roles.surface, roles.on_surface)
             },
             Class::Dialog => Style {
-                border: outlined(radius::ROUND_M),
+                border: outlined(self.shape().m),
                 shadow: elevation(roles.shadow, 6.0),
                 ..filled(roles.chrome.dialog, roles.on_surface)
             },
             Class::Popover => Style {
-                border: outlined(radius::ROUND_M),
+                border: outlined(self.shape().m),
                 shadow: elevation(roles.shadow, 4.0),
                 ..filled(roles.surface_container, roles.on_surface)
             },
             Class::Menu => Style {
-                border: outlined(radius::ROUND_XS),
+                border: outlined(self.shape().xs),
                 shadow: elevation(roles.shadow, 4.0),
                 ..filled(roles.surface_container, roles.on_surface)
             },
             Class::Tooltip => Style {
-                border: Border::default().rounded(radius::ROUND_S),
+                border: Border::default().rounded(self.shape().s),
                 ..filled(roles.inverse_surface, roles.on_inverse_surface)
             },
             Class::Inverse => Style {
-                border: Border::default().rounded(radius::ROUND_S),
+                border: Border::default().rounded(self.shape().s),
                 ..filled(roles.inverse_surface, roles.on_inverse_surface)
             },
             Class::Custom(style) => style(self),

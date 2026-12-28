@@ -77,9 +77,10 @@ use super::helpers::ReadingDirection;
 use super::search::host::{Effects, Host, Msg, Reconcile, Signal};
 use super::segment_group::{segment, segment_group};
 use super::{button, popover, styled_text};
+use crate::appearance;
 use crate::l10n::Localizations;
 use crate::theme::text::Class as TextClass;
-use crate::tokens::{radius, spacing, typography};
+use crate::tokens::{spacing, typography};
 use crate::{Element, Theme, density};
 
 /// The default width of a [`ColorPicker`].
@@ -783,7 +784,7 @@ fn compose<'a, Message: Clone + 'a>(state: &PickerState, props: &Props) -> Compo
     };
 
     let mut column = Column::new()
-        .spacing(spacing::MD)
+        .spacing(appearance::spacing().md)
         .width(Length::Fixed(props.width));
 
     column = column.push(IcedElement::new(Area {
@@ -822,9 +823,9 @@ fn compose<'a, Message: Clone + 'a>(state: &PickerState, props: &Props) -> Compo
 
     column = column.push(
         Row::new()
-            .push(swatch(color, PREVIEW_SIZE, radius::ROUND_S))
+            .push(swatch(color, PREVIEW_SIZE, appearance::shape().s))
             .push(fields(state, format, props))
-            .spacing(spacing::SM)
+            .spacing(appearance::spacing().sm)
             .align_y(Alignment::Center),
     );
 
@@ -870,13 +871,13 @@ fn fields<'a, Message: Clone + 'a>(
             .push(field(Field::Red, "R"))
             .push(field(Field::Green, "G"))
             .push(field(Field::Blue, "B"))
-            .spacing(spacing::XS)
+            .spacing(appearance::spacing().xs)
             .into(),
         ColorFormat::Hsl => Row::new()
             .push(field(Field::Hue, "H"))
             .push(field(Field::Saturation, "S"))
             .push(field(Field::Lightness, "L"))
-            .spacing(spacing::XS)
+            .spacing(appearance::spacing().xs)
             .into(),
     }
 }
@@ -891,8 +892,8 @@ where
     Renderer::Paragraph::with_text(text::Text {
         content,
         bounds: Size::INFINITE,
-        size: Pixels(style.size),
-        line_height: LineHeight::Absolute(Pixels(style.line_height)),
+        size: Pixels(style.scaled_size()),
+        line_height: LineHeight::Absolute(Pixels(style.scaled_line_height())),
         font: crate::font::inter(style.weight),
         align_x: text::Alignment::Default,
         align_y: iced::alignment::Vertical::Top,
@@ -914,7 +915,7 @@ fn text_field<'a, Message: Clone + 'a>(
 ) -> Composed<'a, Message> {
     let style = typography::BODY_LARGE;
     let height = density::control_height();
-    let vertical = ((height - style.line_height) / 2.0).max(0.0);
+    let vertical = ((height - style.scaled_line_height()) / 2.0).max(0.0);
     let text = state.pending[field.index()]
         .clone()
         .unwrap_or_else(|| state.text(field, props.show_alpha));
@@ -923,11 +924,13 @@ fn text_field<'a, Message: Clone + 'a>(
         .padding(Padding {
             top: vertical,
             bottom: vertical,
-            left: spacing::SM + text_width::<iced::Renderer>(label, style) + spacing::XS,
-            right: spacing::SM,
+            left: appearance::spacing().sm
+                + text_width::<iced::Renderer>(label, style)
+                + appearance::spacing().xs,
+            right: appearance::spacing().sm,
         })
-        .size(style.size)
-        .line_height(LineHeight::Absolute(style.line_height.into()))
+        .size(style.scaled_size())
+        .line_height(LineHeight::Absolute(style.scaled_line_height().into()))
         .width(Length::Fill);
 
     let input: Composed<'a, Message> = if props.enabled {
@@ -940,7 +943,7 @@ fn text_field<'a, Message: Clone + 'a>(
     };
 
     let prefix = container(styled_text(label.to_owned(), style).class(TextClass::Variant))
-        .padding(Padding::from([0.0, spacing::SM]))
+        .padding(Padding::from([0.0, appearance::spacing().sm]))
         .height(Length::Fixed(height))
         .align_y(Alignment::Center);
 
@@ -1402,7 +1405,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Area<'_, Message> {
 
         draw_frame(renderer, bounds, |frame| {
             let size = bounds.size();
-            let rect = rounded(Rectangle::new(Point::ORIGIN, size), radius::ROUND_S);
+            let rect = rounded(Rectangle::new(Point::ORIGIN, size), appearance::shape().s);
 
             frame.fill(&rect, pure);
             frame.fill(
@@ -1432,7 +1435,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Area<'_, Message> {
         });
 
         if state.focused && state.keyboard {
-            crate::focus::draw_ring(renderer, theme, bounds, radius::ROUND_S);
+            crate::focus::draw_ring(renderer, theme, bounds, appearance::shape().s);
         }
     }
 
@@ -1714,9 +1717,9 @@ impl<'a, Message: Clone + 'a> From<ColorPickerButton<'a, Message>> for Element<'
         let on_open_change = on_open_change.filter(|_| enabled);
 
         let content = Row::new()
-            .push(swatch(value, BUTTON_SWATCH_SIZE, radius::ROUND_XS))
+            .push(swatch(value, BUTTON_SWATCH_SIZE, appearance::shape().xs))
             .push(styled_text(hex, typography::LABEL_LARGE))
-            .spacing(spacing::SM)
+            .spacing(appearance::spacing().sm)
             .align_y(Alignment::Center);
 
         let anchor = button::button(content)

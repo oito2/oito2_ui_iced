@@ -79,8 +79,9 @@ use iced::{
     Vector, mouse, window,
 };
 use oito2_ui_iced::animation::{Animation, STANDARD, standard};
+use oito2_ui_iced::appearance;
 use oito2_ui_iced::theme::button::Class;
-use oito2_ui_iced::tokens::{motion, radius, spacing, typography};
+use oito2_ui_iced::tokens::{motion, typography};
 use oito2_ui_iced::widget::button;
 use oito2_ui_iced::widget::helpers::ReadingDirection;
 use oito2_ui_iced::widget::{Minimum, min_size, popover, styled_text};
@@ -223,7 +224,7 @@ pub fn navigation_menu<'a, Message>(
         hover_delay: HOVER_DELAY,
         panel_max_width: PANEL_MAX_WIDTH,
         direction: ReadingDirection::LeftToRight,
-        animated: true,
+        animated: !appearance::reduce_motion(),
     }
 }
 
@@ -271,7 +272,7 @@ impl<'a, Message: Clone + 'a> NavigationMenu<'a, Message> {
     /// Sets whether the line and the chevrons animate (on by default).
     #[must_use]
     pub fn animated(mut self, animated: bool) -> Self {
-        self.animated = animated;
+        self.animated = animated && !appearance::reduce_motion();
         self
     }
 
@@ -293,7 +294,7 @@ impl<'a, Message: Clone + 'a> NavigationMenu<'a, Message> {
                 ReadingDirection::RightToLeft => [chevron, label.into()],
             };
             row(children)
-                .spacing(spacing::XS)
+                .spacing(appearance::spacing().xs)
                 .align_y(Alignment::Center)
                 .into()
         } else {
@@ -301,14 +302,14 @@ impl<'a, Message: Clone + 'a> NavigationMenu<'a, Message> {
         };
         let content = min_size(
             content,
-            Minimum::Fixed(MIN_ITEM_WIDTH - 2.0 * spacing::MD),
+            Minimum::Fixed(MIN_ITEM_WIDTH - 2.0 * appearance::spacing().md),
             Minimum::None,
         );
         let button = button::button(content)
             .class(Class::Custom(Box::new(move |theme: &Theme, status| {
                 trigger_style(theme, status, selected)
             })))
-            .padding([0.0, spacing::MD]);
+            .padding([0.0, appearance::spacing().md]);
 
         match item.kind {
             Kind::Disabled => (button.into(), false),
@@ -325,7 +326,7 @@ impl<'a, Message: Clone + 'a> NavigationMenu<'a, Message> {
                     .open(open)
                     .focus_on_open(self.state.focus)
                     .max_width(self.panel_max_width)
-                    .padding(spacing::LG)
+                    .padding(appearance::spacing().lg)
                     .direction(self.direction);
 
                 if let Some(close) = event(Event::Closed) {
@@ -345,7 +346,7 @@ fn trigger_style(theme: &Theme, status: Status, selected: bool) -> Style {
     let style = theme.style(&class, status);
 
     Style {
-        border: Border::default().rounded(radius::ROUND_S),
+        border: Border::default().rounded(appearance::shape().s),
         ..style
     }
 }
@@ -604,7 +605,7 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer> for Menu<'a
             })
             .collect();
 
-        let gaps = spacing::XS * nodes.len().saturating_sub(1) as f32;
+        let gaps = appearance::spacing().xs * nodes.len().saturating_sub(1) as f32;
         let width = nodes.iter().map(|node| node.size().width).sum::<f32>() + gaps;
         let height = nodes
             .iter()
@@ -619,7 +620,7 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer> for Menu<'a
                 ReadingDirection::RightToLeft => width - x - size.width,
             };
             node.move_to_mut(Point::new(left, (height - size.height) / 2.0));
-            x += size.width + spacing::XS;
+            x += size.width + appearance::spacing().xs;
         }
 
         let state = tree.state.downcast_mut::<State>();
@@ -629,9 +630,9 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer> for Menu<'a
             .map(|node| {
                 let bounds = node.bounds();
                 Rectangle {
-                    x: bounds.x + spacing::SM,
+                    x: bounds.x + appearance::spacing().sm,
                     y: bounds.y + bounds.height - LINE_HEIGHT,
-                    width: (bounds.width - spacing::SM * 2.0).max(0.0),
+                    width: (bounds.width - appearance::spacing().sm * 2.0).max(0.0),
                     height: LINE_HEIGHT,
                 }
             });
@@ -1055,7 +1056,7 @@ where
         if let Some(now) = redraw_at {
             state.now = Some(now);
 
-            if state.turn.is_animating(now) {
+            if self.animated && state.turn.is_animating(now) {
                 shell.request_redraw();
             }
         }

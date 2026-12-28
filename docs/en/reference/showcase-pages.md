@@ -57,5 +57,5 @@ The patterns every component shares, from `apps/showcase/assets/docs/guides/`.
 |---|---|
 | Search of the sidebar | The field at the top of the sidebar filters pages by title |
 | Command palette | Ctrl+K (Command+K on macOS) |
-| Settings dialog | Ctrl+, (Command+, on macOS), or the Settings button of the header bar: theme, color theme (preset), contrast, density, language and simulated desktop |
+| Settings dialog | Ctrl+, (Command+, on macOS), or the Settings button of the header bar: theme, color theme (preset), contrast, roundness, density, input, motion, text size, language and simulated desktop |
 | Software renderer | Start with `ICED_BACKEND=tiny-skia` |

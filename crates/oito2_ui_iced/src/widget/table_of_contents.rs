@@ -108,8 +108,8 @@ use iced::{
 
 use super::helpers::ReadingDirection;
 use super::{focusable, styled_text};
+use crate::appearance;
 use crate::theme::{HOVER_OPACITY, PRESSED_OPACITY, TRANSPARENT, state_layer};
-use crate::tokens::spacing;
 use crate::tokens::typography::{self, TextStyle};
 use crate::{Element, Theme};
 
@@ -216,10 +216,10 @@ fn entry_view<'a, Message: Clone + 'a>(
     on_press: Option<Message>,
     direction: ReadingDirection,
 ) -> Element<'a, Message> {
-    let indent = spacing::MD + f32::from(entry.depth) * DEPTH_INDENT;
+    let indent = appearance::spacing().md + f32::from(entry.depth) * DEPTH_INDENT;
     let (left, right) = match direction {
-        ReadingDirection::LeftToRight => (indent, spacing::SM),
-        ReadingDirection::RightToLeft => (spacing::SM, indent),
+        ReadingDirection::LeftToRight => (indent, appearance::spacing().sm),
+        ReadingDirection::RightToLeft => (appearance::spacing().sm, indent),
     };
     let style = TextStyle {
         weight: if active {
@@ -231,9 +231,9 @@ fn entry_view<'a, Message: Clone + 'a>(
     };
     let mut label = container(styled_text(entry.title.clone(), style))
         .padding(Padding {
-            top: spacing::XS + 2.0,
+            top: appearance::spacing().xs + 2.0,
             right,
-            bottom: spacing::XS + 2.0,
+            bottom: appearance::spacing().xs + 2.0,
             left,
         })
         .width(Length::Fill);

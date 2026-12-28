@@ -87,11 +87,12 @@ use iced::{
 
 use super::{button, progress, styled_text};
 use crate::animation::standard;
+use crate::appearance;
 use crate::focus::operations::has_focus;
 use crate::l10n::Localizations;
 use crate::theme::{HOVER_OPACITY, PRESSED_OPACITY, contrast, state_layer};
 use crate::tokens::typography::TextStyle;
-use crate::tokens::{motion, radius, spacing, typography};
+use crate::tokens::{motion, typography};
 use crate::widget::info::InfoType;
 use crate::{Element, Theme};
 
@@ -490,7 +491,7 @@ fn inverse_button(
     iced::widget::button::Style {
         background: background.map(iced::Background::Color),
         text_color: foreground,
-        border: iced::Border::default().rounded(radius::ROUND_FULL),
+        border: iced::Border::default().rounded(appearance::shape().full),
         ..iced::widget::button::Style::default()
     }
 }
@@ -559,7 +560,7 @@ fn toast_view<'a, Message: Clone + 'a>(
 
     children.push(
         container(texts)
-            .padding(Padding::from([spacing::XS, 0.0]))
+            .padding(Padding::from([appearance::spacing().xs, 0.0]))
             .into(),
     );
 
@@ -587,22 +588,22 @@ fn toast_view<'a, Message: Clone + 'a>(
     let row = FitRow {
         children,
         flexible,
-        spacing: spacing::SM,
+        spacing: appearance::spacing().sm,
     };
 
     container(Element::new(row))
         .padding(Padding {
-            top: spacing::SM,
-            right: spacing::SM,
-            bottom: spacing::SM,
-            left: spacing::LG,
+            top: appearance::spacing().sm,
+            right: appearance::spacing().sm,
+            bottom: appearance::spacing().sm,
+            left: appearance::spacing().lg,
         })
         .style(|theme: &Theme| {
             let roles = theme.roles();
             container::Style {
                 background: Some(iced::Background::Color(roles.inverse_surface)),
                 text_color: Some(roles.on_inverse_surface),
-                border: iced::Border::default().rounded(radius::ROUND_M),
+                border: iced::Border::default().rounded(appearance::shape().m),
                 shadow: crate::theme::container::elevation(roles.shadow, ELEVATION),
                 ..container::Style::default()
             }
@@ -820,6 +821,8 @@ impl<'a, Message: Clone + 'a> Toaster<'a, Message> {
 
             let before = track.phase;
             track.phase = match track.phase {
+                Phase::Entering(_) if appearance::reduce_motion() => Phase::Shown,
+                Phase::Leaving(_) if appearance::reduce_motion() => Phase::Gone(false),
                 Phase::Entering(None) => Phase::Entering(Some(now)),
                 Phase::Leaving(None) => Phase::Leaving(Some(now)),
                 Phase::Entering(Some(start))
@@ -967,7 +970,7 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer> for Toaster
             .as_widget_mut()
             .layout(content_tree, renderer, limits);
         let size = limits.resolve(Length::Fill, Length::Fill, content.size());
-        let area = Rectangle::new(Point::ORIGIN, size).shrink(spacing::MD);
+        let area = Rectangle::new(Point::ORIGIN, size).shrink(appearance::spacing().md);
         let max_width = self.max_width.min(area.width).max(0.0);
         let top = self.placement.is_top();
 
@@ -982,15 +985,21 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer> for Toaster
                 .as_widget_mut()
                 .layout(child_tree, renderer, &toast_limits);
             let toast = node.size();
-            let full = toast.height + 2.0 * spacing::XS;
+            let full = toast.height + 2.0 * appearance::spacing().xs;
             let visibility = state.phase(item.id).visibility(state.now);
             let height = full * visibility;
             let slide = SLIDE * full * (1.0 - visibility);
 
             let (slot_y, toast_y) = if top {
-                (area.y + offset, height - spacing::XS - toast.height - slide)
+                (
+                    area.y + offset,
+                    height - appearance::spacing().xs - toast.height - slide,
+                )
             } else {
-                (area.y + area.height - offset - height, spacing::XS + slide)
+                (
+                    area.y + area.height - offset - height,
+                    appearance::spacing().xs + slide,
+                )
             };
             offset += height;
 

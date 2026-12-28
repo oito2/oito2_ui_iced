@@ -21,9 +21,11 @@ use iced::{Alignment, Length, Padding};
 
 use super::control::{self, Labels};
 use super::{Action, WindowState};
+use crate::appearance;
+use crate::density;
 use crate::foundation::{WindowButtonLayout, WindowControlStyle};
 use crate::theme::container::Class as ContainerClass;
-use crate::tokens::{opacity, size, spacing, typography};
+use crate::tokens::{opacity, typography};
 use crate::{Element, Theme};
 
 /// Opacity of the title bar content while the window is not focused.
@@ -108,7 +110,7 @@ impl<'a, Message> TitleBar<'a, Message> {
             labels: Labels::default(),
             center_title: None,
             leading_inset: 0.0,
-            height: size::TITLE_BAR_HEIGHT,
+            height: density::title_bar_height(),
             radius: iced::border::Radius::default(),
             on_action: Box::new(on_action),
         }
@@ -200,7 +202,7 @@ impl<'a, Message> TitleBar<'a, Message> {
     }
 
     /// The bar height, bottom line included; defaults to
-    /// [`size::TITLE_BAR_HEIGHT`].
+    /// [`density::title_bar_height`].
     #[must_use]
     pub fn height(mut self, height: f32) -> Self {
         self.height = height;
@@ -244,7 +246,7 @@ where
         let edge = if style == WindowControlStyle::Windows {
             0.0
         } else {
-            spacing::SM
+            appearance::spacing().sm
         };
         let controls = |buttons| {
             control::row(
@@ -264,7 +266,7 @@ where
             leading.push(controls(&layout.leading));
         }
         for item in start {
-            leading.push(Space::new().width(spacing::XS).into());
+            leading.push(Space::new().width(appearance::spacing().xs).into());
             leading.push(item);
         }
 
@@ -272,11 +274,11 @@ where
         let mut trailing: Vec<Element<'a, Message>> = Vec::new();
         for item in end {
             trailing.push(item);
-            trailing.push(Space::new().width(spacing::XS).into());
+            trailing.push(Space::new().width(appearance::spacing().xs).into());
         }
         if shows_controls && !layout.trailing.is_empty() {
             if has_end {
-                trailing.push(Space::new().width(spacing::XS).into());
+                trailing.push(Space::new().width(appearance::spacing().xs).into());
             }
             trailing.push(controls(&layout.trailing));
         }
@@ -296,7 +298,7 @@ where
         let content: Element<'a, Message> = match middle {
             Some(middle) if centered => Row::new()
                 .push(container(leading).width(Length::Fill))
-                .push(container(middle).padding([0.0, spacing::LG]))
+                .push(container(middle).padding([0.0, appearance::spacing().lg]))
                 .push(
                     container(trailing)
                         .width(Length::Fill)
@@ -308,7 +310,7 @@ where
                 .push(leading)
                 .push(
                     container(middle)
-                        .padding([0.0, spacing::LG])
+                        .padding([0.0, appearance::spacing().lg])
                         .width(Length::Fill),
                 )
                 .push(trailing)
@@ -371,8 +373,8 @@ where
     let style = typography::TITLE_MEDIUM;
 
     iced::widget::text(fragment)
-        .size(style.size)
-        .line_height(LineHeight::Absolute(style.line_height.into()))
+        .size(style.scaled_size())
+        .line_height(LineHeight::Absolute(style.scaled_line_height().into()))
         .font(crate::font::inter(style.weight))
         .wrapping(Wrapping::None)
         .style(move |theme: &Theme| text::Style {

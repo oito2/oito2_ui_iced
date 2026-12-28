@@ -65,6 +65,7 @@ use iced::{
 };
 
 use super::helpers::ReadingDirection;
+use crate::appearance;
 use crate::l10n::Localizations;
 use crate::{Element, Theme};
 
@@ -117,7 +118,7 @@ pub fn rating<'a, Message>(value: f32) -> Rating<'a, Message> {
         color: None,
         on_change: None,
         direction: ReadingDirection::LeftToRight,
-        animated: true,
+        animated: !appearance::reduce_motion(),
         id: None,
     }
 }
@@ -179,7 +180,7 @@ impl<'a, Message> Rating<'a, Message> {
     /// shows the final state at once, for reduced motion.
     #[must_use]
     pub fn animated(mut self, animated: bool) -> Self {
-        self.animated = animated;
+        self.animated = animated && !appearance::reduce_motion();
         self
     }
 

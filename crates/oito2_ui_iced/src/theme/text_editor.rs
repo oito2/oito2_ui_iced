@@ -19,7 +19,7 @@ use iced::widget::text_editor::{Catalog, Status, Style, StyleFn};
 use iced::{Background, Border};
 
 use super::{DISABLED_CONTAINER_OPACITY, DISABLED_CONTENT_OPACITY, SELECTION_OPACITY, Theme};
-use crate::tokens::{radius, size};
+use crate::tokens::size;
 
 /// The style class of a text editor.
 pub enum Class<'a> {
@@ -62,7 +62,7 @@ impl Catalog for Theme {
                 .width(1.0),
             Status::Active | Status::Hovered => Border::default().color(outline).width(1.0),
         }
-        .rounded(radius::ROUND_S);
+        .rounded(self.shape().s);
 
         Style {
             background: Background::Color(roles.surface_container_high),

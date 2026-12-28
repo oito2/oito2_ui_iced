@@ -23,13 +23,14 @@
 //! - [`tokens`] holds radii, spacing, sizes, accents, palettes and the type
 //!   scale; [`font`] the embedded Inter fonts.
 //! - [`icon`] holds every Lucide icon and the freedesktop.org icon names;
-//!   [`density`] the pointer or touch sizes the widgets lay out with.
+//!   [`appearance`] the roundness, density, motion and text scale the
+//!   widgets follow, and [`density`] their pointer or touch sizes.
 //! - [`focus`] gives keyboard focus to any element, moves it with Tab, the
 //!   arrow keys and custom operations, and draws the focus ring.
 //! - [`overlay`] holds the anchored panel behind popovers, menus and
 //!   tooltips; [`widget`] the OITO2 widgets; [`window`] the title bar,
 //!   window controls and resize handles of an undecorated window;
-//!   [`animation`] the Material motion.
+//!   [`animation`] the motion.
 //! - [`l10n`], [`format`](mod@format), [`collections`] and [`shortcuts`] work without a
 //!   user interface: strings in English and Brazilian Portuguese, byte sizes
 //!   and relative times, list, selection and tree models, and key chords.
@@ -39,6 +40,7 @@
 #![deny(missing_docs)]
 
 pub mod animation;
+pub mod appearance;
 pub mod collections;
 pub mod date;
 pub mod density;

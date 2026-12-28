@@ -66,10 +66,11 @@ use iced::widget::text::LineHeight;
 use iced::widget::text_input;
 use iced::{Border, Event, Length, Padding, Pixels, Point, Rectangle, Size, mouse};
 
+use crate::appearance;
 use crate::l10n::Localizations;
 use crate::theme::text_input::Class as InputClass;
 use crate::theme::{DISABLED_CONTENT_OPACITY, TRANSPARENT};
-use crate::tokens::{radius, size, spacing, typography};
+use crate::tokens::{size, typography};
 use crate::{Element, Theme, density};
 
 /// The number of cells of an entry, unless set with [`PinEntry::length`].
@@ -214,7 +215,7 @@ fn cell_size() -> Size {
 fn total_width(length: usize, cell: Size) -> f32 {
     let count = length as f32;
 
-    cell.width * count + spacing::SM * (count - 1.0).max(0.0)
+    cell.width * count + appearance::spacing().sm * (count - 1.0).max(0.0)
 }
 
 impl<'a, Message: 'a> From<PinEntry<'a, Message>> for Element<'a, Message> {
@@ -361,7 +362,7 @@ impl<Message> Cells<'_, Message> {
     /// The bounds of the cell at `index` in an entry at `origin`.
     fn cell_bounds(&self, origin: Point, index: usize) -> Rectangle {
         Rectangle {
-            x: origin.x + (self.cell.width + spacing::SM) * index as f32,
+            x: origin.x + (self.cell.width + appearance::spacing().sm) * index as f32,
             y: origin.y,
             width: self.cell.width,
             height: self.cell.height,
@@ -621,7 +622,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Cells<'_, Message> {
                     border: Border::default()
                         .color(color)
                         .width(width)
-                        .rounded(radius::ROUND_S),
+                        .rounded(appearance::shape().s),
                     ..renderer::Quad::default()
                 },
                 roles.surface_container_high,
@@ -632,8 +633,8 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Cells<'_, Message> {
                     text::Text {
                         content: character.clone(),
                         bounds: bounds.size(),
-                        size: Pixels(style.size),
-                        line_height: LineHeight::Absolute(Pixels(style.line_height)),
+                        size: Pixels(style.scaled_size()),
+                        line_height: LineHeight::Absolute(Pixels(style.scaled_line_height())),
                         font,
                         align_x: text::Alignment::Center,
                         align_y: iced::alignment::Vertical::Center,
@@ -696,6 +697,9 @@ mod tests {
 
         assert_eq!(cell.height, density::control_height() + 6.0);
         assert_eq!(cell.width, cell.height - 4.0);
-        assert_eq!(total_width(4, cell), cell.width * 4.0 + spacing::SM * 3.0);
+        assert_eq!(
+            total_width(4, cell),
+            cell.width * 4.0 + appearance::spacing().sm * 3.0
+        );
     }
 }

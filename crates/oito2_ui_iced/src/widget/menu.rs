@@ -75,6 +75,7 @@ use iced::{
 
 use super::min_size::{Minimum, min_size};
 use super::{focusable, styled_text, toggles, tooltip};
+use crate::appearance;
 use crate::collections::ListCollection;
 use crate::density::{self, InputDensity};
 #[cfg(feature = "svg")]
@@ -84,7 +85,7 @@ use crate::theme::{
     DISABLED_CONTENT_OPACITY, HOVER_OPACITY, PRESSED_OPACITY, TRANSPARENT, state_layer,
 };
 use crate::tokens::typography::{self, TextStyle};
-use crate::tokens::{opacity, radius, spacing};
+use crate::tokens::{opacity, spacing};
 use crate::widget::helpers::ReadingDirection;
 use crate::{Element, Theme};
 
@@ -105,8 +106,8 @@ const BUTTON_LABEL: TextStyle = TextStyle {
 /// a pointer and 12 for touch.
 fn label_gap() -> f32 {
     match density::get() {
-        InputDensity::Pointer => spacing::MD - 2.0,
-        InputDensity::Touch => spacing::MD,
+        InputDensity::Pointer => appearance::spacing().md - 2.0,
+        InputDensity::Touch => appearance::spacing().md,
     }
 }
 
@@ -642,7 +643,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message
         renderer: &iced::Renderer,
         limits: &layout::Limits,
     ) -> layout::Node {
-        let padding = spacing::MD;
+        let padding = appearance::spacing().md;
         let gap = label_gap();
         let control_height = density::control_height();
         let max_width = limits.max().width;
@@ -697,7 +698,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message
                     nodes.push(node);
 
                     content_width = content_width.max(size.width);
-                    heights.push(size.height + spacing::SM + spacing::XXS);
+                    heights.push(size.height + appearance::spacing().sm + spacing::XXS);
                 }
                 Entry::Separator => heights.push(1.0),
             }
@@ -741,7 +742,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message
                 }
                 Entry::Header { .. } => {
                     if let Some(node) = nodes_iter.next() {
-                        place(node, padding, y + spacing::SM);
+                        place(node, padding, y + appearance::spacing().sm);
                     }
                 }
                 Entry::Separator => {}
@@ -958,7 +959,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message
                             renderer.fill_quad(
                                 renderer::Quad {
                                     bounds: row,
-                                    border: Border::default().rounded(radius::ROUND_XS),
+                                    border: Border::default().rounded(appearance::shape().xs),
                                     ..renderer::Quad::default()
                                 },
                                 Background::Color(roles.on_surface.scale_alpha(opacity)),
@@ -1022,7 +1023,7 @@ pub(crate) fn anchored_menu<'a, Message: Clone + 'a>(
         .placement(anchored::Placement::Bottom)
         .alignment(anchored::Alignment::Start)
         .gap(0.0)
-        .padding(Padding::from([spacing::XS, 0.0]));
+        .padding(Padding::from([appearance::spacing().xs, 0.0]));
 
     match on_close {
         Some(message) => anchored.on_dismiss(message),
@@ -1116,7 +1117,7 @@ fn field_style(theme: &Theme, status: button::Status) -> button::Style {
         border: Border::default()
             .color(roles.outline)
             .width(1.0)
-            .rounded(radius::ROUND_S),
+            .rounded(appearance::shape().s),
         ..button::Style::default()
     }
 }
@@ -1259,11 +1260,13 @@ impl<'a, Message: Clone + 'a> From<PopupMenuButton<'a, Message>> for Element<'a,
         }
 
         let content = Row::from_vec(parts)
-            .spacing(spacing::SM)
+            .spacing(appearance::spacing().sm)
             .align_y(Alignment::Center);
         let content = Column::new()
             .push(content)
-            .push(Space::new().width(MIN_WIDTH - spacing::MD - spacing::SM))
+            .push(
+                Space::new().width(MIN_WIDTH - appearance::spacing().md - appearance::spacing().sm),
+            )
             .align_x(if rtl {
                 Alignment::End
             } else {
@@ -1271,7 +1274,7 @@ impl<'a, Message: Clone + 'a> From<PopupMenuButton<'a, Message>> for Element<'a,
             });
         let content = min_size(content, Minimum::None, Minimum::Control(0.0));
 
-        let (start, end) = (spacing::MD, spacing::SM);
+        let (start, end) = (appearance::spacing().md, appearance::spacing().sm);
         let padding = if rtl {
             Padding::ZERO.left(end).right(start)
         } else {
@@ -1284,7 +1287,9 @@ impl<'a, Message: Clone + 'a> From<PopupMenuButton<'a, Message>> for Element<'a,
             .width(width)
             .on_press_maybe(toggle.clone());
 
-        let mut wrapper = focusable(native).radius(radius::ROUND_S).enabled(enabled);
+        let mut wrapper = focusable(native)
+            .radius(appearance::shape().s)
+            .enabled(enabled);
         if let Some(message) = toggle {
             wrapper = wrapper.on_activate(message);
         }

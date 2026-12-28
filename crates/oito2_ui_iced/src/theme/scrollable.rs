@@ -20,7 +20,6 @@ use iced::widget::scrollable::{AutoScroll, Catalog, Rail, Scroller, Status, Styl
 use iced::{Background, Border, Shadow, Vector};
 
 use super::Theme;
-use crate::tokens::radius;
 
 /// Opacity of a scroller at rest.
 const SCROLLER_OPACITY: f32 = 0.3;
@@ -82,7 +81,7 @@ impl Catalog for Theme {
             border: Border::default(),
             scroller: Scroller {
                 background: Background::Color(roles.on_surface.scale_alpha(opacity)),
-                border: Border::default().rounded(radius::ROUND_XS),
+                border: Border::default().rounded(self.shape().xs),
             },
         };
 

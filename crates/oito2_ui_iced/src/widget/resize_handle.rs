@@ -17,7 +17,7 @@
 //! along an axis with a one-pixel divider and a resize handle between each
 //! two.
 //!
-//! A handle is [`spacing::SM`] thick across the axis, centered on its
+//! A handle is as thick as the small spacing of the density across the axis, centered on its
 //! divider, and fills the other direction. It shows the resize cursor while
 //! hovered or dragged, takes part in focus traversal, moves by a keyboard
 //! step on the arrow keys of its axis and reports Enter, Space, a double
@@ -36,7 +36,7 @@ use iced::mouse;
 use iced::{Color, Event, Length, Point, Rectangle, Size, Vector, window};
 
 use super::splitter::Axis;
-use crate::tokens::spacing;
+use crate::appearance;
 use crate::{Element, Theme};
 
 /// Thickness of the divider between two panes.
@@ -230,14 +230,14 @@ fn divider_bounds(axis: Axis, bounds: Rectangle, start: f32, thickness: f32) -> 
     }
 }
 
-/// The handle of the divider starting at `start`: [`spacing::SM`] thick,
+/// The handle of the divider starting at `start`: as thick as the small spacing,
 /// centered on the divider.
 fn handle_bounds(axis: Axis, bounds: Rectangle, start: f32) -> Rectangle {
     divider_bounds(
         axis,
         bounds,
-        start + DIVIDER / 2.0 - spacing::SM / 2.0,
-        spacing::SM,
+        start + DIVIDER / 2.0 - appearance::spacing().sm / 2.0,
+        appearance::spacing().sm,
     )
 }
 
@@ -716,7 +716,7 @@ mod tests {
         let bounds = Rectangle::new(Point::new(10.0, 0.0), Size::new(300.0, 100.0));
         let handle = handle_bounds(Axis::Horizontal, bounds, 100.0);
 
-        assert_eq!(handle.width, spacing::SM);
+        assert_eq!(handle.width, appearance::spacing().sm);
         assert_eq!(handle.center_x(), 10.0 + 100.0 + DIVIDER / 2.0);
         assert_eq!(handle.height, 100.0);
     }

@@ -16,13 +16,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `tokens::Accent` has the six accents of the specification: blue, cyan, green, orange, purple and pink.
 - `animation` has one easing curve, `STANDARD`, in place of the Material curves; the durations are in `tokens::motion`.
 - `avatar::color_for` returns `None` for a blank name.
+- `Theme::with_density` takes the spacing `Density`; the pointer or touch sizes are in `with_input_density`, and `Theme::density` is now part of `Theme::appearance`.
+- `animation::motion_duration` takes only the duration and reads reduced motion from the appearance.
+- `controls::TOGGLE_BUTTON_PADDING` is now the function `toggle_button_padding`, and `NavigationRailStyle::width` is no longer `const`.
+- The track of a vertical toggle or segment group is a rounded rectangle.
 
 ### Fixed
 
 - The date range of a narrow date picker stays on one line.
+- With `animated(false)`, expandables and scroll areas no longer ask for animation frames.
 
 ### Added
 
+- `appearance`: the roundness, density, pointer or touch sizes, reduced motion and text scale of every widget, set per thread with `appearance::set` and carried by the theme.
+- `density::title_bar_height`, and `scaled_size` and `scaled_line_height` of the type styles.
 - `tokens::density`, `layout`, `motion` and `opacity`, and `density::navigation_icon_size`.
 - `theme::SelectionColors`: the colors of a selected item over any background.
 - `ColorRoles::chrome` has the frame, island, island outline and selection colors.

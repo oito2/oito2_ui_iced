@@ -102,11 +102,12 @@ use iced::{
 use super::button;
 use super::typography::styled_text;
 use crate::animation::standard;
+use crate::appearance;
 use crate::focus::operations::{focus_first, focus_last, has_focus};
 use crate::l10n::Localizations;
 use crate::overlay::anchored::{self, Geometry, Placement, Side, place};
 use crate::theme::container::Class as ContainerClass;
-use crate::tokens::{motion, opacity, radius, spacing, typography};
+use crate::tokens::{motion, opacity, typography};
 use crate::widget::helpers::ReadingDirection;
 use crate::{Element, Theme};
 
@@ -374,7 +375,7 @@ pub fn host<'a, Message>(
         tour,
         on_event: None,
         direction: ReadingDirection::LeftToRight,
-        animated: true,
+        animated: !appearance::reduce_motion(),
         localizations: Localizations::en(),
     }
 }
@@ -400,7 +401,7 @@ impl<'a, Message> Host<'a, Message> {
     /// false moves it at once, for reduced motion.
     #[must_use]
     pub fn animated(mut self, animated: bool) -> Self {
-        self.animated = animated;
+        self.animated = animated && !appearance::reduce_motion();
         self
     }
 
@@ -529,12 +530,12 @@ fn card<'a, Message: Clone + 'a>(
     ]))
     .align_y(Alignment::Center);
 
-    let mut column = Column::new().spacing(spacing::XS).push(header);
+    let mut column = Column::new().spacing(appearance::spacing().xs).push(header);
 
     if let Some(description) = &step.description {
         let end = Padding {
-            left: if rtl { spacing::SM } else { 0.0 },
-            right: if rtl { 0.0 } else { spacing::SM },
+            left: if rtl { appearance::spacing().sm } else { 0.0 },
+            right: if rtl { 0.0 } else { appearance::spacing().sm },
             ..Padding::ZERO
         };
 
@@ -580,17 +581,27 @@ fn card<'a, Message: Clone + 'a>(
         );
     }
 
-    column = column.push(Space::new().height(spacing::XS)).push(
-        Row::with_children(mirrored(footer))
-            .spacing(spacing::SM)
-            .align_y(Alignment::Center),
-    );
+    column = column
+        .push(Space::new().height(appearance::spacing().xs))
+        .push(
+            Row::with_children(mirrored(footer))
+                .spacing(appearance::spacing().sm)
+                .align_y(Alignment::Center),
+        );
 
     let padding = Padding {
-        top: spacing::SM,
-        right: if rtl { spacing::LG } else { spacing::SM },
-        bottom: spacing::MD,
-        left: if rtl { spacing::SM } else { spacing::LG },
+        top: appearance::spacing().sm,
+        right: if rtl {
+            appearance::spacing().lg
+        } else {
+            appearance::spacing().sm
+        },
+        bottom: appearance::spacing().md,
+        left: if rtl {
+            appearance::spacing().sm
+        } else {
+            appearance::spacing().lg
+        },
     };
 
     container(column)
@@ -976,9 +987,9 @@ fn geometry(placement: Placement, direction: ReadingDirection) -> Geometry {
         alignment: anchored::Alignment::Center,
         direction,
         gap: CARD_GAP,
-        margin: spacing::SM,
+        margin: appearance::spacing().sm,
         arrow: Some(ARROW),
-        radius: radius::ROUND_M,
+        radius: appearance::shape().m,
     }
 }
 
@@ -1420,7 +1431,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Layer<'_, Messag
             .map(|hole| hole + Vector::new(origin.x, origin.y));
         let inside = |point: Point| {
             !card_bounds.contains(point)
-                && hole.is_some_and(|hole| rounded_contains(hole, radius::ROUND_M, point))
+                && hole.is_some_and(|hole| rounded_contains(hole, appearance::shape().m, point))
         };
         let content_cursor = match cursor.position() {
             Some(point) if inside(point) => cursor,
@@ -1527,7 +1538,9 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Layer<'_, Messag
         let content_cursor = match cursor.position() {
             Some(point)
                 if !card_bounds.contains(point)
-                    && hole.is_some_and(|hole| rounded_contains(hole, radius::ROUND_M, point)) =>
+                    && hole.is_some_and(|hole| {
+                        rounded_contains(hole, appearance::shape().m, point)
+                    }) =>
             {
                 cursor
             }
@@ -1550,7 +1563,11 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Layer<'_, Messag
                 builder.rectangle(Point::ORIGIN, bounds.size());
 
                 if let Some(hole) = state.displayed() {
-                    builder.rounded_rectangle(hole.position(), hole.size(), radius::ROUND_M.into());
+                    builder.rounded_rectangle(
+                        hole.position(),
+                        hole.size(),
+                        appearance::shape().m.into(),
+                    );
                 }
             });
 
@@ -1660,7 +1677,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Layer<'_, Messag
         let inside = state
             .displayed()
             .map(|hole| hole + Vector::new(bounds.x, bounds.y))
-            .is_some_and(|hole| rounded_contains(hole, radius::ROUND_M, point));
+            .is_some_and(|hole| rounded_contains(hole, appearance::shape().m, point));
 
         if inside {
             content(cursor)

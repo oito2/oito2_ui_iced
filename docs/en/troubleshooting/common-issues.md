@@ -71,9 +71,9 @@ Register the JetBrains Mono faces too: `.font(…)` for each item of `oito2_ui_i
 
 Iced 0.14 doesn't bind Tab. Wrap the root of the view in `oito2_ui_iced::focus::navigation(…)`. A control without its message (`on_press`, `on_toggle`, `on_change`…) is disabled and skipped by Tab.
 
-### Controls have the wrong height after switching between pointer and touch
+### The roundness, density, text size or reduced motion has no effect
 
-The widgets read the density while they lay out. Call `oito2_ui_iced::density::set(…)` at the start of `view` with the density of the theme.
+The widgets read the preferences while they lay out. Call `oito2_ui_iced::appearance::set(self.theme().appearance())` at the start of `view`. A plain Iced `text` keeps its size: use `styled_text`, or give it the `scaled_size()` of a type style.
 
 ### The theme doesn't follow the desktop accent or dark style
 

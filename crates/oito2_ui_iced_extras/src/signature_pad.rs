@@ -68,9 +68,10 @@ use iced::{
     Border, Color, Element as IcedElement, Event as IcedEvent, Length, Padding, Point, Rectangle,
     Size, mouse, touch,
 };
+use oito2_ui_iced::appearance;
 use oito2_ui_iced::icon::lucide;
 use oito2_ui_iced::l10n::Localizations;
-use oito2_ui_iced::tokens::{radius, spacing, typography};
+use oito2_ui_iced::tokens::typography;
 use oito2_ui_iced::widget::button::icon_button;
 use oito2_ui_iced::widget::helpers::ReadingDirection;
 use oito2_ui_iced::widget::styled_text;
@@ -493,7 +494,7 @@ impl<'a, Message: Clone + 'a> From<SignaturePad<'a, Message>> for Element<'a, Me
                     border: Border {
                         color: roles.outline,
                         width: 1.0,
-                        radius: radius::ROUND_M.into(),
+                        radius: appearance::shape().m.into(),
                     },
                     ..container::Style::default()
                 }
@@ -509,9 +510,9 @@ impl<'a, Message: Clone + 'a> From<SignaturePad<'a, Message>> for Element<'a, Me
         )
         .padding(Padding {
             top: 0.0,
-            right: spacing::LG,
-            bottom: spacing::XL,
-            left: spacing::LG,
+            right: appearance::spacing().lg,
+            bottom: appearance::spacing().xl,
+            left: appearance::spacing().lg,
         })
         .align_bottom(Length::Fill)
         .width(Length::Fill);
@@ -561,7 +562,7 @@ impl<'a, Message: Clone + 'a> From<SignaturePad<'a, Message>> for Element<'a, Me
                     .on_press_maybe(press(Event::Clear)),
             ];
             let corner = container(opaque(actions))
-                .padding(spacing::XS)
+                .padding(appearance::spacing().xs)
                 .width(Length::Fill)
                 .align_top(Length::Fill);
             let corner = match pad.direction {

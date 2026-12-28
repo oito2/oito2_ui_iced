@@ -4,17 +4,17 @@ oito2_ui_iced components animate their changes, such as a sliding marker, an ope
 
 ## Reduced motion
 
-Iced 0.14 doesn't report the system preference for reduced motion, so there is no global switch. Components whose motion matters take `.animated(false)`, which shows the final state at once: the carousel, the expandable, the marquee, the page indicator, the progress indicators, the rating, the scroll area, the swap, the tour, the tree view and the animated icons.
+With `reduce_motion` in the appearance preferences, every component shows its final state at once and asks for no animation frame. The preference comes from the system through `oito2_ui_iced_settings::theme`, or from `Theme::with_reduce_motion`, and reaches the components with `appearance::set` at the start of `view`. Components whose motion matters also take `.animated(false)`, to stand still one by one:
 
 ```rust
 use oito2_ui_iced::widget::expandable::expandable;
 
 let details = expandable("Details", content, self.expanded)
     .on_toggle(Message::Expanded)
-    .animated(!self.reduce_motion);
+    .animated(false);
 ```
 
-> Use the same preference in your own animations: `animation::motion_duration(duration, reduce_motion)` returns zero when reduced motion is on, so the animation jumps to its end.
+> Use the same preference in your own animations: `animation::motion_duration(duration)` returns zero when reduced motion is on, so the animation jumps to its end.
 
 ## Swapping content
 

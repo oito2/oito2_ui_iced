@@ -55,6 +55,7 @@ use iced::{
 };
 
 use crate::animation::standard;
+use crate::appearance;
 use crate::tokens::motion;
 use crate::{Element, Theme};
 
@@ -98,7 +99,7 @@ pub fn swap<'a, Message>(
         on: on.into(),
         effect: SwapEffect::default(),
         duration: DURATION,
-        animated: true,
+        animated: !appearance::reduce_motion(),
     }
 }
 
@@ -121,7 +122,7 @@ impl<Message> Swap<'_, Message> {
     /// at once, for reduced motion.
     #[must_use]
     pub fn animated(mut self, animated: bool) -> Self {
-        self.animated = animated;
+        self.animated = animated && !appearance::reduce_motion();
         self
     }
 

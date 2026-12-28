@@ -19,7 +19,6 @@ use iced::widget::checkbox::{Catalog, Status, Style, StyleFn};
 use iced::{Background, Border};
 
 use super::{DISABLED_CONTENT_OPACITY, HOVER_OPACITY, TRANSPARENT, Theme, state_layer};
-use crate::tokens::radius;
 
 /// The style class of a checkbox.
 pub enum Class<'a> {
@@ -84,7 +83,7 @@ impl Catalog for Theme {
             border: Border::default()
                 .color(border_color)
                 .width(if is_checked { 0.0 } else { 1.5 })
-                .rounded(radius::ROUND_XS),
+                .rounded(self.shape().xs),
             text_color: Some(if disabled {
                 roles.on_surface.scale_alpha(DISABLED_CONTENT_OPACITY)
             } else {

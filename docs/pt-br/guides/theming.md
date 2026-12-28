@@ -111,6 +111,6 @@ Todo enum de classe também tem `Custom` e aceita uma closure via `From`, então
 
 `oito2_ui_iced::theme::contrast` confere seus próprios pares de cores com as fórmulas da WCAG: `ratio(a, b)`, `foreground_for(background)` e `ensure(color, &backgrounds, target)`, com as metas `TEXT_AA` (4,5), `NON_TEXT_AA` (3,0) e `TEXT_AAA` (7,0).
 
-## Densidade
+## Aparência
 
-O tema carrega uma densidade (`with_density`); veja [Layout e densidade](./layout-and-density.md).
+O tema carrega o arredondamento, a densidade, os tamanhos de ponteiro ou de toque, o movimento reduzido e a escala de texto (`with_appearance`, ou um método para cada); veja [Layout e densidade](./layout-and-density.md).

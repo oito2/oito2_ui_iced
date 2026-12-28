@@ -57,5 +57,5 @@ Os padrões que todos os componentes compartilham, a partir de `apps/showcase/as
 |---|---|
 | Busca da barra lateral | O campo no topo da barra lateral filtra as páginas pelo título |
 | Paleta de comandos | Ctrl+K (Command+K no macOS) |
-| Diálogo de configurações | Ctrl+, (Command+, no macOS), ou o botão Settings da barra de cabeçalho: tema, tema de cores (preset), contraste, densidade, idioma e desktop simulado |
+| Diálogo de configurações | Ctrl+, (Command+, no macOS), ou o botão Settings da barra de cabeçalho: tema, tema de cores (preset), contraste, arredondamento, densidade, entrada, movimento, tamanho do texto, idioma e desktop simulado |
 | Renderizador por software | Inicie com `ICED_BACKEND=tiny-skia` |

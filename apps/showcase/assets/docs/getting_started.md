@@ -34,14 +34,14 @@ oito2_ui_iced_themes = { git = "https://github.com/oito2/oito2_ui_iced" }
 
 ## Set up the app
 
-Register the embedded Inter faces and make them the default font, give the application the OITO2 `Theme`, set the density at the start of `view`, and wrap the view in `focus::navigation` so Tab and Shift+Tab move the focus.
+Register the embedded Inter faces and make them the default font, give the application the OITO2 `Theme`, set the appearance preferences at the start of `view`, and wrap the view in `focus::navigation` so Tab and Shift+Tab move the focus.
 
 ```rust
 use iced::Element;
 use iced::widget::container;
 use oito2_ui_iced::theme::Brightness;
 use oito2_ui_iced::tokens::Accent;
-use oito2_ui_iced::{Theme, density, focus, font};
+use oito2_ui_iced::{Theme, appearance, focus, font};
 
 fn main() -> iced::Result {
     let app = iced::application(App::default, App::update, App::view).theme(App::theme);
@@ -75,7 +75,7 @@ impl App {
     }
 
     fn view(&self) -> Element<'_, Message, Theme> {
-        density::set(self.theme().density());
+        appearance::set(self.theme().appearance());
 
         focus::navigation(container(home(self.wifi)).padding(20)).into()
     }

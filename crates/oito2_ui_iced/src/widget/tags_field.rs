@@ -82,13 +82,14 @@ use iced::{
 
 use super::highlighted_text::highlighted_text;
 use super::styled_text;
+use crate::appearance;
 use crate::collections::ListCollection;
 use crate::l10n::Localizations;
 use crate::theme::button::Class as ButtonClass;
 use crate::theme::text::Class as TextClass;
 use crate::theme::text_input::Class as InputClass;
 use crate::theme::{HOVER_OPACITY, PRESSED_OPACITY, TRANSPARENT, state_layer};
-use crate::tokens::{opacity, radius, spacing, typography};
+use crate::tokens::{opacity, spacing, typography};
 use crate::{Element, Theme, density};
 
 /// The narrowest the text input gets.
@@ -367,7 +368,7 @@ impl<'a, Message: 'a> From<TagsField<'a, Message>> for Element<'a, Message> {
 
         match label {
             Some(label) => Column::new()
-                .spacing(spacing::XS)
+                .spacing(appearance::spacing().xs)
                 .width(width)
                 .push(styled_text(label, typography::BODY_MEDIUM).class(TextClass::Variant))
                 .push(control)
@@ -700,8 +701,10 @@ fn view<'a, Message: 'a>(field: &TagsField<'a, Message>, key: &Key) -> Element<'
 
     let mut input = text_input::TextInput::new(placeholder, &key.text)
         .padding(0)
-        .size(INPUT_STYLE.size)
-        .line_height(LineHeight::Absolute(Pixels(INPUT_STYLE.line_height)))
+        .size(INPUT_STYLE.scaled_size())
+        .line_height(LineHeight::Absolute(Pixels(
+            INPUT_STYLE.scaled_line_height(),
+        )))
         .width(Length::Fixed(key.width))
         .class(InputClass::Custom(Box::new(bare_input)));
 
@@ -736,17 +739,17 @@ fn view<'a, Message: 'a>(field: &TagsField<'a, Message>, key: &Key) -> Element<'
 
     children.push(
         container(input)
-            .padding([0.0, spacing::XS])
+            .padding([0.0, appearance::spacing().xs])
             .center_y(Length::Shrink)
             .into(),
     );
 
     Row::with_children(children)
-        .spacing(spacing::XS)
+        .spacing(appearance::spacing().xs)
         .align_y(Alignment::Center)
         .width(Length::Fill)
         .wrap()
-        .vertical_spacing(spacing::XS)
+        .vertical_spacing(appearance::spacing().xs)
         .into()
 }
 
@@ -781,7 +784,7 @@ fn remove_button<'a>(enabled: bool, label: String) -> Option<Element<'a, Inner>>
 
     enabled.then(|| {
         super::tooltip(
-            container(icon(lucide::X).size(REMOVE_ICON_SIZE)).padding(spacing::XS),
+            container(icon(lucide::X).size(REMOVE_ICON_SIZE)).padding(appearance::spacing().xs),
             label,
         )
         .into()
@@ -802,7 +805,7 @@ fn options_panel<'a>(labels: &[String], query: &str, highlight: usize) -> Elemen
 
         button(highlighted_text(label.clone(), query))
             .width(Length::Fill)
-            .padding([spacing::SM, spacing::MD])
+            .padding([appearance::spacing().sm, appearance::spacing().md])
             .class(ButtonClass::Custom(Box::new(
                 move |theme: &Theme, status: button::Status| option_style(theme, status, selected),
             )))
@@ -810,9 +813,13 @@ fn options_panel<'a>(labels: &[String], query: &str, highlight: usize) -> Elemen
             .into()
     });
 
-    scrollable(column(rows).padding([spacing::XS, 0.0]).width(Length::Fill))
-        .width(Length::Fill)
-        .into()
+    scrollable(
+        column(rows)
+            .padding([appearance::spacing().xs, 0.0])
+            .width(Length::Fill),
+    )
+    .width(Length::Fill)
+    .into()
 }
 
 /// The style of a suggestion: the secondary container while highlighted,
@@ -1081,13 +1088,13 @@ impl<'a, Message: 'a> Field<'a, Message> {
         width: f32,
     ) -> layout::Node {
         let height = density::control_height();
-        let vertical = ((height - INPUT_STYLE.line_height) / 2.0).max(0.0);
+        let vertical = ((height - INPUT_STYLE.scaled_line_height()) / 2.0).max(0.0);
         let right = if self.has_trailing {
             height
         } else {
-            spacing::SM
+            appearance::spacing().sm
         };
-        let inner = (width - spacing::SM - right).max(0.0);
+        let inner = (width - appearance::spacing().sm - right).max(0.0);
 
         let [content_tree, trailing_tree] = children else {
             return layout::Node::new(Size::new(width, height));
@@ -1104,7 +1111,10 @@ impl<'a, Message: 'a> Field<'a, Message> {
 
         let content_height = content.size().height;
         let total = (content_height + 2.0 * vertical).max(height);
-        let content = content.move_to(Point::new(spacing::SM, (total - content_height) / 2.0));
+        let content = content.move_to(Point::new(
+            appearance::spacing().sm,
+            (total - content_height) / 2.0,
+        ));
 
         let trailing = self.trailing.as_widget_mut().layout(
             trailing_tree,
@@ -1144,8 +1154,8 @@ fn measure<R: text::Renderer>(content: &str, font: R::Font) -> f32 {
     R::Paragraph::with_text(text::Text {
         content,
         bounds: Size::INFINITE,
-        size: Pixels(INPUT_STYLE.size),
-        line_height: LineHeight::Absolute(Pixels(INPUT_STYLE.line_height)),
+        size: Pixels(INPUT_STYLE.scaled_size()),
+        line_height: LineHeight::Absolute(Pixels(INPUT_STYLE.scaled_line_height())),
         font,
         align_x: text::Alignment::Left,
         align_y: iced::alignment::Vertical::Top,
@@ -1229,9 +1239,9 @@ impl<'a, Message: 'a> Widget<Message, Theme, iced::Renderer> for Field<'a, Messa
         let right = if self.has_trailing {
             density::control_height()
         } else {
-            spacing::SM
+            appearance::spacing().sm
         };
-        let available = width - spacing::SM - right - 2.0 * spacing::XS;
+        let available = width - appearance::spacing().sm - right - 2.0 * appearance::spacing().xs;
         state.width = self.input_width(state, renderer, available);
 
         let Some(content_tree) = children.first_mut() else {
@@ -1818,16 +1828,18 @@ impl Widget<Inner, Theme, iced::Renderer> for Chip<'_> {
         let end = if remove.is_some() {
             spacing::XXS
         } else {
-            spacing::SM
+            appearance::spacing().sm
         };
-        let width = spacing::SM + label_size.width + remove_size.width + end;
+        let width = appearance::spacing().sm + label_size.width + remove_size.width + end;
 
-        let mut children =
-            vec![label.move_to(Point::new(spacing::SM, (height - label_size.height) / 2.0))];
+        let mut children = vec![label.move_to(Point::new(
+            appearance::spacing().sm,
+            (height - label_size.height) / 2.0,
+        ))];
 
         if let Some(remove) = remove {
             children.push(remove.move_to(Point::new(
-                spacing::SM + label_size.width,
+                appearance::spacing().sm + label_size.width,
                 (height - remove_size.height) / 2.0,
             )));
         }
@@ -1962,7 +1974,7 @@ impl Widget<Inner, Theme, iced::Renderer> for Chip<'_> {
         renderer.fill_quad(
             renderer::Quad {
                 bounds,
-                border: Border::default().rounded(radius::ROUND_S),
+                border: Border::default().rounded(appearance::shape().s),
                 ..renderer::Quad::default()
             },
             fill,
@@ -2025,7 +2037,7 @@ impl Widget<Inner, Theme, iced::Renderer> for Chip<'_> {
         }
 
         if self.enabled && state.focused {
-            crate::focus::draw_ring(renderer, theme, bounds, radius::ROUND_S);
+            crate::focus::draw_ring(renderer, theme, bounds, appearance::shape().s);
         }
     }
 

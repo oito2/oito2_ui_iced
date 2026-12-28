@@ -83,9 +83,10 @@ use iced::{
 use super::dialog::layer::{self, DRAG_SLOP, Edge, Layer, Placement, Surface};
 use super::styled_text;
 use crate::animation::motion_duration;
+use crate::appearance;
 use crate::l10n::Localizations;
 use crate::theme::container::elevation;
-use crate::tokens::{motion, opacity, radius, size, spacing, typography};
+use crate::tokens::{motion, opacity, size, spacing, typography};
 use crate::widget::helpers::ReadingDirection;
 use crate::{Element, Theme};
 
@@ -255,9 +256,9 @@ fn edge(side: Side, direction: ReadingDirection) -> Edge {
 fn surface_style(theme: &Theme, edge: Edge) -> container::Style {
     let roles = theme.roles();
     let corners = match edge {
-        Edge::Left => iced::border::right(radius::ROUND_M),
-        Edge::Right => iced::border::left(radius::ROUND_M),
-        Edge::Bottom => iced::border::top(radius::ROUND_M),
+        Edge::Left => iced::border::right(appearance::shape().m),
+        Edge::Right => iced::border::left(appearance::shape().m),
+        Edge::Bottom => iced::border::top(appearance::shape().m),
     };
 
     container::Style {
@@ -333,6 +334,14 @@ where
             },
         };
 
+        let duration = |duration| {
+            if sheet.reduce_motion {
+                Duration::ZERO
+            } else {
+                motion_duration(duration)
+            }
+        };
+
         Surface {
             content,
             placement,
@@ -346,8 +355,8 @@ where
                 current,
                 on_snap: Box::new(move |index| on_snap(index)),
             }),
-            entrance: motion_duration(ENTRANCE, sheet.reduce_motion),
-            settle: motion_duration(motion::DURATION_NORMAL, sheet.reduce_motion),
+            entrance: duration(ENTRANCE),
+            settle: duration(motion::DURATION_NORMAL),
         }
     });
 
@@ -374,7 +383,7 @@ pub fn content<'a, Message>(body: impl Into<Element<'a, Message>>) -> Content<'a
         actions: Vec::new(),
         on_close: None,
         close_label: Localizations::en().close,
-        padding: Padding::new(spacing::LG),
+        padding: Padding::new(appearance::spacing().lg),
     }
 }
 
@@ -450,7 +459,7 @@ where
 
             children.push(
                 Row::with_children(header)
-                    .spacing(spacing::SM)
+                    .spacing(appearance::spacing().sm)
                     .align_y(Alignment::Center)
                     .into(),
             );
@@ -460,7 +469,7 @@ where
 
         container(
             iced::widget::Column::with_children(children)
-                .spacing(spacing::MD)
+                .spacing(appearance::spacing().md)
                 .width(Length::Fill),
         )
         .padding(padding)
@@ -517,9 +526,9 @@ impl<Message> Handle<'_, Message> {
     /// The height of the handle row.
     fn height(&self) -> f32 {
         if self.snaps.is_some() {
-            spacing::XL
+            appearance::spacing().xl
         } else {
-            spacing::SM + PILL.height
+            appearance::spacing().sm + PILL.height
         }
     }
 
@@ -528,7 +537,7 @@ impl<Message> Handle<'_, Message> {
         let y = if self.snaps.is_some() {
             bounds.y + (bounds.height - PILL.height) / 2.0
         } else {
-            bounds.y + spacing::SM
+            bounds.y + appearance::spacing().sm
         };
 
         Rectangle::new(Point::new(bounds.center_x() - PILL.width / 2.0, y), PILL)
@@ -688,7 +697,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Handle<'_, Message> {
                     border: Border::default()
                         .color(roles.primary)
                         .width(width)
-                        .rounded(radius::ROUND_S),
+                        .rounded(appearance::shape().s),
                     ..renderer::Quad::default()
                 },
                 Color::TRANSPARENT,

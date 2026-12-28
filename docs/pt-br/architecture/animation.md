@@ -15,7 +15,7 @@ O Iced 0.14 tem `iced::animation::Animation<T>`, construída sobre o crate `lilt
 | `STANDARD`, `standard(t)` | A curva dos design tokens, Bézier cúbica (0.2, 0, 0, 1): um início rápido e uma longa desaceleração |
 | `ease_out(t)`, `ease_out_back(t)` | As curvas dos ícones animados |
 | `tokens::motion::DURATION_FAST`, `_NORMAL`, `_SLOW`, `_EMPHASIS` | 100, 160, 240 e 360 ms |
-| `motion_duration(duration, reduce_motion)` | `duration`, ou zero quando se pede movimento reduzido |
+| `motion_duration(duration)` | `duration`, ou zero quando a aparência pede movimento reduzido |
 
 As curvas são testadas nas pontas, no ponto médio e quanto à monotonicidade.
 
@@ -40,7 +40,7 @@ Os widgets animados guardam o progresso no estado da sua árvore e pedem ao Iced
 
 ## Movimento reduzido
 
-Não há uma chave global de movimento reduzido: o Iced 0.14 não informa a preferência do sistema. Os widgets com movimento relevante aceitam `.animated(false)` (carrossel, expansível, marquee, indicador de página, progresso, avaliação, área de rolagem, swap, tour, tree view e os ícones animados), que mostra o estado final de imediato. Para as próprias animações, um app passa sua preferência para `motion_duration`.
+Com `reduce_motion` nas [preferências de aparência](../guides/layout-and-density.md), todo widget mostra o estado final de imediato e não pede nenhum quadro de animação. O `oito2_ui_iced_settings` a preenche a partir do sistema. Um widget isolado também pode ficar parado com `.animated(false)` (carrossel, expansível, marquee, indicador de página, progresso, avaliação, área de rolagem, swap, tour, tree view e os ícones animados); `.animated(true)` nunca se sobrepõe ao movimento reduzido. Para as próprias animações, um app passa a duração por `motion_duration`.
 
 ## Animando o estado do app
 

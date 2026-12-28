@@ -31,7 +31,7 @@ where
     Renderer: iced::advanced::text::Renderer<Font = iced::Font>,
 {
     Text::new(content)
-        .size(style.size)
-        .line_height(LineHeight::Absolute(style.line_height.into()))
+        .size(style.scaled_size())
+        .line_height(LineHeight::Absolute(style.scaled_line_height().into()))
         .font(crate::font::inter(style.weight))
 }

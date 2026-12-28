@@ -6,28 +6,38 @@
 
 Como dimensionar e espaçar um app para que ele se alinhe aos widgets do OITO2, com ponteiro ou em tela de toque, numa janela larga ou estreita.
 
-## Densidade
+## Preferências de aparência
 
-Os controles do OITO2 têm 40 pixels de altura; caixas de seleção, botões de opção e interruptores têm alvos quadrados de 40 pixels para ponteiro e 48 em tela de toque, onde os ícones também são maiores. O Iced faz o layout dos widgets sem o tema, então a densidade fica em `oito2_ui_iced::density`, e o app a define no início de cada `view`:
+Cinco preferências mudam a forma e o tamanho de todos os widgets. O Iced faz o layout dos widgets sem o tema, então elas ficam em `oito2_ui_iced::appearance`, e o app as define no início de cada `view` a partir das que o seu tema carrega:
 
 ```rust
-use oito2_ui_iced::density;
+use oito2_ui_iced::appearance;
 
 fn view(&self) -> Element<'_, Message, Theme> {
-    density::set(self.theme().density());
+    appearance::set(self.theme().appearance());
     // monta a view
 }
 ```
 
+| Preferência | Valores | O que muda |
+|---|---|---|
+| `roundness` | `Round`, `SlightlyRound`, `Square` | Os raios dos cantos de todos os widgets |
+| `density` | `Compact`, `Standard`, `Spacious` | O espaço dentro dos widgets e entre eles |
+| `input_density` | `Pointer`, `Touch` | O tamanho dos ícones e dos alvos; o toque sempre usa o espaçamento padrão |
+| `reduce_motion` | `true`, `false` | Com `true`, todo widget mostra o estado final de imediato |
+| `text_scale` | 1 para o tamanho normal | Os textos, e os controles e barras de título que os contêm |
+
+O `oito2_ui_iced_settings::theme` as obtém do sistema. Para deixar o usuário escolher, defina-as no tema: `with_roundness`, `with_density`, `with_input_density`, `with_reduce_motion`, `with_text_scale`, ou `with_appearance` para as cinco.
+
+Nas suas próprias views, `appearance::spacing()` dá a escala de espaçamento da densidade (de `xs` a `xxxl`) e `appearance::shape()`, os raios do arredondamento (`xs`, `s`, `m`, `l` e `full`). O `styled_text` segue a escala de texto; um `text` puro do Iced não segue, então dê a ele `typography::BODY_LARGE.scaled_size()` ou outro estilo escalado.
+
 | Função | Retorna |
 |---|---|
-| `density::set(InputDensity)`, `density::get()` | Guarda e lê a densidade da thread atual |
-| `density::control_height()` | 40, para ponteiro e para toque |
+| `density::control_height()` | 40, ou mais quando a escala de texto exige |
+| `density::title_bar_height()` | 40, ou mais quando a escala de texto exige |
 | `density::icon_size()` | 16 (ponteiro) ou 20 (toque) |
 | `density::navigation_icon_size()` | Os ícones da navegação: 20 (ponteiro) ou 24 (toque) |
-| `control_height_of(density)`, `icon_size_of(density)` | O mesmo, para uma densidade dada |
-
-Escolha a densidade pela plataforma (`settings.platform.input_density()` no `oito2_ui_iced_settings`), deixe o usuário escolhê-la e leve-a no tema com `theme.with_density(density)`, para que o tema e o layout concordem.
+| `control_height_of(density)`, `icon_size_of(density)` | Os tamanhos de uma densidade de entrada dada, no tamanho normal de texto |
 
 ## Espaçamento, raios e tamanhos
 

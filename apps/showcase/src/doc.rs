@@ -119,7 +119,7 @@ fn heading_at<'a, Message: 'a>(title: &'a str, level: usize) -> Element<'a, Mess
 /// `Font::default()` would ask for the generic sans-serif family of the
 /// system instead of the default font of the application.
 pub fn prose<'a, Message: 'a>(markdown: &'a str) -> Element<'a, Message, Theme> {
-    paragraph(markdown, font::INTER, typography::BODY_MEDIUM.size)
+    paragraph(markdown, font::INTER, typography::BODY_MEDIUM.scaled_size())
 }
 
 /// Inline Markdown in `font` at `size`.
@@ -500,7 +500,7 @@ fn list<'a, Message: 'a>(items: &[&'a str]) -> Element<'a, Message, Theme> {
 
         row![
             text(marker)
-                .size(typography::BODY_MEDIUM.size)
+                .size(typography::BODY_MEDIUM.scaled_size())
                 .width(Length::Fixed(20.0)),
             prose_lines(item),
         ]
@@ -554,7 +554,7 @@ pub fn caption<'a, Message: 'a>(label: impl text::IntoFragment<'a>) -> Element<'
 pub fn mono<'a, Message: 'a>(content: impl text::IntoFragment<'a>) -> Element<'a, Message, Theme> {
     text(content)
         .font(oito2_ui_iced_syntax::font::JETBRAINS_MONO)
-        .size(typography::BODY_MEDIUM.size)
+        .size(typography::BODY_MEDIUM.scaled_size())
         .into()
 }
 
@@ -562,7 +562,7 @@ pub fn mono<'a, Message: 'a>(content: impl text::IntoFragment<'a>) -> Element<'a
 pub fn title<'a, Message: 'a>(content: impl text::IntoFragment<'a>) -> Element<'a, Message, Theme> {
     text(content)
         .font(font::inter(Weight::Semibold))
-        .size(typography::TITLE_SMALL.size)
+        .size(typography::TITLE_SMALL.scaled_size())
         .into()
 }
 

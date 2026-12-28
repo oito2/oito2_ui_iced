@@ -48,9 +48,10 @@ use iced::widget::{Column, Row, Space, Stack, container, text_input};
 use iced::{Length, Padding};
 
 use super::styled_text;
+use crate::appearance;
 use crate::theme::text::Class as TextClass;
 use crate::theme::text_input::Class;
-use crate::tokens::{spacing, typography};
+use crate::tokens::typography;
 use crate::{Element, density};
 
 #[cfg(feature = "svg")]
@@ -62,7 +63,7 @@ const VALUE_STYLE: typography::TextStyle = typography::BODY_LARGE;
 /// The vertical padding that centers one line of the value in the control
 /// height of the current density, net of the outline.
 fn vertical_padding() -> f32 {
-    ((density::control_height() - VALUE_STYLE.line_height) / 2.0).max(0.0)
+    ((density::control_height() - VALUE_STYLE.scaled_line_height()) / 2.0).max(0.0)
 }
 
 /// A single-line text field showing `value`, with `placeholder` while it
@@ -204,19 +205,25 @@ impl<'a, Message: Clone + 'a> From<TextField<'a, Message>> for Element<'a, Messa
         let padding = Padding {
             top: vertical,
             bottom: vertical,
-            left: if has_leading { height } else { spacing::MD },
+            left: if has_leading {
+                height
+            } else {
+                appearance::spacing().md
+            },
             right: if field.trailing.is_some() {
                 height
             } else {
-                spacing::MD
+                appearance::spacing().md
             },
         };
 
         let input = field
             .input
             .padding(padding)
-            .size(VALUE_STYLE.size)
-            .line_height(LineHeight::Absolute(VALUE_STYLE.line_height.into()))
+            .size(VALUE_STYLE.scaled_size())
+            .line_height(LineHeight::Absolute(
+                VALUE_STYLE.scaled_line_height().into(),
+            ))
             .width(Length::Fill)
             .class(if field.error.is_some() {
                 Class::Error
@@ -265,7 +272,9 @@ impl<'a, Message: Clone + 'a> From<TextField<'a, Message>> for Element<'a, Messa
             .push(decorations)
             .width(Length::Fill);
 
-        let mut column = Column::new().spacing(spacing::XS).width(field.width);
+        let mut column = Column::new()
+            .spacing(appearance::spacing().xs)
+            .width(field.width);
 
         if let Some(label) = field.label {
             column =
@@ -285,7 +294,7 @@ impl<'a, Message: Clone + 'a> From<TextField<'a, Message>> for Element<'a, Messa
         };
 
         if let Some(below) = below {
-            column = column.push(container(below).padding([0.0, spacing::MD]));
+            column = column.push(container(below).padding([0.0, appearance::spacing().md]));
         }
 
         column.into()

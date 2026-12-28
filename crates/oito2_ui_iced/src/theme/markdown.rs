@@ -36,7 +36,7 @@ pub fn code_block(theme: &Theme) -> container::Style {
         border: iced::Border::default()
             .color(roles.outline_variant)
             .width(1.0)
-            .rounded(crate::tokens::radius::ROUND_S),
+            .rounded(theme.shape().s),
         ..container::Style::default()
     }
 }

@@ -56,6 +56,7 @@ use iced::{
 };
 
 use crate::animation::{ease_out, ease_out_back};
+use crate::appearance;
 use crate::{Element, Theme};
 
 /// The side of the grid the painters draw on.
@@ -217,7 +218,7 @@ pub fn icon(data: Data) -> AnimatedIcon {
         color: None,
         mode: Mode::default(),
         duration: None,
-        animated: true,
+        animated: !appearance::reduce_motion(),
     }
 }
 
@@ -265,7 +266,7 @@ impl AnimatedIcon {
     /// final frame, for reduced motion.
     #[must_use]
     pub fn animated(mut self, animated: bool) -> Self {
-        self.animated = animated;
+        self.animated = animated && !appearance::reduce_motion();
         self
     }
 

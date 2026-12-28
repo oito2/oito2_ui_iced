@@ -530,8 +530,10 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for AngleSlider<'_, Message
                 text::Text {
                     content: self.label(),
                     bounds: bounds.size(),
-                    size: Pixels(text_style.size),
-                    line_height: text::LineHeight::Absolute(Pixels(text_style.line_height)),
+                    size: Pixels(text_style.scaled_size()),
+                    line_height: text::LineHeight::Absolute(Pixels(
+                        text_style.scaled_line_height(),
+                    )),
                     font: crate::font::inter(text_style.weight),
                     align_x: text::Alignment::Center,
                     align_y: iced::alignment::Vertical::Center,

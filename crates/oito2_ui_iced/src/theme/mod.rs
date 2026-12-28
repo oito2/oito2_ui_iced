@@ -52,8 +52,7 @@ use std::sync::Arc;
 use iced::theme::{self as iced_theme, Base, Mode, Style};
 use iced::{Color, color};
 
-use oito2_ui_core::InputDensity;
-
+use crate::appearance::{Appearance, Density, InputDensity, Roundness, Shape, Spacing};
 use crate::tokens::{Accent, opacity};
 
 pub use roles::{
@@ -103,7 +102,7 @@ pub struct Theme {
 struct Inner {
     name: String,
     roles: ColorRoles,
-    density: InputDensity,
+    appearance: Appearance,
 }
 
 impl Theme {
@@ -137,7 +136,7 @@ impl Theme {
             inner: Arc::new(Inner {
                 name: name.into(),
                 roles,
-                density: InputDensity::Pointer,
+                appearance: Appearance::DEFAULT,
             }),
         }
     }
@@ -160,23 +159,73 @@ impl Theme {
             inner: Arc::new(Inner {
                 name: name.into(),
                 roles: inner.roles,
-                density: inner.density,
+                appearance: inner.appearance,
             }),
         }
     }
 
-    /// Returns the theme with another density: pointer or touch sizes for
-    /// controls and icons.
-    pub fn with_density(self, density: InputDensity) -> Self {
+    /// Returns the theme with other appearance preferences.
+    pub fn with_appearance(self, appearance: Appearance) -> Self {
         let inner = &self.inner;
 
         Self {
             inner: Arc::new(Inner {
                 name: inner.name.clone(),
                 roles: inner.roles,
-                density,
+                appearance,
             }),
         }
+    }
+
+    /// Returns the theme with another roundness of its corners.
+    pub fn with_roundness(self, roundness: Roundness) -> Self {
+        let appearance = self.appearance();
+
+        self.with_appearance(Appearance {
+            roundness,
+            ..appearance
+        })
+    }
+
+    /// Returns the theme with another density of its spacing.
+    pub fn with_density(self, density: Density) -> Self {
+        let appearance = self.appearance();
+
+        self.with_appearance(Appearance {
+            density,
+            ..appearance
+        })
+    }
+
+    /// Returns the theme with another input density: pointer or touch sizes
+    /// for controls and icons.
+    pub fn with_input_density(self, input_density: InputDensity) -> Self {
+        let appearance = self.appearance();
+
+        self.with_appearance(Appearance {
+            input_density,
+            ..appearance
+        })
+    }
+
+    /// Returns the theme with or without reduced motion.
+    pub fn with_reduce_motion(self, reduce_motion: bool) -> Self {
+        let appearance = self.appearance();
+
+        self.with_appearance(Appearance {
+            reduce_motion,
+            ..appearance
+        })
+    }
+
+    /// Returns the theme with another text scale.
+    pub fn with_text_scale(self, text_scale: f32) -> Self {
+        let appearance = self.appearance();
+
+        self.with_appearance(Appearance {
+            text_scale,
+            ..appearance
+        })
     }
 
     /// The brightness of the theme.
@@ -193,9 +242,20 @@ impl Theme {
         }
     }
 
-    /// The density of the theme.
-    pub fn density(&self) -> InputDensity {
-        self.inner.density
+    /// The appearance preferences of the theme. An application passes them to
+    /// [`appearance::set`](crate::appearance::set) at the start of its view.
+    pub fn appearance(&self) -> Appearance {
+        self.inner.appearance
+    }
+
+    /// The corner radii of the theme.
+    pub fn shape(&self) -> Shape {
+        self.inner.appearance.shape()
+    }
+
+    /// The spacing scale of the theme.
+    pub fn spacing(&self) -> Spacing {
+        self.inner.appearance.spacing()
     }
 
     /// The resolved color roles.
@@ -205,12 +265,12 @@ impl Theme {
 
     /// Minimum height of buttons and single-line fields.
     pub fn control_height(&self) -> f32 {
-        crate::density::control_height_of(self.inner.density)
+        crate::density::control_height_of(self.inner.appearance.input_density)
     }
 
     /// Size of icons inside controls.
     pub fn icon_size(&self) -> f32 {
-        crate::density::icon_size_of(self.inner.density)
+        crate::density::icon_size_of(self.inner.appearance.input_density)
     }
 
     /// Color of the focus ring drawn around a focused control.

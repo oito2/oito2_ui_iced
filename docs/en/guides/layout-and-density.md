@@ -6,28 +6,38 @@
 
 How to size and space an app so it lines up with the OITO2 widgets, on a pointer or a touch screen, in a wide or a narrow window.
 
-## Density
+## Appearance preferences
 
-OITO2 controls are 40 pixels tall; check boxes, radios and switches have square targets of 40 pixels for a pointer and 48 on a touch screen, where icons are also larger. Iced lays widgets out without the theme, so the density lives in `oito2_ui_iced::density`, and the app sets it at the start of every `view`:
+Five preferences change the shape and the size of every widget. Iced lays widgets out without the theme, so they live in `oito2_ui_iced::appearance`, and the app sets them at the start of every `view` from the ones its theme carries:
 
 ```rust
-use oito2_ui_iced::density;
+use oito2_ui_iced::appearance;
 
 fn view(&self) -> Element<'_, Message, Theme> {
-    density::set(self.theme().density());
+    appearance::set(self.theme().appearance());
     // build the view
 }
 ```
 
+| Preference | Values | Changes |
+|---|---|---|
+| `roundness` | `Round`, `SlightlyRound`, `Square` | The corner radii of every widget |
+| `density` | `Compact`, `Standard`, `Spacious` | The space inside and between the widgets |
+| `input_density` | `Pointer`, `Touch` | The size of icons and targets; touch always uses the standard spacing |
+| `reduce_motion` | `true`, `false` | With `true`, every widget shows its final state at once |
+| `text_scale` | 1 for the normal size | The texts, and the controls and title bars that hold them |
+
+`oito2_ui_iced_settings::theme` takes them from the system. To let the user choose, set them on the theme: `with_roundness`, `with_density`, `with_input_density`, `with_reduce_motion`, `with_text_scale`, or `with_appearance` for all five.
+
+For your own views, `appearance::spacing()` gives the spacing scale of the density (`xs` to `xxxl`) and `appearance::shape()` the radii of the roundness (`xs`, `s`, `m`, `l` and `full`). `styled_text` follows the text scale; a plain Iced `text` doesn't, so give it `typography::BODY_LARGE.scaled_size()` or another scaled style.
+
 | Function | Returns |
 |---|---|
-| `density::set(InputDensity)`, `density::get()` | Stores and reads the density of the current thread |
-| `density::control_height()` | 40, for a pointer and for touch |
+| `density::control_height()` | 40, or more when the text scale needs it |
+| `density::title_bar_height()` | 40, or more when the text scale needs it |
 | `density::icon_size()` | 16 (pointer) or 20 (touch) |
 | `density::navigation_icon_size()` | The icons of the navigation: 20 (pointer) or 24 (touch) |
-| `control_height_of(density)`, `icon_size_of(density)` | The same, for a given density |
-
-Pick the density from the platform (`settings.platform.input_density()` in `oito2_ui_iced_settings`), let the user choose it, and carry it in the theme with `theme.with_density(density)`, so the theme and the layout agree.
+| `control_height_of(density)`, `icon_size_of(density)` | The sizes of a given input density, at the normal text size |
 
 ## Spacing, radii and sizes
 

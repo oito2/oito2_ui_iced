@@ -71,9 +71,9 @@ Registre também as faces JetBrains Mono: `.font(…)` para cada item de `oito2_
 
 O Iced 0.14 não associa nenhuma ação ao Tab. Envolva a raiz da view em `oito2_ui_iced::focus::navigation(…)`. Um controle sem a sua mensagem (`on_press`, `on_toggle`, `on_change`…) fica desabilitado e é pulado pelo Tab.
 
-### Os controles ficam com a altura errada depois de alternar entre ponteiro e toque
+### O arredondamento, a densidade, o tamanho do texto ou o movimento reduzido não tem efeito
 
-Os widgets leem a densidade enquanto fazem o layout. Chame `oito2_ui_iced::density::set(…)` no início de `view` com a densidade do tema.
+Os widgets leem as preferências enquanto fazem o layout. Chame `oito2_ui_iced::appearance::set(self.theme().appearance())` no início de `view`. Um `text` puro do Iced mantém o tamanho: use `styled_text`, ou dê a ele o `scaled_size()` de um estilo de texto.
 
 ### O tema não acompanha a cor de destaque ou o estilo escuro do desktop
 

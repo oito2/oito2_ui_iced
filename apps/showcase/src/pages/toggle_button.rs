@@ -172,7 +172,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                 &[
                     "oito2_ui_iced::widget::controls::toggle_button",
                     "oito2_ui_iced::widget::controls::ToggleButton",
-                    "oito2_ui_iced::widget::controls::TOGGLE_BUTTON_PADDING",
+                    "oito2_ui_iced::widget::controls::toggle_button_padding",
                 ],
             ),
         ],

@@ -67,7 +67,7 @@ Widgets never keep the value they show: the model is the single source of truth,
 | `oito2_ui_iced_desktop_example` (`examples/desktop`) | `oito2_ui_iced` and desktop crates | The code of the desktop recipes |
 | `oito2_ui_iced_icons`, `oito2_ui_iced_gen_docs` (`tools/`) | `serde_json`, `syn` | The Lucide icon module and the showcase API reference |
 
-Inside `oito2_ui_iced`, one module per concern: `theme` (roles, contrast, one submodule per native widget catalog), `tokens`, `font`, `icon`, `density`, `focus`, `overlay`, `widget` (one module per family), `window`, `animation`, `collections`, `format`, `shortcuts`, `l10n`, `date`, and `foundation` (a re-export of `oito2_ui_core`).
+Inside `oito2_ui_iced`, one module per concern: `theme` (roles, contrast, one submodule per native widget catalog), `tokens`, `font`, `icon`, `appearance`, `density`, `focus`, `overlay`, `widget` (one module per family), `window`, `animation`, `collections`, `format`, `shortcuts`, `l10n`, `date`, and `foundation` (a re-export of `oito2_ui_core`).
 
 ## Main dependencies
 

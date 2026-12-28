@@ -54,9 +54,10 @@ use iced::{Alignment, Background, Border, Color, Length, Padding, mouse};
 use super::min_size::{Minimum, min_size};
 use super::toggles::{Checkbox, Radio, Switch, Toggle};
 use super::{focusable, styled_text};
+use crate::appearance;
 use crate::density::{self, InputDensity};
 use crate::theme::{DISABLED_CONTENT_OPACITY, button, state_layer};
-use crate::tokens::{opacity, radius, spacing, typography};
+use crate::tokens::{opacity, typography};
 use crate::{Element, Theme};
 
 /// Opacity of the tone laid over a row while the pointer is on it.
@@ -125,9 +126,9 @@ pub fn list_tile<'a, Message>() -> ListTile<'a, Message> {
         selected: false,
         enabled: true,
         center_title: false,
-        radius: radius::ROUND_S,
+        radius: appearance::shape().s,
         padding: None,
-        spacing: spacing::MD,
+        spacing: appearance::spacing().md,
         id: None,
     }
 }
@@ -261,9 +262,10 @@ impl<'a, Message: Clone + 'a> From<ListTile<'a, Message>> for Element<'a, Messag
         let selected = tile.selected;
         let interactive = enabled && (tile.on_press.is_some() || tile.activatable);
         let on_press = tile.on_press.filter(|_| enabled);
-        let padding = tile
-            .padding
-            .unwrap_or(Padding::from([spacing::XS, spacing::MD]));
+        let padding = tile.padding.unwrap_or(Padding::from([
+            appearance::spacing().xs,
+            appearance::spacing().md,
+        ]));
         let min_height = min_height(density::get(), tile.subtitle.is_some());
 
         let foreground = move |theme: &Theme| {
@@ -482,8 +484,8 @@ impl<'a, Message: Clone + 'a> From<ToggleListTile<'a, Message>> for Element<'a, 
         let message = tile.toggle.on_activate.clone();
         let control: Element<'a, Message> = tile.toggle.passive().into();
         let horizontal = match density::get() {
-            InputDensity::Pointer => spacing::MD,
-            InputDensity::Touch => spacing::LG,
+            InputDensity::Pointer => appearance::spacing().md,
+            InputDensity::Touch => appearance::spacing().lg,
         };
 
         let (start, end) = if leading {
@@ -498,7 +500,7 @@ impl<'a, Message: Clone + 'a> From<ToggleListTile<'a, Message>> for Element<'a, 
             .enabled(enabled)
             .padding(
                 tile.padding
-                    .unwrap_or(Padding::from([spacing::XS, horizontal])),
+                    .unwrap_or(Padding::from([appearance::spacing().xs, horizontal])),
             );
 
         row.leading = start;

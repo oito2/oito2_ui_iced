@@ -66,9 +66,10 @@ use iced::{
     Alignment, Background, Border, Color, Event, Length, Padding, Point, Rectangle, Size, mouse,
     touch, window,
 };
+use oito2_ui_iced::appearance;
 use oito2_ui_iced::icon::{icon, lucide};
 use oito2_ui_iced::l10n::Localizations;
-use oito2_ui_iced::tokens::{opacity, radius, spacing, typography};
+use oito2_ui_iced::tokens::{opacity, typography};
 use oito2_ui_iced::widget::button::{Class, MIN_WIDTH};
 use oito2_ui_iced::widget::{Minimum, focusable, min_size, styled_text};
 use oito2_ui_iced::{Element, Theme, density};
@@ -250,17 +251,16 @@ impl<'a, Message: Clone + 'a> From<DropZone<'a, Message>> for Element<'a, Messag
         };
 
         let icon_size = density::icon_size();
-        let circle =
-            container(icon(lucide::UPLOAD))
-                .padding(spacing::SM)
-                .style(move |theme: &Theme| container::Style {
-                    background: Some(Background::Color(faded(
-                        theme.roles().surface_container_highest,
-                        enabled,
-                    ))),
-                    border: Border::default().rounded(icon_size / 2.0 + spacing::SM),
-                    ..container::Style::default()
-                });
+        let circle = container(icon(lucide::UPLOAD))
+            .padding(appearance::spacing().sm)
+            .style(move |theme: &Theme| container::Style {
+                background: Some(Background::Color(faded(
+                    theme.roles().surface_container_highest,
+                    enabled,
+                ))),
+                border: Border::default().rounded(icon_size / 2.0 + appearance::spacing().sm),
+                ..container::Style::default()
+            });
 
         let mut content = Column::new()
             .push(circle)
@@ -271,8 +271,8 @@ impl<'a, Message: Clone + 'a> From<DropZone<'a, Message>> for Element<'a, Messag
                         color: Some(faded(theme.roles().on_surface, enabled)),
                     }),
             )
-            .spacing(spacing::SM)
-            .padding(spacing::LG)
+            .spacing(appearance::spacing().sm)
+            .padding(appearance::spacing().lg)
             .align_x(Alignment::Center);
 
         if let Some(hint) = zone.hint {
@@ -288,14 +288,14 @@ impl<'a, Message: Clone + 'a> From<DropZone<'a, Message>> for Element<'a, Messag
         if can_drop {
             let label = min_size(
                 styled_text(choose, typography::LABEL_LARGE),
-                Minimum::Fixed(MIN_WIDTH - 2.0 * spacing::LG),
+                Minimum::Fixed(MIN_WIDTH - 2.0 * appearance::spacing().lg),
                 Minimum::Control(0.0),
             );
 
             content = content.push(
                 iced::widget::Button::new(label)
                     .class(Class::Outlined)
-                    .padding(Padding::from([0.0, spacing::LG]))
+                    .padding(Padding::from([0.0, appearance::spacing().lg]))
                     .on_press_maybe(on_choose.clone()),
             );
         }
@@ -310,7 +310,7 @@ impl<'a, Message: Clone + 'a> From<DropZone<'a, Message>> for Element<'a, Messag
         };
 
         let mut wrapper = focusable(Element::new(body))
-            .radius(radius::ROUND_M)
+            .radius(appearance::shape().m)
             .enabled(clickable);
 
         if let Some(message) = on_choose {
@@ -523,7 +523,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Zone<'_, Message
         renderer.fill_quad(
             renderer::Quad {
                 bounds,
-                border: Border::default().rounded(radius::ROUND_M),
+                border: Border::default().rounded(appearance::shape().m),
                 ..renderer::Quad::default()
             },
             faded(background, enabled),
@@ -559,7 +559,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Zone<'_, Message
                 (bounds.width - BORDER_WIDTH).max(0.0),
                 (bounds.height - BORDER_WIDTH).max(0.0),
             ),
-            radius::ROUND_M.into(),
+            appearance::shape().m.into(),
         );
 
         frame.stroke(

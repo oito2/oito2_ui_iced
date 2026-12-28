@@ -60,10 +60,11 @@ use iced::{Alignment, Background, Color, Length, Padding};
 
 use super::tab_bar::{Look, Strip, Target};
 use super::{styled_text, tooltip};
+use crate::appearance;
 use crate::icon::Icon;
 use crate::theme::DISABLED_CONTENT_OPACITY;
 use crate::tokens::typography::{self, TextStyle};
-use crate::tokens::{opacity, radius, spacing};
+use crate::tokens::{layout, opacity, spacing};
 use crate::{Element, Theme};
 
 /// The opacity of the hover layer on a destination pill.
@@ -136,18 +137,18 @@ pub enum NavigationRailStyle {
 
 impl NavigationRailStyle {
     /// The rail width in this style.
-    pub const fn width(self) -> f32 {
+    pub fn width(self) -> f32 {
         match self {
-            Self::Compact => 64.0,
-            Self::Labelled => 88.0,
-            Self::LabelledExtended => 240.0,
+            Self::Compact => layout::RAIL_WIDTH,
+            Self::Labelled => layout::RAIL_WIDTH_LABELLED * appearance::text_scale().max(1.0),
+            Self::LabelledExtended => layout::RAIL_WIDTH_EXPANDED,
         }
     }
 
     /// The vertical space around each destination in this style.
-    const fn item_padding(self) -> f32 {
+    fn item_padding(self) -> f32 {
         match self {
-            Self::Labelled => spacing::XS,
+            Self::Labelled => appearance::spacing().xs,
             Self::Compact | Self::LabelledExtended => spacing::XXS,
         }
     }
@@ -232,10 +233,10 @@ fn item_content<'a, Message: 'a>(
                 icon,
                 styled_text(item.label.clone(), typography::LABEL_LARGE).wrapping(Wrapping::None)
             ]
-            .spacing(spacing::MD)
+            .spacing(appearance::spacing().md)
             .align_y(Alignment::Center),
         )
-        .padding(Padding::from([0.0, spacing::MD]))
+        .padding(Padding::from([0.0, appearance::spacing().md]))
         .width(Length::Fill)
         .center_y(40.0)
         .into(),
@@ -269,7 +270,7 @@ fn look(style: NavigationRailStyle) -> Look {
         marker: Some(pill_color),
         marker_inset: 0.0,
         slide: false,
-        radius: radius::ROUND_S,
+        radius: appearance::shape().s,
         hover: hover_color,
         text: item_color,
         target: if style == NavigationRailStyle::Labelled {
@@ -302,7 +303,7 @@ pub(crate) fn rail_strip<'a, Message: 'a>(
     strip.on_select = on_select;
     strip.vertical = true;
     strip.spacing = 2.0 * padding;
-    strip.padding = Padding::from([padding, spacing::SM]);
+    strip.padding = Padding::from([padding, appearance::spacing().sm]);
     strip.main = Length::Fill;
     strip
 }
@@ -394,7 +395,7 @@ pub fn navigation_rail<'a, Message>(
         leading: None,
         trailing: None,
         background: None,
-        padding: Padding::from([spacing::SM, 0.0]),
+        padding: Padding::from([appearance::spacing().sm, 0.0]),
     }
 }
 

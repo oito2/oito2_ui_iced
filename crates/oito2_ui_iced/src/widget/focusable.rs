@@ -23,7 +23,7 @@ use iced::keyboard::{self, key};
 use iced::{Element, Event, Length, Rectangle, Size, Vector, mouse};
 
 use crate::Theme;
-use crate::tokens::radius;
+use crate::appearance;
 
 /// Wraps `content` so it takes part in keyboard focus traversal.
 ///
@@ -40,7 +40,7 @@ where
         content: content.into(),
         id: None,
         on_activate: None,
-        radius: radius::ROUND_S,
+        radius: appearance::shape().s,
         enabled: true,
     }
 }

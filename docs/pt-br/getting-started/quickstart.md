@@ -34,7 +34,7 @@ use oito2_ui_iced::theme::Brightness;
 use oito2_ui_iced::tokens::spacing;
 use oito2_ui_iced::widget::{controls, toggles};
 use oito2_ui_iced::window::{Labels, Placement, WindowState};
-use oito2_ui_iced::{Theme, density, focus, font};
+use oito2_ui_iced::{Theme, appearance, focus, font};
 use oito2_ui_iced_settings::SystemSettings;
 
 fn main() -> iced::Result {
@@ -107,8 +107,8 @@ impl App {
     }
 
     fn view(&self) -> Element<'_, Message, Theme> {
-        // Os widgets se medem com a densidade do tema.
-        density::set(self.settings.platform.input_density());
+        // Os widgets se medem com as preferências do tema.
+        appearance::set(self.theme().appearance());
 
         let header = oito2_ui_iced::window::header_bar(Message::Window)
             .title("Hello OITO2")
@@ -148,7 +148,7 @@ A janela abre sem as decorações do sistema, com a barra de cabeçalho no estil
 | `font::INTER_FONTS`, `font::INTER` | Registra as faces estáticas Inter embutidas (família `OITO2 Inter`) e as torna a fonte padrão |
 | `oito2_ui_iced_settings::theme` | Monta o tema a partir da cor de destaque do desktop, da preferência por claro ou escuro e do alto contraste |
 | `oito2_ui_iced_settings::subscription` | Entrega as configurações imediatamente e depois de cada mudança |
-| `density::set` | Informa aos widgets os tamanhos de ponteiro ou de toque com que eles fazem o layout |
+| `appearance::set` | Informa aos widgets o arredondamento, a densidade, o tamanho do texto e o movimento com que eles fazem o layout |
 | `focus::navigation` | Move o foco de teclado com Tab e Shift+Tab |
 | `window::header_bar`, `resize_handles` | O chrome no lado do cliente da janela sem decorações |
 | `WindowState` | Se a janela está maximizada e com foco, para o chrome |

@@ -87,8 +87,9 @@ use iced::{
 use super::helpers::ReadingDirection;
 use super::page_indicator::{self, PageIndicatorLayout};
 use crate::animation::standard;
+use crate::appearance;
 use crate::l10n::Localizations;
-use crate::tokens::{motion, radius, spacing};
+use crate::tokens::motion;
 use crate::{Element, Theme};
 
 /// The default height of the pages.
@@ -296,7 +297,7 @@ pub fn carousel<'a, Message>(
         looping: true,
         on_page_change: None,
         direction: ReadingDirection::default(),
-        animated: true,
+        animated: !appearance::reduce_motion(),
         id: None,
         previous_label: Cow::Borrowed(strings.material.previous_page),
         next_label: Cow::Borrowed(strings.material.next_page),
@@ -363,7 +364,7 @@ impl<'a, Message> Carousel<'a, Message> {
     /// off, for reduced motion.
     #[must_use]
     pub fn animated(mut self, animated: bool) -> Self {
-        self.animated = animated;
+        self.animated = animated && !appearance::reduce_motion();
         self
     }
 
@@ -432,7 +433,7 @@ fn control<'a, Message: Clone + 'a>(
                     .scale_alpha(CONTROL_OPACITY)
                     .into(),
             ),
-            border: iced::Border::default().rounded(radius::ROUND_FULL),
+            border: iced::Border::default().rounded(appearance::shape().full),
             ..container::Style::default()
         })
         .into()
@@ -778,9 +779,9 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
                     let size = node.size();
                     let start = (index == count) != rtl;
                     let x = if start {
-                        spacing::SM
+                        appearance::spacing().sm
                     } else {
-                        width - spacing::SM - size.width
+                        width - appearance::spacing().sm - size.width
                     };
 
                     node.move_to(Point::new(x, (height - size.height) / 2.0))
@@ -789,11 +790,11 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
                     let node = child.as_widget_mut().layout(tree, renderer, &limits);
                     let size = node.size();
 
-                    total = height + spacing::SM + size.height;
+                    total = height + appearance::spacing().sm + size.height;
 
                     node.move_to(Point::new(
                         ((width - size.width) / 2.0).max(0.0),
-                        height + spacing::SM,
+                        height + appearance::spacing().sm,
                     ))
                 }
             })
@@ -1149,7 +1150,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
             }
 
             if self.enabled() && state.keyboard && (state.focused || state.focus_inside) {
-                crate::focus::draw_ring(renderer, theme, bounds, radius::ROUND_M);
+                crate::focus::draw_ring(renderer, theme, bounds, appearance::shape().m);
             }
         });
     }

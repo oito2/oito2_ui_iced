@@ -111,6 +111,6 @@ Every class enum also has `Custom`, and accepts a closure through `From`, so Ice
 
 `oito2_ui_iced::theme::contrast` checks your own color pairs with the WCAG formulas: `ratio(a, b)`, `foreground_for(background)` and `ensure(color, &backgrounds, target)`, with the targets `TEXT_AA` (4.5), `NON_TEXT_AA` (3.0) and `TEXT_AAA` (7.0).
 
-## Density
+## Appearance
 
-The theme carries a density (`with_density`); see [Layout and density](./layout-and-density.md).
+The theme carries the roundness, the density, the pointer or touch sizes, reduced motion and the text scale (`with_appearance`, or one method for each); see [Layout and density](./layout-and-density.md).

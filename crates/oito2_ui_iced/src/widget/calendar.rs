@@ -88,6 +88,7 @@ use iced::{
 use super::helpers::{ReadingDirection, Side};
 use super::search::host::{Effects, Host, Msg, Reconcile, Signal};
 use super::{button, focusable, popover, styled_text};
+use crate::appearance;
 use crate::date::Date;
 use crate::icon::{icon, lucide};
 use crate::l10n::Localizations;
@@ -96,8 +97,8 @@ use crate::theme::{
     DISABLED_CONTAINER_OPACITY, DISABLED_CONTENT_OPACITY, HOVER_OPACITY, PRESSED_OPACITY,
     TRANSPARENT, state_layer,
 };
+use crate::tokens::size;
 use crate::tokens::typography::{self, TextStyle};
-use crate::tokens::{radius, size, spacing};
 use crate::{Element, Theme, density};
 
 /// The height of the weekday heading row, as a part of the cell side.
@@ -557,9 +558,9 @@ fn heading<'a, Message: Clone + 'a>(
         typography::TITLE_SMALL,
     ))
     .padding(if rtl {
-        Padding::ZERO.right(spacing::SM)
+        Padding::ZERO.right(appearance::spacing().sm)
     } else {
-        Padding::ZERO.left(spacing::SM)
+        Padding::ZERO.left(appearance::spacing().sm)
     })
     .width(Length::Fill)
     .align_x(if rtl {
@@ -852,8 +853,8 @@ fn draw_label(
         text::Text {
             content: content.to_owned(),
             bounds: Size::new(bounds.width + 1.0, bounds.height),
-            size: Pixels(style.size),
-            line_height: text::LineHeight::Absolute(Pixels(style.line_height)),
+            size: Pixels(style.scaled_size()),
+            line_height: text::LineHeight::Absolute(Pixels(style.scaled_line_height())),
             font: crate::font::inter(weight),
             align_x: text::Alignment::Center,
             align_y: alignment::Vertical::Center,
@@ -1204,7 +1205,7 @@ impl<'a, Message: Clone + 'a> Widget<Msg<Message, CalendarEvent>, Theme, iced::R
                     renderer.fill_quad(
                         renderer::Quad {
                             bounds,
-                            border: border.rounded(radius::ROUND_S),
+                            border: border.rounded(appearance::shape().s),
                             ..renderer::Quad::default()
                         },
                         if marks.selected { fill } else { TRANSPARENT },
@@ -1492,7 +1493,7 @@ fn field_style(theme: &Theme, status: iced_button::Status) -> iced_button::Style
         border: Border::default()
             .color(outline)
             .width(1.0)
-            .rounded(radius::ROUND_S),
+            .rounded(appearance::shape().s),
         ..iced_button::Style::default()
     }
 }
@@ -1561,9 +1562,9 @@ impl<'a, Message: Clone + 'a> From<DatePicker<'a, Message>> for Element<'a, Mess
         };
         let content = container(content)
             .padding(if rtl {
-                Padding::ZERO.right(spacing::MD)
+                Padding::ZERO.right(appearance::spacing().md)
             } else {
-                Padding::ZERO.left(spacing::MD)
+                Padding::ZERO.left(appearance::spacing().md)
             })
             .width(Length::Fill)
             .align_x(if rtl {
@@ -1595,7 +1596,9 @@ impl<'a, Message: Clone + 'a> From<DatePicker<'a, Message>> for Element<'a, Mess
         .width(Length::Fill)
         .on_press_maybe(toggle);
 
-        let mut wrapper = focusable(field).radius(radius::ROUND_S).enabled(enabled);
+        let mut wrapper = focusable(field)
+            .radius(appearance::shape().s)
+            .enabled(enabled);
         if let Some(message) = open_request.clone() {
             wrapper = wrapper.on_activate(Msg::App(message));
         }
@@ -1644,13 +1647,13 @@ impl<'a, Message: Clone + 'a> From<DatePicker<'a, Message>> for Element<'a, Mess
 
         let mut anchor = popover(wrapper, panel)
             .open(open)
-            .padding(spacing::SM)
+            .padding(appearance::spacing().sm)
             .direction(direction);
         if let Some(close) = close {
             anchor = anchor.on_dismiss(Msg::App(close));
         }
 
-        let mut column = Column::new().spacing(spacing::XS).width(width);
+        let mut column = Column::new().spacing(appearance::spacing().xs).width(width);
 
         if let Some(label) = label {
             column =

@@ -20,7 +20,6 @@ use iced::{Background, Border};
 
 use super::container::elevation;
 use super::{HOVER_OPACITY, Theme, state_layer};
-use crate::tokens::radius;
 
 /// The style class of a drop-down menu.
 pub enum Class<'a> {
@@ -56,7 +55,7 @@ impl Catalog for Theme {
             border: Border::default()
                 .color(roles.outline_variant)
                 .width(1.0)
-                .rounded(radius::ROUND_XS),
+                .rounded(self.shape().xs),
             text_color: roles.on_surface,
             selected_text_color: roles.on_surface,
             selected_background: Background::Color(state_layer(

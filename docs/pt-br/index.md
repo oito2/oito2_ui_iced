@@ -41,7 +41,7 @@ O oito2_ui_iced é um design system para apps desktop nativos em Rust feitos com
 ## 🧭 Guias
 
 - [Temas](./guides/theming.md) — cores de destaque, claro e escuro, alto contraste, presets, papéis personalizados e classes de estilo.
-- [Layout e densidade](./guides/layout-and-density.md) — tamanhos para ponteiro e toque, tokens de espaçamento e layouts responsivos.
+- [Layout e densidade](./guides/layout-and-density.md) — arredondamento, densidade, tamanho do texto, movimento reduzido, tokens de espaçamento e layouts responsivos.
 - [Localização](./guides/localization.md) — strings em inglês e em português, formatos, datas e direção de leitura.
 - [Arquivos](./guides/files.md) — seletor de arquivos, área de soltar, validação de envios e downloads.
 - [Integração com o desktop](./guides/desktop-integration.md) — janelas sem decoração, chrome da janela, configurações do sistema e ids de aplicativo.

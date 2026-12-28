@@ -81,9 +81,10 @@ use iced::{
 use super::helpers::DoubleClick;
 use super::min_size::{Minimum, min_size};
 use super::{scroll_area, styled_text};
+use crate::appearance;
 use crate::collections::{SelectionController, SelectionMode};
 use crate::theme::{DISABLED_CONTENT_OPACITY, HOVER_OPACITY, PRESSED_OPACITY};
-use crate::tokens::{motion, radius, size, spacing, typography};
+use crate::tokens::{motion, size, spacing, typography};
 use crate::{Element, Theme};
 
 /// The smallest height of a row (a literal in the OITO2 design).
@@ -263,7 +264,7 @@ impl<'a, T: 'static, Message: 'a> From<ListBox<'a, T, Message>> for Element<'a, 
 
         let column = Column::with_children(children)
             .spacing(ROW_SPACING)
-            .padding(spacing::XS)
+            .padding(appearance::spacing().xs)
             .width(Length::Fill);
         let content = scrollable(column)
             .direction(Direction::Vertical(scroll_area::scrollbar()))
@@ -291,10 +292,10 @@ fn heading<'a, Message: 'a>(name: impl IntoFragment<'a>) -> Element<'a, Message>
         }),
     )
     .padding(Padding {
-        top: spacing::SM,
-        right: spacing::SM,
+        top: appearance::spacing().sm,
+        right: appearance::spacing().sm,
         bottom: spacing::XXS,
-        left: spacing::SM,
+        left: appearance::spacing().sm,
     })
     .into()
 }
@@ -309,7 +310,7 @@ fn row<'a, Message: 'a>(
 ) -> Element<'a, Message> {
     let mut line = Row::new()
         .push(container(content).width(Length::Fill))
-        .spacing(spacing::SM)
+        .spacing(appearance::spacing().sm)
         .align_y(Alignment::Center)
         .width(Length::Fill);
 
@@ -320,9 +321,9 @@ fn row<'a, Message: 'a>(
     container(min_size(
         line,
         Minimum::None,
-        Minimum::Fixed(ROW_MIN_HEIGHT - 2.0 * spacing::XS),
+        Minimum::Fixed(ROW_MIN_HEIGHT - 2.0 * appearance::spacing().xs),
     ))
-    .padding([spacing::XS, spacing::SM])
+    .padding([appearance::spacing().xs, appearance::spacing().sm])
     .width(Length::Fill)
     .style(move |theme: &Theme| {
         let roles = theme.roles();
@@ -331,7 +332,7 @@ fn row<'a, Message: 'a>(
         container::Style {
             text_color: Some(foreground),
             background: selected.then_some(Background::Color(roles.secondary_container)),
-            border: Border::default().rounded(radius::ROUND_S),
+            border: Border::default().rounded(appearance::shape().s),
             ..container::Style::default()
         }
     })
@@ -950,7 +951,7 @@ impl<T: 'static, Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, T
                 renderer.fill_quad(
                     renderer::Quad {
                         bounds: bounds - translation,
-                        border: Border::default().rounded(radius::ROUND_S),
+                        border: Border::default().rounded(appearance::shape().s),
                         ..renderer::Quad::default()
                     },
                     roles.on_surface.scale_alpha(opacity),
@@ -986,7 +987,7 @@ impl<T: 'static, Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, T
                 if self.multiple && self.controller.is_selected(value) {
                     let color = row_foreground(theme, true, !collection.is_enabled(value));
                     let origin = Point::new(
-                        bounds.x + bounds.width - spacing::SM - CHECK_SIZE,
+                        bounds.x + bounds.width - appearance::spacing().sm - CHECK_SIZE,
                         bounds.center_y() - CHECK_SIZE / 2.0,
                     );
 
@@ -1000,7 +1001,7 @@ impl<T: 'static, Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, T
                             border: Border::default()
                                 .color(roles.indicator())
                                 .width(size::FOCUS_BORDER_WIDTH)
-                                .rounded(radius::ROUND_S),
+                                .rounded(appearance::shape().s),
                             ..renderer::Quad::default()
                         },
                         Color::TRANSPARENT,

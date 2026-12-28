@@ -67,13 +67,14 @@ use iced::{
 use super::min_size::{Minimum, min_size};
 use super::styled_text;
 use crate::animation::standard;
+use crate::appearance;
 use crate::icon::Icon;
 #[cfg(feature = "svg")]
 use crate::icon::icon;
 use crate::theme::DISABLED_CONTENT_OPACITY;
 #[cfg(feature = "svg")]
 use crate::tokens::size;
-use crate::tokens::{motion, opacity, radius, spacing, typography};
+use crate::tokens::{motion, opacity, spacing, typography};
 use crate::{Element, Theme};
 
 /// The opacity of the hover layer on a tab.
@@ -147,7 +148,7 @@ fn tab_content<'a, Message: 'a>(tab: Tab<'a>, placement: Placement) -> Element<'
     #[cfg(feature = "svg")]
     let content: Element<'a, Message> = match tab.icon {
         Some(glyph) => row![icon(glyph).size(size::ICON_SIZE), label]
-            .spacing(spacing::SM)
+            .spacing(appearance::spacing().sm)
             .align_y(Alignment::Center)
             .into(),
         None => label.into(),
@@ -159,7 +160,7 @@ fn tab_content<'a, Message: 'a>(tab: Tab<'a>, placement: Placement) -> Element<'
     };
 
     let content = min_size(content, Minimum::None, Minimum::Control(0.0));
-    let slot = container(content).padding(Padding::from([0.0, spacing::MD]));
+    let slot = container(content).padding(Padding::from([0.0, appearance::spacing().md]));
 
     match placement {
         Placement::Natural => slot.into(),
@@ -216,7 +217,7 @@ fn tab_look(style: TabBarStyle, inset: f32) -> Look {
         marker: Some(pill_marker),
         marker_inset: 0.0,
         slide: true,
-        radius: radius::ROUND_S,
+        radius: appearance::shape().s,
         hover: tab_hover,
         text: pill_text,
         target: Target::Item,
@@ -1017,7 +1018,7 @@ where
                     marker.progress = now.saturating_duration_since(started).as_secs_f32()
                         / motion::DURATION_NORMAL.as_secs_f32();
 
-                    if marker.progress >= 1.0 {
+                    if marker.progress >= 1.0 || appearance::reduce_motion() {
                         marker.from = None;
                     } else {
                         shell.request_redraw();

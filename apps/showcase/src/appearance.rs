@@ -19,7 +19,8 @@
 use std::fmt;
 
 use oito2_ui_iced::Theme;
-use oito2_ui_iced::foundation::{InputDensity, WindowButtonLayout, WindowControlStyle};
+use oito2_ui_iced::appearance::{Appearance as Preferences, Density, InputDensity, Roundness};
+use oito2_ui_iced::foundation::{WindowButtonLayout, WindowControlStyle};
 use oito2_ui_iced::l10n::Localizations;
 use oito2_ui_iced::theme::Brightness;
 use oito2_ui_iced::tokens::Accent;
@@ -106,10 +107,10 @@ impl fmt::Display for ContrastChoice {
     }
 }
 
-/// The control density: the platform one or a fixed one.
+/// Pointer or touch sizes: the platform ones or fixed ones.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum DensityChoice {
-    /// The density of the platform.
+pub enum InputChoice {
+    /// The sizes of the platform.
     #[default]
     System,
     /// Pointer sizes.
@@ -118,22 +119,82 @@ pub enum DensityChoice {
     Touch,
 }
 
-impl DensityChoice {
+impl InputChoice {
     /// Every choice.
-    pub const ALL: [DensityChoice; 3] = [
-        DensityChoice::System,
-        DensityChoice::Pointer,
-        DensityChoice::Touch,
+    pub const ALL: [InputChoice; 3] = [
+        InputChoice::System,
+        InputChoice::Pointer,
+        InputChoice::Touch,
     ];
 }
 
-impl fmt::Display for DensityChoice {
+impl fmt::Display for InputChoice {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
-            DensityChoice::System => "System",
-            DensityChoice::Pointer => "Pointer",
-            DensityChoice::Touch => "Touch",
+            InputChoice::System => "System",
+            InputChoice::Pointer => "Pointer",
+            InputChoice::Touch => "Touch",
         })
+    }
+}
+
+/// A preference that follows the system, or a fixed value.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Choice<T>(pub Option<T>);
+
+impl<T> Default for Choice<T> {
+    fn default() -> Self {
+        Self(None)
+    }
+}
+
+impl<T: Copy> Choice<T> {
+    /// The system choice and one per value.
+    pub fn all(values: impl IntoIterator<Item = T>) -> Vec<Self> {
+        std::iter::once(Self(None))
+            .chain(values.into_iter().map(|value| Self(Some(value))))
+            .collect()
+    }
+}
+
+impl fmt::Display for Choice<Roundness> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self.0 {
+            None => "System",
+            Some(Roundness::Round) => "Round",
+            Some(Roundness::SlightlyRound) => "Slightly round",
+            Some(Roundness::Square) => "Square",
+        })
+    }
+}
+
+impl fmt::Display for Choice<Density> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self.0 {
+            None => "System",
+            Some(Density::Compact) => "Compact",
+            Some(Density::Standard) => "Standard",
+            Some(Density::Spacious) => "Spacious",
+        })
+    }
+}
+
+impl fmt::Display for Choice<bool> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self.0 {
+            None => "System",
+            Some(false) => "Full",
+            Some(true) => "Reduced",
+        })
+    }
+}
+
+impl fmt::Display for Choice<f32> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self.0 {
+            None => f.write_str("System"),
+            Some(scale) => write!(f, "{:.0}%", scale * 100.0),
+        }
     }
 }
 
@@ -213,8 +274,16 @@ pub struct Appearance {
     pub accent: Option<Accent>,
     /// The contrast level.
     pub contrast: ContrastChoice,
-    /// The control density.
-    pub density: DensityChoice,
+    /// The corner roundness.
+    pub roundness: Choice<Roundness>,
+    /// The spacing density.
+    pub density: Choice<Density>,
+    /// Pointer or touch sizes.
+    pub input: InputChoice,
+    /// Whether the motion is reduced.
+    pub reduce_motion: Choice<bool>,
+    /// The text scale.
+    pub text_scale: Choice<f32>,
     /// The interface language.
     pub language: Language,
     /// The window chrome.
@@ -238,8 +307,6 @@ impl Appearance {
             ContrastChoice::High => settings.high_contrast = true,
         }
 
-        let density = self.density(&settings);
-
         let theme = match self.family.0 {
             Some(preset) => preset.theme(oito2_ui_iced_settings::contrast(&settings)),
             None => oito2_ui_iced_settings::theme(
@@ -249,15 +316,24 @@ impl Appearance {
             ),
         };
 
-        theme.with_density(density)
+        theme.with_appearance(self.preferences(&settings))
     }
 
-    /// The density of these choices under the system `settings`.
-    pub fn density(&self, settings: &SystemSettings) -> InputDensity {
-        match self.density {
-            DensityChoice::System => settings.platform.input_density(),
-            DensityChoice::Pointer => InputDensity::Pointer,
-            DensityChoice::Touch => InputDensity::Touch,
+    /// The appearance preferences of these choices under the system
+    /// `settings`.
+    pub fn preferences(&self, settings: &SystemSettings) -> Preferences {
+        let system = oito2_ui_iced_settings::appearance(settings);
+
+        Preferences {
+            roundness: self.roundness.0.unwrap_or(system.roundness),
+            density: self.density.0.unwrap_or(system.density),
+            input_density: match self.input {
+                InputChoice::System => system.input_density,
+                InputChoice::Pointer => InputDensity::Pointer,
+                InputChoice::Touch => InputDensity::Touch,
+            },
+            reduce_motion: self.reduce_motion.0.unwrap_or(system.reduce_motion),
+            text_scale: self.text_scale.0.unwrap_or(system.text_scale),
         }
     }
 

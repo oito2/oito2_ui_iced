@@ -51,11 +51,12 @@ use iced::{Alignment, Length, Padding};
 use super::min_size::{Minimum, min_size};
 use super::{focusable, styled_text, tooltip};
 use crate::Element;
+use crate::appearance;
 #[cfg(feature = "svg")]
 use crate::icon::{Icon, icon, lucide};
 #[cfg(feature = "svg")]
 use crate::l10n::Localizations;
-use crate::tokens::{radius, spacing, typography};
+use crate::tokens::typography;
 #[cfg(feature = "svg")]
 use crate::widget::helpers::{ReadingDirection, Side};
 
@@ -94,10 +95,10 @@ pub fn button<'a, Message>(content: impl Into<Element<'a, Message>>) -> Button<'
         on_press: None,
         id: None,
         width: Length::Shrink,
-        padding: Padding::from([0.0, spacing::LG]),
-        min_width: Minimum::Fixed(MIN_WIDTH - 2.0 * spacing::LG),
+        padding: Padding::from([0.0, appearance::spacing().lg]),
+        min_width: Minimum::Fixed(MIN_WIDTH - 2.0 * appearance::spacing().lg),
         min_height: Minimum::Control(0.0),
-        ring_radius: radius::ROUND_FULL,
+        ring_radius: appearance::shape().full,
         tooltip: None,
     }
 }
@@ -134,8 +135,8 @@ pub fn text<'a, Message: 'a>(label: impl IntoFragment<'a>) -> Button<'a, Message
     let button = labeled(label, Class::Text);
 
     Button {
-        padding: Padding::from([0.0, spacing::MD]),
-        min_width: Minimum::Fixed(MIN_WIDTH - 2.0 * spacing::MD),
+        padding: Padding::from([0.0, appearance::spacing().md]),
+        min_width: Minimum::Fixed(MIN_WIDTH - 2.0 * appearance::spacing().md),
         ..button
     }
 }
@@ -161,7 +162,7 @@ pub fn fab<'a, Message: 'a>(icon: Icon) -> Button<'a, Message> {
         padding: Padding::ZERO,
         min_width: Minimum::Fixed(FAB_SIZE),
         min_height: Minimum::Fixed(FAB_SIZE),
-        ring_radius: radius::ROUND_M,
+        ring_radius: appearance::shape().m,
         tooltip: None,
     }
 }
@@ -234,12 +235,12 @@ impl<'a, Message> Button<'a, Message> {
         Message: 'a,
     {
         self.content = row![self.content, styled_text(label, typography::LABEL_LARGE)]
-            .spacing(spacing::SM)
+            .spacing(appearance::spacing().sm)
             .align_y(Alignment::Center)
             .into();
 
         if matches!(self.class, Class::Fab) {
-            self.padding = Padding::from([0.0, spacing::LG]);
+            self.padding = Padding::from([0.0, appearance::spacing().lg]);
         }
 
         self
@@ -297,7 +298,7 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
         #[cfg(feature = "svg")]
         let content = match button.icon {
             Some(leading) => row![icon(leading), button.content]
-                .spacing(spacing::SM)
+                .spacing(appearance::spacing().sm)
                 .align_y(Alignment::Center)
                 .into(),
             None => button.content,
@@ -435,7 +436,7 @@ impl<'a, Message: Clone + 'a> From<IconButton<'a, Message>> for Element<'a, Mess
             Length::Shrink,
             Padding::ZERO,
             (Minimum::Control(0.0), Minimum::Control(0.0)),
-            radius::ROUND_FULL,
+            appearance::shape().full,
             button.tooltip,
         )
     }

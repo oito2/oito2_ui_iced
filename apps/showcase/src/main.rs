@@ -16,7 +16,8 @@
 //! Showcase of the OITO2 design system for Iced: an undecorated window with
 //! the window chrome of the desktop (or of a simulated one), a theme that
 //! follows the desktop settings while the app runs, and a settings dialog
-//! for the theme, preset, contrast, density, language and desktop. The
+//! for the theme, preset, contrast, roundness, density, input, motion, text
+//! size, language and desktop. The
 //! sidebar lists every page of the catalog by group, filtered by a search
 //! field; each page documents a component with examples, their source and
 //! the API reference.
@@ -32,8 +33,11 @@ mod pages;
 use iced::widget::{Column, button, column, container, pick_list, row, scrollable, text};
 use iced::{Element, Length, Subscription, Task, keyboard, window};
 
-use appearance::{Appearance, ContrastChoice, DensityChoice, Desktop, Family, Language, Mode};
+use appearance::{
+    Appearance, Choice, ContrastChoice, Desktop, Family, InputChoice, Language, Mode,
+};
 use catalog::{Action, Group, PageId, Pages, Shell};
+use oito2_ui_iced::appearance::{Density, Roundness};
 use oito2_ui_iced::shortcuts::{Command, CommandRegistry, KeyChord, OperatingSystem, Shortcut};
 use oito2_ui_iced::theme::button::Class as ButtonClass;
 use oito2_ui_iced::theme::container::Class as ContainerClass;
@@ -115,7 +119,11 @@ enum Message {
     Family(Family),
     NextAccent,
     Contrast(ContrastChoice),
-    Density(DensityChoice),
+    Roundness(Choice<Roundness>),
+    Density(Choice<Density>),
+    Input(InputChoice),
+    ReduceMotion(Choice<bool>),
+    TextScale(Choice<f32>),
     Language(Language),
     Desktop(Desktop),
     Navigate(PageId),
@@ -154,7 +162,9 @@ fn commands() -> CommandRegistry<Message> {
     add(
         Command::new("settings", "Settings", Message::OpenSettings)
             .with_group("Window")
-            .with_description("Theme, contrast, density, language and desktop"),
+            .with_description(
+                "Theme, contrast, shape, spacing, motion, text size, language and desktop",
+            ),
         shortcut("Mod+,"),
     );
     add(
@@ -243,7 +253,11 @@ impl Showcase {
                 self.appearance.accent = Accent::ALL.get(next).copied();
             }
             Message::Contrast(contrast) => self.appearance.contrast = contrast,
+            Message::Roundness(roundness) => self.appearance.roundness = roundness,
             Message::Density(density) => self.appearance.density = density,
+            Message::Input(input) => self.appearance.input = input,
+            Message::ReduceMotion(reduce) => self.appearance.reduce_motion = reduce,
+            Message::TextScale(scale) => self.appearance.text_scale = scale,
             Message::Language(language) => self.appearance.language = language,
             Message::Desktop(desktop) => self.appearance.desktop = desktop,
             Message::Navigate(page) => self.page = page,
@@ -383,7 +397,7 @@ impl Showcase {
     }
 
     fn view(&self) -> Element<'_, Message, Theme> {
-        oito2_ui_iced::density::set(self.appearance.density(&self.settings));
+        oito2_ui_iced::appearance::set(self.appearance.preferences(&self.settings));
 
         let ctx = self.context();
         let localizations = ctx.l10n;
@@ -495,6 +509,7 @@ impl Showcase {
         let field = |label: &'static str, control: Element<'static, Message, Theme>| {
             row![
                 text(label)
+                    .size(typography::BODY_LARGE.scaled_size())
                     .width(Length::Fixed(140.0))
                     .class(TextClass::Variant),
                 control
@@ -522,11 +537,42 @@ impl Showcase {
                 .into()
             ),
             field(
+                "Roundness",
+                pick_list(
+                    Choice::all(Roundness::ALL),
+                    Some(appearance.roundness),
+                    Message::Roundness
+                )
+                .into()
+            ),
+            field(
                 "Density",
                 pick_list(
-                    DensityChoice::ALL,
+                    Choice::all(Density::ALL),
                     Some(appearance.density),
                     Message::Density
+                )
+                .into()
+            ),
+            field(
+                "Input",
+                pick_list(InputChoice::ALL, Some(appearance.input), Message::Input).into()
+            ),
+            field(
+                "Motion",
+                pick_list(
+                    Choice::all([false, true]),
+                    Some(appearance.reduce_motion),
+                    Message::ReduceMotion
+                )
+                .into()
+            ),
+            field(
+                "Text size",
+                pick_list(
+                    Choice::all([1.0, 1.25, 1.5, 2.0]),
+                    Some(appearance.text_scale),
+                    Message::TextScale
                 )
                 .into()
             ),
@@ -635,6 +681,32 @@ mod tests {
 
         let mut ui = Simulator::with_settings(settings(), app.view());
         assert!(ui.find("Fechar").is_ok(), "Portuguese window labels");
+    }
+
+    #[test]
+    fn the_appearance_choices_reach_the_widgets() {
+        use oito2_ui_iced::appearance;
+
+        let mut app = showcase();
+        run(
+            &mut app,
+            [
+                Message::Roundness(Choice(Some(Roundness::Square))),
+                Message::Density(Choice(Some(Density::Compact))),
+                Message::ReduceMotion(Choice(Some(true))),
+                Message::TextScale(Choice(Some(1.5))),
+            ],
+        );
+        drop(app.view());
+
+        let chosen = appearance::get();
+        assert_eq!(chosen, app.theme().appearance());
+        assert_eq!(chosen.roundness, Roundness::Square);
+        assert_eq!(chosen.density, Density::Compact);
+        assert!(chosen.reduce_motion);
+        assert_eq!(chosen.text_scale, 1.5);
+
+        appearance::set(appearance::Appearance::DEFAULT);
     }
 
     #[test]

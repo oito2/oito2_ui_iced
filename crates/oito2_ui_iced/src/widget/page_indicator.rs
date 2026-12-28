@@ -61,7 +61,8 @@ use iced::{
 use super::helpers::ReadingDirection;
 use super::styled_text;
 use crate::animation::standard;
-use crate::tokens::{motion, radius, size, spacing, typography};
+use crate::appearance;
+use crate::tokens::{motion, size, typography};
 use crate::{Element, Theme};
 
 /// The default diameter of a dot.
@@ -113,11 +114,11 @@ pub fn page_indicator<'a, Message: 'a>(length: usize, page: usize) -> PageIndica
         page,
         on_select: None,
         dot_size: DOT_SIZE,
-        spacing: spacing::SM,
+        spacing: appearance::spacing().sm,
         layout: PageIndicatorLayout::default(),
         min_target_size: MIN_TARGET_SIZE,
         direction: ReadingDirection::default(),
-        animated: true,
+        animated: !appearance::reduce_motion(),
         id: None,
         // The counter is the same literal text in every language.
         counter: styled_text(
@@ -191,7 +192,7 @@ impl<'a, Message> PageIndicator<'a, Message> {
     /// motion.
     #[must_use]
     pub fn animated(mut self, animated: bool) -> Self {
-        self.animated = animated;
+        self.animated = animated && !appearance::reduce_motion();
         self
     }
 
@@ -620,7 +621,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for PageIndicator<'_, Messa
         }
 
         if state.focused && self.interactive() {
-            crate::focus::draw_ring(renderer, theme, bounds, radius::ROUND_S);
+            crate::focus::draw_ring(renderer, theme, bounds, appearance::shape().s);
         }
     }
 

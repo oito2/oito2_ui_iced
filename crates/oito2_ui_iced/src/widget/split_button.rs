@@ -50,8 +50,9 @@ use iced::widget::{Row, button};
 use super::menu::{Item, List, Mark, Shape, anchored_menu};
 use super::min_size::{Minimum, min_size};
 use super::{focusable, styled_text};
+use crate::appearance;
 use crate::theme::button::Class;
-use crate::tokens::{radius, spacing, typography};
+use crate::tokens::typography;
 use crate::widget::helpers::ReadingDirection;
 use crate::{Element, Theme};
 
@@ -202,7 +203,7 @@ fn part<'a, Message: Clone + 'a>(
         .on_press_maybe(on_press.clone());
 
     let mut wrapper = focusable(native)
-        .radius(radius::ROUND_FULL)
+        .radius(appearance::shape().full)
         .enabled(on_press.is_some());
     if let Some(message) = on_press {
         wrapper = wrapper.on_activate(message);
@@ -238,13 +239,13 @@ impl<'a, Message: Clone + 'a> From<SplitButton<'a, Message>> for Element<'a, Mes
         let rounded = Radius::new(0.0);
         let (start, end) = if ltr {
             (
-                rounded.left(radius::ROUND_FULL),
-                rounded.right(radius::ROUND_FULL),
+                rounded.left(appearance::shape().full),
+                rounded.right(appearance::shape().full),
             )
         } else {
             (
-                rounded.right(radius::ROUND_FULL),
-                rounded.left(radius::ROUND_FULL),
+                rounded.right(appearance::shape().full),
+                rounded.left(appearance::shape().full),
             )
         };
 
@@ -252,7 +253,7 @@ impl<'a, Message: Clone + 'a> From<SplitButton<'a, Message>> for Element<'a, Mes
             styled_text(label, typography::LABEL_LARGE).into(),
             variant,
             start,
-            Padding::from([0.0, spacing::LG]),
+            Padding::from([0.0, appearance::spacing().lg]),
             on_press,
             id,
         );
@@ -260,7 +261,7 @@ impl<'a, Message: Clone + 'a> From<SplitButton<'a, Message>> for Element<'a, Mes
             Mark::new(Shape::ChevronDown).into(),
             variant,
             end,
-            Padding::from([0.0, spacing::SM]),
+            Padding::from([0.0, appearance::spacing().sm]),
             request(!open),
             menu_id,
         );

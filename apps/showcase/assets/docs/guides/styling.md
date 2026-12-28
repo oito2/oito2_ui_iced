@@ -4,7 +4,7 @@ oito2_ui_iced is styled through the Iced theme. One `oito2_ui_iced::Theme` style
 
 ## Build the theme
 
-`Theme` resolves every color role from an accent, a brightness and a contrast level. Its density, which sets the control sizes, comes from the platform or from the app.
+`Theme` resolves every color role from an accent, a brightness and a contrast level. It also carries the appearance preferences: roundness, density, pointer or touch sizes, reduced motion and text scale, taken from the system or set by the app.
 
 | Builder | Use it for |
 |---|---|

@@ -60,9 +60,11 @@ use iced::{Alignment, Length, Padding};
 use self::layer::{Layer, Placement, Surface};
 use super::styled_text;
 use crate::Element;
+use crate::appearance;
+use crate::density;
 use crate::foundation::{WindowButton, WindowButtonLayout, WindowControlStyle};
 use crate::theme::container::Class as ContainerClass;
-use crate::tokens::{opacity, size, spacing, typography};
+use crate::tokens::{opacity, typography};
 use crate::window::{ControlType, Labels, window_control};
 
 /// Opacity of the scrim color behind a dialog.
@@ -81,7 +83,7 @@ pub const INSET: [f32; 2] = [24.0, 40.0];
 /// The close button follows the window control style, with the GNOME style
 /// in place of [`WindowControlStyle::None`] and [`WindowControlStyle::Macos`],
 /// and sits on the side the button layout puts the close button on. The bar
-/// is [`size::TITLE_BAR_HEIGHT`] tall, transparent and without a border,
+/// is [`density::title_bar_height`] tall, transparent and without a border,
 /// and does not move the window. The title is centered, except with the
 /// Windows style. Built by [`title_bar`].
 pub struct TitleBar<'a, Message> {
@@ -169,12 +171,12 @@ where
         let edge = if style == WindowControlStyle::Windows {
             0.0
         } else {
-            spacing::SM
+            appearance::spacing().sm
         };
 
         let mut close = Some(
             window_control(ControlType::Close, style, bar.labels.close.clone())
-                .height(size::TITLE_BAR_HEIGHT),
+                .height(density::title_bar_height()),
         )
         .map(|control| match bar.on_close {
             Some(message) => control.on_press(message),
@@ -188,7 +190,7 @@ where
             leading.push(control.into());
         }
         if let Some(element) = bar.leading {
-            leading.push(Space::new().width(spacing::XS).into());
+            leading.push(Space::new().width(appearance::spacing().xs).into());
             leading.push(element);
         }
 
@@ -207,7 +209,7 @@ where
         let content: Element<'a, Message> = match middle {
             Some(middle) if style != WindowControlStyle::Windows => Row::new()
                 .push(container(leading).width(Length::Fill))
-                .push(container(middle).padding([0.0, spacing::LG]))
+                .push(container(middle).padding([0.0, appearance::spacing().lg]))
                 .push(
                     container(trailing)
                         .width(Length::Fill)
@@ -219,7 +221,7 @@ where
                 .push(leading)
                 .push(
                     container(middle)
-                        .padding([0.0, spacing::LG])
+                        .padding([0.0, appearance::spacing().lg])
                         .width(Length::Fill),
                 )
                 .push(trailing)
@@ -235,7 +237,7 @@ where
 
         container(content)
             .width(Length::Fill)
-            .height(size::TITLE_BAR_HEIGHT)
+            .height(density::title_bar_height())
             .align_y(Alignment::Center)
             .clip(true)
             .into()
@@ -355,10 +357,10 @@ where
             children.push(
                 container(styled_text(title, typography::TITLE_LARGE))
                     .padding(Padding {
-                        top: spacing::XL,
-                        right: spacing::XL,
+                        top: appearance::spacing().xl,
+                        right: appearance::spacing().xl,
                         bottom: 0.0,
-                        left: spacing::XL,
+                        left: appearance::spacing().xl,
                     })
                     .into(),
             );
@@ -367,10 +369,10 @@ where
         children.push(
             container(content)
                 .padding(Padding {
-                    top: spacing::LG,
-                    right: spacing::XL,
-                    bottom: spacing::XL,
-                    left: spacing::XL,
+                    top: appearance::spacing().lg,
+                    right: appearance::spacing().xl,
+                    bottom: appearance::spacing().xl,
+                    left: appearance::spacing().xl,
                 })
                 .into(),
         );
@@ -379,14 +381,14 @@ where
             children.push(
                 container(
                     Row::with_children(actions)
-                        .spacing(spacing::SM)
+                        .spacing(appearance::spacing().sm)
                         .align_y(Alignment::Center),
                 )
                 .padding(Padding {
                     top: 0.0,
-                    right: spacing::XL,
-                    bottom: spacing::XL,
-                    left: spacing::XL,
+                    right: appearance::spacing().xl,
+                    bottom: appearance::spacing().xl,
+                    left: appearance::spacing().xl,
                 })
                 .width(Length::Fill)
                 .align_x(Alignment::End)

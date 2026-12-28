@@ -67,20 +67,16 @@ use iced::{Alignment, Color, Length, Padding};
 use super::helpers::ReadingDirection;
 use super::list_tile::{ListTile, list_tile};
 use super::paned_view::{self, clamp_pane_size, paned_view};
+use crate::appearance;
+use crate::density;
 use crate::l10n::Localizations;
 use crate::theme::container::Class as ContainerClass;
-use crate::tokens::{size, spacing, typography};
+use crate::tokens::typography;
 use crate::{Element, Theme};
 
 /// The width at which the master and the detail sit side by side by
 /// default.
 pub const DEFAULT_BREAKPOINT: f32 = crate::tokens::layout::MASTER_DETAIL_BREAKPOINT;
-
-/// The space between master tiles by default.
-pub const DEFAULT_TILE_SPACING: f32 = spacing::XS;
-
-/// The space around the master list by default.
-pub const DEFAULT_LIST_PADDING: f32 = spacing::SM;
 
 /// Thickness of the line along the bottom edge of a detail page bar.
 const BAR_BORDER: f32 = 1.0;
@@ -143,8 +139,8 @@ pub fn master_detail<'a, Message>(
         min_pane_size: paned_view::DEFAULT_MIN_PANE_SIZE,
         min_page_size: paned_view::DEFAULT_MIN_PAGE_SIZE,
         resizable: true,
-        tile_spacing: DEFAULT_TILE_SPACING,
-        list_padding: Padding::new(DEFAULT_LIST_PADDING),
+        tile_spacing: appearance::spacing().xs,
+        list_padding: Padding::new(appearance::spacing().sm),
         pane_color: None,
         direction: ReadingDirection::default(),
     }
@@ -231,7 +227,7 @@ impl<'a, Message> MasterDetail<'a, Message> {
     }
 
     /// The space between master tiles; defaults to
-    /// [`DEFAULT_TILE_SPACING`].
+    /// the extra-small spacing of the density.
     #[must_use]
     pub fn tile_spacing(mut self, spacing: f32) -> Self {
         self.tile_spacing = spacing;
@@ -239,7 +235,7 @@ impl<'a, Message> MasterDetail<'a, Message> {
     }
 
     /// The space around the master list; defaults to
-    /// [`DEFAULT_LIST_PADDING`] on every side.
+    /// the small spacing of the density on every side.
     #[must_use]
     pub fn list_padding(mut self, padding: impl Into<Padding>) -> Self {
         self.list_padding = padding.into();
@@ -415,7 +411,7 @@ pub struct DetailPage<'a, Message> {
 
 /// A detail page showing `body`.
 ///
-/// The default bar is [`size::TITLE_BAR_HEIGHT`] tall on the title bar
+/// The default bar is [`density::title_bar_height`] tall on the title bar
 /// color, with a line in the `outline_variant` role along its bottom edge,
 /// the centered title in the title medium style, the back button at the
 /// start and the actions at the end. It does not drag the window. The page
@@ -523,16 +519,20 @@ fn detail_bar<'a, Message: Clone + 'a>(
     actions: Vec<Element<'a, Message>>,
     back: Option<Element<'a, Message>>,
 ) -> Element<'a, Message> {
-    let edge = || Space::new().width(spacing::SM);
+    let edge = || Space::new().width(appearance::spacing().sm);
 
     let mut leading = Row::new().push(edge()).align_y(Alignment::Center);
     if let Some(back) = back {
-        leading = leading.push(Space::new().width(spacing::XS)).push(back);
+        leading = leading
+            .push(Space::new().width(appearance::spacing().xs))
+            .push(back);
     }
 
     let mut trailing = Row::new().align_y(Alignment::Center);
     for action in actions {
-        trailing = trailing.push(action).push(Space::new().width(spacing::XS));
+        trailing = trailing
+            .push(action)
+            .push(Space::new().width(appearance::spacing().xs));
     }
     trailing = trailing.push(edge());
 
@@ -540,15 +540,15 @@ fn detail_bar<'a, Message: Clone + 'a>(
     let title = title.map(|title| {
         container(
             iced::widget::text(title)
-                .size(style.size)
-                .line_height(LineHeight::Absolute(style.line_height.into()))
+                .size(style.scaled_size())
+                .line_height(LineHeight::Absolute(style.scaled_line_height().into()))
                 .font(crate::font::inter(style.weight))
                 .wrapping(Wrapping::None)
                 .style(|theme: &Theme| text::Style {
                     color: Some(theme.roles().on_surface),
                 }),
         )
-        .padding([0.0, spacing::LG])
+        .padding([0.0, appearance::spacing().lg])
     });
 
     let content = Row::new()
@@ -564,7 +564,7 @@ fn detail_bar<'a, Message: Clone + 'a>(
     container(column![
         container(content)
             .width(Length::Fill)
-            .height(size::TITLE_BAR_HEIGHT - BAR_BORDER)
+            .height(density::title_bar_height() - BAR_BORDER)
             .align_y(Alignment::Center)
             .clip(true),
         container(Space::new().width(Length::Fill).height(BAR_BORDER)).style(|theme: &Theme| {
@@ -576,7 +576,7 @@ fn detail_bar<'a, Message: Clone + 'a>(
     ])
     .class(ContainerClass::TitleBar)
     .width(Length::Fill)
-    .height(size::TITLE_BAR_HEIGHT)
+    .height(density::title_bar_height())
     .into()
 }
 
@@ -612,7 +612,7 @@ impl<'a, Message: Clone + 'a> From<DetailPage<'a, Message>> for Element<'a, Mess
                 container(button)
                     .width(Length::Fill)
                     .height(Length::Fill)
-                    .padding(spacing::LG)
+                    .padding(appearance::spacing().lg)
                     .align_x(match direction {
                         ReadingDirection::LeftToRight => Alignment::End,
                         ReadingDirection::RightToLeft => Alignment::Start,

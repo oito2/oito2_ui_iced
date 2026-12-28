@@ -50,6 +50,7 @@ use iced::{
 };
 
 use crate::animation::{Animation, STANDARD};
+use crate::appearance;
 use crate::tokens::{motion, spacing};
 use crate::{Element, Theme};
 
@@ -273,7 +274,7 @@ pub fn undershoot<'a, Message>(
         end: true,
         extent: UNDERSHOOT_EXTENT,
         pointer_scrolling: true,
-        animated: true,
+        animated: !appearance::reduce_motion(),
     }
 }
 
@@ -318,7 +319,7 @@ impl<Message> Undershoot<'_, Message> {
     /// reduced motion, they show and hide at once.
     #[must_use]
     pub fn animated(mut self, animated: bool) -> Self {
-        self.animated = animated;
+        self.animated = animated && !appearance::reduce_motion();
         self
     }
 }
@@ -610,6 +611,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Undershoot<'_, Message>
         }
 
         if let Some(now) = redraw_at
+            && self.animated
             && state.is_animating(now)
         {
             shell.request_redraw();

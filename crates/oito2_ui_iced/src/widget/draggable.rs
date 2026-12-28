@@ -56,8 +56,8 @@ use iced::advanced::{Clipboard, Renderer as _, Shell, overlay, renderer};
 use iced::keyboard::{self, key};
 use iced::{Element as IcedElement, Event, Length, Point, Rectangle, Size, Vector, mouse, touch};
 
+use crate::appearance;
 use crate::l10n::Localizations;
-use crate::tokens::radius;
 use crate::{Element, Theme};
 
 /// The default distance one arrow key press moves the content.
@@ -459,7 +459,12 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Draggable<'_, Me
             );
 
             if state.focused && self.enabled() {
-                crate::focus::draw_ring(renderer, theme, content_layout.bounds(), radius::ROUND_S);
+                crate::focus::draw_ring(
+                    renderer,
+                    theme,
+                    content_layout.bounds(),
+                    appearance::shape().s,
+                );
             }
         });
     }

@@ -23,7 +23,6 @@ use super::{
     DISABLED_CONTAINER_OPACITY, DISABLED_CONTENT_OPACITY, HOVER_OPACITY, PRESSED_OPACITY,
     TRANSPARENT, Theme, state_layer,
 };
-use crate::tokens::radius;
 
 /// The style class of a button.
 pub enum Class<'a> {
@@ -98,8 +97,8 @@ impl Catalog for Theme {
 
         let radius = match class {
             Class::Chrome => f32::MAX,
-            Class::Fab => radius::ROUND_M,
-            _ => radius::ROUND_FULL,
+            Class::Fab => self.shape().m,
+            _ => self.shape().full,
         };
 
         let disabled = status == Status::Disabled;

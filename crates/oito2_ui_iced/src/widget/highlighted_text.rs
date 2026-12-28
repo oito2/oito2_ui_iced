@@ -435,8 +435,8 @@ impl<'a, Message: 'a> From<HighlightedText<'a>> for Element<'a, Message> {
                 .collect();
 
             rich_text::<(), Message, crate::Theme, iced::Renderer>(spans)
-                .size(style.size)
-                .line_height(LineHeight::Absolute(style.line_height.into()))
+                .size(style.scaled_size())
+                .line_height(LineHeight::Absolute(style.scaled_line_height().into()))
                 .font(regular)
                 .width(width)
                 .align_x(align_x)
@@ -467,7 +467,7 @@ impl<'a, Message: 'a> From<HighlightedText<'a>> for Element<'a, Message> {
 
         match highlighted.max_lines {
             Some(lines) => container(content)
-                .max_height(f32::from(lines) * style.line_height)
+                .max_height(f32::from(lines) * style.scaled_line_height())
                 .clip(true)
                 .width(width)
                 .into(),

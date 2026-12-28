@@ -73,10 +73,11 @@ use iced::{
 };
 
 use super::{focusable, styled_text};
+use crate::appearance;
 use crate::l10n::Localizations;
 use crate::theme::button::Class;
 use crate::theme::{HOVER_OPACITY, PRESSED_OPACITY};
-use crate::tokens::{radius, spacing, typography};
+use crate::tokens::{spacing, typography};
 use crate::{Element, Theme};
 
 /// The diameter of the circle of a step.
@@ -328,7 +329,7 @@ impl<'a, Message: Clone + 'a> Header<'a, Message> {
                     state,
                 })
                 .push(text)
-                .spacing(spacing::XS)
+                .spacing(appearance::spacing().xs)
                 .align_x(Alignment::Center)
                 .into()
         };
@@ -339,7 +340,7 @@ impl<'a, Message: Clone + 'a> Header<'a, Message> {
             .class(Class::Custom(Box::new(header_style)));
 
         let mut wrapper = focusable(button)
-            .radius(radius::ROUND_S)
+            .radius(appearance::shape().s)
             .enabled(self.message.is_some());
 
         if let Some(message) = &self.message {
@@ -363,7 +364,7 @@ fn header_style(theme: &Theme, status: ButtonStatus) -> ButtonStyle {
     ButtonStyle {
         background: background.map(Background::Color),
         text_color: roles.on_surface,
-        border: Border::default().rounded(radius::ROUND_S),
+        border: Border::default().rounded(appearance::shape().s),
         ..ButtonStyle::default()
     }
 }
@@ -448,9 +449,9 @@ fn horizontal<'a, Message: Clone + 'a>(
                     container(connector(header.index <= current, false))
                         .padding(Padding {
                             top: CONNECTOR_TOP,
-                            right: spacing::SM,
+                            right: appearance::spacing().sm,
                             bottom: 0.0,
-                            left: spacing::SM,
+                            left: appearance::spacing().sm,
                         })
                         .width(Length::Fill),
                 );
@@ -463,7 +464,7 @@ fn horizontal<'a, Message: Clone + 'a>(
     })
     .height(Length::Shrink);
 
-    let mut column = Column::new().push(row).spacing(spacing::LG);
+    let mut column = Column::new().push(row).spacing(appearance::spacing().lg);
 
     if let Some(content) = contents.get_mut(current).and_then(Option::take) {
         column = column.push(content);
@@ -493,14 +494,14 @@ fn vertical<'a, Message: Clone + 'a>(
         if header.index + 1 < count {
             track = track.push(
                 container(connector(header.index < current, true))
-                    .padding([spacing::XS, 0.0])
+                    .padding([appearance::spacing().xs, 0.0])
                     .height(Length::Fill),
             );
         }
 
         let mut body = Column::new()
             .push(header.view(true))
-            .spacing(spacing::SM)
+            .spacing(appearance::spacing().sm)
             .width(Length::Fill);
 
         if header.index == current
@@ -512,10 +513,10 @@ fn vertical<'a, Message: Clone + 'a>(
         Row::new()
             .push(track)
             .push(container(body).padding(Padding {
-                bottom: spacing::LG,
+                bottom: appearance::spacing().lg,
                 ..Padding::ZERO
             }))
-            .spacing(spacing::MD)
+            .spacing(appearance::spacing().md)
             .into()
     });
 
@@ -601,8 +602,8 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Indicator {
                     text::Text {
                         content: (self.index + 1).to_string(),
                         bounds: Size::new(bounds.width + 1.0, bounds.height),
-                        size: Pixels(style.size),
-                        line_height: text::LineHeight::Absolute(Pixels(style.line_height)),
+                        size: Pixels(style.scaled_size()),
+                        line_height: text::LineHeight::Absolute(Pixels(style.scaled_line_height())),
                         font: crate::font::inter(Weight::Semibold),
                         align_x: text::Alignment::Center,
                         align_y: iced::alignment::Vertical::Center,

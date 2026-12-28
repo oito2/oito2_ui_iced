@@ -64,11 +64,12 @@ use iced::{
 };
 use oito2_ui_iced::l10n::Localizations;
 use oito2_ui_iced::theme::SyntaxColors;
-use oito2_ui_iced::tokens::{radius, size, spacing, typography};
+use oito2_ui_iced::tokens::typography;
 use oito2_ui_iced::widget::copy;
 use oito2_ui_iced::widget::helpers::ReadingDirection;
 use oito2_ui_iced::widget::scroll_area::{self, Direction};
 use oito2_ui_iced::{Element, Theme};
+use oito2_ui_iced::{appearance, density};
 
 use crate::font::JETBRAINS_MONO;
 use crate::highlighter::{Run, font_of, highlight_cached};
@@ -97,9 +98,9 @@ pub fn code_block<'a, Message>(
         line_numbers: false,
         copy_button: true,
         on_copied: None,
-        text_size: TEXT_SIZE,
+        text_size: TEXT_SIZE * appearance::text_scale(),
         line_height: LINE_HEIGHT,
-        padding: Padding::new(spacing::LG),
+        padding: Padding::new(appearance::spacing().lg),
         width: Length::Shrink,
         direction: ReadingDirection::LeftToRight,
     }
@@ -152,7 +153,8 @@ impl<'a, Message> CodeBlock<'a, Message> {
         self
     }
 
-    /// Sets the size of the code text ([`TEXT_SIZE`] by default).
+    /// Sets the size of the code text ([`TEXT_SIZE`] at the text
+    /// scale by default).
     #[must_use]
     pub fn text_size(mut self, size: impl Into<Pixels>) -> Self {
         self.text_size = size.into().0;
@@ -223,7 +225,7 @@ impl<'a, Message: Clone + 'a> From<CodeBlock<'a, Message>> for Element<'a, Messa
                     })
                     .into(),
             );
-            items.push(space().width(spacing::LG).into());
+            items.push(space().width(appearance::spacing().lg).into());
         }
 
         items.push(IcedElement::new(Code {
@@ -234,7 +236,7 @@ impl<'a, Message: Clone + 'a> From<CodeBlock<'a, Message>> for Element<'a, Messa
         }));
 
         if block.copy_button {
-            items.push(space().width(size::BUTTON_HEIGHT).into());
+            items.push(space().width(density::control_height()).into());
         }
 
         if rtl {
@@ -255,7 +257,7 @@ impl<'a, Message: Clone + 'a> From<CodeBlock<'a, Message>> for Element<'a, Messa
 
             stack = stack.push(
                 container(button)
-                    .padding(spacing::XS)
+                    .padding(appearance::spacing().xs)
                     .width(Length::Fill)
                     .align_x(if rtl {
                         iced::alignment::Horizontal::Left
@@ -276,7 +278,7 @@ impl<'a, Message: Clone + 'a> From<CodeBlock<'a, Message>> for Element<'a, Messa
                     border: Border::default()
                         .color(roles.outline_variant)
                         .width(1.0)
-                        .rounded(radius::ROUND_M),
+                        .rounded(appearance::shape().m),
                     ..container::Style::default()
                 }
             })

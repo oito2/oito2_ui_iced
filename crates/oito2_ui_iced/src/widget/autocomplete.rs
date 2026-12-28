@@ -67,10 +67,10 @@ use iced::{Event, Length, Padding, Rectangle, Size, Vector, mouse};
 use super::highlighted_text::highlighted_text;
 use super::popover::run_widget;
 use super::text_field;
+use crate::appearance;
 use crate::collections::ListCollection;
 use crate::theme::button::Class as ButtonClass;
 use crate::theme::{HOVER_OPACITY, PRESSED_OPACITY, state_layer};
-use crate::tokens::spacing;
 use crate::{Element, Theme};
 
 /// The tallest the suggestion panel grows before it scrolls, unless set
@@ -367,7 +367,7 @@ fn options<'a, Message: Clone + 'a>(
 
         button(highlighted_text(label.clone(), query))
             .width(Length::Fill)
-            .padding([spacing::SM, spacing::MD])
+            .padding([appearance::spacing().sm, appearance::spacing().md])
             .class(ButtonClass::Custom(Box::new(
                 move |theme: &Theme, status: button::Status| option_style(theme, status, selected),
             )))
@@ -375,9 +375,13 @@ fn options<'a, Message: Clone + 'a>(
             .into()
     });
 
-    scrollable(column(rows).padding([spacing::XS, 0.0]).width(Length::Fill))
-        .width(Length::Fill)
-        .into()
+    scrollable(
+        column(rows)
+            .padding([appearance::spacing().xs, 0.0])
+            .width(Length::Fill),
+    )
+    .width(Length::Fill)
+    .into()
 }
 
 /// The style of an option: the secondary container while highlighted,
@@ -918,8 +922,8 @@ impl Reveal {
             return None;
         }
 
-        let row = (content - 2.0 * spacing::XS) / self.count as f32;
-        let center = spacing::XS + row * (self.index as f32 + 0.5);
+        let row = (content - 2.0 * appearance::spacing().xs) / self.count as f32;
+        let center = appearance::spacing().xs + row * (self.index as f32 + 0.5);
 
         Some((center - visible / 2.0).clamp(0.0, content - visible))
     }
@@ -1003,7 +1007,7 @@ mod tests {
             index: 9,
             count: 10,
         };
-        let content = 2.0 * spacing::XS + 10.0 * 36.0;
+        let content = 2.0 * appearance::spacing().xs + 10.0 * 36.0;
 
         assert_eq!(reveal.offset(240.0, 200.0), None, "no scroll when it fits");
         assert_eq!(reveal.offset(240.0, content), Some(content - 240.0));

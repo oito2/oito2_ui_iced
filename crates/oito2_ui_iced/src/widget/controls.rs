@@ -67,17 +67,15 @@ use super::list_tile::row_style;
 use super::min_size::{Minimum, min_size};
 use super::toggles::{Checkbox, Radio, Switch, Toggle};
 use super::{focusable, styled_text, tooltip};
+use crate::appearance;
 use crate::theme::{DISABLED_CONTENT_OPACITY, button, contrast};
-use crate::tokens::{radius, size, spacing, typography};
+use crate::tokens::{size, spacing, typography};
 use crate::{Element, Theme};
 
-/// Space around the content of a toggle button.
-pub const TOGGLE_BUTTON_PADDING: Padding = Padding {
-    top: spacing::XXS,
-    right: spacing::XS,
-    bottom: spacing::XXS,
-    left: spacing::XS,
-};
+/// Space around the content of a toggle button at the current density.
+pub fn toggle_button_padding() -> Padding {
+    Padding::from([spacing::XXS, appearance::spacing().xs])
+}
 
 /// A row with a control and a clickable label. Built by [`toggle_button`],
 /// [`check_button`], [`radio_button`] and [`switch_button`].
@@ -109,7 +107,7 @@ pub fn toggle_button<'a, Message: 'a>(
         on_toggle: None,
         enabled: false,
         control_at_end: false,
-        padding: TOGGLE_BUTTON_PADDING,
+        padding: toggle_button_padding(),
         id: None,
     }
 }
@@ -131,7 +129,7 @@ fn from_toggle<'a, Message: Clone + 'a>(
         on_toggle,
         enabled,
         control_at_end,
-        padding: TOGGLE_BUTTON_PADDING,
+        padding: toggle_button_padding(),
         id: None,
     }
 }
@@ -238,7 +236,7 @@ impl<'a, Message: Clone + 'a> From<ToggleButton<'a, Message>> for Element<'a, Me
         } else {
             Row::new().push(button.control).push(texts)
         }
-        .spacing(spacing::SM)
+        .spacing(appearance::spacing().sm)
         .align_y(Alignment::Center);
 
         let native = iced::widget::Button::new(content)
@@ -251,7 +249,7 @@ impl<'a, Message: Clone + 'a> From<ToggleButton<'a, Message>> for Element<'a, Me
                     None,
                     foreground(theme),
                     enabled,
-                    radius::ROUND_S,
+                    appearance::shape().s,
                 )
             })));
 
@@ -265,7 +263,9 @@ impl<'a, Message: Clone + 'a> From<ToggleButton<'a, Message>> for Element<'a, Me
             native.into()
         };
 
-        let mut wrapper = focusable(native).radius(radius::ROUND_S).enabled(enabled);
+        let mut wrapper = focusable(native)
+            .radius(appearance::shape().s)
+            .enabled(enabled);
 
         if let Some(message) = button.on_toggle {
             wrapper = wrapper.on_activate(message);
@@ -448,7 +448,7 @@ pub fn option_color<'a, Message: 'a>(
             border: Border::default()
                 .color(theme.roles().outline)
                 .width(1.0)
-                .rounded(radius::ROUND_XS),
+                .rounded(appearance::shape().xs),
             ..container::Style::default()
         });
 
@@ -500,7 +500,7 @@ impl<'a, Message: Clone + 'a> From<OptionButton<'a, Message>> for Element<'a, Me
             .on_press_maybe(button.on_press.clone());
 
         let mut wrapper = focusable(native)
-            .radius(radius::ROUND_FULL)
+            .radius(appearance::shape().full)
             .enabled(button.on_press.is_some());
 
         if let Some(message) = button.on_press {

@@ -74,9 +74,10 @@ use iced::Task;
 use iced::advanced::widget::Id;
 use iced::widget::row;
 use iced::widget::text::IntoFragment;
+use oito2_ui_iced::appearance;
 use oito2_ui_iced::icon::{icon, lucide};
 use oito2_ui_iced::l10n::Localizations;
-use oito2_ui_iced::tokens::{spacing, typography};
+use oito2_ui_iced::tokens::typography;
 use oito2_ui_iced::widget::{button, progress, styled_text};
 use oito2_ui_iced::{Element, density};
 
@@ -230,7 +231,7 @@ impl<'a, Message: Clone + 'a> From<DownloadTrigger<'a, Message>> for Element<'a,
             icon(lucide::DOWNLOAD).size(size).into()
         };
         let content = row![leading, styled_text(trigger.label, typography::LABEL_LARGE)]
-            .spacing(spacing::SM)
+            .spacing(appearance::spacing().sm)
             .align_y(Alignment::Center);
         let on_press = trigger
             .on_press

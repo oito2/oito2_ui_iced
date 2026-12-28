@@ -19,7 +19,7 @@ use iced::widget::pane_grid::{Catalog, Highlight, Line, Style, StyleFn};
 use iced::{Background, Border};
 
 use super::Theme;
-use crate::tokens::{opacity, radius, size};
+use crate::tokens::{opacity, size};
 
 /// The style class of a pane grid.
 pub enum Class<'a> {
@@ -57,7 +57,7 @@ impl Catalog for Theme {
                 border: Border::default()
                     .color(indicator)
                     .width(size::FOCUS_BORDER_WIDTH)
-                    .rounded(radius::ROUND_S),
+                    .rounded(self.shape().s),
             },
             picked_split: Line {
                 color: indicator,

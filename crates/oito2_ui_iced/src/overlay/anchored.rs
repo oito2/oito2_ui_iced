@@ -34,8 +34,9 @@ use iced::widget::container;
 use iced::{Element, Event, Length, Padding, Point, Rectangle, Size, Vector, mouse};
 
 use crate::Theme;
+use crate::appearance;
 use crate::theme::container::Class as ContainerClass;
-use crate::tokens::{radius, spacing};
+use crate::tokens::spacing;
 use crate::widget::helpers::ReadingDirection;
 
 /// The side of the anchor where the panel opens. `Start` and `End` follow
@@ -309,7 +310,7 @@ where
         direction: ReadingDirection::LeftToRight,
         gap: spacing::XS,
         margin: spacing::SM,
-        padding: Padding::new(spacing::SM),
+        padding: Padding::new(appearance::spacing().sm),
         arrow: false,
         max_width: f32::INFINITY,
         max_height: f32::INFINITY,
@@ -596,9 +597,9 @@ where
         }
 
         let radius = match self.class {
-            Panel::Popover => radius::ROUND_M,
-            Panel::Menu => radius::ROUND_XS,
-            Panel::Tooltip => radius::ROUND_S,
+            Panel::Popover => appearance::shape().m,
+            Panel::Menu => appearance::shape().xs,
+            Panel::Tooltip => appearance::shape().s,
         };
 
         Some(overlay::Element::new(Box::new(Overlay {

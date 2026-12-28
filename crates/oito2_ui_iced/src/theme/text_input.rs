@@ -19,7 +19,7 @@ use iced::widget::text_input::{Catalog, Status, Style, StyleFn};
 use iced::{Background, Border};
 
 use super::{DISABLED_CONTAINER_OPACITY, DISABLED_CONTENT_OPACITY, SELECTION_OPACITY, Theme};
-use crate::tokens::{radius, size};
+use crate::tokens::size;
 
 /// The style class of a text input.
 pub enum Class<'a> {
@@ -63,7 +63,7 @@ impl Catalog for Theme {
                 .width(1.0),
             Status::Active | Status::Hovered => Border::default().color(outline).width(1.0),
         }
-        .rounded(radius::ROUND_S);
+        .rounded(self.shape().s);
 
         let disabled = roles.on_surface.scale_alpha(DISABLED_CONTENT_OPACITY);
         let (value, variant) = if status == Status::Disabled {

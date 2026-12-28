@@ -67,7 +67,7 @@ Os widgets nunca guardam o valor que mostram: o modelo é a única fonte de verd
 | `oito2_ui_iced_desktop_example` (`examples/desktop`) | `oito2_ui_iced` e crates de desktop | O código das receitas de desktop |
 | `oito2_ui_iced_icons`, `oito2_ui_iced_gen_docs` (`tools/`) | `serde_json`, `syn` | O módulo de ícones Lucide e a referência de API do showcase |
 
-Dentro do `oito2_ui_iced`, um módulo por assunto: `theme` (papéis, contraste, um submódulo por catálogo de widget nativo), `tokens`, `font`, `icon`, `density`, `focus`, `overlay`, `widget` (um módulo por família), `window`, `animation`, `collections`, `format`, `shortcuts`, `l10n`, `date` e `foundation` (uma reexportação do `oito2_ui_core`).
+Dentro do `oito2_ui_iced`, um módulo por assunto: `theme` (papéis, contraste, um submódulo por catálogo de widget nativo), `tokens`, `font`, `icon`, `appearance`, `density`, `focus`, `overlay`, `widget` (um módulo por família), `window`, `animation`, `collections`, `format`, `shortcuts`, `l10n`, `date` e `foundation` (uma reexportação do `oito2_ui_core`).
 
 ## Dependências principais
 

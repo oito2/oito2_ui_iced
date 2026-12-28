@@ -19,6 +19,7 @@
 mod anchored;
 mod angle_slider;
 mod animated_icons;
+mod appearance;
 mod autocomplete;
 mod avatar;
 mod buttons;

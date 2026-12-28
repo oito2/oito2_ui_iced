@@ -44,8 +44,9 @@ use iced::{Alignment, Border, Color, Length, Padding};
 
 use super::selectable::{HOVER_OVERLAY_OPACITY, blend};
 use super::{focusable, styled_text};
+use crate::appearance;
 use crate::theme::{DISABLED_CONTENT_OPACITY, TRANSPARENT};
-use crate::tokens::{radius, spacing, typography};
+use crate::tokens::{spacing, typography};
 use crate::{Element, Theme};
 
 /// Default opacity of the fill of a tinted [`BorderContainer`].
@@ -83,7 +84,7 @@ pub fn border_container<'a, Message>(
         color: None,
         border_color: None,
         tint: None,
-        radius: radius::ROUND_M,
+        radius: appearance::shape().m,
         clip: false,
     }
 }
@@ -231,7 +232,7 @@ pub fn section<'a, Message>(content: impl Into<Element<'a, Message>>) -> Section
         content: content.into(),
         headline: None,
         actions: Vec::new(),
-        padding: Padding::new(spacing::LG),
+        padding: Padding::new(appearance::spacing().lg),
         margin: Padding::ZERO,
     }
 }
@@ -287,8 +288,8 @@ impl<'a, Message: 'a> From<Section<'a, Message>> for Element<'a, Message> {
                 .width(Length::Fill);
 
             column = column.push(container(header).padding(Padding {
-                left: spacing::XS,
-                bottom: spacing::SM,
+                left: appearance::spacing().xs,
+                bottom: appearance::spacing().sm,
                 ..Padding::ZERO
             }));
         }
@@ -332,7 +333,7 @@ pub fn tile<'a, Message>() -> Tile<'a, Message> {
         on_press: None,
         enabled: true,
         id: None,
-        padding: Padding::from([spacing::MD, spacing::LG]),
+        padding: Padding::from([appearance::spacing().md, appearance::spacing().lg]),
         corners: Radius::default(),
     }
 }
@@ -421,7 +422,7 @@ impl<'a, Message: Clone + 'a> From<Tile<'a, Message>> for Element<'a, Message> {
         };
 
         let mut row = Row::new()
-            .spacing(spacing::MD)
+            .spacing(appearance::spacing().md)
             .align_y(Alignment::Center)
             .width(Length::Fill);
 
@@ -520,7 +521,7 @@ pub fn tile_list<'a, Message: Clone + 'a>(
 ) -> BorderContainer<'a, Message> {
     let tiles: Vec<Tile<'a, Message>> = tiles.into_iter().collect();
     let last = tiles.len().saturating_sub(1);
-    let inner = radius::ROUND_M - 1.0;
+    let inner = appearance::shape().m - 1.0;
 
     let mut column = Column::new().width(Length::Fill);
 

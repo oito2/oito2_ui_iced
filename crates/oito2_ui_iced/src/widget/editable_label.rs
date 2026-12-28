@@ -53,10 +53,10 @@ use iced::{Event, Length, mouse};
 use super::search::host::{Effects, Host, Msg, Signal, Target};
 use super::{focusable, styled_text};
 use crate::Element;
+use crate::appearance;
 use crate::theme::text::Class as TextClass;
 use crate::theme::text_input::Class as InputClass;
 use crate::tokens::typography::{self, TextStyle};
-use crate::tokens::{radius, spacing};
 
 /// A label showing `text`, read-only until [`EditableLabel::on_submit`]
 /// is set.
@@ -179,9 +179,9 @@ impl<'a, Message: Clone + 'a> From<EditableLabel<'a, Message>> for Element<'a, M
                 let mut input = text_input("", &state.draft)
                     .on_input(|text| Msg::Own(Label::Input(text)))
                     .on_submit(Msg::Own(Label::Submit))
-                    .padding(spacing::XS)
-                    .size(style.size)
-                    .line_height(LineHeight::Absolute(style.line_height.into()))
+                    .padding(appearance::spacing().xs)
+                    .size(style.scaled_size())
+                    .line_height(LineHeight::Absolute(style.scaled_line_height().into()))
                     .font(crate::font::inter(style.weight))
                     .width(width)
                     .class(InputClass::Default);
@@ -208,8 +208,8 @@ impl<'a, Message: Clone + 'a> From<EditableLabel<'a, Message>> for Element<'a, M
                 TextClass::Default
             });
 
-            let mut wrapper = focusable(container(content).padding(spacing::XS))
-                .radius(radius::ROUND_S)
+            let mut wrapper = focusable(container(content).padding(appearance::spacing().xs))
+                .radius(appearance::shape().s)
                 .enabled(editable);
 
             if let Some(id) = &id {

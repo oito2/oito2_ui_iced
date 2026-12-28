@@ -103,11 +103,12 @@ use super::highlighted_text::highlighted_text;
 use super::scroll_area::{SCROLLBAR_WIDTH, SCROLLER_WIDTH};
 use super::{progress, styled_text, toggles, tooltip};
 use crate::animation::standard;
+use crate::appearance;
 use crate::collections::{SelectionMode, TreeCollection, TreeNode, fold_text};
 use crate::l10n::Localizations;
 use crate::theme::DISABLED_CONTENT_OPACITY;
 use crate::theme::text_input::Class as InputClass;
-use crate::tokens::{motion, radius, size, spacing, typography};
+use crate::tokens::{motion, size, typography};
 use crate::{Element, Theme};
 
 /// The default indent of each level, in logical pixels.
@@ -133,7 +134,9 @@ const SPINNER_SIZE: f32 = 14.0;
 const SPINNER_STROKE: f32 = 2.0;
 
 /// The space above the first row and below the last one.
-const LIST_PADDING: f32 = spacing::XS;
+fn list_padding() -> f32 {
+    appearance::spacing().xs
+}
 
 /// The distance one line of a mouse wheel scrolls.
 const WHEEL_LINE: f32 = 60.0;
@@ -437,7 +440,7 @@ pub fn tree_view<'a, T, Message>(
         width: Length::Fill,
         height: Length::Fill,
         direction: ReadingDirection::LeftToRight,
-        animated: true,
+        animated: !appearance::reduce_motion(),
         loading_label: Localizations::en().loading,
         id: None,
         entries: OnceCell::new(),
@@ -557,7 +560,7 @@ impl<'a, T, Message> TreeView<'a, T, Message> {
     /// motion.
     #[must_use]
     pub fn animated(mut self, animated: bool) -> Self {
-        self.animated = animated;
+        self.animated = animated && !appearance::reduce_motion();
         self
     }
 
@@ -770,7 +773,7 @@ fn renamed(draft: &str, label: &str) -> Option<String> {
 
 /// The height of the rows of `count` nodes with the list padding.
 fn content_height(count: usize, row_height: f32) -> f32 {
-    2.0 * LIST_PADDING + count as f32 * row_height
+    2.0 * list_padding() + count as f32 * row_height
 }
 
 impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
@@ -1301,7 +1304,7 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
     /// The row index under the point `y` of a tree with `bounds` scrolled
     /// by `offset`.
     fn row_at(&self, bounds: Rectangle, offset: f32, y: f32) -> Option<usize> {
-        let position = y - bounds.y - LIST_PADDING + offset;
+        let position = y - bounds.y - list_padding() + offset;
 
         if position < 0.0 {
             return None;
@@ -1401,8 +1404,8 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
             items.reverse();
         }
 
-        let start = spacing::XS + entry.depth as f32 * self.indent;
-        let end = spacing::SM;
+        let start = appearance::spacing().xs + entry.depth as f32 * self.indent;
+        let end = appearance::spacing().sm;
         let (left, right) = if self.rtl() {
             (end, start)
         } else {
@@ -1410,7 +1413,7 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
         };
 
         Row::with_children(items)
-            .spacing(spacing::XS)
+            .spacing(appearance::spacing().xs)
             .align_y(alignment::Vertical::Center)
             .padding(Padding {
                 top: 0.0,
@@ -1431,8 +1434,8 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
             .on_input(Inner::Draft)
             .on_submit(Inner::Submit)
             .padding(0)
-            .size(style.size)
-            .line_height(LineHeight::Absolute(Pixels(style.line_height)))
+            .size(style.scaled_size())
+            .line_height(LineHeight::Absolute(Pixels(style.scaled_line_height())))
             .font(crate::font::inter(style.weight))
             .width(Length::Fill)
             .class(InputClass::Custom(Box::new(bare_input)))
@@ -1546,23 +1549,23 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
             if let Some(value) = state.reveal.take()
                 && let Some(index) = self.index_of(&value)
             {
-                let top = LIST_PADDING + index as f32 * row_height;
+                let top = list_padding() + index as f32 * row_height;
                 let bottom = top + row_height;
 
-                if top - LIST_PADDING < state.offset {
-                    state.offset = (top - LIST_PADDING).max(0.0);
-                } else if bottom + LIST_PADDING > state.offset + size.height {
-                    state.offset = (bottom + LIST_PADDING - size.height).min(max);
+                if top - list_padding() < state.offset {
+                    state.offset = (top - list_padding()).max(0.0);
+                } else if bottom + list_padding() > state.offset + size.height {
+                    state.offset = (bottom + list_padding() - size.height).min(max);
                 }
             }
 
             state.offset = state.offset.clamp(0.0, max);
 
-            let first = (((state.offset - LIST_PADDING) / row_height)
+            let first = (((state.offset - list_padding()) / row_height)
                 .floor()
                 .max(0.0) as usize)
                 .min(count);
-            let last = (((state.offset + size.height - LIST_PADDING) / row_height)
+            let last = (((state.offset + size.height - list_padding()) / row_height)
                 .ceil()
                 .max(0.0) as usize)
                 .min(count);
@@ -1589,7 +1592,7 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
             )
         };
 
-        let width = (size.width - 2.0 * spacing::XS).max(0.0);
+        let width = (size.width - 2.0 * appearance::spacing().xs).max(0.0);
         let shown: Vec<Entry<'a, T>> = self.entries()[first..last].to_vec();
         let mut children = Vec::with_capacity(shown.len() + 1);
 
@@ -1615,11 +1618,11 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
             .enumerate()
             .skip(1)
         {
-            let y = LIST_PADDING + (first + k - 1) as f32 * row_height - offset;
+            let y = list_padding() + (first + k - 1) as f32 * row_height - offset;
             let node = child
                 .as_widget_mut()
                 .layout(child_tree, renderer, &row_limits)
-                .move_to(Point::new(spacing::XS, y));
+                .move_to(Point::new(appearance::spacing().xs, y));
             rows.push(node);
         }
 
@@ -2044,7 +2047,7 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
                                 } else {
                                     0.0
                                 },
-                                radius: radius::ROUND_S.into(),
+                                radius: appearance::shape().s.into(),
                             },
                             ..renderer::Quad::default()
                         },

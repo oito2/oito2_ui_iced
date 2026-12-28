@@ -38,11 +38,12 @@ use iced::{Alignment, Border, Color, Length, Padding};
 
 use super::selectable::{Surface, SurfaceColors};
 use super::styled_text;
+use crate::appearance;
 #[cfg(feature = "svg")]
 use crate::icon::{Icon, icon, lucide};
 use crate::l10n::Localizations;
 use crate::theme::{ColorRoles, contrast, state_layer};
-use crate::tokens::{radius, spacing, typography};
+use crate::tokens::{spacing, typography};
 use crate::{Element, Theme};
 
 /// Opacity of the type color over the surface behind an [`InfoBox`].
@@ -214,7 +215,7 @@ impl<'a, Message: 'a> From<InfoBox<'a, Message>> for Element<'a, Message> {
             row = row.push(
                 container(leading)
                     .padding(Padding {
-                        right: spacing::MD,
+                        right: appearance::spacing().md,
                         ..Padding::ZERO
                     })
                     .style(move |theme: &Theme| container::Style {
@@ -224,7 +225,9 @@ impl<'a, Message: 'a> From<InfoBox<'a, Message>> for Element<'a, Message> {
             );
         }
 
-        let mut text = Column::new().spacing(spacing::XS).width(Length::Fill);
+        let mut text = Column::new()
+            .spacing(appearance::spacing().xs)
+            .width(Length::Fill);
 
         if let Some(title) = info.title {
             text = text.push(styled_text(title, typography::TITLE_SMALL).style(
@@ -246,13 +249,13 @@ impl<'a, Message: 'a> From<InfoBox<'a, Message>> for Element<'a, Message> {
 
         if let Some(trailing) = info.trailing {
             row = row.push(container(trailing).padding(Padding {
-                left: spacing::SM,
+                left: appearance::spacing().sm,
                 ..Padding::ZERO
             }));
         }
 
         container(row)
-            .padding(spacing::MD)
+            .padding(appearance::spacing().md)
             .width(Length::Fill)
             .style(move |theme: &Theme| {
                 let roles = theme.roles();
@@ -264,7 +267,7 @@ impl<'a, Message: 'a> From<InfoBox<'a, Message>> for Element<'a, Message> {
                     border: Border::default()
                         .color(foreground.scale_alpha(BOX_BORDER_OPACITY))
                         .width(1.0)
-                        .rounded(radius::ROUND_M),
+                        .rounded(appearance::shape().m),
                     ..container::Style::default()
                 }
             })
@@ -280,19 +283,18 @@ pub fn info_badge<'a, Message: 'a>(
     label: impl IntoFragment<'a>,
 ) -> Element<'a, Message> {
     let style = typography::LABEL_MEDIUM;
-    let pill = (style.line_height + 2.0 * spacing::XXS) / 2.0;
 
     let label = styled_text(label, style).font(crate::font::inter(iced::font::Weight::Semibold));
 
     container(label)
-        .padding([spacing::XXS, spacing::SM])
+        .padding([spacing::XXS, appearance::spacing().sm])
         .style(move |theme: &Theme| {
             let (background, foreground) = kind.colors(theme.roles(), BADGE_TINT_OPACITY);
 
             container::Style {
                 text_color: Some(foreground),
                 background: Some(background.into()),
-                border: Border::default().rounded(pill),
+                border: Border::default().rounded(appearance::shape().full),
                 ..container::Style::default()
             }
         })
@@ -355,7 +357,7 @@ fn banner_with<Message>(content: BannerContent<'_, Message>) -> Banner<'_, Messa
         color: None,
         tint: None,
         id: None,
-        padding: Padding::new(spacing::LG),
+        padding: Padding::new(appearance::spacing().lg),
         width: Length::Shrink,
     }
 }
@@ -457,7 +459,7 @@ impl<'a, Message: Clone + 'a> From<Banner<'a, Message>> for Element<'a, Message>
                 icon,
             } => {
                 let mut text = Column::new()
-                    .spacing(spacing::XS)
+                    .spacing(appearance::spacing().xs)
                     .width(Length::Fill)
                     .push(styled_text(title, typography::TITLE_MEDIUM));
 
@@ -468,7 +470,9 @@ impl<'a, Message: Clone + 'a> From<Banner<'a, Message>> for Element<'a, Message>
                     );
                 }
 
-                let mut row = Row::new().spacing(spacing::LG).align_y(Alignment::Start);
+                let mut row = Row::new()
+                    .spacing(appearance::spacing().lg)
+                    .align_y(Alignment::Start);
 
                 if let Some(icon) = icon {
                     row = row.push(icon);
@@ -485,7 +489,7 @@ impl<'a, Message: Clone + 'a> From<Banner<'a, Message>> for Element<'a, Message>
             on_hover: banner.on_hover,
             id: banner.id,
             padding: banner.padding,
-            radius: radius::ROUND_M,
+            radius: appearance::shape().m,
             width: banner.width,
             height: Length::Shrink,
             colors: SurfaceColors::Banner {

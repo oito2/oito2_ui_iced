@@ -62,6 +62,7 @@ use iced::{
 };
 
 use super::helpers::ReadingDirection;
+use crate::appearance;
 use crate::{Element, Theme};
 
 /// The default speed, in pixels per second.
@@ -117,7 +118,7 @@ pub fn marquee<'a, Message>(content: impl Into<Element<'a, Message>>) -> Marquee
         fade_edges: true,
         fade_extent: FADE_EXTENT,
         fade_color: None,
-        animated: true,
+        animated: !appearance::reduce_motion(),
         direction: ReadingDirection::default(),
         width: Length::Fill,
         height: None,
@@ -195,7 +196,7 @@ impl<'a, Message> Marquee<'a, Message> {
     /// at its start, for reduced motion.
     #[must_use]
     pub fn animated(mut self, animated: bool) -> Self {
-        self.animated = animated;
+        self.animated = animated && !appearance::reduce_motion();
         self
     }
 

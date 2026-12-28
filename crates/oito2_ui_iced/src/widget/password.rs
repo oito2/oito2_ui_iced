@@ -63,6 +63,8 @@ use super::search::host::{Effects, Host, Msg, Reconcile, Signal};
 #[cfg(feature = "svg")]
 use super::{button, styled_text, text_field};
 #[cfg(feature = "svg")]
+use crate::appearance;
+#[cfg(feature = "svg")]
 use crate::icon::{icon, lucide};
 #[cfg(feature = "svg")]
 use crate::l10n::Localizations;
@@ -235,10 +237,10 @@ fn warning<'a, M: 'a>(label: &'static str) -> Element<'a, M> {
             icon(lucide::TRIANGLE_EXCLAMATION_POINT).size(WARNING_ICON_SIZE),
             styled_text(label, typography::BODY_SMALL),
         ]
-        .spacing(spacing::XS)
+        .spacing(appearance::spacing().xs)
         .align_y(Alignment::Center),
     )
-    .padding([0.0, spacing::MD])
+    .padding([0.0, appearance::spacing().md])
     .class(crate::theme::container::Class::Custom(Box::new(
         |theme: &Theme| container::Style::default().color(theme.roles().semantic.warning),
     )))
@@ -305,7 +307,11 @@ impl<'a, Message: Clone + 'a> From<PasswordField<'a, Message>> for Element<'a, M
 
             let mut column = Column::new()
                 .push(input)
-                .spacing(if has_error { spacing::XXS } else { spacing::XS })
+                .spacing(if has_error {
+                    spacing::XXS
+                } else {
+                    appearance::spacing().xs
+                })
                 .width(width);
 
             if caps_lock_warning && state.focused && state.caps_lock {

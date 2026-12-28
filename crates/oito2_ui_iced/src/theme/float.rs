@@ -19,7 +19,6 @@ use iced::widget::float::{Catalog, Style, StyleFn};
 
 use super::Theme;
 use super::container::elevation;
-use crate::tokens::radius;
 
 /// The style class of a floating element.
 pub enum Class<'a> {
@@ -49,7 +48,7 @@ impl Catalog for Theme {
 
         Style {
             shadow: elevation(self.roles().shadow, 4.0),
-            shadow_border_radius: radius::ROUND_M.into(),
+            shadow_border_radius: self.shape().m.into(),
         }
     }
 }

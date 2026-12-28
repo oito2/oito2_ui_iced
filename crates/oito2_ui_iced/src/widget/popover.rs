@@ -63,8 +63,8 @@ use iced::keyboard::{self, key};
 use iced::{Element, Event, Length, Padding, Rectangle, Size, Vector, mouse};
 
 use crate::Theme;
+use crate::appearance;
 pub use crate::overlay::anchored::{Alignment, Anchored, Placement};
-use crate::tokens::spacing;
 use crate::widget::helpers::ReadingDirection;
 
 /// The largest width of a popover panel, unless set with
@@ -81,7 +81,7 @@ where
 {
     Popover {
         anchored: crate::overlay::anchored(anchor, panel)
-            .padding(spacing::MD)
+            .padding(appearance::spacing().md)
             .max_width(MAX_WIDTH),
         open: false,
         focus_on_open: true,

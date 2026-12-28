@@ -74,10 +74,11 @@ use iced::font::Weight;
 use iced::widget::text::{IntoFragment, Wrapping};
 use iced::widget::{Column, Row, column, container, image};
 use iced::{Alignment, Border, ContentFit, Length, Task};
+use oito2_ui_iced::appearance;
 use oito2_ui_iced::format::{ByteUnits, Format};
 use oito2_ui_iced::icon::{icon, lucide};
 use oito2_ui_iced::l10n::Localizations;
-use oito2_ui_iced::tokens::{radius, spacing, typography};
+use oito2_ui_iced::tokens::typography;
 use oito2_ui_iced::widget::button::{close_button, icon_button};
 use oito2_ui_iced::widget::helpers::ReadingDirection;
 use oito2_ui_iced::widget::info::{InfoType, info_box};
@@ -483,7 +484,7 @@ impl<'a, Message: Clone + 'a> From<FileUpload<'a, Message>> for Element<'a, Mess
 
         let mut list = Column::new()
             .push(zone)
-            .spacing(spacing::SM)
+            .spacing(appearance::spacing().sm)
             .width(Length::Fill);
 
         if !controller.rejected().is_empty() {
@@ -536,7 +537,7 @@ fn file_row<'a, Message: Clone + 'a>(
             .width(THUMBNAIL_SIZE)
             .height(THUMBNAIL_SIZE)
             .content_fit(ContentFit::Cover)
-            .border_radius(radius::ROUND_S)
+            .border_radius(appearance::shape().s)
             .into()
     } else {
         icon(lucide::FILE).into()
@@ -546,7 +547,7 @@ fn file_row<'a, Message: Clone + 'a>(
         .style(|theme: &Theme| container::Style {
             text_color: Some(theme.roles().on_surface_variant),
             background: Some(theme.roles().surface_container_highest.into()),
-            border: Border::default().rounded(radius::ROUND_S),
+            border: Border::default().rounded(appearance::shape().s),
             ..container::Style::default()
         });
 
@@ -584,16 +585,16 @@ fn file_row<'a, Message: Clone + 'a>(
 
     container(
         Row::with_children(children)
-            .spacing(spacing::SM)
+            .spacing(appearance::spacing().sm)
             .align_y(Alignment::Center),
     )
-    .padding(spacing::SM)
+    .padding(appearance::spacing().sm)
     .width(Length::Fill)
     .style(|theme: &Theme| container::Style {
         border: Border::default()
             .color(theme.roles().outline_variant)
             .width(1.0)
-            .rounded(radius::ROUND_S),
+            .rounded(appearance::shape().s),
         ..container::Style::default()
     })
     .into()

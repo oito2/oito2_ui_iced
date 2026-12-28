@@ -63,8 +63,9 @@ use iced::{
 use super::selectable::{HOVER_OVERLAY_OPACITY, blend};
 use super::{containers, focusable, styled_text};
 use crate::animation::{Animation, STANDARD, standard};
+use crate::appearance;
 use crate::theme::{DISABLED_CONTENT_OPACITY, TRANSPARENT};
-use crate::tokens::{motion, radius, size, spacing, typography};
+use crate::tokens::{motion, size, typography};
 use crate::{Element, Theme};
 
 /// The time the content takes to grow or shrink and the chevron to turn.
@@ -124,9 +125,9 @@ pub fn expandable_with<'a, Message>(
         expanded,
         on_toggle: None,
         button_position: ButtonPosition::End,
-        gap: spacing::XS,
+        gap: appearance::spacing().xs,
         id: None,
-        animated: true,
+        animated: !appearance::reduce_motion(),
     }
 }
 
@@ -180,7 +181,7 @@ impl<'a, Message> Expandable<'a, Message> {
     /// turned off for reduced motion, they change at once.
     #[must_use]
     pub fn animated(mut self, animated: bool) -> Self {
-        self.animated = animated;
+        self.animated = animated && !appearance::reduce_motion();
         self
     }
 }
@@ -207,7 +208,9 @@ impl<'a, Message: Clone + 'a> From<Expandable<'a, Message>> for Element<'a, Mess
             animated,
         };
 
-        let mut row = Row::new().spacing(spacing::SM).align_y(Alignment::Center);
+        let mut row = Row::new()
+            .spacing(appearance::spacing().sm)
+            .align_y(Alignment::Center);
 
         if button_position == ButtonPosition::Start {
             row = row.push(chevron());
@@ -220,7 +223,7 @@ impl<'a, Message: Clone + 'a> From<Expandable<'a, Message>> for Element<'a, Mess
         }
 
         let native = button(row)
-            .padding(Padding::from([spacing::XS, 0.0]))
+            .padding(Padding::from([appearance::spacing().xs, 0.0]))
             .width(Length::Fill)
             .on_press_maybe(message.clone())
             .style(|theme: &Theme, status| {
@@ -240,12 +243,14 @@ impl<'a, Message: Clone + 'a> From<Expandable<'a, Message>> for Element<'a, Mess
                 button::Style {
                     background: Some(background.into()),
                     text_color,
-                    border: Border::default().rounded(radius::ROUND_S),
+                    border: Border::default().rounded(appearance::shape().s),
                     ..button::Style::default()
                 }
             });
 
-        let mut header = focusable(native).radius(radius::ROUND_S).enabled(enabled);
+        let mut header = focusable(native)
+            .radius(appearance::shape().s)
+            .enabled(enabled);
 
         if let Some(message) = message {
             header = header.on_activate(message);
@@ -353,7 +358,7 @@ where
         if let Some(now) = redraw_at {
             state.now = Some(now);
 
-            if state.turn.is_animating(now) {
+            if self.animated && state.turn.is_animating(now) {
                 shell.request_redraw();
             }
         }
@@ -681,8 +686,8 @@ pub fn expansion_panel<'a, Message>(expanded: &[bool]) -> ExpansionPanel<'a, Mes
         expanded: expanded.to_vec(),
         on_toggle: None,
         dividers: true,
-        padding: Padding::from([spacing::SM, spacing::MD]),
-        animated: true,
+        padding: Padding::from([appearance::spacing().sm, appearance::spacing().md]),
+        animated: !appearance::reduce_motion(),
     }
 }
 
@@ -739,7 +744,7 @@ impl<'a, Message> ExpansionPanel<'a, Message> {
     /// Sets whether the sections animate (on by default).
     #[must_use]
     pub fn animated(mut self, animated: bool) -> Self {
-        self.animated = animated;
+        self.animated = animated && !appearance::reduce_motion();
         self
     }
 }

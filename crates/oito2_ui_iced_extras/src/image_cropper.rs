@@ -95,9 +95,10 @@ use iced::{
     Alignment, Color, Element as IcedElement, Event as IcedEvent, Length, Point, Radians,
     Rectangle, Size, Vector, mouse, touch,
 };
+use oito2_ui_iced::appearance;
 use oito2_ui_iced::icon::lucide;
 use oito2_ui_iced::l10n::Localizations;
-use oito2_ui_iced::tokens::{opacity, radius, spacing};
+use oito2_ui_iced::tokens::opacity;
 use oito2_ui_iced::widget::button::icon_button;
 use oito2_ui_iced::widget::slider::slider;
 use oito2_ui_iced::{Element, Theme, focus};
@@ -646,8 +647,8 @@ fn sample(image: &image::RgbaImage, x: f32, y: f32) -> [f32; 4] {
 /// fits inside the area less its padding, centered.
 fn crop_box(bounds: Rectangle, aspect: f32) -> Rectangle {
     let room = Size::new(
-        (bounds.width - spacing::XL * 2.0).max(1.0),
-        (bounds.height - spacing::XL * 2.0).max(1.0),
+        (bounds.width - appearance::spacing().xl * 2.0).max(1.0),
+        (bounds.height - appearance::spacing().xl * 2.0).max(1.0),
     );
     let size = if room.width / room.height > aspect {
         Size::new(room.height * aspect, room.height)
@@ -809,13 +810,13 @@ impl<'a, Message: Clone + 'a> From<ImageCropper<'a, Message>> for Element<'a, Me
                 .tooltip(strings.reset)
                 .on_press_maybe(press(Event::Reset)),
         ]
-        .spacing(spacing::XS)
+        .spacing(appearance::spacing().xs)
         .align_y(Alignment::Center)
         .wrap()
         .align_x(Alignment::Center);
 
         column![area, toolbar]
-            .spacing(spacing::SM)
+            .spacing(appearance::spacing().sm)
             .width(Length::Fill)
             .align_x(Alignment::Center)
             .into()
@@ -1273,7 +1274,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Preview<'_> {
             let mut pixels = crop(&self.source.pixels, &self.crop, Some(key.1));
 
             if !self.crop.circle() {
-                round_corners(&mut pixels, radius::ROUND_S * PREVIEW_SCALE);
+                round_corners(&mut pixels, appearance::shape().s * PREVIEW_SCALE);
             }
 
             let handle = Handle::from_rgba(pixels.width(), pixels.height(), pixels.into_raw());

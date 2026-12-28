@@ -23,7 +23,7 @@ use iced::widget::canvas::path::Builder;
 use iced::{Border, Element, Length, Point, Rectangle, Size, mouse};
 
 use crate::Theme;
-use crate::tokens::radius;
+use crate::appearance;
 
 /// Opacity of the picture outline drawn by a [`Placeholder`].
 const INK_OPACITY: f32 = 0.55;
@@ -34,7 +34,7 @@ const INK_OPACITY: f32 = 0.55;
 pub fn placeholder() -> Placeholder {
     Placeholder {
         size: 48.0,
-        radius: radius::ROUND_S,
+        radius: appearance::shape().s,
     }
 }
 

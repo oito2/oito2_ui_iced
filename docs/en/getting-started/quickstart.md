@@ -34,7 +34,7 @@ use oito2_ui_iced::theme::Brightness;
 use oito2_ui_iced::tokens::spacing;
 use oito2_ui_iced::widget::{controls, toggles};
 use oito2_ui_iced::window::{Labels, Placement, WindowState};
-use oito2_ui_iced::{Theme, density, focus, font};
+use oito2_ui_iced::{Theme, appearance, focus, font};
 use oito2_ui_iced_settings::SystemSettings;
 
 fn main() -> iced::Result {
@@ -107,8 +107,8 @@ impl App {
     }
 
     fn view(&self) -> Element<'_, Message, Theme> {
-        // The widgets measure themselves with the density of the theme.
-        density::set(self.settings.platform.input_density());
+        // The widgets measure themselves with the preferences of the theme.
+        appearance::set(self.theme().appearance());
 
         let header = oito2_ui_iced::window::header_bar(Message::Window)
             .title("Hello OITO2")
@@ -148,7 +148,7 @@ The window opens without system decorations, with the header bar in the style an
 | `font::INTER_FONTS`, `font::INTER` | Registers the embedded static Inter faces (family `OITO2 Inter`) and makes them the default font |
 | `oito2_ui_iced_settings::theme` | Builds the theme from the desktop accent, light or dark preference and high contrast |
 | `oito2_ui_iced_settings::subscription` | Delivers the settings right away and after every change |
-| `density::set` | Tells the widgets the pointer or touch sizes they lay out with |
+| `appearance::set` | Tells the widgets the roundness, density, text size and motion they lay out with |
 | `focus::navigation` | Moves the keyboard focus with Tab and Shift+Tab |
 | `window::header_bar`, `resize_handles` | The client-side chrome of the undecorated window |
 | `WindowState` | Whether the window is maximized and focused, for the chrome |

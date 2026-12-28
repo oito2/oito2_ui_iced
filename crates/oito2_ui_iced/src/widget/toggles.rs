@@ -59,9 +59,10 @@ use iced::time::Instant;
 use iced::{Border, Color, Event, Length, Point, Rectangle, Size, Vector, mouse, touch, window};
 
 use crate::animation::{Animation, STANDARD};
+use crate::appearance;
 use crate::density::{self, InputDensity};
 use crate::theme::{Brightness, DISABLED_CONTENT_OPACITY, HOVER_OPACITY, state_layer};
-use crate::tokens::{motion, opacity, radius, size, spacing};
+use crate::tokens::{motion, opacity, size};
 use crate::widget::helpers::{ReadingDirection, activate_radio, next_check_value};
 use crate::{Element, Theme};
 
@@ -332,9 +333,9 @@ impl<Message> Toggle<Message> {
     /// last redraw.
     fn progress(&self, state: &State) -> f32 {
         match state.now {
-            Some(now) => state.animation.interpolate(0.0, 1.0, now),
-            None if self.selected => 1.0,
-            None => 0.0,
+            Some(now) if !appearance::reduce_motion() => state.animation.interpolate(0.0, 1.0, now),
+            _ if self.selected => 1.0,
+            _ => 0.0,
         }
     }
 }
@@ -357,7 +358,7 @@ fn draw_checkbox<Renderer: geometry::Renderer>(
     quad(
         renderer,
         rect,
-        radius::ROUND_XS,
+        appearance::shape().xs,
         state_layer(colors.surface, colors.on_surface, overlay).scale_alpha(opacity),
         Some((colors.outline.scale_alpha(opacity), OUTLINE_WIDTH)),
     );
@@ -367,7 +368,7 @@ fn draw_checkbox<Renderer: geometry::Renderer>(
         quad(
             renderer,
             rect,
-            radius::ROUND_XS,
+            appearance::shape().xs,
             fill.scale_alpha(t * opacity),
             None,
         );
@@ -416,7 +417,7 @@ fn draw_checkbox<Renderer: geometry::Renderer>(
             renderer,
             theme,
             rect.expand(RING_GAP),
-            radius::ROUND_XS + RING_GAP,
+            appearance::shape().xs + RING_GAP,
         );
     }
 }
@@ -458,7 +459,7 @@ where
 
         let height = target(touch);
         let width = match self.kind {
-            Kind::Switch { .. } => track_size(touch).width + spacing::SM,
+            Kind::Switch { .. } => track_size(touch).width + appearance::spacing().sm,
             Kind::Checkbox { .. } | Kind::Radio => height,
         };
 
@@ -510,7 +511,7 @@ where
         if let Some(now) = redraw_at {
             state.now = Some(now);
 
-            if state.animation.is_animating(now) {
+            if state.animation.is_animating(now) && !appearance::reduce_motion() {
                 shell.request_redraw();
             }
         }

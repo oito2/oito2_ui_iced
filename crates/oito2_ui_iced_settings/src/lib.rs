@@ -54,6 +54,7 @@ use iced::Subscription;
 use iced::futures::channel::mpsc;
 use iced::futures::{SinkExt, Stream, StreamExt};
 use oito2_ui_iced::Theme;
+use oito2_ui_iced::appearance::Appearance;
 use oito2_ui_iced::theme::{Brightness, Contrast};
 use oito2_ui_iced::tokens::Accent;
 use oito2_ui_platform::RawSettings;
@@ -142,10 +143,44 @@ pub fn accent(settings: &SystemSettings) -> Option<iced::Color> {
     Some(iced::Color::from_rgb8(r, g, b))
 }
 
+/// The roundness, density, reduced motion, text scale and pointer or touch
+/// sizes the settings ask for; round corners, the standard density, motion
+/// and unscaled text when the system states no preference.
+pub fn appearance(settings: &SystemSettings) -> Appearance {
+    Appearance {
+        roundness: settings.roundness.unwrap_or(Appearance::DEFAULT.roundness),
+        density: settings.density.unwrap_or(Appearance::DEFAULT.density),
+        input_density: settings.platform.input_density(),
+        reduce_motion: settings.reduce_motion == Some(true),
+        text_scale: text_scale(settings),
+    }
+}
+
+/// The text scale to apply to the texts, or 1 when the system states none.
+///
+/// On X11 the window takes its scale factor from the font resolution of the
+/// desktop, which already includes the text scale, so the scale is 1 there.
+pub fn text_scale(settings: &SystemSettings) -> f32 {
+    let set = |name| std::env::var_os(name).is_some_and(|value| !value.is_empty());
+    let wayland = set("WAYLAND_DISPLAY") || set("WAYLAND_SOCKET");
+    let x11 = settings.platform.is_linux() && !wayland;
+
+    // This variable replaces the font resolution as the source of the scale.
+    text_scale_with(settings, x11 && !set("WINIT_X11_SCALE_FACTOR"))
+}
+
+/// The text scale of the settings, or 1 when it is `applied` already.
+fn text_scale_with(settings: &SystemSettings, applied: bool) -> f32 {
+    match settings.text_scale_factor {
+        Some(factor) if !applied && factor.is_finite() && factor > 0.0 => factor as f32,
+        _ => 1.0,
+    }
+}
+
 /// The base theme that follows the settings: `accent`, or the system accent
 /// color, or the fallback accent; the system light or dark preference, or
-/// `fallback`; the system high-contrast preference; and the control density
-/// of the platform.
+/// `fallback`; the system high-contrast preference; and the
+/// [`appearance`] of the settings.
 pub fn theme(
     settings: &SystemSettings,
     accent: Option<iced::Color>,
@@ -156,13 +191,14 @@ pub fn theme(
         .unwrap_or_else(|| Accent::default().color());
 
     Theme::base(brightness(settings, fallback), color, contrast(settings))
-        .with_density(settings.platform.input_density())
+        .with_appearance(appearance(settings))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use iced::futures::executor::block_on;
+    use oito2_ui_iced::appearance::{Density, Roundness};
     use oito2_ui_platform::foundation::{DesktopEnvironment, OperatingSystem};
 
     fn settings() -> SystemSettings {
@@ -199,6 +235,40 @@ mod tests {
             theme.roles(),
             Theme::base(Brightness::Light, Accent::Cyan.color(), Contrast::High).roles()
         );
+    }
+
+    #[test]
+    fn the_system_appearance_reaches_the_theme() {
+        let mut settings = settings();
+        assert_eq!(
+            Appearance {
+                input_density: appearance(&settings).input_density,
+                ..Appearance::DEFAULT
+            },
+            appearance(&settings)
+        );
+
+        settings.roundness = Some(Roundness::Square);
+        settings.density = Some(Density::Compact);
+        settings.reduce_motion = Some(true);
+        let appearance = theme(&settings, None, Brightness::Light).appearance();
+
+        assert_eq!(appearance.roundness, Roundness::Square);
+        assert_eq!(appearance.density, Density::Compact);
+        assert!(appearance.reduce_motion);
+    }
+
+    #[test]
+    fn the_text_scale_is_applied_only_once() {
+        let mut settings = settings();
+        assert_eq!(text_scale_with(&settings, false), 1.0);
+
+        settings.text_scale_factor = Some(1.5);
+        assert_eq!(text_scale_with(&settings, false), 1.5);
+        assert_eq!(text_scale_with(&settings, true), 1.0);
+
+        settings.text_scale_factor = Some(0.0);
+        assert_eq!(text_scale_with(&settings, false), 1.0);
     }
 
     #[test]

@@ -41,7 +41,7 @@ oito2_ui_iced is a design system for native Rust desktop apps built on Iced 0.14
 ## 🧭 Guides
 
 - [Theming](./guides/theming.md) — accents, light and dark, high contrast, presets, custom roles and style classes.
-- [Layout and density](./guides/layout-and-density.md) — pointer and touch sizes, spacing tokens and responsive layouts.
+- [Layout and density](./guides/layout-and-density.md) — roundness, density, text size, reduced motion, spacing tokens and responsive layouts.
 - [Localization](./guides/localization.md) — English and Portuguese strings, formats, dates and reading direction.
 - [Files](./guides/files.md) — file chooser, drop zone, upload validation and downloads.
 - [Desktop integration](./guides/desktop-integration.md) — undecorated windows, window chrome, system settings and application ids.

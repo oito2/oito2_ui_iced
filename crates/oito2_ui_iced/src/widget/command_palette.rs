@@ -182,11 +182,12 @@ mod palette {
     use super::{
         MAX_HEIGHT, MAX_WIDTH, Modal, Reveal, arrow_step, matching_commands, step_highlight,
     };
+    use crate::appearance;
     use crate::density::{self, InputDensity};
     use crate::l10n::Localizations;
     use crate::shortcuts::{Command, OperatingSystem, Shortcut, uses_command_key};
     use crate::theme::text::Class as TextClass;
-    use crate::tokens::{radius, spacing, typography};
+    use crate::tokens::{spacing, typography};
     use crate::widget::highlighted_text::highlighted_text;
     use crate::widget::list_tile::row_style;
     use crate::widget::search::host::{Effects, Host, Msg, Reconcile, Signal, Target};
@@ -323,10 +324,10 @@ mod palette {
                 styled_text(label, typography::LABEL_SMALL).style(|theme: &Theme| text::Style {
                     color: Some(theme.roles().on_surface_variant),
                 }),
-                Minimum::Fixed(KEY_CAP_MIN_WIDTH - 2.0 * spacing::XS),
+                Minimum::Fixed(KEY_CAP_MIN_WIDTH - 2.0 * appearance::spacing().xs),
                 Minimum::None,
             ))
-            .padding(Padding::from([1.0, spacing::XS]))
+            .padding(Padding::from([1.0, appearance::spacing().xs]))
             .style(|theme: &Theme| {
                 let roles = theme.roles();
                 container::Style {
@@ -334,14 +335,16 @@ mod palette {
                     border: Border::default()
                         .color(roles.outline_variant)
                         .width(1.0)
-                        .rounded(radius::ROUND_S),
+                        .rounded(appearance::shape().s),
                     ..container::Style::default()
                 }
             })
             .into()
         };
 
-        let mut chords = Row::new().spacing(spacing::SM).align_y(Alignment::Center);
+        let mut chords = Row::new()
+            .spacing(appearance::spacing().sm)
+            .align_y(Alignment::Center);
 
         for chord in shortcut.chords() {
             let parts = if apple {
@@ -400,7 +403,7 @@ mod palette {
             texts = texts.push(
                 styled_text(subtitle.clone(), typography::BODY_MEDIUM)
                     .line_height(LineHeight::Absolute(
-                        typography::BODY_MEDIUM.line_height.into(),
+                        typography::BODY_MEDIUM.scaled_line_height().into(),
                     ))
                     .style(move |theme: &Theme| text::Style {
                         color: Some(secondary(theme)),
@@ -410,7 +413,7 @@ mod palette {
 
         let mut content = Row::new()
             .push(texts)
-            .spacing(spacing::LG)
+            .spacing(appearance::spacing().lg)
             .align_y(Alignment::Center)
             .width(Length::Fill);
 
@@ -420,31 +423,38 @@ mod palette {
 
         let density = density::get();
         let horizontal = match density {
-            InputDensity::Pointer => spacing::MD,
-            InputDensity::Touch => spacing::LG,
+            InputDensity::Pointer => appearance::spacing().md,
+            InputDensity::Touch => appearance::spacing().lg,
         };
         let min_height = crate::widget::list_tile::min_height(density, entry.subtitle.is_some());
         let content = min_size(
             content,
             Minimum::None,
-            Minimum::Fixed((min_height - 2.0 * spacing::XS).max(0.0)),
+            Minimum::Fixed((min_height - 2.0 * appearance::spacing().xs).max(0.0)),
         );
 
         let message = Msg::Own(Own::Run(index));
         let native = iced::widget::Button::new(content)
-            .padding(Padding::from([spacing::XS, horizontal]))
+            .padding(Padding::from([appearance::spacing().xs, horizontal]))
             .width(Length::Fill)
             .on_press(message.clone())
             .class(crate::theme::button::Class::Custom(Box::new(
                 move |theme, status| {
                     let roles = theme.roles();
                     let base = highlighted.then(|| roles.primary.scale_alpha(HIGHLIGHT_OPACITY));
-                    row_style(theme, status, base, secondary(theme), true, radius::ROUND_S)
+                    row_style(
+                        theme,
+                        status,
+                        base,
+                        secondary(theme),
+                        true,
+                        appearance::shape().s,
+                    )
                 },
             )));
 
         let row: Element<'a, Msg<M, Own>> = focusable(native)
-            .radius(radius::ROUND_S)
+            .radius(appearance::shape().s)
             .on_activate(message)
             .into();
 
@@ -478,7 +488,7 @@ mod palette {
         };
 
         let mut column = Column::new()
-            .push(container(field).padding(spacing::MD))
+            .push(container(field).padding(appearance::spacing().md))
             .width(Length::Fill);
 
         if entries.is_empty() {
@@ -490,7 +500,7 @@ mod palette {
                         },
                     ),
                 )
-                .padding(spacing::XL),
+                .padding(appearance::spacing().xl),
             );
         } else {
             let rows =
@@ -498,7 +508,7 @@ mod palette {
                     command_row(index, entry, query, index == highlight, os)
                 }))
                 .padding(Padding {
-                    bottom: spacing::SM,
+                    bottom: appearance::spacing().sm,
                     ..Padding::ZERO
                 })
                 .width(Length::Fill);

@@ -68,7 +68,7 @@ e use as configurações em três lugares:
 | Configuração | Uso |
 |---|---|
 | `accent_color`, `color_scheme`, `high_contrast` | `oito2_ui_iced_settings::theme(&settings, None, Brightness::Light)` |
-| `platform.input_density()` | `density::set(…)` na `view`, e `theme.with_density(…)` |
+| `roundness`, `density`, `reduce_motion`, `text_scale_factor`, `platform.input_density()` | Já estão no tema: `appearance::set(theme.appearance())` no início da `view` |
 | `window_control_style`, `window_button_layout` | `.control_style(…)` e `.button_layout(…)` da header bar |
 
 O chrome então fica como o GNOME no GNOME, o Breeze no KDE Plasma, o Xfwm no Xfce, o COSMIC no COSMIC, e segue o lado e a ordem dos botões configurados em cada desktop.

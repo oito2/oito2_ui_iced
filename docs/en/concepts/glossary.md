@@ -15,7 +15,9 @@
 | **Contrast** | `Contrast::Standard` or `Contrast::High`; high contrast strengthens borders and text against their surfaces. |
 | **Controller** | A plain struct with the state of a richer widget, kept in the app model: `SelectionController`, `TreeState`, `Tour`, `Toasts`, `upload::Controller`, `Crop`, `Signature`… |
 | **CSD** | Client-side decorations: the app draws its own title bar and window controls in an undecorated window. |
-| **Density** | Pointer or touch sizes: the controls are 40 pixels tall in both, with larger icons and targets for touch, set per thread with `density::set`. |
+| **Density** | The space inside and between the widgets: compact, standard or spacious. |
+| **Input density** | Pointer or touch sizes: the controls are 40 pixels tall in both, with larger icons and targets for touch. |
+| **Appearance** | The roundness, density, input density, reduced motion and text scale, set per thread with `appearance::set`. |
 | **Desktop environment** | The Linux desktop the app runs on (GNOME, KDE, Xfce, COSMIC, Cinnamon, MATE, Budgie, LXQt, Pantheon, Unity), detected by `oito2_ui_core`. |
 | **Focus ring** | The outline drawn around the element that has the keyboard focus, shown while the keyboard is in use. |
 | **Focusable** | The `focus::focusable` wrapper that gives keyboard focus, a focus ring and Enter/Space activation to any element. |

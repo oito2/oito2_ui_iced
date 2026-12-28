@@ -15,7 +15,7 @@ Iced 0.14 has `iced::animation::Animation<T>`, built on the `lilt` crate, with a
 | `STANDARD`, `standard(t)` | The easing curve of the design tokens, cubic Bézier (0.2, 0, 0, 1): a fast start and a long deceleration |
 | `ease_out(t)`, `ease_out_back(t)` | The curves of the animated icons |
 | `tokens::motion::DURATION_FAST`, `_NORMAL`, `_SLOW`, `_EMPHASIS` | 100, 160, 240 and 360 ms |
-| `motion_duration(duration, reduce_motion)` | `duration`, or zero when reduced motion is asked for |
+| `motion_duration(duration)` | `duration`, or zero when the appearance asks for reduced motion |
 
 The curves are tested at their ends, at the midpoint and for monotonicity.
 
@@ -40,7 +40,7 @@ Animated widgets keep their progress in their tree state and ask Iced for a redr
 
 ## Reduced motion
 
-There is no global reduced-motion switch: Iced 0.14 doesn't report the system preference. Widgets with motion that matters take `.animated(false)` (carousel, expandable, marquee, page indicator, progress, rating, scroll area, swap, tour, tree view and the animated icons), which shows the final state at once. For its own animations, an app passes its preference to `motion_duration`.
+With `reduce_motion` in the [appearance preferences](../guides/layout-and-density.md) every widget shows its final state at once and asks for no animation frame. `oito2_ui_iced_settings` fills it from the system. A single widget can also stand still with `.animated(false)` (carousel, expandable, marquee, page indicator, progress, rating, scroll area, swap, tour, tree view and the animated icons); `.animated(true)` never overrides reduced motion. For its own animations, an app passes the duration through `motion_duration`.
 
 ## Animating app state
 

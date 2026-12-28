@@ -57,8 +57,9 @@ use iced::time::Instant;
 use iced::{Event, Length, Rectangle, Size, Vector, mouse, window};
 
 use super::popover::{Alignment, Placement, run_widget};
+use crate::appearance;
 use crate::overlay::anchored::Anchored;
-use crate::tokens::{motion, spacing};
+use crate::tokens::motion;
 use crate::widget::helpers::ReadingDirection;
 use crate::{Element, Theme};
 
@@ -81,7 +82,7 @@ pub fn hover_card<'a, Message: Clone + 'a>(
 ) -> HoverCard<'a, Message> {
     HoverCard {
         anchored: crate::overlay::anchored(anchor, card)
-            .padding(spacing::MD)
+            .padding(appearance::spacing().md)
             .placement(Placement::Bottom)
             .alignment(Alignment::Center)
             .arrow(true)

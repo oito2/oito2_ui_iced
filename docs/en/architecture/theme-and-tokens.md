@@ -50,7 +50,7 @@ ColorRoles  ──►  Theme
 
 ## The `Theme`
 
-`Theme` holds the resolved `ColorRoles`, a name and a density, behind a shared pointer so cloning is cheap.
+`Theme` holds the resolved `ColorRoles`, a name and the appearance preferences, behind a shared pointer so cloning is cheap.
 
 | Constructor | Builds |
 |---|---|
@@ -60,7 +60,7 @@ ColorRoles  ──►  Theme
 | `Theme::from_palette(name, &Palette, Contrast)` | A theme from the raw colors of a family |
 | `Theme::from_roles(name, ColorRoles)` | A theme from roles built by hand |
 
-`with_density`, `with_name`, `brightness`, `contrast`, `density`, `roles`, `control_height`, `icon_size` and `focus_ring` complete it. `Theme` implements `iced::theme::Base`, so Iced can also pick a light or dark default by itself.
+`with_appearance` (and `with_roundness`, `with_density`, `with_input_density`, `with_reduce_motion`, `with_text_scale`), `with_name`, `brightness`, `contrast`, `appearance`, `shape`, `spacing`, `roles`, `control_height`, `icon_size` and `focus_ring` complete it. `Theme` implements `iced::theme::Base`, so Iced can also pick a light or dark default by itself.
 
 ## Style catalogs and classes
 
@@ -91,6 +91,6 @@ pub enum Class<'a> {
 
 `font.rs` embeds eight static instances of Inter (Regular, Medium, SemiBold, Bold and their italics) in the family `OITO2 Inter`; `oito2_ui_iced_syntax::font` embeds four of JetBrains Mono (Regular, Bold and italics) in `OITO2 JetBrains Mono`. Static instances are required: Iced's text stack matches a face by exact weight, so the other weights of a variable font fall back to a system font. The own family names keep a copy of Inter installed on the system from replacing them. The fonts are under the SIL Open Font License (`assets/fonts/OFL.txt`).
 
-## Density
+## Appearance
 
-`density::set(InputDensity)` stores the pointer or touch density in a thread-local; widgets read `density::control_height()` and `density::icon_size()` while they lay out. The app calls it at the start of `view`, with the density of its theme, so layout and style agree.
+`appearance::set(Appearance)` stores the roundness, the density, the pointer or touch sizes, reduced motion and the text scale in a thread-local; widgets read `appearance::shape()`, `appearance::spacing()`, `density::control_height()` and the scaled type styles while they lay out, and the style catalogs read the same values from the theme. The app calls it at the start of `view`, with the appearance of its theme, so layout and style agree.

@@ -439,8 +439,8 @@ impl<Message> TimerText<'_, Message> {
         text::Text {
             content,
             bounds,
-            size: Pixels(self.style.size),
-            line_height: text::LineHeight::Absolute(Pixels(self.style.line_height)),
+            size: Pixels(self.style.scaled_size()),
+            line_height: text::LineHeight::Absolute(Pixels(self.style.scaled_line_height())),
             font: crate::font::inter(self.style.weight),
             align_x: text::Alignment::Center,
             align_y: iced::alignment::Vertical::Center,
@@ -546,7 +546,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for TimerText<'_, Message> 
         let size = limits.resolve(
             Length::Shrink,
             Length::Shrink,
-            Size::new(state.width, self.style.line_height),
+            Size::new(state.width, self.style.scaled_line_height()),
         );
 
         layout::Node::new(size)

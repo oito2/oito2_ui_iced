@@ -57,13 +57,14 @@ use iced::{Alignment, Background, Border, Length};
 use super::helpers::{ReadingDirection, Side};
 use super::min_size::{Minimum, min_size};
 use super::{button, focusable, menu, styled_text};
+use crate::appearance;
 use crate::collections::ListCollection;
 use crate::icon::lucide;
 use crate::l10n::Localizations;
 use crate::theme::{
     DISABLED_CONTENT_OPACITY, HOVER_OPACITY, PRESSED_OPACITY, TRANSPARENT, state_layer,
 };
-use crate::tokens::{radius, spacing, typography};
+use crate::tokens::{spacing, typography};
 use crate::{Element, Theme};
 
 /// The default width below which the compact form shows (a literal in the
@@ -308,7 +309,7 @@ impl<'a, Message: Clone + 'a> Pagination<'a, Message> {
                     strings.page_of(i64::from(page), i64::from(count)),
                     typography::BODY_MEDIUM,
                 ))
-                .padding([0.0, spacing::SM])
+                .padding([0.0, appearance::spacing().sm])
                 .into(),
             );
         } else {
@@ -344,10 +345,10 @@ impl<'a, Message: Clone + 'a> Pagination<'a, Message> {
         }
 
         let wrapping = Row::with_children(parts)
-            .spacing(spacing::LG)
+            .spacing(appearance::spacing().lg)
             .align_y(Alignment::Center)
             .wrap()
-            .vertical_spacing(spacing::SM);
+            .vertical_spacing(appearance::spacing().sm);
 
         match self.direction {
             ReadingDirection::LeftToRight => wrapping.into(),
@@ -384,7 +385,7 @@ impl<'a, Message: Clone + 'a> Pagination<'a, Message> {
 
         Some(
             Row::with_children(parts)
-                .spacing(spacing::SM)
+                .spacing(appearance::spacing().sm)
                 .align_y(Alignment::Center)
                 .into(),
         )
@@ -417,16 +418,16 @@ fn page_button<'a, Message: Clone + 'a>(
 ) -> Element<'a, Message> {
     let label = min_size(
         styled_text(page.to_string(), typography::LABEL_LARGE),
-        Minimum::Control(2.0 * spacing::SM),
+        Minimum::Control(2.0 * appearance::spacing().sm),
         Minimum::Control(0.0),
     );
     let native = iced::widget::Button::new(label)
-        .padding([0.0, spacing::SM])
+        .padding([0.0, appearance::spacing().sm])
         .on_press_maybe(on_press.clone())
         .style(move |theme: &Theme, status| page_style(theme, status, current));
 
     let mut wrapper = focusable(native)
-        .radius(radius::ROUND_FULL)
+        .radius(appearance::shape().full)
         .enabled(on_press.is_some());
 
     if let Some(message) = on_press {
@@ -471,7 +472,7 @@ fn page_style(theme: &Theme, status: Status, current: bool) -> Style {
     Style {
         background: (background != TRANSPARENT).then_some(Background::Color(background)),
         text_color,
-        border: Border::default().rounded(radius::ROUND_FULL),
+        border: Border::default().rounded(appearance::shape().full),
         ..Style::default()
     }
 }

@@ -24,9 +24,9 @@ let theme = Theme::base(Brightness::Dark, Accent::Green.color(), Contrast::High)
 let success = theme.roles().semantic.success;
 ```
 
-## 2. Tokens and density
+## 2. Tokens and appearance
 
-`oito2_ui_iced::tokens` holds the numbers every widget shares: `spacing` (2 to 48 pixels), `radius` (4, 8, 16, 32 and full), `size` (40-pixel controls), `motion`, `opacity` and the `typography` scale. Iced lays widgets out without the theme, so the density lives in `oito2_ui_iced::density`: the app calls `density::set` at the start of `view` and the widgets read it while they measure.
+`oito2_ui_iced::tokens` holds the numbers every widget shares: `spacing` (2 to 48 pixels), `radius` (4, 8, 16, 32 and full), `size` (40-pixel controls), `motion`, `opacity` and the `typography` scale. Iced lays widgets out without the theme, so the roundness, density, text scale and reduced motion live in `oito2_ui_iced::appearance`: the app calls `appearance::set` at the start of `view` and the widgets read them while they measure.
 
 ## 3. Widgets
 

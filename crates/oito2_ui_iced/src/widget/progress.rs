@@ -53,6 +53,7 @@ use iced::{
 
 use super::helpers::ReadingDirection;
 use crate::Theme;
+use crate::appearance;
 use crate::tokens::size;
 
 pub use crate::theme::progress_bar::Class;
@@ -236,7 +237,7 @@ pub fn linear_indeterminate<'a>() -> Linear<'a> {
         height: size::PROGRESS_HEIGHT,
         class: Class::Default,
         direction: ReadingDirection::LeftToRight,
-        animated: true,
+        animated: !appearance::reduce_motion(),
     }
 }
 
@@ -273,7 +274,7 @@ impl<'a> Linear<'a> {
     /// keeps it still, for reduced motion.
     #[must_use]
     pub fn animated(mut self, animated: bool) -> Self {
-        self.animated = animated;
+        self.animated = animated && !appearance::reduce_motion();
         self
     }
 }
@@ -414,7 +415,7 @@ pub fn circular_indeterminate<'a>() -> Circular<'a> {
         size: CIRCULAR_SIZE,
         stroke_width: STROKE_WIDTH,
         class: Class::Default,
-        animated: true,
+        animated: !appearance::reduce_motion(),
     }
 }
 
@@ -444,7 +445,7 @@ impl<'a> Circular<'a> {
     /// keeps it still, for reduced motion.
     #[must_use]
     pub fn animated(mut self, animated: bool) -> Self {
-        self.animated = animated;
+        self.animated = animated && !appearance::reduce_motion();
         self
     }
 }

@@ -66,13 +66,14 @@ use iced::{
 
 use super::min_size::{Minimum, min_size};
 use super::{focusable, styled_text};
+use crate::appearance;
 use crate::l10n::Localizations;
 use crate::theme::button::Class;
 use crate::theme::{
     DISABLED_CONTAINER_OPACITY, DISABLED_CONTENT_OPACITY, HOVER_OPACITY, PRESSED_OPACITY,
     TRANSPARENT, state_layer,
 };
-use crate::tokens::{radius, size, spacing, typography};
+use crate::tokens::{size, spacing, typography};
 use crate::{Element, Theme, density};
 
 /// How a [`ChoiceChipBar`] lays out chips that don't fit.
@@ -134,7 +135,7 @@ where
         selected: selected.to_vec(),
         on_select: None,
         style: BarStyle::Row,
-        spacing: spacing::SM,
+        spacing: appearance::spacing().sm,
         scroll_step: SCROLL_STEP,
         previous_label: Cow::Borrowed(localizations.scroll_back),
         next_label: Cow::Borrowed(localizations.scroll_forward),
@@ -225,7 +226,11 @@ impl<'a, Message> ChoiceChipBar<'a, Message> {
 /// container when selected, with the state layer of the pointer.
 fn chip_style(theme: &Theme, status: Status, selected: bool, pill: bool) -> Style {
     let roles = theme.roles();
-    let corner = if pill { f32::MAX } else { radius::ROUND_S };
+    let corner = if pill {
+        appearance::shape().full
+    } else {
+        appearance::shape().s
+    };
 
     if status == Status::Disabled {
         let background = if selected {
@@ -287,7 +292,8 @@ fn chip<'a, Message: Clone + 'a>(
     message: Option<Message>,
 ) -> Element<'a, Message> {
     let enabled = message.is_some();
-    let label = container(styled_text(label, typography::LABEL_LARGE)).padding([0.0, spacing::SM]);
+    let label = container(styled_text(label, typography::LABEL_LARGE))
+        .padding([0.0, appearance::spacing().sm]);
 
     let content: Element<'a, Message> = if selected && show_checkmark {
         row![CheckMark { enabled }, label]
@@ -298,14 +304,21 @@ fn chip<'a, Message: Clone + 'a>(
     };
 
     let button = Button::new(min_size(content, Minimum::None, Minimum::Control(0.0)))
-        .padding(Padding::from([0.0, spacing::XS + BORDER_WIDTH]))
+        .padding(Padding::from([
+            0.0,
+            appearance::spacing().xs + BORDER_WIDTH,
+        ]))
         .on_press_maybe(message.clone())
         .class(Class::Custom(Box::new(move |theme, status| {
             chip_style(theme, status, selected, pill)
         })));
 
     let mut wrapper = focusable(button)
-        .radius(if pill { f32::MAX } else { radius::ROUND_S })
+        .radius(if pill {
+            appearance::shape().full
+        } else {
+            appearance::shape().s
+        })
         .enabled(enabled);
 
     if let Some(message) = message {

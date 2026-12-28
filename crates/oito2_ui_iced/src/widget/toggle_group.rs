@@ -70,11 +70,12 @@ use iced::{
 use super::min_size::{Minimum, min_size};
 use super::{styled_text, tooltip};
 use crate::animation::standard;
+use crate::appearance;
 #[cfg(feature = "svg")]
 use crate::icon::{Icon, icon};
 use crate::theme::button::Class;
 use crate::tokens::typography::{self, TextStyle};
-use crate::tokens::{motion, opacity, radius, spacing};
+use crate::tokens::{motion, opacity, spacing};
 use crate::{Element, Theme};
 
 /// The text style of group items: the medium body size in the medium
@@ -257,7 +258,7 @@ fn item_style(theme: &Theme, status: Status, on: bool, enabled: bool) -> Style {
     Style {
         background: background.map(|color| Background::Color(color.scale_alpha(opacity))),
         text_color: roles.on_surface.scale_alpha(opacity),
-        border: Border::default().rounded(radius::ROUND_FULL),
+        border: Border::default().rounded(appearance::shape().full),
         shadow: if on {
             raised_shadow(roles.shadow.scale_alpha(opacity))
         } else {
@@ -274,6 +275,15 @@ pub(crate) fn raised_shadow(shadow: Color) -> Shadow {
         offset: Vector::new(0.0, 1.0),
         blur_radius: 2.0,
     }
+}
+
+/// The corner radius of a track that holds controls with `padding` around
+/// them: the full radius, at most half a control plus the padding, so a
+/// vertical track is a rounded rectangle and not an oval.
+pub(crate) fn track_radius(padding: f32) -> f32 {
+    appearance::shape()
+        .full
+        .min(crate::density::control_height() / 2.0 + padding)
 }
 
 /// The style of a recessed group track with `radius` corners.
@@ -324,7 +334,7 @@ where
 
             let content = min_size(
                 item.content,
-                Minimum::Control(2.0 * spacing::SM),
+                Minimum::Control(2.0 * appearance::spacing().sm),
                 Minimum::Control(0.0),
             );
             let content: Element<'a, Message> = if vertical {
@@ -334,7 +344,7 @@ where
             };
             let enabled_look = item.enabled;
             let button = iced::widget::Button::new(content)
-                .padding(Padding::from([0.0, spacing::SM]))
+                .padding(Padding::from([0.0, appearance::spacing().sm]))
                 .width(if vertical {
                     Length::Fill
                 } else {
@@ -364,12 +374,12 @@ where
             stop: None,
             select_on_move: false,
             marker: None,
-            ring_radius: radius::ROUND_FULL,
+            ring_radius: appearance::shape().full,
         };
 
         container(roving)
             .padding(spacing::XXS + 1.0)
-            .style(|theme| track_style(theme, radius::ROUND_FULL))
+            .style(|theme| track_style(theme, track_radius(spacing::XXS)))
             .into()
     }
 }
@@ -688,7 +698,7 @@ where
                 marker.progress = now.saturating_duration_since(started).as_secs_f32()
                     / MARKER_DURATION.as_secs_f32();
 
-                if marker.progress >= 1.0 {
+                if marker.progress >= 1.0 || appearance::reduce_motion() {
                     marker.from = None;
                 } else {
                     shell.request_redraw();

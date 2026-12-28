@@ -91,6 +91,7 @@ use iced::{
 
 use super::styled_text;
 use super::toggle_group::ITEM_TEXT;
+use crate::appearance;
 use crate::theme::text::Class as TextClass;
 use crate::theme::{DISABLED_CONTAINER_OPACITY, DISABLED_CONTENT_OPACITY};
 use crate::tokens::{opacity, spacing, typography};
@@ -118,7 +119,7 @@ const RING_WIDTH: f32 = 2.0;
 /// The side of a mark dot.
 const MARK_SIZE: f32 = 4.0;
 
-/// The height of the marks of a horizontal slider with labels.
+/// The least height of the marks of a horizontal slider with labels.
 const LABELED_MARKS_HEIGHT: f32 = 24.0;
 
 /// The part of the range an arrow key moves a continuous slider.
@@ -643,9 +644,11 @@ fn assemble<'a, Message: 'a>(
         ));
 
         if parts.vertical {
-            row![track, marks].spacing(spacing::XS).into()
+            row![track, marks].spacing(appearance::spacing().xs).into()
         } else {
-            column![track, marks].spacing(spacing::XS).into()
+            column![track, marks]
+                .spacing(appearance::spacing().xs)
+                .into()
         }
     };
 
@@ -653,7 +656,9 @@ fn assemble<'a, Message: 'a>(
         return body;
     }
 
-    let mut header = row![].spacing(spacing::SM).align_y(Alignment::Center);
+    let mut header = row![]
+        .spacing(appearance::spacing().sm)
+        .align_y(Alignment::Center);
 
     if let Some(label) = parts.label {
         let label = styled_text(label, ITEM_TEXT);
@@ -668,7 +673,7 @@ fn assemble<'a, Message: 'a>(
         header = header.push(styled_text(value, ITEM_TEXT));
     }
 
-    let content = column![header, body].spacing(spacing::XS);
+    let content = column![header, body].spacing(appearance::spacing().xs);
 
     if parts.vertical {
         content.into()
@@ -1461,13 +1466,13 @@ fn draw_indicator<Renderer>(
 {
     let roles = theme.roles();
     let style = typography::LABEL_MEDIUM;
-    let line_height = text::LineHeight::Absolute(Pixels(style.line_height));
+    let line_height = text::LineHeight::Absolute(Pixels(style.scaled_line_height()));
     let font = crate::font::inter(style.weight);
 
     let paragraph = Renderer::Paragraph::with_text(text::Text {
         content: label,
         bounds: Size::INFINITE,
-        size: Pixels(style.size),
+        size: Pixels(style.scaled_size()),
         line_height,
         font,
         align_x: text::Alignment::Center,
@@ -1477,12 +1482,12 @@ fn draw_indicator<Renderer>(
     });
     let text_size = paragraph.min_bounds();
 
-    let padding = Padding::from([spacing::XS, spacing::SM]);
+    let padding = Padding::from([appearance::spacing().xs, appearance::spacing().sm]);
     let width = text_size.width + padding.x();
     let height = text_size.height + padding.y();
     let bubble = Rectangle {
         x: center.x - width / 2.0,
-        y: center.y - HALO_RADIUS - spacing::XS - height,
+        y: center.y - HALO_RADIUS - appearance::spacing().xs - height,
         width,
         height,
     };
@@ -1501,7 +1506,7 @@ fn draw_indicator<Renderer>(
             text::Text {
                 content: label.to_owned(),
                 bounds: Size::new(text_size.width + 1.0, text_size.height),
-                size: Pixels(style.size),
+                size: Pixels(style.scaled_size()),
                 line_height,
                 font,
                 align_x: text::Alignment::Center,
@@ -1634,12 +1639,14 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Marks<'_, Message> {
             let width = if widest == 0.0 {
                 MARK_SIZE
             } else {
-                MARK_SIZE + spacing::XS + widest.ceil()
+                MARK_SIZE + appearance::spacing().xs + widest.ceil()
             };
 
             for (index, node) in nodes.iter_mut().enumerate() {
                 let y = self.along(index, height) - node.size().height / 2.0;
-                *node = node.clone().move_to(Point::new(MARK_SIZE + spacing::XS, y));
+                *node = node
+                    .clone()
+                    .move_to(Point::new(MARK_SIZE + appearance::spacing().xs, y));
             }
 
             let size = limits.resolve(
@@ -1651,7 +1658,10 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Marks<'_, Message> {
         } else {
             let width = limits.max().width;
             let height = if self.labeled {
-                LABELED_MARKS_HEIGHT
+                nodes
+                    .iter()
+                    .map(|node| MARK_SIZE + spacing::XXS + node.size().height)
+                    .fold(LABELED_MARKS_HEIGHT, f32::max)
             } else {
                 MARK_SIZE
             };

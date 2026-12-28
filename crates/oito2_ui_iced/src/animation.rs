@@ -26,10 +26,11 @@ pub use iced::animation::{Animation, Easing};
 /// The standard easing curve of the design tokens.
 pub const STANDARD: Easing = Easing::Custom(standard);
 
-/// Returns `duration`, or zero when the user asked for reduced motion, so
-/// the animation jumps to its end.
-pub fn motion_duration(duration: Duration, reduce_motion: bool) -> Duration {
-    if reduce_motion {
+/// Returns `duration`, or zero when the
+/// [`appearance`](crate::appearance) of the current thread asks for reduced
+/// motion, so the animation jumps to its end.
+pub fn motion_duration(duration: Duration) -> Duration {
+    if crate::appearance::reduce_motion() {
         Duration::ZERO
     } else {
         duration

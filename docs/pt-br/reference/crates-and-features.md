@@ -16,7 +16,8 @@ Caminho `crates/oito2_ui_iced`. O crate principal.
 | `tokens` | `radius`, `spacing`, `density`, `size`, `layout`, `motion`, `opacity`, `typography`, `Accent`, `Neutrals`, `Status` |
 | `font` | As oito faces Inter embutidas (`INTER_FONTS`), `INTER`, `inter(weight)`, `inter_italic(weight)`, `INTER_FAMILY` |
 | `icon` | `Icon`, `lucide` (todos os ícones Lucide, gerado), `Freedesktop` (nomes do freedesktop.org), `icon` e `Glyph` (com `svg`), `placeholder`, `animated` |
-| `density` | `set`, `get`, `control_height`, `icon_size` e o reexport de `InputDensity` |
+| `appearance` | `Appearance`, `set`, `get`, `shape`, `spacing`, `reduce_motion`, `text_scale` e os reexports de `Roundness`, `Density` e `InputDensity` |
+| `density` | `set`, `get`, `control_height`, `title_bar_height`, `icon_size` e o reexport de `InputDensity` |
 | `focus` | `navigation`, `focusable`, `ring`, `edge_interceptor`, `operations` |
 | `overlay` | `anchored`, `place`, `Placement`, `Alignment`, `Side` |
 | `widget` | Todos os widgets do OITO2, um módulo por família; veja [Componentes](./components.md) |

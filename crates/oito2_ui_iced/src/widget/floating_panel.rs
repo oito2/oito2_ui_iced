@@ -73,9 +73,11 @@ use iced::{
     mouse, touch,
 };
 
+use crate::appearance;
+use crate::density;
 use crate::foundation::{WindowButton, WindowButtonLayout, WindowControlStyle};
 use crate::theme::container::elevation;
-use crate::tokens::{radius, size};
+use crate::tokens::size;
 use crate::window::{self, Action, Labels, RESIZE_BORDER, RESIZE_CORNER, WindowState};
 use crate::{Element, Theme};
 
@@ -100,7 +102,9 @@ const ELEVATION: f32 = 8.0;
 const BORDER_WIDTH: f32 = 1.0;
 
 /// The height of the title bar.
-const BAR_HEIGHT: f32 = size::TITLE_BAR_HEIGHT;
+fn bar_height() -> f32 {
+    density::title_bar_height()
+}
 
 /// The rectangle and the minimized and maximized flags of a floating
 /// panel, kept by the application.
@@ -143,7 +147,7 @@ impl PanelState {
         let width = rect.width.max(min_size.width);
         let height = rect.height.max(min_size.height);
         let max_left = (bounds.width - width).max(0.0);
-        let max_top = (bounds.height - BAR_HEIGHT).max(0.0);
+        let max_top = (bounds.height - bar_height()).max(0.0);
 
         Rectangle {
             x: rect.x.max(0.0).min(max_left),
@@ -165,7 +169,7 @@ impl PanelState {
 
         if self.minimized {
             Rectangle {
-                height: BAR_HEIGHT + 2.0 * BORDER_WIDTH,
+                height: bar_height() + 2.0 * BORDER_WIDTH,
                 ..rect
             }
         } else {
@@ -364,7 +368,7 @@ impl Grip {
             Some(Self::Bottom)
         } else if inside(
             right - RESIZE_BORDER,
-            rect.y + BAR_HEIGHT,
+            rect.y + bar_height(),
             right,
             bottom - RESIZE_BORDER,
         ) {
@@ -537,7 +541,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Panel<'_, Messag
             .layout(
                 &mut tree.children[0],
                 renderer,
-                &layout::Limits::new(Size::ZERO, Size::new(rect.width, BAR_HEIGHT)),
+                &layout::Limits::new(Size::ZERO, Size::new(rect.width, bar_height())),
             )
             .move_to(Point::new(rect.x, rect.y));
         let content = self
@@ -548,10 +552,10 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Panel<'_, Messag
                 renderer,
                 &layout::Limits::new(
                     Size::ZERO,
-                    Size::new(body.width, (body.height - BAR_HEIGHT).max(0.0)),
+                    Size::new(body.width, (body.height - bar_height()).max(0.0)),
                 ),
             )
-            .move_to(Point::new(body.x, body.y + BAR_HEIGHT));
+            .move_to(Point::new(body.x, body.y + bar_height()));
 
         layout::Node::with_children(size, vec![bar, content])
     }
@@ -791,7 +795,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Panel<'_, Messag
         let corner = if self.state.maximized {
             0.0
         } else {
-            radius::ROUND_M
+            appearance::shape().m
         };
 
         renderer.fill_quad(
@@ -976,9 +980,9 @@ impl<'a, Message: Clone + 'a> From<FloatingPanel<'a, Message>> for Element<'a, M
             .radius(if state.maximized {
                 border::Radius::default()
             } else if state.minimized {
-                border::radius(radius::ROUND_M)
+                border::radius(appearance::shape().m)
             } else {
-                border::top(radius::ROUND_M)
+                border::top(appearance::shape().m)
             })
             .into();
 
@@ -1033,7 +1037,7 @@ mod tests {
 
         assert_eq!(
             rect,
-            Rectangle::new(Point::new(0.0, 300.0 - BAR_HEIGHT), MIN_SIZE)
+            Rectangle::new(Point::new(0.0, 300.0 - bar_height()), MIN_SIZE)
         );
 
         let wide = PanelState::clamp(
@@ -1083,7 +1087,10 @@ mod tests {
         let minimized = panel().toggle_maximized().toggle_minimized();
 
         assert!(minimized.minimized && !minimized.maximized);
-        assert_eq!(minimized.placed(BOUNDS, MIN_SIZE).height, BAR_HEIGHT + 2.0);
+        assert_eq!(
+            minimized.placed(BOUNDS, MIN_SIZE).height,
+            bar_height() + 2.0
+        );
         assert_eq!(minimized.placed(BOUNDS, MIN_SIZE).width, 300.0);
 
         let maximized = minimized.toggle_maximized();

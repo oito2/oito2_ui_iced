@@ -302,8 +302,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             custom,
             doc::note(
-                "The icon does not read a reduced motion preference by itself; set \
-                 `animated(false)` from the preference of the application.",
+                "With reduced motion in the appearance preferences, the icon shows its final \
+                 frame.",
             ),
             doc::api(
                 ctx,

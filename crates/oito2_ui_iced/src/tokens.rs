@@ -367,14 +367,26 @@ pub mod typography {
     /// One style of the type scale.
     #[derive(Debug, Clone, Copy, PartialEq)]
     pub struct TextStyle {
-        /// Font size, in logical pixels.
+        /// Font size at the normal text scale, in logical pixels.
         pub size: f32,
-        /// Line height, in logical pixels.
+        /// Line height at the normal text scale, in logical pixels.
         pub line_height: f32,
         /// Font weight.
         pub weight: Weight,
         /// Extra space between letters, in logical pixels.
         pub letter_spacing: f32,
+    }
+
+    impl TextStyle {
+        /// Font size at the text scale of the current thread.
+        pub fn scaled_size(self) -> f32 {
+            self.size * crate::appearance::text_scale()
+        }
+
+        /// Line height at the text scale of the current thread.
+        pub fn scaled_line_height(self) -> f32 {
+            self.line_height * crate::appearance::text_scale()
+        }
     }
 
     /// The named weight closest to `value`, from 1 to 1000.

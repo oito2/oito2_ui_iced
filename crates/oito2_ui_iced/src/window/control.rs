@@ -27,9 +27,10 @@ use iced::{
 
 use super::{Action, WindowState};
 use crate::Theme;
+use crate::appearance;
 use crate::foundation::{WindowButton, WindowControlStyle};
 use crate::l10n::Localizations;
-use crate::tokens::{radius, size, spacing};
+use crate::tokens::size;
 
 /// The action and glyph of a window control button.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -539,7 +540,7 @@ where
         if background.a > 0.0 {
             let radius = match shape {
                 Shape::Circle => button.width.min(button.height) / 2.0,
-                Shape::Rounded => radius::ROUND_XS,
+                Shape::Rounded => appearance::shape().xs,
                 Shape::Rectangle => 0.0,
             };
 
@@ -634,7 +635,7 @@ where
 
     let gap = match style {
         WindowControlStyle::Windows | WindowControlStyle::Macos => 0.0,
-        _ => spacing::SM,
+        _ => appearance::spacing().sm,
     };
 
     Row::with_children(buttons.iter().map(|&button| {

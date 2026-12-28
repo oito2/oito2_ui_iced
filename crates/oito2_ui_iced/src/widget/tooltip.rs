@@ -21,8 +21,9 @@ use iced::widget::text::IntoFragment;
 use iced::widget::{Tooltip, container};
 
 use super::styled_text;
+use crate::appearance;
 use crate::theme::container::Class;
-use crate::tokens::{motion, spacing, typography};
+use crate::tokens::{motion, typography};
 use crate::{Element, Theme};
 
 /// How long the pointer rests on an element before its tooltip shows.
@@ -35,10 +36,10 @@ pub fn tooltip<'a, Message: 'a>(
     label: impl IntoFragment<'a>,
 ) -> Tooltip<'a, Message, Theme> {
     let label = container(styled_text(label, typography::BODY_SMALL))
-        .padding([spacing::XS, spacing::SM])
+        .padding([appearance::spacing().xs, appearance::spacing().sm])
         .class(Class::Tooltip);
 
     Tooltip::new(content, label, iced::widget::tooltip::Position::Bottom)
-        .gap(spacing::XS)
+        .gap(appearance::spacing().xs)
         .delay(TOOLTIP_DELAY)
 }

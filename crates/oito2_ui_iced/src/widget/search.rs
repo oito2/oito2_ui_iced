@@ -61,13 +61,15 @@ use self::host::{Effects, Host, Msg, Reconcile, Signal, Target};
 #[cfg(feature = "svg")]
 use super::{button, text_field};
 #[cfg(feature = "svg")]
+use crate::appearance;
+#[cfg(feature = "svg")]
 use crate::icon::lucide;
 #[cfg(feature = "svg")]
 use crate::l10n::Localizations;
 #[cfg(feature = "svg")]
 use crate::theme::text_input::Class as InputClass;
 #[cfg(feature = "svg")]
-use crate::tokens::{spacing, typography};
+use crate::tokens::typography;
 #[cfg(feature = "svg")]
 use crate::{Element, Theme, density};
 
@@ -403,7 +405,7 @@ impl<'a, Message: Clone + 'a> From<SearchTitleField<'a, Message>> for Element<'a
         } else {
             container(field.title.map(Msg::App))
                 .padding(Padding {
-                    left: height + spacing::SM,
+                    left: height + appearance::spacing().sm,
                     ..Padding::ZERO
                 })
                 .center_y(Length::Fill)
@@ -489,15 +491,19 @@ pub(crate) fn field_control<'a, Message: Clone + 'a>(
 ) -> Element<'a, Message> {
     let style = typography::BODY_LARGE;
     let height = density::control_height();
-    let vertical = ((height - style.line_height) / 2.0).max(0.0);
+    let vertical = ((height - style.scaled_line_height()) / 2.0).max(0.0);
     let count = trailing.len() as f32;
 
     let padding = Padding {
         top: vertical,
         bottom: vertical,
-        left: if leading > 0.0 { leading } else { spacing::MD },
+        left: if leading > 0.0 {
+            leading
+        } else {
+            appearance::spacing().md
+        },
         right: if trailing.is_empty() {
-            spacing::MD
+            appearance::spacing().md
         } else {
             height * count
         },
@@ -505,8 +511,8 @@ pub(crate) fn field_control<'a, Message: Clone + 'a>(
 
     let input = input
         .padding(padding)
-        .size(style.size)
-        .line_height(LineHeight::Absolute(style.line_height.into()))
+        .size(style.scaled_size())
+        .line_height(LineHeight::Absolute(style.scaled_line_height().into()))
         .width(Length::Fill)
         .class(if error {
             InputClass::Error

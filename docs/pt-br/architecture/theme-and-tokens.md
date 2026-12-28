@@ -50,7 +50,7 @@ ColorRoles  ──►  Theme
 
 ## O `Theme`
 
-O `Theme` guarda os `ColorRoles` resolvidos, um nome e uma densidade, atrás de um ponteiro compartilhado, para que cloná-lo seja barato.
+O `Theme` guarda os `ColorRoles` resolvidos, um nome e as preferências de aparência, atrás de um ponteiro compartilhado, para que cloná-lo seja barato.
 
 | Construtor | Monta |
 |---|---|
@@ -60,7 +60,7 @@ O `Theme` guarda os `ColorRoles` resolvidos, um nome e uma densidade, atrás de 
 | `Theme::from_palette(name, &Palette, Contrast)` | Um tema a partir das cores brutas de uma família |
 | `Theme::from_roles(name, ColorRoles)` | Um tema a partir de papéis montados à mão |
 
-`with_density`, `with_name`, `brightness`, `contrast`, `density`, `roles`, `control_height`, `icon_size` e `focus_ring` o completam. O `Theme` implementa `iced::theme::Base`, então o Iced também consegue escolher sozinho um padrão claro ou escuro.
+`with_appearance` (e `with_roundness`, `with_density`, `with_input_density`, `with_reduce_motion`, `with_text_scale`), `with_name`, `brightness`, `contrast`, `appearance`, `shape`, `spacing`, `roles`, `control_height`, `icon_size` e `focus_ring` o completam. O `Theme` implementa `iced::theme::Base`, então o Iced também consegue escolher sozinho um padrão claro ou escuro.
 
 ## Catálogos de estilo e classes
 
@@ -91,6 +91,6 @@ pub enum Class<'a> {
 
 O `font.rs` embute oito instâncias estáticas da Inter (Regular, Medium, SemiBold, Bold e seus itálicos) na família `OITO2 Inter`; o `oito2_ui_iced_syntax::font` embute quatro da JetBrains Mono (Regular, Bold e itálicos) em `OITO2 JetBrains Mono`. Instâncias estáticas são obrigatórias: a pilha de texto do Iced encontra uma face pelo peso exato, então os outros pesos de uma fonte variável caem para uma fonte do sistema. Os nomes de família próprios impedem que uma cópia da Inter instalada no sistema as substitua. As fontes estão sob a SIL Open Font License (`assets/fonts/OFL.txt`).
 
-## Densidade
+## Aparência
 
-`density::set(InputDensity)` guarda a densidade de ponteiro ou de toque em uma thread-local; os widgets leem `density::control_height()` e `density::icon_size()` enquanto fazem o layout. O app a chama no início do `view`, com a densidade do seu tema, para que layout e estilo concordem.
+`appearance::set(Appearance)` guarda o arredondamento, a densidade, os tamanhos de ponteiro ou de toque, o movimento reduzido e a escala de texto em uma thread-local; os widgets leem `appearance::shape()`, `appearance::spacing()`, `density::control_height()` e os estilos de texto escalados enquanto fazem o layout, e os catálogos de estilo leem os mesmos valores do tema. O app a chama no início do `view`, com a aparência do seu tema, para que layout e estilo concordem.

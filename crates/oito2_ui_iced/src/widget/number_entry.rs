@@ -72,6 +72,8 @@ use super::{button, styled_text};
 #[cfg(feature = "svg")]
 use crate::Element;
 #[cfg(feature = "svg")]
+use crate::appearance;
+#[cfg(feature = "svg")]
 use crate::format::{Format, round};
 #[cfg(feature = "svg")]
 use crate::icon::lucide;
@@ -80,7 +82,7 @@ use crate::l10n::Localizations;
 #[cfg(feature = "svg")]
 use crate::theme::text::Class as TextClass;
 #[cfg(feature = "svg")]
-use crate::tokens::{spacing, typography};
+use crate::tokens::typography;
 
 /// The most decimal places an entry shows.
 pub const MAX_DECIMALS: usize = 20;
@@ -576,7 +578,7 @@ impl<'a, Message: Clone + 'a> From<NumberEntry<'a, Message>> for Element<'a, Mes
                         .then_some(Msg::Own(Entry::Step(true))),
                 );
 
-            let mut column = Column::new().spacing(spacing::XS).width(width);
+            let mut column = Column::new().spacing(appearance::spacing().xs).width(width);
 
             if let Some(label) = &label {
                 column = column.push(

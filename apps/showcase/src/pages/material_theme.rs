@@ -446,7 +446,7 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
                  `Theme::new(Brightness::Light, Accent::Blue)`, or `Theme::light()` and \
                  `Theme::dark()` with the default accent. `Theme::base` takes any accent color \
                  and a `Contrast`, `Theme::from_palette` a full `Palette`, and \
-                 `with_density` the control sizes. Return it from the `theme` function of the \
+                 `with_appearance` sets its shape and sizes. Return it from the `theme` function of the \
                  application; the widgets read the roles through `theme.roles()`.",
             ),
             doc::code(
@@ -514,13 +514,13 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
             spacings.into(),
             doc::subheading("Sizes"),
             doc::table(&["Token", "Pixels"], &size_rows),
-            doc::subheading("Density"),
+            doc::subheading("Appearance"),
             doc::prose(
-                "The density sets the size of the controls: pointer sizes for a mouse, touch \
-                 sizes for fingers. Iced lays widgets out without the theme, so the \
-                 application calls `density::set` with the density of its theme at the start \
-                 of `view`, and the widgets read it with `density::control_height` and \
-                 `density::icon_size`.",
+                "The theme carries five preferences: the roundness of the corners, the density of \
+                 the spacing, pointer or touch sizes, reduced motion and the text scale. Iced \
+                 lays widgets out without the theme, so the application calls \
+                 `appearance::set(theme.appearance())` at the start of `view`. The table has the \
+                 control sizes for a pointer and for touch.",
             ),
             density_table,
             doc::heading("Preset themes"),
@@ -537,7 +537,7 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
                  `DURATION_EMPHASIS` (360 ms), and the delays. `animation::STANDARD` is the \
                  easing curve of the widgets for `iced::Animation`, `ease_out` and \
                  `ease_out_back` are the curves of the animated icons, and \
-                 `motion_duration` drops the duration when the system asks for reduced \
+                 `motion_duration` drops the duration when the appearance asks for reduced \
                  motion. The bars below plot each curve from start to end.",
             ),
             curves.into(),
@@ -553,7 +553,8 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
                     "oito2_ui_iced::tokens::typography::TextStyle",
                     "oito2_ui_iced::widget::styled_text",
                     "oito2_ui_iced::font::inter",
-                    "oito2_ui_iced::density::set",
+                    "oito2_ui_iced::appearance::Appearance",
+                    "oito2_ui_iced::appearance::set",
                     "oito2_ui_iced_themes::Preset",
                     "oito2_ui_iced::animation::motion_duration",
                 ],

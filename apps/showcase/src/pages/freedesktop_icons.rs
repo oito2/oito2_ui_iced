@@ -274,7 +274,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  pointer on an icon to see its variant.",
                 Freedesktop::ALL.len()
             ))
-            .size(typography::BODY_MEDIUM.size)
+            .size(typography::BODY_MEDIUM.scaled_size())
             .into(),
             search,
             doc::subheading("Lucide icons"),

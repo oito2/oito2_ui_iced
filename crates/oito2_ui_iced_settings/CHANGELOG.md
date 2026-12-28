@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `read` returns the current desktop settings: accent color, light or dark preference, high contrast, window control style and button layout.
 - `subscription` yields the settings at once and again after every change, on Linux, Windows and macOS.
-- `theme` builds the OITO2 base theme that follows the settings, with an optional accent of the app and a fallback brightness, at the density of the platform.
+- `theme` builds the OITO2 base theme that follows the settings, with an optional accent of the app and a fallback brightness, with the appearance preferences of the system.
+- `appearance` and `text_scale` give the roundness, density, pointer or touch sizes, reduced motion and text scale of the system.
 - `brightness`, `contrast` and `accent` expose each rule on its own.
 - Re-exports `SystemSettings`, `ColorScheme` and `Platform`.

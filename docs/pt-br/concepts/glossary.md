@@ -15,7 +15,9 @@
 | **Contrast (contraste)** | `Contrast::Standard` ou `Contrast::High`; o alto contraste reforça bordas e textos em relação às suas superfícies. |
 | **Controller (controlador)** | Uma struct simples com o estado de um widget mais rico, guardada no modelo do app: `SelectionController`, `TreeState`, `Tour`, `Toasts`, `upload::Controller`, `Crop`, `Signature`… |
 | **CSD** | Decorações no lado do cliente (client-side decorations): o app desenha a própria barra de título e os controles da janela em uma janela sem decorações. |
-| **Density (densidade)** | Tamanhos de ponteiro ou de toque: os controles têm 40 pixels de altura nos dois, com ícones e alvos maiores no toque, definidos por thread com `density::set`. |
+| **Density (densidade)** | O espaço dentro dos widgets e entre eles: compacto, padrão ou espaçoso. |
+| **Input density (densidade de entrada)** | Tamanhos de ponteiro ou de toque: os controles têm 40 pixels de altura nos dois, com ícones e alvos maiores no toque. |
+| **Appearance (aparência)** | O arredondamento, a densidade, a densidade de entrada, o movimento reduzido e a escala de texto, definidos por thread com `appearance::set`. |
 | **Desktop environment (ambiente desktop)** | O desktop Linux em que o app roda (GNOME, KDE, Xfce, COSMIC, Cinnamon, MATE, Budgie, LXQt, Pantheon, Unity), detectado pelo `oito2_ui_core`. |
 | **Focus ring (anel de foco)** | O contorno desenhado em volta do elemento que tem o foco de teclado, mostrado enquanto o teclado está em uso. |
 | **Focusable** | O wrapper `focus::focusable`, que dá foco de teclado, anel de foco e ativação por Enter/Espaço a qualquer elemento. |

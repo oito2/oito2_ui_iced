@@ -80,7 +80,8 @@ use iced::{Alignment, Event, Length, Padding, Pixels, Rectangle, Size, Vector, a
 
 use super::helpers::ReadingDirection;
 use super::styled_text;
-use crate::tokens::{spacing, typography};
+use crate::appearance;
+use crate::tokens::typography;
 use crate::{Element, Theme, density};
 
 #[cfg(feature = "svg")]
@@ -97,7 +98,7 @@ const VALUE_STYLE: typography::TextStyle = typography::BODY_LARGE;
 /// The vertical padding that centers one line of the value in the control
 /// height of the current density.
 fn vertical_padding() -> f32 {
-    ((density::control_height() - VALUE_STYLE.line_height) / 2.0).max(0.0)
+    ((density::control_height() - VALUE_STYLE.scaled_line_height()) / 2.0).max(0.0)
 }
 
 /// Copies to `shell` everything but the messages of `local`.
@@ -136,12 +137,13 @@ mod parsed {
     };
 
     use super::{VALUE_STYLE, vertical_padding};
+    use crate::appearance;
     use crate::date::{Date, Time};
     use crate::icon::lucide;
     use crate::l10n::Localizations;
     use crate::theme::text::Class as TextClass;
     use crate::theme::text_input::Class as InputClass;
-    use crate::tokens::{spacing, typography};
+    use crate::tokens::typography;
     use crate::widget::calendar::{Pick, calendar};
     use crate::widget::search::host::{Effects, Host, Msg, Reconcile, Signal};
     use crate::widget::{button, controls, number_entry, popover, segment_group, styled_text};
@@ -656,15 +658,17 @@ mod parsed {
                 .padding(Padding {
                     top: vertical,
                     bottom: vertical,
-                    left: spacing::MD,
+                    left: appearance::spacing().md,
                     right: if toggle.is_some() {
                         height
                     } else {
-                        spacing::MD
+                        appearance::spacing().md
                     },
                 })
-                .size(VALUE_STYLE.size)
-                .line_height(LineHeight::Absolute(VALUE_STYLE.line_height.into()))
+                .size(VALUE_STYLE.scaled_size())
+                .line_height(LineHeight::Absolute(
+                    VALUE_STYLE.scaled_line_height().into(),
+                ))
                 .width(Length::Fill)
                 .class(if error.is_some() {
                     InputClass::Error
@@ -830,7 +834,7 @@ mod parsed {
             };
 
             let mut row = Row::new()
-                .spacing(spacing::XS)
+                .spacing(appearance::spacing().xs)
                 .align_y(Alignment::Center)
                 .push(hour_entry)
                 .push(styled_text(":", VALUE_STYLE))
@@ -855,7 +859,7 @@ mod parsed {
                             pick(Time::new(hour, minute), false)
                         }),
                     )
-                    .padding(Padding::ZERO.left(spacing::SM)),
+                    .padding(Padding::ZERO.left(appearance::spacing().sm)),
                 );
             }
 
@@ -893,7 +897,7 @@ mod parsed {
                 };
                 let mut anchor = popover(control, panel)
                     .open(self.open == Some(part))
-                    .padding(spacing::SM);
+                    .padding(appearance::spacing().sm);
 
                 if let Some(close) = self.open_message(None) {
                     anchor = anchor.on_dismiss(Msg::App(close));
@@ -905,14 +909,14 @@ mod parsed {
             };
 
             let mut column = Column::new()
-                .spacing(spacing::XS)
+                .spacing(appearance::spacing().xs)
                 .push(styled_text(label, typography::BODY_MEDIUM).class(TextClass::Variant))
                 .push(field);
 
             if let Some(error) = error {
                 column = column.push(
                     container(styled_text(error, typography::BODY_SMALL).class(TextClass::Error))
-                        .padding([0.0, spacing::MD]),
+                        .padding([0.0, appearance::spacing().md]),
                 );
             }
 
@@ -925,7 +929,7 @@ mod parsed {
                 Kind::Date => self.part_view(state, Part::Date),
                 Kind::Time => self.part_view(state, Part::Time),
                 Kind::DateTime => Row::new()
-                    .spacing(spacing::SM)
+                    .spacing(appearance::spacing().sm)
                     .align_y(Alignment::Start)
                     .push(
                         container(self.part_view(state, Part::Date)).width(Length::FillPortion(3)),
@@ -1646,8 +1650,8 @@ fn segment_width<R: text::Renderer<Font = iced::Font>>(length: usize) -> f32 {
     let width = R::Paragraph::with_text(text::Text {
         content: digits.as_str(),
         bounds: Size::INFINITE,
-        size: Pixels(VALUE_STYLE.size),
-        line_height: text::LineHeight::Absolute(Pixels(VALUE_STYLE.line_height)),
+        size: Pixels(VALUE_STYLE.scaled_size()),
+        line_height: text::LineHeight::Absolute(Pixels(VALUE_STYLE.scaled_line_height())),
         font: crate::font::inter(VALUE_STYLE.weight),
         align_x: text::Alignment::Left,
         align_y: alignment::Vertical::Top,
@@ -1657,7 +1661,7 @@ fn segment_width<R: text::Renderer<Font = iced::Font>>(length: usize) -> f32 {
     .min_bounds()
     .width;
 
-    width.ceil() + spacing::MD * 2.0 + 2.0
+    width.ceil() + appearance::spacing().md * 2.0 + 2.0
 }
 
 /// An edit of a segment.
@@ -1958,7 +1962,7 @@ impl<'a, Message: 'a> From<SegmentedEntry<'a, Message>> for Element<'a, Message>
             if index > 0 {
                 children.push(
                     container(styled_text(delimiter.clone(), VALUE_STYLE))
-                        .padding([0.0, spacing::XS])
+                        .padding([0.0, appearance::spacing().xs])
                         .into(),
                 );
             }
@@ -1968,11 +1972,13 @@ impl<'a, Message: 'a> From<SegmentedEntry<'a, Message>> for Element<'a, Message>
                     .padding(Padding {
                         top: vertical,
                         bottom: vertical,
-                        left: spacing::MD,
-                        right: spacing::MD,
+                        left: appearance::spacing().md,
+                        right: appearance::spacing().md,
                     })
-                    .size(VALUE_STYLE.size)
-                    .line_height(LineHeight::Absolute(VALUE_STYLE.line_height.into()))
+                    .size(VALUE_STYLE.scaled_size())
+                    .line_height(LineHeight::Absolute(
+                        VALUE_STYLE.scaled_line_height().into(),
+                    ))
                     .align_x(alignment::Horizontal::Center)
                     .width(Length::Fixed(segment_width::<iced::Renderer>(
                         segment.length,

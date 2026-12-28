@@ -197,7 +197,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  label, and give `navigation_rail` the index of the selected one, or `None`. \
                  The selection lives in the application: `on_select` publishes the index of a \
                  chosen destination, and without it the rail is disabled. The selected \
-                 destination sits on a pill in the secondary container color.",
+                 destination sits on a pill in the selection color.",
             ),
             doc::code(
                 ctx,

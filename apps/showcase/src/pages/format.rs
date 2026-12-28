@@ -61,7 +61,7 @@ fn line<'a>(input: String, output: String) -> Element<'a, Message, Theme> {
 /// The page.
 pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> {
     // #region usage
-    let format = Format::new(ctx.l10n.locale_name);
+    let format = Format::new(ctx.l10n.locale().tag());
     // #endregion
     let now = SystemTime::now();
 
@@ -166,7 +166,7 @@ pub fn view<'a>(_state: &'a State, ctx: &Context) -> Element<'a, Message, Theme>
             doc::heading("Usage"),
             doc::prose(
                 "`Format::new` creates a formatter for a language tag such as `en`, `pt-BR` or \
-                 `pt_BR`, falling back to English for unknown locales; pass the `locale_name` \
+                 `pt_BR`, falling back to English for unknown locales; pass the `locale().tag()` \
                  of the `Localizations` the application shows. Numbers follow the locale \
                  separators and relative times use the localized strings, so switching the \
                  language switches every output.",

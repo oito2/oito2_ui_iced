@@ -42,6 +42,7 @@ mod expandable;
 mod floating_panel;
 mod focus;
 mod focus_groups;
+mod focus_visibility;
 mod fonts;
 mod groups;
 mod highlighted_text;

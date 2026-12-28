@@ -57,6 +57,8 @@ use super::{focusable, styled_text};
 use crate::appearance;
 use crate::density::{self, InputDensity};
 use crate::theme::{DISABLED_CONTENT_OPACITY, button, state_layer};
+use crate::theme::{SelectionColors, selection};
+use crate::tokens::typography::TextStyle;
 use crate::tokens::{opacity, typography};
 use crate::{Element, Theme};
 
@@ -114,7 +116,7 @@ pub struct ListTile<'a, Message> {
 ///
 /// The title is in the large body style and the subtitle in the medium one,
 /// in the variant color; icons at the sides take the variant color. A
-/// selected tile has the secondary container background.
+/// selected tile has the selection background and a stronger title.
 pub fn list_tile<'a, Message>() -> ListTile<'a, Message> {
     ListTile {
         leading: None,
@@ -273,7 +275,7 @@ impl<'a, Message: Clone + 'a> From<ListTile<'a, Message>> for Element<'a, Messag
             if !enabled {
                 roles.on_surface.scale_alpha(DISABLED_CONTENT_OPACITY)
             } else if selected {
-                roles.on_secondary_container
+                SelectionColors::over(roles.surface, roles).on_selection
             } else {
                 roles.on_surface
             }
@@ -283,7 +285,7 @@ impl<'a, Message: Clone + 'a> From<ListTile<'a, Message>> for Element<'a, Messag
             if !enabled {
                 roles.on_surface.scale_alpha(DISABLED_CONTENT_OPACITY)
             } else if selected {
-                roles.on_secondary_container
+                SelectionColors::over(roles.surface, roles).on_selection
             } else {
                 roles.on_surface_variant
             }
@@ -299,11 +301,21 @@ impl<'a, Message: Clone + 'a> From<ListTile<'a, Message>> for Element<'a, Messag
 
         if let Some(title) = tile.title {
             texts = texts.push(
-                styled_text(title, typography::BODY_LARGE)
-                    .align_x(text_align)
-                    .style(move |theme: &Theme| text::Style {
-                        color: Some(foreground(theme)),
-                    }),
+                styled_text(
+                    title,
+                    TextStyle {
+                        weight: if selected {
+                            typography::FONT_WEIGHT_EMPHASIS
+                        } else {
+                            typography::BODY_LARGE.weight
+                        },
+                        ..typography::BODY_LARGE
+                    },
+                )
+                .align_x(text_align)
+                .style(move |theme: &Theme| text::Style {
+                    color: Some(foreground(theme)),
+                }),
             );
         }
 
@@ -338,7 +350,7 @@ impl<'a, Message: Clone + 'a> From<ListTile<'a, Message>> for Element<'a, Messag
             .on_press_maybe(on_press.clone())
             .class(button::Class::Custom(Box::new(move |theme, status| {
                 let roles = theme.roles();
-                let base = selected.then_some(roles.secondary_container);
+                let base = selection::layer(roles, selected, false);
                 row_style(theme, status, base, secondary(theme), interactive, radius)
             })));
 

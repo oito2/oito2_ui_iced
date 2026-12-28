@@ -108,6 +108,8 @@ use crate::collections::{SelectionMode, TreeCollection, TreeNode, fold_text};
 use crate::l10n::Localizations;
 use crate::theme::DISABLED_CONTENT_OPACITY;
 use crate::theme::text_input::Class as InputClass;
+use crate::theme::{SelectionColors, selection};
+use crate::tokens::typography::TextStyle;
 use crate::tokens::{motion, size, typography};
 use crate::{Element, Theme};
 
@@ -441,7 +443,7 @@ pub fn tree_view<'a, T, Message>(
         height: Length::Fill,
         direction: ReadingDirection::LeftToRight,
         animated: !appearance::reduce_motion(),
-        loading_label: Localizations::en().loading,
+        loading_label: Localizations::en().loading(),
         id: None,
         entries: OnceCell::new(),
         checks: OnceCell::new(),
@@ -568,7 +570,7 @@ impl<'a, T, Message> TreeView<'a, T, Message> {
     /// (English by default).
     #[must_use]
     pub fn localizations(mut self, localizations: &Localizations) -> Self {
-        self.loading_label = localizations.loading;
+        self.loading_label = localizations.loading();
         self
     }
 
@@ -673,9 +675,6 @@ struct Turn {
 #[derive(Debug, Default)]
 struct State {
     focused: bool,
-    /// Whether the focus came from the keyboard, which marks the active
-    /// row.
-    keyboard: bool,
     active: Option<String>,
     anchor: Option<String>,
     renaming: Option<String>,
@@ -703,7 +702,6 @@ impl operation::Focusable for State {
 
     fn focus(&mut self) {
         self.focused = true;
-        self.keyboard = true;
     }
 
     fn unfocus(&mut self) {
@@ -1025,7 +1023,6 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
         }
 
         state.focused = true;
-        state.keyboard = false;
         let multiple = self.state.selection_mode() == SelectionMode::Multiple;
         let value = node.value.clone();
 
@@ -1231,7 +1228,6 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
         }
 
         shell.request_redraw();
-        state.keyboard = true;
         shell.capture_event();
     }
 
@@ -1260,7 +1256,6 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
 
         if refocus {
             state.focused = true;
-            state.keyboard = true;
         }
 
         shell.invalidate_layout();
@@ -1373,16 +1368,25 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
             items.push(icon.map(Inner::App));
         }
 
+        let label_style = TextStyle {
+            weight: if self.state.is_selected(&node.value) {
+                typography::FONT_WEIGHT_EMPHASIS
+            } else {
+                typography::BODY_MEDIUM.weight
+            },
+            ..typography::BODY_MEDIUM
+        };
         let label: Child<'a, Message> = if renaming {
             Space::new().width(Length::Fill).into()
         } else if let Some(item) = &self.item {
             item(node).map(Inner::App)
         } else if self.filtering() {
             highlighted_text(node.label().to_owned(), self.query.trim())
+                .style(label_style)
                 .wrapping(Wrapping::None)
                 .into()
         } else {
-            styled_text(node.label().to_owned(), typography::BODY_MEDIUM)
+            styled_text(node.label().to_owned(), label_style)
                 .wrapping(Wrapping::None)
                 .into()
         };
@@ -2008,6 +2012,7 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
             return;
         };
         let entries = self.entries();
+        let colors = SelectionColors::over(roles.surface, roles);
         let inner_cursor = if cursor.is_over(bounds) {
             cursor
         } else {
@@ -2033,38 +2038,24 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
                 let rect = row_layout.bounds();
                 let selected = self.state.is_selected(&node.value);
                 let active = state.focused
-                    && state.keyboard
+                    && crate::focus::keyboard_modality()
                     && state.active.as_deref() == Some(node.value.as_str());
 
-                if selected || active {
+                if let Some(layer) = selection::layer(roles, selected, active) {
                     renderer.fill_quad(
                         renderer::Quad {
                             bounds: rect,
-                            border: Border {
-                                color: roles.semantic.primary_text,
-                                width: if active {
-                                    size::FOCUS_BORDER_WIDTH
-                                } else {
-                                    0.0
-                                },
-                                radius: appearance::shape().s.into(),
-                            },
+                            border: Border::default().rounded(appearance::shape().s),
                             ..renderer::Quad::default()
                         },
-                        if selected {
-                            roles.secondary_container
-                        } else {
-                            Color::TRANSPARENT
-                        },
+                        layer,
                     );
                 }
 
                 let foreground = if node.disabled {
                     roles.on_surface.scale_alpha(DISABLED_CONTENT_OPACITY)
-                } else if selected {
-                    roles.on_secondary_container
                 } else {
-                    roles.on_surface
+                    colors.foreground(selected, active, roles.on_surface)
                 };
 
                 row.as_widget().draw(
@@ -2100,6 +2091,10 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
                     };
 
                     self.draw_arrow(renderer, disclosure.bounds(), turn, foreground);
+                }
+
+                if active {
+                    crate::focus::draw_row_ring(renderer, theme, rect, appearance::shape().s);
                 }
             }
 

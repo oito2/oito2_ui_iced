@@ -562,16 +562,16 @@ fn card<'a, Message: Clone + 'a>(
 
     if index > 0 {
         footer.push(
-            button::text(localizations.tour_back)
+            button::text(localizations.tour_back())
                 .on_press_maybe(messages.previous.clone())
                 .into(),
         );
     }
     if next {
         let label = if index + 1 == total {
-            localizations.tour_done
+            localizations.tour_done()
         } else {
-            localizations.tour_next
+            localizations.tour_next()
         };
 
         footer.push(
@@ -622,13 +622,13 @@ fn skip_button<'a, Message: Clone + 'a>(
             .class(button::Class::Icon)
             .padding(0)
             .width(crate::density::control_height())
-            .tooltip(localizations.tour_skip)
+            .tooltip(localizations.tour_skip())
             .on_press_maybe(message)
             .into()
     }
     #[cfg(not(feature = "svg"))]
     {
-        button::text(localizations.tour_skip)
+        button::text(localizations.tour_skip())
             .on_press_maybe(message)
             .into()
     }

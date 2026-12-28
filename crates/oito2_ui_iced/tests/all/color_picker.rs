@@ -509,7 +509,7 @@ fn the_hex_prefix_is_localized() {
     model.localizations = Localizations::pt_br();
     let mut ui = Harness::new(model);
 
-    assert!(ui.text(Localizations::pt_br().hex_color).is_some());
+    assert!(ui.text(Localizations::pt_br().hex_color()).is_some());
     assert!(ui.text("HEX").is_some());
 }
 

@@ -56,7 +56,7 @@ use iced::advanced::{Clipboard, Shell, renderer};
 use iced::keyboard::{self, key};
 use iced::{Element as IcedElement, Event, Length, Pixels, Point, Rectangle, Size, mouse, touch};
 
-use crate::l10n::Localizations;
+use crate::l10n::{Locale, Localizations};
 use crate::theme::DISABLED_CONTENT_OPACITY;
 use crate::tokens::typography;
 use crate::{Element, Theme};
@@ -223,7 +223,7 @@ pub fn angle_text(degrees: f32, localizations: &Localizations) -> String {
         format!("{degrees:.1}")
     };
 
-    if localizations.locale_name == "pt_BR" {
+    if localizations.locale() == Locale::PtBr {
         format!("{}°", number.replace('.', ","))
     } else {
         format!("{number}°")
@@ -241,8 +241,6 @@ fn wrap(degrees: f32) -> f32 {
 #[derive(Debug, Clone, Copy, Default)]
 struct State {
     focused: bool,
-    /// Whether the focus came from the keyboard, which shows the ring.
-    keyboard: bool,
     /// Whether the pointer is turning the dial.
     dragging: bool,
     /// The angle last published, which the application may not show yet.
@@ -256,7 +254,6 @@ impl operation::Focusable for State {
 
     fn focus(&mut self) {
         self.focused = true;
-        self.keyboard = true;
     }
 
     fn unfocus(&mut self) {
@@ -405,7 +402,6 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for AngleSlider<'_, Message
             | Event::Touch(touch::Event::FingerPressed { .. }) => {
                 if let Some(position) = cursor.position_over(bounds) {
                     state.focused = true;
-                    state.keyboard = false;
                     state.dragging = true;
                     self.point_at(state, shell, bounds, position);
                     shell.capture_event();
@@ -442,7 +438,6 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for AngleSlider<'_, Message
 
                     self.set(state, shell, target);
                     self.end(state, shell);
-                    state.keyboard = true;
                     shell.capture_event();
                     shell.request_redraw();
                 }
@@ -546,7 +541,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for AngleSlider<'_, Message
             );
         }
 
-        if state.focused && state.keyboard && self.enabled() {
+        if state.focused && crate::focus::keyboard_modality() && self.enabled() {
             crate::focus::draw_ring(renderer, theme, bounds, radius);
         }
     }

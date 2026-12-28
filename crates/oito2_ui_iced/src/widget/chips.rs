@@ -137,8 +137,8 @@ where
         style: BarStyle::Row,
         spacing: appearance::spacing().sm,
         scroll_step: SCROLL_STEP,
-        previous_label: Cow::Borrowed(localizations.scroll_back),
-        next_label: Cow::Borrowed(localizations.scroll_forward),
+        previous_label: Cow::Borrowed(localizations.scroll_back()),
+        next_label: Cow::Borrowed(localizations.scroll_forward()),
         show_checkmark: true,
         pill: false,
     }
@@ -187,8 +187,8 @@ impl<'a, Message> ChoiceChipBar<'a, Message> {
     /// (English by default).
     #[must_use]
     pub fn localizations(mut self, localizations: &Localizations) -> Self {
-        self.previous_label = Cow::Borrowed(localizations.scroll_back);
-        self.next_label = Cow::Borrowed(localizations.scroll_forward);
+        self.previous_label = Cow::Borrowed(localizations.scroll_back());
+        self.next_label = Cow::Borrowed(localizations.scroll_forward());
         self
     }
 

@@ -44,7 +44,7 @@ ColorRoles  ──►  Theme
 ```
 
 - `ColorRoles::base(brightness, accent, contrast)` monta os papéis dos temas base do OITO2; `ColorRoles::resolve(&Palette, contrast)` monta os papéis a partir das cores brutas de uma família (`Palette`), que é como os presets funcionam.
-- `theme::SelectionColors::over(background, &roles)` dá as cores de um item selecionado sobre qualquer fundo.
+- `theme::SelectionColors::over(background, &roles)` dá as cores de um item selecionado ou com foco sobre qualquer fundo; `fill` e `foreground` escolhem o par de um estado. Linhas de lista e de árvore, itens de menu e destinos de navegação as usam.
 - `theme::contrast` reúne os auxiliares da WCAG: `ratio`, `foreground_for`, `min_ratio`, `ensure`, e as metas `TEXT_AA` (4.5), `NON_TEXT_AA` (3.0) e `TEXT_AAA` (7.0).
 - Os testes comparam cada papel dos temas base com os vetores de conformidade `schemes/base`; os vetores de contraste rodam no `oito2_ui_core`, cujas fórmulas o `theme::contrast` usa.
 

@@ -71,7 +71,7 @@ fn the_description_reads_the_name_and_the_status() {
     let busy = avatar::avatar().name("Ana Souza").status(Status::Busy);
 
     assert_eq!(busy.description(&en), "Ana Souza, Busy");
-    assert_eq!(busy.description(&pt), "Ana Souza, Ocupado");
+    assert_eq!(busy.description(&pt), "Ana Souza, Indisponível");
     assert_eq!(
         avatar::description(None, Some(Status::Away), &pt),
         "Ausente"

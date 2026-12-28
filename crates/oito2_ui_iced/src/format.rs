@@ -18,7 +18,7 @@
 
 use std::time::SystemTime;
 
-use crate::l10n::{Localizations, TimeUnit};
+use crate::l10n::{Locale, Localizations, TimeUnit};
 use crate::widget::number_entry::MAX_DECIMALS;
 
 /// The units of [`Format::bytes`].
@@ -82,7 +82,7 @@ impl Format {
     #[must_use]
     pub fn new(tag: &str) -> Self {
         let strings = Localizations::for_locale(tag);
-        let locale = if strings.locale_name == "pt_BR" {
+        let locale = if strings.locale() == Locale::PtBr {
             NumberLocale::Portuguese
         } else {
             NumberLocale::English
@@ -301,7 +301,7 @@ impl Format {
         let seconds = offset_seconds.unsigned_abs().min(i64::MAX as u64) as i64;
 
         if seconds < 45 {
-            return self.strings.just_now.to_string();
+            return self.strings.just_now().to_string();
         }
 
         let round = |divisor: i64| (seconds as f64 / divisor as f64).round() as i64;

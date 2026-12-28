@@ -382,7 +382,7 @@ pub fn content<'a, Message>(body: impl Into<Element<'a, Message>>) -> Content<'a
         title: None,
         actions: Vec::new(),
         on_close: None,
-        close_label: Localizations::en().close,
+        close_label: Localizations::en().close(),
         padding: Padding::new(appearance::spacing().lg),
     }
 }
@@ -414,7 +414,7 @@ impl<'a, Message> Content<'a, Message> {
     /// default.
     #[must_use]
     pub fn localizations(mut self, localizations: &Localizations) -> Self {
-        self.close_label = localizations.close;
+        self.close_label = localizations.close();
         self
     }
 

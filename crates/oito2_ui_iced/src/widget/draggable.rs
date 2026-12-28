@@ -91,10 +91,10 @@ impl Move {
     /// The localized name of the move, such as "Move up".
     pub fn label(self, localizations: &Localizations) -> &'static str {
         match self {
-            Move::Up => localizations.move_up,
-            Move::Down => localizations.move_down,
-            Move::Left => localizations.move_left,
-            Move::Right => localizations.move_right,
+            Move::Up => localizations.move_up(),
+            Move::Down => localizations.move_down(),
+            Move::Left => localizations.move_left(),
+            Move::Right => localizations.move_right(),
         }
     }
 
@@ -122,7 +122,7 @@ impl Move {
 
 /// The localized hint that the arrow keys move the content.
 pub fn hint(localizations: &Localizations) -> &'static str {
-    localizations.move_with_arrow_keys
+    localizations.move_with_arrow_keys()
 }
 
 /// Content the user moves. See [`draggable`].

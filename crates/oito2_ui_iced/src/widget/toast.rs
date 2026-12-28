@@ -632,7 +632,7 @@ fn dismiss_button<'a, Message: Clone + 'a>(
         .class(button::Class::Custom(Box::new(|theme: &Theme, status| {
             inverse_button(status, theme.roles().on_inverse_surface)
         })))
-        .tooltip(localizations.dismiss)
+        .tooltip(localizations.dismiss())
         .on_press(message)
         .into()
 }

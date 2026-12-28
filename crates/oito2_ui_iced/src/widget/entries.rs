@@ -218,26 +218,26 @@ mod parsed {
         type Value = Date;
 
         fn parse(&self, text: &str) -> Result<Option<Date>, &'static str> {
-            let strings = self.localizations.material;
+            let strings = self.localizations;
             let text = text.trim();
 
             if text.is_empty() {
                 return if self.accept_empty {
                     Ok(None)
                 } else {
-                    Err(strings.invalid_date_format)
+                    Err(strings.invalid_date())
                 };
             }
 
             let date = self
                 .localizations
                 .parse_date(text, self.reference)
-                .ok_or(strings.invalid_date_format)?;
+                .ok_or(strings.invalid_date())?;
 
             if self.accepts(date) {
                 Ok(Some(date))
             } else {
-                Err(strings.date_out_of_range)
+                Err(strings.date_out_of_range())
             }
         }
 
@@ -258,7 +258,7 @@ mod parsed {
         type Value = Time;
 
         fn parse(&self, text: &str) -> Result<Option<Time>, &'static str> {
-            let invalid = self.localizations.material.invalid_time;
+            let invalid = self.localizations.invalid_time();
 
             if text.trim().is_empty() {
                 return if self.accept_empty {
@@ -630,7 +630,7 @@ mod parsed {
                 Part::Time => (&state.time.draft, state.time.visible_error(), &self.time_id),
             };
             let placeholder = match part {
-                Part::Date => self.date.localizations.material.date_help,
+                Part::Date => self.date.localizations.date_hint(),
                 Part::Time => "",
             };
 
@@ -690,12 +690,12 @@ mod parsed {
                 .push(Space::new().width(Length::Fill));
 
             if let Some(toggle) = toggle {
-                let strings = self.date.localizations.material;
+                let strings = self.date.localizations;
                 let trailing = match part {
                     Part::Date => {
-                        button::icon_button(lucide::CALENDAR).tooltip(strings.select_date)
+                        button::icon_button(lucide::CALENDAR).tooltip(strings.select_date())
                     }
-                    Part::Time => button::icon_button(lucide::CLOCK).tooltip(strings.select_time),
+                    Part::Time => button::icon_button(lucide::CLOCK).tooltip(strings.select_time()),
                 };
 
                 decorations = decorations.push(
@@ -841,15 +841,15 @@ mod parsed {
                 .push(minute_entry);
 
             if twelve {
-                let strings = rules.localizations.material;
+                let strings = rules.localizations;
                 let pick = Rc::clone(&pick);
 
                 row = row.push(
                     container(
                         segment_group::segment_group(
                             [
-                                segment_group::segment(false, strings.am),
-                                segment_group::segment(true, strings.pm),
+                                segment_group::segment(false, strings.time_am()),
+                                segment_group::segment(true, strings.time_pm()),
                             ],
                             Some(pm),
                         )
@@ -872,18 +872,18 @@ mod parsed {
             state: &EntryState,
             part: Part,
         ) -> Element<'a, Msg<Message, EntryEvent>> {
-            let strings = self.date.localizations.material;
+            let strings = self.date.localizations;
             let (label, error) = match part {
                 Part::Date => (
                     self.date_label
                         .clone()
-                        .unwrap_or(Cow::Borrowed(strings.date_input)),
+                        .unwrap_or(Cow::Borrowed(strings.enter_date())),
                     state.date.visible_error(),
                 ),
                 Part::Time => (
                     self.time_label
                         .clone()
-                        .unwrap_or(Cow::Borrowed(strings.time_input)),
+                        .unwrap_or(Cow::Borrowed(strings.enter_time())),
                     state.time.visible_error(),
                 ),
             };
@@ -968,7 +968,7 @@ mod parsed {
     ///
     /// The field takes the compact date format of the [`Localizations`]
     /// (`mm/dd/yyyy` in English, `dd/mm/aaaa` in Portuguese), shows it as a
-    /// hint while empty and is labeled "Enter Date" unless
+    /// hint while empty and is labeled "Enter date" unless
     /// [`DateEntry::label`] says otherwise. A year typed with one or two
     /// digits is expanded around `today`, as in
     /// [`Localizations::parse_date`]. Without [`DateEntry::on_change`] it is
@@ -1003,7 +1003,7 @@ mod parsed {
         }
 
         /// Sets the earliest and the latest accepted date; a date outside
-        /// shows the "Out of range." error.
+        /// shows the "Outside the allowed range" error.
         #[must_use]
         pub fn limits(mut self, first: Date, last: Date) -> Self {
             self.spec.date.first = first.min(last);
@@ -1244,7 +1244,7 @@ mod parsed {
             self
         }
 
-        /// Sets the label above the date field ("Enter Date" by default).
+        /// Sets the label above the date field ("Enter date" by default).
         #[must_use]
         pub fn date_label(mut self, label: impl IntoFragment<'a>) -> Self {
             self.spec.date_label = Some(label.into_fragment());
@@ -1483,20 +1483,20 @@ mod parsed {
         #[test]
         fn dates_parse_with_format_and_range_errors() {
             let rules = rules();
-            let strings = rules.localizations.material;
+            let strings = rules.localizations;
 
             assert_eq!(rules.parse(" "), Ok(None));
             assert_eq!(rules.parse("03/15/2026"), Ok(Date::new(2026, 3, 15)));
             assert_eq!(rules.parse("03/15/26"), Ok(Date::new(2026, 3, 15)));
-            assert_eq!(rules.parse("15/45/2026"), Err(strings.invalid_date_format));
-            assert_eq!(rules.parse("01/01/2040"), Err(strings.date_out_of_range));
+            assert_eq!(rules.parse("15/45/2026"), Err(strings.invalid_date()));
+            assert_eq!(rules.parse("01/01/2040"), Err(strings.date_out_of_range()));
             assert_eq!(
                 DateRules {
                     accept_empty: false,
                     ..rules
                 }
                 .parse(""),
-                Err(strings.invalid_date_format)
+                Err(strings.invalid_date())
             );
         }
 

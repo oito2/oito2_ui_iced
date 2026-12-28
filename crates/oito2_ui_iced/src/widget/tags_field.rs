@@ -75,20 +75,18 @@ use iced::advanced::{Clipboard, Renderer as _, Shell, overlay, renderer};
 use iced::keyboard::{self, key};
 use iced::widget::text::{IntoFragment, LineHeight};
 use iced::widget::text_input::{self, Catalog as _, Status};
-use iced::widget::{Column, Row, Space, button, column, container, scrollable};
+use iced::widget::{Column, Row, Space, container};
 use iced::{
     Alignment, Border, Color, Event, Length, Padding, Pixels, Point, Rectangle, Size, Vector, mouse,
 };
 
-use super::highlighted_text::highlighted_text;
 use super::styled_text;
 use crate::appearance;
 use crate::collections::ListCollection;
 use crate::l10n::Localizations;
-use crate::theme::button::Class as ButtonClass;
 use crate::theme::text::Class as TextClass;
 use crate::theme::text_input::Class as InputClass;
-use crate::theme::{HOVER_OPACITY, PRESSED_OPACITY, TRANSPARENT, state_layer};
+use crate::theme::{HOVER_OPACITY, PRESSED_OPACITY, TRANSPARENT};
 use crate::tokens::{opacity, spacing, typography};
 use crate::{Element, Theme, density};
 
@@ -385,7 +383,7 @@ fn trailing<'a, Message>(field: &TagsField<'a, Message>) -> Option<Element<'a, I
 
     (field.clearable && field.enabled() && !field.tags.is_empty()).then(|| {
         super::button::icon_button(lucide::X)
-            .tooltip(field.localizations.clear)
+            .tooltip(field.localizations.clear())
             .on_press(Inner::Clear)
             .into()
     })
@@ -718,7 +716,7 @@ fn view<'a, Message: 'a>(field: &TagsField<'a, Message>, key: &Key) -> Element<'
 
     let input: Element<'a, Inner> = if field.suggest.is_some() {
         let options = field.options(&key.text);
-        let panel = options_panel(&options, &key.text, key.highlight);
+        let panel = super::autocomplete::options(&options, &key.text, key.highlight, Inner::Pick);
 
         crate::overlay::anchored(input, panel)
             .menu()
@@ -795,58 +793,6 @@ fn remove_button<'a>(enabled: bool, label: String) -> Option<Element<'a, Inner>>
 #[cfg(not(feature = "svg"))]
 fn remove_button<'a>(_enabled: bool, _label: String) -> Option<Element<'a, Inner>> {
     None
-}
-
-/// The list of suggestions, with `query` highlighted in each label and the
-/// one at `highlight` drawn selected.
-fn options_panel<'a>(labels: &[String], query: &str, highlight: usize) -> Element<'a, Inner> {
-    let rows = labels.iter().enumerate().map(|(index, label)| {
-        let selected = index == highlight;
-
-        button(highlighted_text(label.clone(), query))
-            .width(Length::Fill)
-            .padding([appearance::spacing().sm, appearance::spacing().md])
-            .class(ButtonClass::Custom(Box::new(
-                move |theme: &Theme, status: button::Status| option_style(theme, status, selected),
-            )))
-            .on_press(Inner::Pick(index))
-            .into()
-    });
-
-    scrollable(
-        column(rows)
-            .padding([appearance::spacing().xs, 0.0])
-            .width(Length::Fill),
-    )
-    .width(Length::Fill)
-    .into()
-}
-
-/// The style of a suggestion: the secondary container while highlighted,
-/// otherwise transparent with a state layer while hovered or pressed.
-fn option_style(theme: &Theme, status: button::Status, selected: bool) -> button::Style {
-    let roles = theme.roles();
-
-    if selected {
-        return button::Style {
-            background: Some(roles.secondary_container.into()),
-            text_color: roles.on_secondary_container,
-            ..button::Style::default()
-        };
-    }
-
-    let layer = match status {
-        button::Status::Hovered => Some(HOVER_OPACITY),
-        button::Status::Pressed => Some(PRESSED_OPACITY),
-        button::Status::Active | button::Status::Disabled => None,
-    };
-
-    button::Style {
-        background: layer
-            .map(|opacity| state_layer(roles.surface_container, roles.on_surface, opacity).into()),
-        text_color: roles.on_surface,
-        ..button::Style::default()
-    }
 }
 
 /// Reads which part of a composition has the focus: the chips come first

@@ -85,10 +85,10 @@ impl Labels {
     /// The labels of `localizations`.
     pub fn new(localizations: &Localizations) -> Self {
         Self {
-            minimize: localizations.minimize_window.to_owned(),
-            maximize: localizations.maximize_window.to_owned(),
-            restore: localizations.restore_window.to_owned(),
-            close: localizations.close_window.to_owned(),
+            minimize: localizations.minimize_window().to_owned(),
+            maximize: localizations.maximize_window().to_owned(),
+            restore: localizations.restore_window().to_owned(),
+            close: localizations.close_window().to_owned(),
         }
     }
 

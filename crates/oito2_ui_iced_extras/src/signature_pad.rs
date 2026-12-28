@@ -530,7 +530,7 @@ impl<'a, Message: Clone + 'a> From<SignaturePad<'a, Message>> for Element<'a, Me
         if empty {
             let placeholder = pad
                 .placeholder
-                .unwrap_or_else(|| pad.localizations.sign_here.to_owned());
+                .unwrap_or_else(|| pad.localizations.sign_here().to_owned());
 
             layers.push(
                 container(styled_text(placeholder, typography::BODY_LARGE).style(
@@ -555,10 +555,10 @@ impl<'a, Message: Clone + 'a> From<SignaturePad<'a, Message>> for Element<'a, Me
             };
             let actions = row![
                 icon_button(lucide::UNDO_2)
-                    .tooltip(pad.localizations.undo)
+                    .tooltip(pad.localizations.undo())
                     .on_press_maybe(press(Event::Undo)),
                 icon_button(lucide::ERASER)
-                    .tooltip(pad.localizations.clear)
+                    .tooltip(pad.localizations.clear())
                     .on_press_maybe(press(Event::Clear)),
             ];
             let corner = container(opaque(actions))

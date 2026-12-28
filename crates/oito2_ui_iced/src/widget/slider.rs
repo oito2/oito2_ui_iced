@@ -704,8 +704,6 @@ struct Track<'a, Message> {
 #[derive(Debug, Clone, Copy, Default)]
 struct TrackState {
     focused: bool,
-    /// Whether the focus came from the keyboard, which shows the halo.
-    keyboard: bool,
     /// The value last published while dragging, when dragging.
     dragging: Option<f32>,
 }
@@ -717,7 +715,6 @@ impl operation::Focusable for TrackState {
 
     fn focus(&mut self) {
         self.focused = true;
-        self.keyboard = true;
     }
 
     fn unfocus(&mut self) {
@@ -860,13 +857,14 @@ fn draw_bar(
 }
 
 /// Draws the thumb centered at `center` with a `ring` of that color, and
-/// the halo around it when `halo`.
+/// the halo around it when `halo`. While `focused` it has the focus ring.
 fn draw_thumb(
     renderer: &mut iced::Renderer,
     theme: &Theme,
     center: Point,
     ring: Color,
     halo: bool,
+    focused: bool,
 ) {
     use iced::advanced::Renderer as _;
 
@@ -905,6 +903,10 @@ fn draw_thumb(
         },
         roles.surface,
     );
+
+    if focused {
+        crate::focus::draw_ring(renderer, theme, circle(THUMB_RADIUS), THUMB_RADIUS);
+    }
 }
 
 impl<Message> Widget<Message, Theme, iced::Renderer> for Track<'_, Message> {
@@ -988,7 +990,6 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Track<'_, Message> {
 
                     state.dragging = Some(value);
                     state.focused = true;
-                    state.keyboard = false;
                     shell.capture_event();
                     shell.request_redraw();
                 } else if state.focused {
@@ -1034,7 +1035,6 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Track<'_, Message> {
                         self.publish(shell, value, true);
                     }
 
-                    state.keyboard = true;
                     shell.capture_event();
                     shell.request_redraw();
                 }
@@ -1074,10 +1074,16 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Track<'_, Message> {
         );
 
         let hovered = cursor.is_over(bounds);
-        let halo =
-            enabled && (hovered || state.dragging.is_some() || (state.focused && state.keyboard));
+        let halo = enabled && (hovered || state.dragging.is_some());
 
-        draw_thumb(renderer, theme, center, ring, halo);
+        draw_thumb(
+            renderer,
+            theme,
+            center,
+            ring,
+            halo,
+            enabled && state.focused,
+        );
 
         if let (Some(label), Some(_)) = (&self.indicator, state.dragging) {
             draw_indicator(renderer, theme, label, center, *viewport);
@@ -1283,7 +1289,6 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for RangeTrack<'_, Message>
 
                     for (other, thumb) in state.thumbs.iter_mut().enumerate() {
                         thumb.focused = other == index;
-                        thumb.keyboard = false;
                         thumb.dragging = (other == index).then_some(range[index]);
                     }
                     state.range = range;
@@ -1343,7 +1348,6 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for RangeTrack<'_, Message>
                         self.publish(shell, range, true);
                     }
 
-                    state.thumbs[index].keyboard = true;
                     shell.capture_event();
                     shell.request_redraw();
                 }
@@ -1409,16 +1413,17 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for RangeTrack<'_, Message>
             state
                 .thumbs
                 .iter()
-                .position(|thumb| thumb.focused && thumb.keyboard)
+                .position(|thumb| thumb.focused && crate::focus::keyboard_modality())
         });
 
         // The thumb being moved is drawn last, over the other one.
         let order = if busy == Some(0) { [1, 0] } else { [0, 1] };
 
         for index in order {
-            let halo = enabled && (hovered == Some(index) || busy == Some(index));
+            let halo = enabled && (hovered == Some(index) || dragged == Some(index));
+            let focused = enabled && state.thumbs[index].focused;
 
-            draw_thumb(renderer, theme, centers[index], ring, halo);
+            draw_thumb(renderer, theme, centers[index], ring, halo, focused);
         }
 
         if let (Some(labels), Some(index)) = (&self.indicators, dragged) {

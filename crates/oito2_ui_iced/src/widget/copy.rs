@@ -87,8 +87,8 @@ mod enabled {
     ) -> CopyButton<'a, Message> {
         CopyButton {
             text: text.into(),
-            tooltip: Cow::Borrowed(localizations.material.copy),
-            copied: localizations.copied,
+            tooltip: Cow::Borrowed(localizations.copy()),
+            copied: localizations.copied(),
             on_copied: None,
             feedback: FEEDBACK_DURATION,
             id: None,

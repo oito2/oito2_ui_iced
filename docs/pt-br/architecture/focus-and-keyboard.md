@@ -15,7 +15,7 @@ O Iced 0.14 implementa a operação `Focusable` só no `text_input` e no `text_e
 `focus::focusable(content)` (também `widget::focusable`) é um widget próprio que:
 
 - implementa `operation::Focusable`, para que as operações de foco do Iced o encontrem, e guarda `is_focused` no estado da sua árvore;
-- desenha o anel de foco do tema em volta do conteúdo, **fora** dos seus limites, enquanto o teclado está em uso (um clique do mouse o esconde, como o modo de destaque de foco do Flutter);
+- desenha o anel de foco do tema em volta do conteúdo, **fora** dos seus limites, enquanto a modalidade de teclado está ligada (veja [Quando o foco aparece](#quando-o-foco-aparece));
 - publica sua mensagem `on_activate` com Enter e Espaço;
 - perde o foco com um clique fora dele;
 - pode receber um `id` e um `radius` para o anel, e ser desativado com `enabled(false)` (aí sai da ordem do Tab, mas continua localizável pelo id).
@@ -25,6 +25,24 @@ Todo controle do OITO2 é construído sobre ele ou segue as mesmas regras: botõ
 ## Navegação com Tab: `focus::navigation`
 
 `focus::navigation(root)` envolve a raiz da view e roda o `focus_next` do Iced no Tab e o `focus_previous` no Shift+Tab, sobre todo widget focável e campo de texto, na ordem do layout. É um widget, não uma subscription de teclado, então o simulador `iced_test` o exercita nos testes de comportamento.
+
+## Quando o foco aparece
+
+O `focus::navigation` também mantém uma única **modalidade de teclado** para o app inteiro, lida com `focus::keyboard_modality()`:
+
+| Evento | Modalidade |
+|---|---|
+| Tab, uma seta, Home, End, Page Up ou Page Down, com ou sem modificadores | Liga |
+| Clique do mouse, toque ou caneta | Desliga |
+| Qualquer outra tecla, mover o ponteiro, rolar | Não muda |
+
+Ela começa desligada, então um controle que recebe o foco por um clique ou pelo app não mostra anel até que o usuário navegue pelo teclado. O que aparece com ela ligada depende do elemento:
+
+- **Controles** — botões, toggles, chips, sliders, abas, list tiles — desenham o anel de foco.
+- **Itens de uma coleção** — linhas de list box e de árvore, itens de menu, opções de autocompletar, resultados da paleta de comandos — recebem o fundo de foco de `theme::SelectionColors`, e o anel só em alto contraste.
+- **Campos de texto** mostram a borda de foco em qualquer modalidade.
+
+Uma view sem `focus::navigation` na raiz define a modalidade por conta própria com `focus::set_keyboard_modality`.
 
 ## Grupos e foco itinerante
 

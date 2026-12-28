@@ -23,19 +23,23 @@
 //! on Shift+Tab, over every [`focusable`] and text
 //! input of the view, in layout order.
 //!
+//! It also keeps the [`keyboard_modality`], which says when the focus shows.
+//!
 //! [`ring`] draws the focus ring around a group while a widget inside it has
 //! the focus; [`edge_interceptor`] moves the focus inside a group with the
 //! arrow keys and stops at its ends; [`operations`] holds the focus
 //! operations they use.
 
 mod edge;
+mod modality;
 pub mod operations;
 mod ring;
 
 pub use crate::widget::{Focusable, focusable};
 pub use edge::{EdgeInterceptor, edge_interceptor};
-pub(crate) use ring::draw_ring;
+pub use modality::{keyboard_modality, set_keyboard_modality};
 pub use ring::{Ring, ring};
+pub(crate) use ring::{draw_ring, draw_row_ring};
 
 use iced::advanced::layout::{self, Layout};
 use iced::advanced::widget::operation::{self, Operation, Outcome};
@@ -44,7 +48,9 @@ use iced::advanced::{Clipboard, Shell, overlay, renderer};
 use iced::keyboard::{self, key};
 use iced::{Element, Event, Length, Rectangle, Size, Vector, mouse};
 
-/// Wraps the root of a view so Tab and Shift+Tab move the keyboard focus.
+/// Wraps the root of a view so Tab and Shift+Tab move the keyboard focus,
+/// and keeps the [`keyboard_modality`] from the events of the view and its
+/// overlays.
 pub fn navigation<'a, Message, Theme, Renderer>(
     content: impl Into<Element<'a, Message, Theme, Renderer>>,
 ) -> Navigation<'a, Message, Theme, Renderer>
@@ -156,6 +162,8 @@ where
         shell: &mut Shell<'_, Message>,
         viewport: &Rectangle,
     ) {
+        modality::track(event, shell);
+
         let Some(content_layout) = layout.children().next() else {
             return;
         };
@@ -263,13 +271,16 @@ where
     ) -> Option<overlay::Element<'b, Message, Theme, Renderer>> {
         let content_layout = layout.children().next()?;
 
-        self.content.as_widget_mut().overlay(
-            &mut tree.children[0],
-            content_layout,
-            renderer,
-            viewport,
-            translation,
-        )
+        self.content
+            .as_widget_mut()
+            .overlay(
+                &mut tree.children[0],
+                content_layout,
+                renderer,
+                viewport,
+                translation,
+            )
+            .map(modality::Tracked::wrap)
     }
 }
 

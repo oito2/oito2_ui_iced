@@ -295,10 +295,10 @@ impl<'a, Message: Clone + 'a> Pagination<'a, Message> {
         let (page, count) = (self.page, self.page_count);
 
         let previous = button::icon_button(chevron(self.direction, false))
-            .tooltip(strings.material.previous_page)
+            .tooltip(strings.previous_page())
             .on_press_maybe((page > 1).then(|| self.go(page - 1)).flatten());
         let next = button::icon_button(chevron(self.direction, true))
-            .tooltip(strings.material.next_page)
+            .tooltip(strings.next_page())
             .on_press_maybe((page < count).then(|| self.go(page + 1)).flatten());
 
         let mut buttons: Vec<Element<'a, Message>> = vec![previous.into()];
@@ -375,7 +375,7 @@ impl<'a, Message: Clone + 'a> Pagination<'a, Message> {
         }
 
         let mut parts: Vec<Element<'a, Message>> = vec![
-            styled_text(self.localizations.items_per_page, typography::BODY_MEDIUM).into(),
+            styled_text(self.localizations.items_per_page(), typography::BODY_MEDIUM).into(),
             container(select).width(PAGE_SIZE_WIDTH).into(),
         ];
 

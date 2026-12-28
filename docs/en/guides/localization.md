@@ -28,7 +28,7 @@ let close = button::close_button(&l10n);
 let field = password::password_field(&l10n, &self.password).on_input(Message::Password);
 ```
 
-Widgets that take a `&Localizations` include the close and back buttons, the search, password, number, PIN and tags fields, the date and time entries, the calendar, the color picker, the copy button and field, toasts, sheets, the command palette, pagination, steps, the tree view, the carousel, the tour host, the window control labels (`window::Labels::new`), the code block, and the extras and file widgets. The strings are also fields of `Localizations` (through `Deref`), such as `l10n.minimize_window`, for texts of your own that should match.
+Widgets that take a `&Localizations` include the close and back buttons, the search, password, number, PIN and tags fields, the date and time entries, the calendar, the color picker, the copy button and field, toasts, sheets, the command palette, pagination, steps, the tree view, the carousel, the tour host, the window control labels (`window::Labels::new`), the code block, and the extras and file widgets. The strings come from the catalog of the `oito2_ui` crate, and each one is a method of `Localizations` (through `Deref` to `Strings`), such as `l10n.minimize_window()`, for texts of your own that should match. `l10n.locale().tag()` is the language tag, for `Format::new`.
 
 ## Numbers, sizes and relative times
 
@@ -56,7 +56,8 @@ let when = format.relative_time(now - Duration::from_secs(300), now);
 | `compact_date(date)`, `parse_compact_date(text)` | Compact date to and from text |
 | `parse_date(text, reference)` | Like `parse_compact_date`, expanding one- or two-digit years around `reference` |
 | `time_of_day(time, use_24_hour)`, `parse_time(text)` | `h:mm AM` or `HH:mm`, and the formats a time entry accepts |
-| `month_name`, `month_year`, `narrow_weekdays`, `first_day_of_week` | Calendar labels |
+| `full_date(date)` | The date in words, with the weekday: `Monday, November 9, 2026` or `segunda-feira, 9 de novembro de 2026` |
+| `month_year(date)`, `first_day_of_week()` | Title and first column of a calendar |
 
 The date and time entries, the calendar and the date picker use them; "today" always comes from the app.
 

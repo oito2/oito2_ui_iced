@@ -37,7 +37,7 @@ pub mod radio;
 mod roles;
 pub mod rule;
 pub mod scrollable;
-mod selection;
+pub(crate) mod selection;
 pub mod slider;
 #[cfg(feature = "svg")]
 pub mod svg;

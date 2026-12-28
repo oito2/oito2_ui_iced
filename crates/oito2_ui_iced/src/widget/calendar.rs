@@ -91,7 +91,7 @@ use super::{button, focusable, popover, styled_text};
 use crate::appearance;
 use crate::date::Date;
 use crate::icon::{icon, lucide};
-use crate::l10n::Localizations;
+use crate::l10n::{Localizations, Weekday};
 use crate::theme::text::Class as TextClass;
 use crate::theme::{
     DISABLED_CONTAINER_OPACITY, DISABLED_CONTENT_OPACITY, HOVER_OPACITY, PRESSED_OPACITY,
@@ -570,14 +570,14 @@ fn heading<'a, Message: Clone + 'a>(
     });
 
     let previous = button::icon_button(chevron(config.direction, false))
-        .tooltip(strings.material.previous_month)
+        .tooltip(strings.previous_month())
         .on_press_maybe(
             config
                 .can_go_back(month)
                 .then_some(Msg::Own(CalendarEvent::Month(-1))),
         );
     let next = button::icon_button(chevron(config.direction, true))
-        .tooltip(strings.material.next_month)
+        .tooltip(strings.next_month())
         .on_press_maybe(
             config
                 .can_go_forward(month)
@@ -658,9 +658,6 @@ struct Grid<'a, Message> {
 #[derive(Debug, Clone, Copy, Default)]
 struct GridState {
     focused: bool,
-    /// Whether the focus came from the keyboard, which shows the focus ring
-    /// on the focused day.
-    keyboard: bool,
     /// The day under a press that has not been released yet.
     pressed: Option<Date>,
 }
@@ -672,7 +669,6 @@ impl operation::Focusable for GridState {
 
     fn focus(&mut self) {
         self.focused = true;
-        self.keyboard = true;
     }
 
     fn unfocus(&mut self) {
@@ -1000,7 +996,6 @@ impl<'a, Message: Clone + 'a> Widget<Msg<Message, CalendarEvent>, Theme, iced::R
                 if let Some(day) = day {
                     state.pressed = Some(day);
                     state.focused = true;
-                    state.keyboard = false;
                     shell.capture_event();
                     shell.request_redraw();
                 } else if state.focused && !cursor.is_over(bounds) {
@@ -1058,7 +1053,6 @@ impl<'a, Message: Clone + 'a> Widget<Msg<Message, CalendarEvent>, Theme, iced::R
                     return;
                 }
 
-                state.keyboard = true;
                 shell.capture_event();
                 shell.request_redraw();
             }
@@ -1111,7 +1105,7 @@ impl<'a, Message: Clone + 'a> Widget<Msg<Message, CalendarEvent>, Theme, iced::R
         if config.week_numbers {
             draw_label(
                 renderer,
-                config.localizations.week_number_heading,
+                config.localizations.week_number_heading(),
                 muted,
                 muted.weight,
                 self.cell(body, 0, 0),
@@ -1119,11 +1113,11 @@ impl<'a, Message: Clone + 'a> Widget<Msg<Message, CalendarEvent>, Theme, iced::R
             );
         }
 
-        let names = config.localizations.narrow_weekdays();
+        let names = Weekday::ALL.map(|day| config.localizations.weekday_narrow(day));
         let first_day = config.localizations.first_day_of_week() % 7;
 
         for column in 0..7 {
-            let name = names[(first_day as usize + column) % 7];
+            let name = &names[(first_day as usize + column) % 7];
             draw_label(
                 renderer,
                 name,
@@ -1164,7 +1158,8 @@ impl<'a, Message: Clone + 'a> Widget<Msg<Message, CalendarEvent>, Theme, iced::R
                 let marks = self.marks(day, grid_focused);
                 let pickable = config.can_pick(day);
                 let today = day == config.today;
-                let focus_ring = grid_focused && state.keyboard && day == self.focused;
+                let focus_ring =
+                    grid_focused && crate::focus::keyboard_modality() && day == self.focused;
 
                 if marks.in_range && !(marks.start && marks.end) {
                     let half = bounds.width / 2.0;
@@ -1553,7 +1548,7 @@ impl<'a, Message: Clone + 'a> From<DatePicker<'a, Message>> for Element<'a, Mess
                 .wrapping(text::Wrapping::None)
                 .into(),
             None => styled_text(
-                placeholder.unwrap_or(Cow::Borrowed(localizations.material.date_help)),
+                placeholder.unwrap_or(Cow::Borrowed(localizations.date_hint())),
                 typography::BODY_LARGE,
             )
             .wrapping(text::Wrapping::None)

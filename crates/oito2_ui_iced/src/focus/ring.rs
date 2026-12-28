@@ -19,10 +19,10 @@ use iced::advanced::layout::{self, Layout};
 use iced::advanced::widget::operation::Operation;
 use iced::advanced::widget::{Tree, Widget, tree};
 use iced::advanced::{Clipboard, Shell, overlay, renderer};
-use iced::{Border, Element, Event, Length, Rectangle, Size, Vector, keyboard, mouse};
+use iced::{Border, Element, Event, Length, Rectangle, Size, Vector, mouse};
 
 use super::operations::has_focus;
-use super::run;
+use super::{keyboard_modality, run};
 use crate::Theme;
 use crate::appearance;
 use crate::tokens::size;
@@ -30,9 +30,10 @@ use crate::tokens::size;
 /// Draws the focus ring of the theme around `content` while a widget inside
 /// it has the keyboard focus.
 ///
-/// The ring shows only while the keyboard drives the interface: a mouse
-/// press hides it until the next key press. It is drawn outside the bounds
-/// of the content and does not affect the layout.
+/// The ring shows only while the
+/// [`keyboard_modality`](super::keyboard_modality) is on: a mouse press hides
+/// it until the next navigation key. It is drawn outside the bounds of the
+/// content and does not affect the layout.
 pub fn ring<'a, Message, Renderer>(
     content: impl Into<Element<'a, Message, Theme, Renderer>>,
 ) -> Ring<'a, Message, Renderer>
@@ -69,21 +70,10 @@ impl<Message, Renderer> Ring<'_, Message, Renderer> {
     }
 }
 
-/// Whether a widget inside has the focus, and whether the keyboard drives
-/// the interface.
-#[derive(Debug, Clone, Copy)]
+/// Whether a widget inside has the focus.
+#[derive(Debug, Clone, Copy, Default)]
 struct State {
     has_focus: bool,
-    keyboard: bool,
-}
-
-impl Default for State {
-    fn default() -> Self {
-        Self {
-            has_focus: false,
-            keyboard: true,
-        }
-    }
 }
 
 impl<Message, Renderer> Ring<'_, Message, Renderer>
@@ -194,26 +184,16 @@ where
             );
         }
 
-        let before = *tree.state.downcast_ref::<State>();
-
-        match event {
-            Event::Mouse(mouse::Event::ButtonPressed(_)) => {
-                tree.state.downcast_mut::<State>().keyboard = false;
-            }
-            Event::Keyboard(keyboard::Event::KeyPressed { .. }) => {
-                tree.state.downcast_mut::<State>().keyboard = true;
-            }
-            _ => {}
-        }
-
-        if matches!(event, Event::Mouse(_) | Event::Keyboard(_)) {
+        if matches!(
+            event,
+            Event::Mouse(_) | Event::Touch(_) | Event::Keyboard(_)
+        ) {
+            let before = tree.state.downcast_ref::<State>().has_focus;
             self.refresh(tree, layout, renderer);
-        }
 
-        let after = *tree.state.downcast_ref::<State>();
-
-        if (before.has_focus && before.keyboard) != (after.has_focus && after.keyboard) {
-            shell.request_redraw();
+            if before != tree.state.downcast_ref::<State>().has_focus {
+                shell.request_redraw();
+            }
         }
     }
 
@@ -240,10 +220,12 @@ where
         }
 
         let state = tree.state.downcast_ref::<State>();
-        let show = self.focused.unwrap_or(state.has_focus && state.keyboard);
+        let show = self
+            .focused
+            .unwrap_or(state.has_focus && keyboard_modality());
 
         if show {
-            draw_ring(renderer, theme, layout.bounds(), self.radius);
+            outline(renderer, theme, layout.bounds(), self.radius);
         }
     }
 
@@ -301,15 +283,42 @@ where
     }
 }
 
-/// Draws the focus ring outside `bounds`: a border of the focus border width
-/// in the focus color, with `radius` grown by that width so it follows the
-/// corners of the content.
+/// Draws the focus ring outside `bounds` while the keyboard modality is on.
 pub(crate) fn draw_ring<Renderer>(
     renderer: &mut Renderer,
     theme: &Theme,
     bounds: Rectangle,
     radius: f32,
 ) where
+    Renderer: renderer::Renderer,
+{
+    if keyboard_modality() {
+        outline(renderer, theme, bounds, radius);
+    }
+}
+
+/// Draws the focus ring of a collection item inside `bounds`, with corners
+/// of `radius`: only at high contrast, while the keyboard modality is on.
+pub(crate) fn draw_row_ring<Renderer>(
+    renderer: &mut Renderer,
+    theme: &Theme,
+    bounds: Rectangle,
+    radius: f32,
+) where
+    Renderer: renderer::Renderer,
+{
+    if keyboard_modality() && theme.roles().high_contrast {
+        let width = size::FOCUS_BORDER_WIDTH;
+
+        outline(renderer, theme, bounds.shrink(width), radius - width);
+    }
+}
+
+/// Draws a border of the focus border width in the focus color outside
+/// `bounds`, with `radius` grown by that width so it follows the corners of
+/// the content.
+fn outline<Renderer>(renderer: &mut Renderer, theme: &Theme, bounds: Rectangle, radius: f32)
+where
     Renderer: renderer::Renderer,
 {
     let width = size::FOCUS_BORDER_WIDTH;

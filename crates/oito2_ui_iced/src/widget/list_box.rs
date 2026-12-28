@@ -60,6 +60,8 @@
 //!
 //! [`DOUBLE_CLICK_TIMEOUT`]: super::helpers::DOUBLE_CLICK_TIMEOUT
 
+use std::cell::RefCell;
+use std::rc::Rc;
 use std::time::Duration;
 
 use iced::advanced::graphics::geometry::{self, Frame, LineCap, LineJoin, Path, Stroke};
@@ -84,7 +86,9 @@ use super::{scroll_area, styled_text};
 use crate::appearance;
 use crate::collections::{SelectionController, SelectionMode};
 use crate::theme::{DISABLED_CONTENT_OPACITY, HOVER_OPACITY, PRESSED_OPACITY};
-use crate::tokens::{motion, size, spacing, typography};
+use crate::theme::{SelectionColors, selection};
+use crate::tokens::typography::TextStyle;
+use crate::tokens::{motion, spacing, typography};
 use crate::{Element, Theme};
 
 /// The smallest height of a row (a literal in the OITO2 design).
@@ -239,6 +243,7 @@ impl<'a, T: 'static, Message: 'a> From<ListBox<'a, T, Message>> for Element<'a, 
         let multiple = list.controller.options().mode == SelectionMode::Multiple;
         let mut children: Vec<Element<'a, Message>> = Vec::new();
         let mut slots = Vec::new();
+        let focus = Rc::new(RefCell::new(None));
 
         for group in collection.groups() {
             if let Some(name) = group.group {
@@ -252,12 +257,29 @@ impl<'a, T: 'static, Message: 'a> From<ListBox<'a, T, Message>> for Element<'a, 
                 let disabled = collection.is_disabled(item);
                 let content = match &list.item_view {
                     Some(view) => view(item, selected),
-                    None => styled_text(collection.label_of(item), typography::BODY_MEDIUM)
-                        .width(Length::Fill)
-                        .into(),
+                    None => styled_text(
+                        collection.label_of(item),
+                        TextStyle {
+                            weight: if selected {
+                                typography::FONT_WEIGHT_EMPHASIS
+                            } else {
+                                typography::BODY_MEDIUM.weight
+                            },
+                            ..typography::BODY_MEDIUM
+                        },
+                    )
+                    .width(Length::Fill)
+                    .into(),
                 };
 
-                children.push(row(content, selected, disabled, multiple));
+                children.push(row(
+                    content,
+                    value.clone(),
+                    Rc::clone(&focus),
+                    selected,
+                    disabled,
+                    multiple,
+                ));
                 slots.push(Some(value));
             }
         }
@@ -272,6 +294,7 @@ impl<'a, T: 'static, Message: 'a> From<ListBox<'a, T, Message>> for Element<'a, 
 
         IcedElement::new(Inner {
             controller: list.controller,
+            focus,
             content: content.into(),
             slots,
             multiple,
@@ -300,10 +323,13 @@ fn heading<'a, Message: 'a>(name: impl IntoFragment<'a>) -> Element<'a, Message>
     .into()
 }
 
-/// The row around `content`, filled while `selected`, with room for the
-/// check mark in a `multiple` selection list.
+/// The row of `value` around `content`, filled while `selected` or while
+/// `focus` holds its value, with room for the check mark in a `multiple`
+/// selection list.
 fn row<'a, Message: 'a>(
     content: Element<'a, Message>,
+    value: String,
+    focus: Rc<RefCell<Option<String>>>,
     selected: bool,
     disabled: bool,
     multiple: bool,
@@ -326,12 +352,12 @@ fn row<'a, Message: 'a>(
     .padding([appearance::spacing().xs, appearance::spacing().sm])
     .width(Length::Fill)
     .style(move |theme: &Theme| {
-        let roles = theme.roles();
-        let foreground = row_foreground(theme, selected, disabled);
+        let focused = focus.borrow().as_deref() == Some(value.as_str());
+        let foreground = row_foreground(theme, selected, focused, disabled);
 
         container::Style {
             text_color: Some(foreground),
-            background: selected.then_some(Background::Color(roles.secondary_container)),
+            background: selection::layer(theme.roles(), selected, focused).map(Background::Color),
             border: Border::default().rounded(appearance::shape().s),
             ..container::Style::default()
         }
@@ -340,21 +366,21 @@ fn row<'a, Message: 'a>(
 }
 
 /// The text and icon color of a row.
-fn row_foreground(theme: &Theme, selected: bool, disabled: bool) -> Color {
+fn row_foreground(theme: &Theme, selected: bool, focused: bool, disabled: bool) -> Color {
     let roles = theme.roles();
 
     if disabled {
         roles.on_surface.scale_alpha(DISABLED_CONTENT_OPACITY)
-    } else if selected {
-        roles.on_secondary_container
     } else {
-        roles.on_surface
+        SelectionColors::over(roles.surface, roles).foreground(selected, focused, roles.on_surface)
     }
 }
 
 /// The list box widget: the scrollable rows and the selection behavior.
 struct Inner<'a, T, Message> {
     controller: &'a SelectionController<T>,
+    /// The value of the row that shows the keyboard focus, set by each draw.
+    focus: Rc<RefCell<Option<String>>>,
     content: Element<'a, Message>,
     /// The value of the row behind each child of the column, `None` for a
     /// heading.
@@ -371,8 +397,6 @@ struct Inner<'a, T, Message> {
 #[derive(Debug, Clone, Default)]
 struct State {
     focused: bool,
-    /// Whether the focus came from the keyboard, which shows the active row.
-    keyboard: bool,
     /// The value of the active row, or `None` before the list is used.
     active: Option<String>,
     /// The row the left button went down on.
@@ -393,7 +417,6 @@ impl operation::Focusable for State {
 
     fn focus(&mut self) {
         self.focused = true;
-        self.keyboard = true;
     }
 
     fn unfocus(&mut self) {
@@ -864,7 +887,6 @@ impl<T: 'static, Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, T
                 if let Some(pressed) = state.pressed.take() {
                     if self.row_at(layout, state, cursor).as_ref() == Some(&pressed) {
                         state.focused = true;
-                        state.keyboard = false;
                         state.active = Some(pressed.clone());
                         self.publish(
                             shell,
@@ -901,12 +923,10 @@ impl<T: 'static, Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, T
                 match self.key(state, shell, key, *modifiers, text.as_deref()) {
                     KeyOutcome::Ignored => {}
                     KeyOutcome::Handled => {
-                        state.keyboard = true;
                         shell.capture_event();
                         shell.request_redraw();
                     }
                     KeyOutcome::Moved(value) => {
-                        state.keyboard = true;
                         shell.capture_event();
                         shell.request_redraw();
                         reveal = Some(value);
@@ -936,6 +956,11 @@ impl<T: 'static, Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, T
         let roles = theme.roles();
         let clip = Self::viewport(layout);
         let translation = state.translation;
+
+        let active = (state.focused && crate::focus::keyboard_modality() && self.enabled())
+            .then(|| self.active(state))
+            .flatten();
+        self.focus.borrow_mut().clone_from(&active);
 
         if self.enabled()
             && let Some(hovered) = self.row_at(layout, state, cursor)
@@ -971,9 +996,6 @@ impl<T: 'static, Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, T
             );
         }
 
-        let active = (state.focused && state.keyboard && self.enabled())
-            .then(|| self.active(state))
-            .flatten();
         let collection = self.controller.collection();
 
         renderer.with_layer(clip, |renderer| {
@@ -985,7 +1007,12 @@ impl<T: 'static, Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, T
                 }
 
                 if self.multiple && self.controller.is_selected(value) {
-                    let color = row_foreground(theme, true, !collection.is_enabled(value));
+                    let color = row_foreground(
+                        theme,
+                        true,
+                        active.as_deref() == Some(value),
+                        !collection.is_enabled(value),
+                    );
                     let origin = Point::new(
                         bounds.x + bounds.width - appearance::spacing().sm - CHECK_SIZE,
                         bounds.center_y() - CHECK_SIZE / 2.0,
@@ -995,17 +1022,7 @@ impl<T: 'static, Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, T
                 }
 
                 if active.as_deref() == Some(value) {
-                    renderer.fill_quad(
-                        renderer::Quad {
-                            bounds,
-                            border: Border::default()
-                                .color(roles.indicator())
-                                .width(size::FOCUS_BORDER_WIDTH)
-                                .rounded(appearance::shape().s),
-                            ..renderer::Quad::default()
-                        },
-                        Color::TRANSPARENT,
-                    );
+                    crate::focus::draw_row_ring(renderer, theme, bounds, appearance::shape().s);
                 }
             }
         });

@@ -186,20 +186,19 @@ mod palette {
     use crate::density::{self, InputDensity};
     use crate::l10n::Localizations;
     use crate::shortcuts::{Command, OperatingSystem, Shortcut, uses_command_key};
+    use crate::theme::SelectionColors;
     use crate::theme::text::Class as TextClass;
+    use crate::tokens::typography::TextStyle;
     use crate::tokens::{spacing, typography};
     use crate::widget::highlighted_text::highlighted_text;
     use crate::widget::list_tile::row_style;
     use crate::widget::search::host::{Effects, Host, Msg, Reconcile, Signal, Target};
     use crate::widget::search::search_field;
-    use crate::widget::{Minimum, focusable, min_size, styled_text};
+    use crate::widget::{Minimum, min_size, styled_text};
     use crate::{Element, Theme};
 
     /// The opacity of the scrim over the view behind the palette.
     const SCRIM_OPACITY: f32 = crate::tokens::opacity::SCRIM;
-
-    /// The opacity of the primary color behind the highlighted command.
-    const HIGHLIGHT_OPACITY: f32 = crate::tokens::opacity::SELECTED;
 
     /// The space between the palette panel and the window edges.
     const INSET: Padding = Padding {
@@ -375,7 +374,7 @@ mod palette {
         let foreground = move |theme: &Theme| {
             let roles = theme.roles();
             if highlighted {
-                roles.indicator()
+                SelectionColors::over(roles.chrome.dialog, roles).on_selection
             } else {
                 roles.on_surface
             }
@@ -383,7 +382,7 @@ mod palette {
         let secondary = move |theme: &Theme| {
             let roles = theme.roles();
             if highlighted {
-                roles.indicator()
+                SelectionColors::over(roles.chrome.dialog, roles).on_selection
             } else {
                 roles.on_surface_variant
             }
@@ -391,7 +390,14 @@ mod palette {
 
         let mut texts = Column::new().width(Length::Fill).push(
             highlighted_text(entry.label.clone(), query)
-                .style(typography::BODY_LARGE)
+                .style(TextStyle {
+                    weight: if highlighted {
+                        typography::FONT_WEIGHT_EMPHASIS
+                    } else {
+                        typography::BODY_LARGE.weight
+                    },
+                    ..typography::BODY_LARGE
+                })
                 .class(TextClass::Custom(Box::new(move |theme: &Theme| {
                     text::Style {
                         color: Some(foreground(theme)),
@@ -433,35 +439,35 @@ mod palette {
             Minimum::Fixed((min_height - 2.0 * appearance::spacing().xs).max(0.0)),
         );
 
-        let message = Msg::Own(Own::Run(index));
         let native = iced::widget::Button::new(content)
             .padding(Padding::from([appearance::spacing().xs, horizontal]))
             .width(Length::Fill)
-            .on_press(message.clone())
+            .on_press(Msg::Own(Own::Run(index)))
             .class(crate::theme::button::Class::Custom(Box::new(
                 move |theme, status| {
                     let roles = theme.roles();
-                    let base = highlighted.then(|| roles.primary.scale_alpha(HIGHLIGHT_OPACITY));
-                    row_style(
-                        theme,
-                        status,
-                        base,
-                        secondary(theme),
-                        true,
-                        appearance::shape().s,
-                    )
+                    let base = highlighted
+                        .then(|| SelectionColors::over(roles.chrome.dialog, roles).selection);
+                    let radius = appearance::shape().s;
+                    let mut style = row_style(theme, status, base, secondary(theme), true, radius);
+
+                    if highlighted && roles.high_contrast && crate::focus::keyboard_modality() {
+                        style.border = style
+                            .border
+                            .color(theme.focus_ring())
+                            .width(crate::tokens::size::FOCUS_BORDER_WIDTH);
+                    }
+
+                    style
                 },
             )));
 
-        let row: Element<'a, Msg<M, Own>> = focusable(native)
-            .radius(appearance::shape().s)
-            .on_activate(message)
-            .into();
+        let row = container(native);
 
         if highlighted {
-            container(row).id(Id::new(HIGHLIGHT_ID)).into()
+            row.id(Id::new(HIGHLIGHT_ID)).into()
         } else {
-            row
+            row.into()
         }
     }
 
@@ -478,7 +484,7 @@ mod palette {
     ) -> Element<'a, Msg<M, Own>> {
         let on_query = Rc::clone(on_query);
         let field = search_field::<Msg<M, Own>>(localizations, query)
-            .placeholder(localizations.command_palette_hint)
+            .placeholder(localizations.command_palette_hint())
             .on_input(move |text| Msg::App(on_query(text)))
             .on_escape(Msg::App(on_close.clone()));
         let field = if entries.is_empty() {
@@ -494,7 +500,7 @@ mod palette {
         if entries.is_empty() {
             column = column.push(
                 container(
-                    styled_text(localizations.no_commands_found, typography::BODY_MEDIUM).style(
+                    styled_text(localizations.no_commands_found(), typography::BODY_MEDIUM).style(
                         |theme: &Theme| text::Style {
                             color: Some(theme.roles().on_surface_variant),
                         },
@@ -508,8 +514,10 @@ mod palette {
                     command_row(index, entry, query, index == highlight, os)
                 }))
                 .padding(Padding {
+                    top: 0.0,
+                    right: appearance::spacing().md,
                     bottom: appearance::spacing().sm,
-                    ..Padding::ZERO
+                    left: appearance::spacing().md,
                 })
                 .width(Length::Fill);
 

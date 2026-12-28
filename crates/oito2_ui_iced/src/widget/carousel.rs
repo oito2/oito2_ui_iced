@@ -299,8 +299,8 @@ pub fn carousel<'a, Message>(
         direction: ReadingDirection::default(),
         animated: !appearance::reduce_motion(),
         id: None,
-        previous_label: Cow::Borrowed(strings.material.previous_page),
-        next_label: Cow::Borrowed(strings.material.next_page),
+        previous_label: Cow::Borrowed(strings.previous_page()),
+        next_label: Cow::Borrowed(strings.next_page()),
     }
 }
 
@@ -372,8 +372,8 @@ impl<'a, Message> Carousel<'a, Message> {
     /// `localizations`.
     #[must_use]
     pub fn localizations(mut self, localizations: &Localizations) -> Self {
-        self.previous_label = Cow::Borrowed(localizations.material.previous_page);
-        self.next_label = Cow::Borrowed(localizations.material.next_page);
+        self.previous_label = Cow::Borrowed(localizations.previous_page());
+        self.next_label = Cow::Borrowed(localizations.next_page());
         self
     }
 
@@ -572,9 +572,6 @@ struct State {
     focused: bool,
     /// Whether a widget inside the carousel has the focus.
     focus_inside: bool,
-    /// Whether the last input came from the keyboard, which shows the
-    /// ring.
-    keyboard: bool,
     hovered: bool,
     page: usize,
     slide: Option<Slide>,
@@ -594,7 +591,6 @@ impl operation::Focusable for State {
 
     fn focus(&mut self) {
         self.focused = true;
-        self.keyboard = true;
     }
 
     fn unfocus(&mut self) {
@@ -993,8 +989,6 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
         match event {
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left))
             | Event::Touch(touch::Event::FingerPressed { .. }) => {
-                state.keyboard = false;
-
                 if let Some(origin) = cursor.position_over(area)
                     && !shell.is_event_captured()
                 {
@@ -1053,26 +1047,23 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
                     shell.request_redraw();
                 }
             }
-            Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. }) => {
-                state.keyboard = true;
-
+            Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. })
                 if (state.focused || state.focus_inside)
                     && !shell.is_event_captured()
-                    && modifiers.is_empty()
-                {
-                    let (back, forward) = self.direction.arrows();
-                    let delta = match key {
-                        keyboard::Key::Named(named) if *named == forward => Some(1),
-                        keyboard::Key::Named(named) if *named == back => Some(-1),
-                        _ => None,
-                    };
+                    && modifiers.is_empty() =>
+            {
+                let (back, forward) = self.direction.arrows();
+                let delta = match key {
+                    keyboard::Key::Named(named) if *named == forward => Some(1),
+                    keyboard::Key::Named(named) if *named == back => Some(-1),
+                    _ => None,
+                };
 
-                    if let Some(delta) = delta {
-                        if let Some(target) = step(self.page, self.count, delta, self.looping) {
-                            self.request(state, shell, target);
-                        }
-                        shell.capture_event();
+                if let Some(delta) = delta {
+                    if let Some(target) = step(self.page, self.count, delta, self.looping) {
+                        self.request(state, shell, target);
                     }
+                    shell.capture_event();
                 }
             }
             _ => {}
@@ -1149,7 +1140,10 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
                 );
             }
 
-            if self.enabled() && state.keyboard && (state.focused || state.focus_inside) {
+            if self.enabled()
+                && crate::focus::keyboard_modality()
+                && (state.focused || state.focus_inside)
+            {
                 crate::focus::draw_ring(renderer, theme, bounds, appearance::shape().m);
             }
         });

@@ -319,12 +319,12 @@ fn the_highlighted_command_scrolls_into_view() {
 fn the_rows_follow_the_density() {
     for (density, height) in [(InputDensity::Pointer, 52.0), (InputDensity::Touch, 72.0)] {
         density::set(density);
-        // Without a query the field has no clear button: Tab reaches the row.
-        let mut ui = open("");
-        ui.tap_key(Named::Tab);
-        let row = ui.find(selector::is_focused()).expect("first row").bounds();
+        let mut ui = simulator::Simulator::with_size(support::settings(), SIZE, long_view());
+        let first = ui.find("Item 0").expect("first label").bounds();
+        let second = ui.find("Item 1").expect("second label").bounds();
+        let pitch = second.y - first.y;
 
-        assert!(row.height >= height, "{density:?}: {row:?}");
+        assert!(pitch >= height, "{density:?}: {pitch}");
     }
 
     density::set(InputDensity::Pointer);

@@ -15,7 +15,7 @@ Iced 0.14 implements the `Focusable` operation only in `text_input` and `text_ed
 `focus::focusable(content)` (also `widget::focusable`) is a custom widget that:
 
 - implements `operation::Focusable`, so Iced's focus operations find it, and keeps `is_focused` in its tree state;
-- draws the focus ring of the theme around its content, **outside** its bounds, while the keyboard is in use (a mouse press hides it, like Flutter's focus highlight mode);
+- draws the focus ring of the theme around its content, **outside** its bounds, while the keyboard modality is on (see [When the focus shows](#when-the-focus-shows));
 - publishes its `on_activate` message on Enter and Space;
 - loses the focus on a press outside it;
 - can be given an `id`, a ring `radius`, and be disabled with `enabled(false)` (it then leaves the Tab order but stays findable by id).
@@ -25,6 +25,24 @@ Every OITO2 control is built on it or follows the same rules: buttons, toggles, 
 ## Tab traversal: `focus::navigation`
 
 `focus::navigation(root)` wraps the root of the view and runs Iced's `focus_next` on Tab and `focus_previous` on Shift+Tab, over every focusable widget and text input, in layout order. It is a widget, not a keyboard subscription, so the `iced_test` simulator exercises it in the behavior tests.
+
+## When the focus shows
+
+`focus::navigation` also keeps one **keyboard modality** for the whole app, read with `focus::keyboard_modality()`:
+
+| Event | Modality |
+|---|---|
+| Tab, an arrow key, Home, End, Page Up or Page Down, with or without modifiers | On |
+| A mouse button, touch or pen press | Off |
+| Any other key, moving the pointer, scrolling | Unchanged |
+
+It starts off, so a control that receives the focus from a click or from the app shows no ring until the user moves with the keyboard. What shows while it is on depends on the element:
+
+- **Controls** — buttons, toggles, chips, sliders, tabs, list tiles — draw the focus ring.
+- **Items of a collection** — list box and tree rows, menu items, autocomplete options, command palette results — take the focused background of `theme::SelectionColors`, and add the ring only at high contrast.
+- **Text fields** show their focus border whatever the modality.
+
+A view without `focus::navigation` at its root sets the modality itself with `focus::set_keyboard_modality`.
 
 ## Groups and roving focus
 

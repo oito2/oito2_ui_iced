@@ -300,7 +300,7 @@ impl Model for DateModel {
 fn a_date_entry_reports_valid_dates_in_the_locale_format() {
     let mut ui = Harness::new(DateModel::new());
     assert!(ui.shows("mm/dd/yyyy"));
-    assert!(ui.shows("Enter Date"));
+    assert!(ui.shows("Enter date"));
 
     let input = ui.bounds("date");
     ui.click_at(input.center());
@@ -316,14 +316,14 @@ fn errors_show_after_a_submit_and_hide_on_valid_text() {
 
     ui.click_at(input.center());
     ui.type_text("15/45/2026");
-    assert!(!ui.shows("Invalid format."), "no error while typing");
+    assert!(!ui.shows("Enter a valid date"), "no error while typing");
 
     ui.key(Named::Enter);
-    assert!(ui.shows("Invalid format."));
+    assert!(ui.shows("Enter a valid date"));
 
     ui.replace_text("01/01/2040");
     ui.key(Named::Enter);
-    assert!(ui.shows("Out of range."));
+    assert!(ui.shows("Outside the allowed range"));
     assert!(
         DateModel::values(&ui.messages)
             .iter()
@@ -332,7 +332,7 @@ fn errors_show_after_a_submit_and_hide_on_valid_text() {
     );
 
     ui.replace_text("01/01/2025");
-    assert!(!ui.shows("Out of range."));
+    assert!(!ui.shows("Outside the allowed range"));
     assert_eq!(ui.model.value, Some(day(2025, 1, 1)));
 }
 
@@ -343,7 +343,7 @@ fn the_error_is_reported_when_the_text_stops_and_starts_parsing() {
 
     ui.click_at(input.center());
     ui.type_text("03/15/");
-    assert_eq!(ui.model.errors, [Some("Invalid format.".to_owned())]);
+    assert_eq!(ui.model.errors, [Some("Enter a valid date".to_owned())]);
 
     ui.type_text("2026");
     assert_eq!(ui.model.errors.last(), Some(&None));
@@ -357,11 +357,11 @@ fn the_error_shows_after_the_field_loses_the_focus() {
 
     ui.click_at(input.center());
     ui.type_text("99/99");
-    assert!(!ui.shows("Invalid format."));
+    assert!(!ui.shows("Enter a valid date"));
 
     ui.click_at(OUTSIDE);
     ui.nudge();
-    assert!(ui.shows("Invalid format."));
+    assert!(ui.shows("Enter a valid date"));
 }
 
 #[test]
@@ -432,7 +432,7 @@ fn a_pick_replaces_invalid_text_even_with_the_same_date() {
     ui.click_at(input.center());
     ui.replace_text("06/15/20x");
     ui.key(Named::Enter);
-    assert!(ui.shows("Invalid format."));
+    assert!(ui.shows("Enter a valid date"));
 
     ui.click_at(picker_button(input));
     ui.send([]);
@@ -441,7 +441,7 @@ fn a_pick_replaces_invalid_text_even_with_the_same_date() {
     ui.nudge();
 
     assert!(ui.shows("06/15/2025"));
-    assert!(!ui.shows("Invalid format."));
+    assert!(!ui.shows("Enter a valid date"));
     assert_eq!(ui.model.errors.last(), Some(&None));
     assert_eq!(ui.model.value, Some(day(2025, 6, 15)));
 }
@@ -479,7 +479,7 @@ fn a_date_entry_follows_the_portuguese_format() {
 
     ui.replace_text("15/03");
     ui.key(Named::Enter);
-    assert!(ui.shows("Formato inválido."));
+    assert!(ui.shows("Insira uma data válida"));
 }
 
 /// A time entry.
@@ -559,7 +559,7 @@ fn the_time_format_follows_the_24_hour_option_and_the_locale() {
         ..TimeModel::new()
     });
     assert!(ui.shows("14:05"));
-    assert!(ui.shows("Insira o horário"));
+    assert!(ui.shows("Inserir horário"));
 }
 
 #[test]
@@ -681,7 +681,7 @@ fn the_date_error_shows_when_the_focus_moves_to_the_time_field() {
     ui.key(Named::Tab);
     ui.nudge();
 
-    assert!(ui.shows("Invalid format."));
+    assert!(ui.shows("Enter a valid date"));
 }
 
 /// An IP address entry.

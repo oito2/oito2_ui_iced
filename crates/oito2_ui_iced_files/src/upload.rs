@@ -303,7 +303,7 @@ impl Controller {
     /// Images · Up to 1 kB each", or `None` without both.
     #[must_use]
     pub fn hint(&self, localizations: &Localizations) -> Option<String> {
-        let format = Format::new(localizations.locale_name);
+        let format = Format::new(localizations.locale().tag());
         let mut parts = Vec::new();
 
         if !self.accept.is_empty() {
@@ -349,7 +349,7 @@ impl Controller {
 
 /// `bytes` formatted in the locale of `localizations`, such as "1.5 kB".
 fn size_text(bytes: u64, localizations: &Localizations) -> String {
-    Format::new(localizations.locale_name).bytes(
+    Format::new(localizations.locale().tag()).bytes(
         i64::try_from(bytes).unwrap_or(i64::MAX),
         ByteUnits::Si,
         SIZE_FRACTION_DIGITS,

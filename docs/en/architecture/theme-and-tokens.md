@@ -44,7 +44,7 @@ ColorRoles  ──►  Theme
 ```
 
 - `ColorRoles::base(brightness, accent, contrast)` builds the roles of the OITO2 base themes; `ColorRoles::resolve(&Palette, contrast)` builds them from the raw colors of a family (`Palette`), which is how presets work.
-- `theme::SelectionColors::over(background, &roles)` gives the colors of a selected item on any background.
+- `theme::SelectionColors::over(background, &roles)` gives the colors of a selected or focused item on any background; `fill` and `foreground` pick the pair of a state. List rows, tree rows, menu items and navigation destinations use them.
 - `theme::contrast` holds the WCAG helpers: `ratio`, `foreground_for`, `min_ratio`, `ensure`, and the targets `TEXT_AA` (4.5), `NON_TEXT_AA` (3.0) and `TEXT_AAA` (7.0).
 - The tests compare every role of the base themes with the `schemes/base` conformance vectors; the contrast vectors run in `oito2_ui_core`, whose formulas `theme::contrast` uses.
 

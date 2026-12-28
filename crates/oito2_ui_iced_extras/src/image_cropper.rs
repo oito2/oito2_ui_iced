@@ -790,24 +790,24 @@ impl<'a, Message: Clone + 'a> From<ImageCropper<'a, Message>> for Element<'a, Me
 
         let toolbar = row![
             icon_button(lucide::ZOOM_OUT)
-                .tooltip(strings.zoom_out)
+                .tooltip(strings.zoom_out())
                 .on_press_maybe(press(Event::ZoomBy(1.0 / BUTTON_ZOOM))),
             container(zoom).width(ZOOM_SLIDER_WIDTH),
             icon_button(lucide::ZOOM_IN)
-                .tooltip(strings.zoom_in)
+                .tooltip(strings.zoom_in())
                 .on_press_maybe(press(Event::ZoomBy(BUTTON_ZOOM))),
             icon_button(lucide::ROTATE_CCW)
-                .tooltip(strings.rotate_left)
+                .tooltip(strings.rotate_left())
                 .on_press_maybe(press(Event::RotateLeft)),
             icon_button(lucide::ROTATE_CW)
-                .tooltip(strings.rotate_right)
+                .tooltip(strings.rotate_right())
                 .on_press_maybe(press(Event::RotateRight)),
             icon_button(lucide::ARROW_LEFT_RIGHT)
-                .tooltip(strings.flip_horizontally)
+                .tooltip(strings.flip_horizontally())
                 .selected(crop.flipped())
                 .on_press_maybe(press(Event::FlipHorizontally)),
             icon_button(lucide::REFRESH_CCW)
-                .tooltip(strings.reset)
+                .tooltip(strings.reset())
                 .on_press_maybe(press(Event::Reset)),
         ]
         .spacing(appearance::spacing().xs)

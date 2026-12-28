@@ -348,13 +348,13 @@ pub fn back_button<'a, Message>(
         Side::Right => lucide::CHEVRON_RIGHT,
     };
 
-    icon_button(chevron).tooltip(localizations.material.back)
+    icon_button(chevron).tooltip(localizations.back())
 }
 
 /// An icon button that closes: an "x" with the localized "Close" tooltip.
 #[cfg(feature = "svg")]
 pub fn close_button<'a, Message>(localizations: &Localizations) -> IconButton<'a, Message> {
-    icon_button(lucide::X).tooltip(localizations.close)
+    icon_button(lucide::X).tooltip(localizations.close())
 }
 
 /// A square icon button. See [`icon_button`].

@@ -63,12 +63,14 @@ use iced::{
 };
 
 use super::navigation_rail::{
-    NavigationItem, NavigationRailStyle, glyph, label_text, rail_background, rail_strip,
+    NavigationItem, NavigationRailStyle, glyph, item_color, label_text, pill_color,
+    rail_background, rail_strip,
 };
 use super::tab_bar::{Look, Strip, Target};
 use crate::density::{self, InputDensity};
 use crate::theme::HOVER_OPACITY;
 use crate::tokens::typography;
+use crate::tokens::typography::TextStyle;
 use crate::{Element, Theme};
 
 /// The default width below which touch layouts use a bottom bar and
@@ -232,22 +234,6 @@ impl<'a, Message> NavigationPage<'a, Message> {
     }
 }
 
-/// The content color of a bottom bar destination icon.
-fn bar_icon_color(theme: &Theme, selected: bool) -> Color {
-    let roles = theme.roles();
-
-    if selected {
-        roles.on_secondary_container
-    } else {
-        roles.on_surface_variant
-    }
-}
-
-/// The pill behind the selected bottom bar destination.
-fn bar_indicator(theme: &Theme) -> Color {
-    theme.roles().secondary_container
-}
-
 /// The hover layer of a bottom bar destination.
 fn bar_hover(theme: &Theme) -> Color {
     theme.roles().on_surface.scale_alpha(HOVER_OPACITY)
@@ -260,12 +246,12 @@ fn bottom_bar<'a, Message: Clone + 'a>(
     on_select: Option<Box<dyn Fn(usize) -> Message + 'a>>,
 ) -> Element<'a, Message> {
     let look = Look {
-        marker: Some(bar_indicator),
+        marker: Some(pill_color),
         marker_inset: 0.0,
         slide: false,
         radius: BAR_INDICATOR.height / 2.0,
         hover: bar_hover,
-        text: bar_icon_color,
+        text: item_color,
         target: Target::FirstChild,
     };
 
@@ -288,7 +274,14 @@ fn bottom_bar<'a, Message: Clone + 'a>(
                         .center_y(BAR_INDICATOR.height),
                     label_text(
                         item.label().to_owned().into(),
-                        typography::LABEL_MEDIUM,
+                        if selected {
+                            TextStyle {
+                                weight: typography::FONT_WEIGHT_EMPHASIS,
+                                ..typography::LABEL_MEDIUM
+                            }
+                        } else {
+                            typography::LABEL_MEDIUM
+                        },
                         color,
                         enabled,
                     ),

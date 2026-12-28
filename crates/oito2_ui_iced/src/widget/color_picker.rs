@@ -866,7 +866,7 @@ fn fields<'a, Message: Clone + 'a>(
     let field = |field: Field, label: &str| text_field(state, field, label, props);
 
     match format {
-        ColorFormat::Hex => field(Field::Hex, props.localizations.hex_color),
+        ColorFormat::Hex => field(Field::Hex, props.localizations.hex_color()),
         ColorFormat::Rgb => Row::new()
             .push(field(Field::Red, "R"))
             .push(field(Field::Green, "G"))
@@ -1184,8 +1184,6 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Swatch {
 #[derive(Debug, Clone, Copy, Default)]
 struct DragState {
     focused: bool,
-    /// Whether the focus came from the keyboard, which shows the ring.
-    keyboard: bool,
     dragging: bool,
 }
 
@@ -1196,7 +1194,6 @@ impl operation::Focusable for DragState {
 
     fn focus(&mut self) {
         self.focused = true;
-        self.keyboard = true;
     }
 
     fn unfocus(&mut self) {
@@ -1257,7 +1254,6 @@ fn drag_update<Message>(
                 shell.publish(pick(position));
                 state.dragging = true;
                 state.focused = true;
-                state.keyboard = false;
                 shell.capture_event();
                 shell.request_redraw();
             } else if state.focused {
@@ -1286,7 +1282,6 @@ fn drag_update<Message>(
         {
             if let Some((dx, dy)) = arrow_step(key, *modifiers, arrows, shift_vertical) {
                 shell.publish(step(dx, dy));
-                state.keyboard = true;
                 shell.capture_event();
                 shell.request_redraw();
             }
@@ -1434,7 +1429,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Area<'_, Message> {
             );
         });
 
-        if state.focused && state.keyboard {
+        if state.focused && crate::focus::keyboard_modality() {
             crate::focus::draw_ring(renderer, theme, bounds, appearance::shape().s);
         }
     }
@@ -1596,7 +1591,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for ChannelSlider<'_, Messa
             );
         });
 
-        if state.focused && state.keyboard {
+        if state.focused && crate::focus::keyboard_modality() {
             crate::focus::draw_ring(renderer, theme, bounds, THUMB_RADIUS);
         }
     }

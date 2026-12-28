@@ -95,11 +95,11 @@ impl InfoType {
     /// The localized name of this kind, such as "Warning".
     pub fn label(self, localizations: &Localizations) -> &'static str {
         match self {
-            InfoType::Information => localizations.info_information,
-            InfoType::Success => localizations.info_success,
-            InfoType::Warning => localizations.info_warning,
-            InfoType::Danger => localizations.info_danger,
-            InfoType::Important => localizations.info_important,
+            InfoType::Information => localizations.info_information(),
+            InfoType::Success => localizations.info_success(),
+            InfoType::Warning => localizations.info_warning(),
+            InfoType::Danger => localizations.info_danger(),
+            InfoType::Important => localizations.info_important(),
         }
     }
 

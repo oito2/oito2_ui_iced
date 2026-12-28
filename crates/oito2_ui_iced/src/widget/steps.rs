@@ -159,9 +159,9 @@ pub fn description(
         i64::try_from(count).unwrap_or(i64::MAX),
     );
     let state = match state {
-        StepState::Completed => Some(localizations.step_completed),
-        StepState::Current => Some(localizations.step_current),
-        StepState::Error => Some(localizations.step_error),
+        StepState::Completed => Some(localizations.step_completed()),
+        StepState::Current => Some(localizations.step_current()),
+        StepState::Error => Some(localizations.step_error()),
         StepState::Upcoming => None,
     };
 

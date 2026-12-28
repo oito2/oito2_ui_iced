@@ -113,11 +113,11 @@ pub fn number_entry<'a, Message: Clone + 'a>(
             step: 1.0,
             page_step: None,
             decimals: 0,
-            format: Format::new(localizations.locale_name),
+            format: Format::new(localizations.locale().tag()),
         },
         on_change: None,
-        decrease_label: localizations.decrease,
-        increase_label: localizations.increase,
+        decrease_label: localizations.decrease(),
+        increase_label: localizations.increase(),
         label: None,
         placeholder: String::new(),
         id: None,
@@ -507,7 +507,7 @@ impl<Message> Logic<'_, Message> {
         let shown = (
             config.value.to_bits(),
             config.decimals,
-            config.format.strings().locale_name,
+            config.format.strings().locale().tag(),
         );
         let previous = state.shown.replace(shown);
 

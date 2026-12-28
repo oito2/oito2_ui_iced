@@ -427,8 +427,6 @@ struct Marker {
 #[derive(Debug, Clone, Copy, Default)]
 struct State {
     focused: bool,
-    /// Whether the focus came from the keyboard, which shows the ring.
-    keyboard: bool,
     index: Option<usize>,
     marker: Option<Marker>,
 }
@@ -440,7 +438,6 @@ impl operation::Focusable for State {
 
     fn focus(&mut self) {
         self.focused = true;
-        self.keyboard = true;
     }
 
     fn unfocus(&mut self) {
@@ -509,7 +506,6 @@ impl<Message> Roving<'_, Message> {
         Message: Clone,
     {
         state.index = Some(index);
-        state.keyboard = true;
 
         if self.select_on_move
             && let Some(Some(message)) = self.messages.get(index)
@@ -678,7 +674,6 @@ where
                 Some(index) => {
                     state.index = Some(index);
                     state.focused = true;
-                    state.keyboard = false;
                     shell.request_redraw();
                 }
                 None if state.focused && !cursor.is_over(layout.bounds()) => {
@@ -732,7 +727,6 @@ where
         let target = match *named {
             key::Named::Enter | key::Named::Space => {
                 state.index = Some(current);
-                state.keyboard = true;
                 if let Some(Some(message)) = self.messages.get(current) {
                     shell.publish(message.clone());
                 }
@@ -751,7 +745,6 @@ where
             self.move_to(state, target, shell);
         }
 
-        state.keyboard = true;
         shell.capture_event();
         shell.request_redraw();
     }
@@ -799,7 +792,7 @@ where
         }
 
         if state.focused
-            && state.keyboard
+            && crate::focus::keyboard_modality()
             && let Some(item) = self
                 .current(state)
                 .and_then(|index| layout.children().nth(index))

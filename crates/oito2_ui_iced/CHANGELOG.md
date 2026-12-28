@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `animation::motion_duration` takes only the duration and reads reduced motion from the appearance.
 - `controls::TOGGLE_BUTTON_PADDING` is now the function `toggle_button_padding`, and `NavigationRailStyle::width` is no longer `const`.
 - The track of a vertical toggle or segment group is a rounded rectangle.
+- `Localizations` takes its texts from the catalog of the `oito2_ui` crate: each text is a method (`close_window()`), `locale().tag()` replaces `locale_name`, and `MaterialStrings`, `SUPPORTED_LOCALES`, `KEYS`, `get` and `narrow_weekdays` are gone. Some wordings changed, such as "Enter a valid date" and "Pesquisar".
+- Focus rings show only after a navigation key, in an application whose root is `focus::navigation` or that calls `focus::set_keyboard_modality`; a press of the pointer hides them.
+- Rows of lists and trees, menu items, autocomplete options and command palette results show the focus as a background, with the ring only at high contrast.
+- Selected rows, list tiles and navigation destinations use the selection colors, and the label of a selected row is stronger. Menu items and options have rounded corners and a margin.
 
 ### Fixed
 
@@ -31,7 +35,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `appearance`: the roundness, density, pointer or touch sizes, reduced motion and text scale of every widget, set per thread with `appearance::set` and carried by the theme.
 - `density::title_bar_height`, and `scaled_size` and `scaled_line_height` of the type styles.
 - `tokens::density`, `layout`, `motion` and `opacity`, and `density::navigation_icon_size`.
-- `theme::SelectionColors`: the colors of a selected item over any background.
+- `theme::SelectionColors`: the colors of a selected or focused item over any background, with `fill` and `foreground` for a state.
+- `focus::keyboard_modality` and `focus::set_keyboard_modality`: whether the focus shows.
+- `Localizations::full_date`: a date in words; `parse_time` also reads forms such as `9:30 p.m.`.
 - `ColorRoles::chrome` has the frame, island, island outline and selection colors.
 - `Format::number` and `Format::parse_number`: numbers with fixed decimals in the format of the locale, and reading of typed numbers.
 - The layout rules of the adaptive pages as functions: `navigation_page::arrangement`, `master_detail::is_wide` and `paned_view::clamp_pane_size`.

@@ -584,7 +584,7 @@ impl<'a, Message: 'a> QrCode<'a, Message> {
         let Some(modules) = cached(&self.data, level) else {
             return self.error.unwrap_or_else(|| {
                 container(
-                    styled_text(self.localizations.qr_too_long, typography::BODY_MEDIUM)
+                    styled_text(self.localizations.qr_too_long(), typography::BODY_MEDIUM)
                         .align_x(Horizontal::Center),
                 )
                 .width(size)

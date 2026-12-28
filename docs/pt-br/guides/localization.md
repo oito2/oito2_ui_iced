@@ -28,7 +28,7 @@ let close = button::close_button(&l10n);
 let field = password::password_field(&l10n, &self.password).on_input(Message::Password);
 ```
 
-Entre os widgets que recebem um `&Localizations` estão os botões de fechar e de voltar, os campos de busca, senha, número, PIN e tags, as entradas de data e hora, o calendário, o seletor de cores, o botão e o campo de copiar, os toasts, as sheets, a paleta de comandos, a paginação, os passos, a árvore, o carrossel, o host do tour, os rótulos dos controles da janela (`window::Labels::new`), o bloco de código e os widgets de extras e de arquivos. As strings também são campos de `Localizations` (via `Deref`), como `l10n.minimize_window`, para textos seus que devam combinar.
+Entre os widgets que recebem um `&Localizations` estão os botões de fechar e de voltar, os campos de busca, senha, número, PIN e tags, as entradas de data e hora, o calendário, o seletor de cores, o botão e o campo de copiar, os toasts, as sheets, a paleta de comandos, a paginação, os passos, a árvore, o carrossel, o host do tour, os rótulos dos controles da janela (`window::Labels::new`), o bloco de código e os widgets de extras e de arquivos. As strings vêm do catálogo do crate `oito2_ui`, e cada uma é um método de `Localizations` (via `Deref` para `Strings`), como `l10n.minimize_window()`, para textos seus que devam combinar. `l10n.locale().tag()` é a tag de idioma, para o `Format::new`.
 
 ## Números, tamanhos e tempos relativos
 
@@ -56,7 +56,8 @@ let when = format.relative_time(now - Duration::from_secs(300), now);
 | `compact_date(date)`, `parse_compact_date(text)` | Data compacta para texto e de volta |
 | `parse_date(text, reference)` | Como `parse_compact_date`, expandindo anos de um ou dois dígitos em torno de `reference` |
 | `time_of_day(time, use_24_hour)`, `parse_time(text)` | `h:mm AM` ou `HH:mm`, e os formatos que uma entrada de hora aceita |
-| `month_name`, `month_year`, `narrow_weekdays`, `first_day_of_week` | Rótulos do calendário |
+| `full_date(date)` | A data por extenso, com o dia da semana: `Monday, November 9, 2026` ou `segunda-feira, 9 de novembro de 2026` |
+| `month_year(date)`, `first_day_of_week()` | Título e primeira coluna de um calendário |
 
 As entradas de data e hora, o calendário e o seletor de datas os usam; o "hoje" sempre vem do app.
 

@@ -81,19 +81,17 @@ use crate::density::{self, InputDensity};
 #[cfg(feature = "svg")]
 use crate::icon::{Icon, icon};
 use crate::overlay::anchored::{self, Anchored};
+use crate::theme::selection;
 use crate::theme::{
     DISABLED_CONTENT_OPACITY, HOVER_OPACITY, PRESSED_OPACITY, TRANSPARENT, state_layer,
 };
+use crate::tokens::spacing;
 use crate::tokens::typography::{self, TextStyle};
-use crate::tokens::{opacity, spacing};
 use crate::widget::helpers::ReadingDirection;
 use crate::{Element, Theme};
 
 /// Minimum width of a menu item and of a popup menu button.
 pub const MIN_WIDTH: f32 = 64.0;
-
-/// State layer opacity of the item highlighted from the keyboard.
-const FOCUSED_OPACITY: f32 = opacity::FOCUS;
 
 /// The label style of a popup menu button: the label style of buttons at
 /// the regular weight.
@@ -945,24 +943,35 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message
 
                     if enabled {
                         let hovered = cursor.is_over(row);
-                        let opacity = if hovered && state.pressed == Some(index) {
-                            PRESSED_OPACITY
+                        let focused =
+                            state.highlight == Some(index) && crate::focus::keyboard_modality();
+                        let layer = if hovered && state.pressed == Some(index) {
+                            Some(roles.on_surface.scale_alpha(PRESSED_OPACITY))
+                        } else if focused {
+                            selection::layer(roles, false, true)
                         } else if hovered {
-                            HOVER_OPACITY
-                        } else if state.highlight == Some(index) {
-                            FOCUSED_OPACITY
+                            Some(roles.on_surface.scale_alpha(HOVER_OPACITY))
                         } else {
-                            0.0
+                            None
                         };
 
-                        if opacity > 0.0 {
+                        if let Some(layer) = layer {
                             renderer.fill_quad(
                                 renderer::Quad {
                                     bounds: row,
-                                    border: Border::default().rounded(appearance::shape().xs),
+                                    border: Border::default().rounded(appearance::shape().s),
                                     ..renderer::Quad::default()
                                 },
-                                Background::Color(roles.on_surface.scale_alpha(opacity)),
+                                Background::Color(layer),
+                            );
+                        }
+
+                        if focused {
+                            crate::focus::draw_row_ring(
+                                renderer,
+                                theme,
+                                row,
+                                appearance::shape().s,
                             );
                         }
                     }
@@ -1008,7 +1017,7 @@ impl<'a, Message: Clone + 'a> From<List<'a, Message>> for Element<'a, Message> {
 }
 
 /// Anchors the menu `panel` to `anchor` with the menu surface: below it,
-/// aligned with its start, with the vertical padding of menus.
+/// aligned with its start, with the items inset from its edges.
 pub(crate) fn anchored_menu<'a, Message: Clone + 'a>(
     anchor: impl Into<Element<'a, Message>>,
     panel: Element<'a, Message>,
@@ -1023,7 +1032,7 @@ pub(crate) fn anchored_menu<'a, Message: Clone + 'a>(
         .placement(anchored::Placement::Bottom)
         .alignment(anchored::Alignment::Start)
         .gap(0.0)
-        .padding(Padding::from([appearance::spacing().xs, 0.0]));
+        .padding(appearance::spacing().xs);
 
     match on_close {
         Some(message) => anchored.on_dismiss(message),

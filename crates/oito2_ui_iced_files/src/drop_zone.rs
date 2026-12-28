@@ -142,9 +142,9 @@ pub struct DropZone<'a, Message> {
 /// button only shows where to click: the whole zone is the button.
 pub fn drop_zone<'a, Message>(localizations: &Localizations) -> DropZone<'a, Message> {
     DropZone {
-        choose_files: Cow::Borrowed(localizations.choose_files),
-        choose_file: Cow::Borrowed(localizations.choose_file),
-        drop_files_here: Cow::Borrowed(localizations.drop_files_here),
+        choose_files: Cow::Borrowed(localizations.choose_files()),
+        choose_file: Cow::Borrowed(localizations.choose_file()),
+        drop_files_here: Cow::Borrowed(localizations.drop_files_here()),
         on_choose: None,
         on_drop: None,
         multiple: true,

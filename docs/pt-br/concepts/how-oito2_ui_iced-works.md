@@ -45,7 +45,7 @@ O app é dono de todos os valores: um widget mostra o que recebe e publica mensa
 O Iced 0.14 só dá foco de teclado a campos de texto. O oito2_ui_iced o adiciona a tudo:
 
 - `focus::focusable` envolve qualquer elemento para que ele receba o foco, desenhe o anel de foco e publique uma mensagem com Enter e Espaço; todo controle do OITO2 o usa.
-- `focus::navigation` envolve a raiz da view e move o foco com Tab e Shift+Tab.
+- `focus::navigation` envolve a raiz da view e move o foco com Tab e Shift+Tab; também decide quando o foco aparece: depois de uma tecla de navegação, até o próximo clique ou toque.
 - Grupos como barras de abas, grupos de segmentos e caixas de lista são uma única parada de Tab, cujos itens se movem com as setas.
 
 ## 5. Overlays e hosts da raiz

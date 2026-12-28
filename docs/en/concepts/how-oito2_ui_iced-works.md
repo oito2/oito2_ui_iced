@@ -45,7 +45,7 @@ The app owns every value: a widget shows what it receives and publishes messages
 Iced 0.14 gives keyboard focus only to text inputs. oito2_ui_iced adds it to everything:
 
 - `focus::focusable` wraps any element so it takes the focus, draws the focus ring and publishes a message on Enter and Space; every OITO2 control uses it.
-- `focus::navigation` wraps the root of the view and moves the focus with Tab and Shift+Tab.
+- `focus::navigation` wraps the root of the view and moves the focus with Tab and Shift+Tab; it also decides when the focus shows: after a navigation key, until the next press of the pointer.
 - Groups such as tab bars, segment groups and list boxes are a single Tab stop whose items move with the arrow keys.
 
 ## 5. Overlays and root hosts

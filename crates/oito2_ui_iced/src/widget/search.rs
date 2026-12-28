@@ -87,8 +87,8 @@ pub fn search_field<'a, Message: Clone + 'a>(
 ) -> SearchField<'a, Message> {
     SearchField {
         value: value.to_owned(),
-        placeholder: Cow::Borrowed(localizations.material.search_field),
-        clear_label: localizations.material.clear_text,
+        placeholder: Cow::Borrowed(localizations.search()),
+        clear_label: localizations.clear_text(),
         on_input: None,
         on_submit: None,
         on_clear: None,
@@ -291,9 +291,9 @@ pub fn search_title_field<'a, Message: Clone + 'a>(
         value: value.to_owned(),
         active,
         on_active_change: Rc::new(on_active_change),
-        placeholder: Cow::Borrowed(localizations.material.search_field),
-        toggle_label: Cow::Borrowed(localizations.material.search_field),
-        clear_label: localizations.material.clear_text,
+        placeholder: Cow::Borrowed(localizations.search()),
+        toggle_label: Cow::Borrowed(localizations.search()),
+        clear_label: localizations.clear_text(),
         on_input: None,
         on_submit: None,
         id: None,

@@ -63,6 +63,7 @@ use super::{styled_text, tooltip};
 use crate::appearance;
 use crate::icon::Icon;
 use crate::theme::DISABLED_CONTENT_OPACITY;
+use crate::theme::{SelectionColors, selection};
 use crate::tokens::typography::{self, TextStyle};
 use crate::tokens::{layout, opacity, spacing};
 use crate::{Element, Theme};
@@ -231,7 +232,18 @@ fn item_content<'a, Message: 'a>(
         NavigationRailStyle::LabelledExtended => container(
             row![
                 icon,
-                styled_text(item.label.clone(), typography::LABEL_LARGE).wrapping(Wrapping::None)
+                styled_text(
+                    item.label.clone(),
+                    if selected {
+                        TextStyle {
+                            weight: typography::FONT_WEIGHT_EMPHASIS,
+                            ..typography::LABEL_LARGE
+                        }
+                    } else {
+                        typography::LABEL_LARGE
+                    },
+                )
+                .wrapping(Wrapping::None)
             ]
             .spacing(appearance::spacing().md)
             .align_y(Alignment::Center),
@@ -244,19 +256,23 @@ fn item_content<'a, Message: 'a>(
 }
 
 /// The content color of a destination: the icon, and the label beside it.
-fn item_color(theme: &Theme, selected: bool) -> Color {
+pub(crate) fn item_color(theme: &Theme, selected: bool, focused: bool) -> Color {
     let roles = theme.roles();
 
     if selected {
-        roles.on_secondary_container
+        SelectionColors::over(roles.chrome.sidebar, roles).foreground(
+            true,
+            focused,
+            roles.on_surface_variant,
+        )
     } else {
         roles.on_surface_variant
     }
 }
 
-/// The selected destination pill.
-fn pill_color(theme: &Theme) -> Color {
-    theme.roles().secondary_container
+/// The selected destination pill, a layer over the bar behind it.
+pub(crate) fn pill_color(theme: &Theme, focused: bool) -> Color {
+    selection::layer(theme.roles(), true, focused).unwrap_or(Color::TRANSPARENT)
 }
 
 /// The hover layer of a destination pill.
@@ -317,7 +333,7 @@ pub struct NavigationRailItem<'a, Message> {
 }
 
 /// The destination `item` alone, laid out as in a rail of `style`: a pill
-/// in the secondary container color while `selected`, with the focus ring
+/// in the selection color while `selected`, with the focus ring
 /// and the hand cursor. Without [`NavigationRailItem::on_press`] it is
 /// disabled.
 pub fn rail_item<'a, Message>(

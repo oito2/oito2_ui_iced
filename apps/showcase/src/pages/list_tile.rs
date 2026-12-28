@@ -153,7 +153,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  `subtitle`, `leading` and `trailing`. With `on_press` the row shows hover, \
                  takes the keyboard focus and publishes its message on a click, `Enter` or \
                  `Space`; without it the row is static. `selected` fills it with the \
-                 secondary container color.",
+                 selection color and makes its title stronger.",
             ),
             doc::code(ctx, "use oito2_ui_iced::widget::list_tile::list_tile;"),
             doc::prose(

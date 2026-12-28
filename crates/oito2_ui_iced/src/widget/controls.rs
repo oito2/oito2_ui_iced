@@ -665,8 +665,6 @@ struct Disk<Message> {
 #[derive(Debug, Clone, Copy, Default)]
 struct DiskState {
     focused: bool,
-    /// Whether the focus came from the keyboard, which shows the faint ring.
-    keyboard: bool,
     hovered: bool,
     pressed: bool,
 }
@@ -678,7 +676,6 @@ impl operation::Focusable for DiskState {
 
     fn focus(&mut self) {
         self.focused = true;
-        self.keyboard = true;
     }
 
     fn unfocus(&mut self) {
@@ -761,7 +758,6 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Disk<Message> {
                 if over =>
             {
                 state.pressed = true;
-                state.keyboard = false;
                 shell.capture_event();
             }
             Event::Mouse(mouse::Event::ButtonPressed(_))
@@ -796,7 +792,6 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Disk<Message> {
                         keyboard::Key::Named(key::Named::Enter | key::Named::Space)
                     ) =>
             {
-                state.keyboard = true;
                 shell.publish(message.clone());
                 shell.capture_event();
             }
@@ -823,7 +818,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Disk<Message> {
 
         let ring_alpha = if self.selected {
             1.0
-        } else if state.hovered || (state.focused && state.keyboard) {
+        } else if state.hovered {
             COLOR_DISK_FAINT_RING
         } else {
             0.0
@@ -865,6 +860,10 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Disk<Message> {
             },
             self.color,
         );
+
+        if state.focused {
+            crate::focus::draw_ring(renderer, theme, bounds, bounds.width / 2.0);
+        }
     }
 
     fn mouse_interaction(

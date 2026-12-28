@@ -534,7 +534,7 @@ fn menu_catalog() -> Element<'static, Message> {
 }
 
 /// The pointer rests on the "Date modified" item of the open menu.
-const MENU_HOVER: Point = Point::new(40.0, 160.0);
+const MENU_HOVER: Point = Point::new(60.0, 182.0);
 
 #[test]
 fn menu_light() {

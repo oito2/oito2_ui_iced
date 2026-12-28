@@ -144,7 +144,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
         .width(width),
     );
 
-    let format = Format::new(l10n.locale_name);
+    let format = Format::new(l10n.locale().tag());
     let received = Column::with_children(state.received.iter().map(|file| {
         let size = format.bytes(
             i64::try_from(file.size).unwrap_or(i64::MAX),

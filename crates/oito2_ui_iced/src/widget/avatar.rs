@@ -118,10 +118,10 @@ impl Status {
     #[must_use]
     pub fn label(self, localizations: &Localizations) -> &'static str {
         match self {
-            Status::Online => localizations.status_online,
-            Status::Away => localizations.status_away,
-            Status::Busy => localizations.status_busy,
-            Status::Offline => localizations.status_offline,
+            Status::Online => localizations.status_online(),
+            Status::Away => localizations.status_away(),
+            Status::Busy => localizations.status_busy(),
+            Status::Offline => localizations.status_offline(),
         }
     }
 

@@ -508,7 +508,7 @@ fn back_button<'a, Message: Clone + 'a>(
     localizations: &Localizations,
     _direction: ReadingDirection,
 ) -> Element<'a, Message> {
-    super::button::text(localizations.material.back)
+    super::button::text(localizations.back())
         .on_press(message)
         .into()
 }

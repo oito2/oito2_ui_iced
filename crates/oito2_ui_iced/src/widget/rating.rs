@@ -66,7 +66,7 @@ use iced::{
 
 use super::helpers::ReadingDirection;
 use crate::appearance;
-use crate::l10n::Localizations;
+use crate::l10n::{Locale, Localizations};
 use crate::{Element, Theme};
 
 /// The default side of a star.
@@ -202,7 +202,7 @@ pub fn value_text(value: f32, max: u32, localizations: &Localizations) -> String
     } else {
         format!("{value:.1}")
     };
-    let number = if localizations.locale_name == "pt_BR" {
+    let number = if localizations.locale() == Locale::PtBr {
         number.replace('.', ",")
     } else {
         number
@@ -236,8 +236,6 @@ struct Star {
 #[derive(Debug, Clone, Default)]
 struct State {
     focused: bool,
-    /// Whether the focus came from the keyboard, which shows the ring.
-    keyboard: bool,
     /// Whether the left button was pressed over the stars.
     pressed: bool,
     stars: Vec<Star>,
@@ -251,7 +249,6 @@ impl operation::Focusable for State {
 
     fn focus(&mut self) {
         self.focused = true;
-        self.keyboard = true;
     }
 
     fn unfocus(&mut self) {
@@ -494,7 +491,6 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Rating<'_, Message> {
 
                     if let Some(position) = cursor.position_over(bounds) {
                         state.focused = true;
-                        state.keyboard = false;
                         self.set(shell, self.value_at(bounds, position.x));
                         shell.capture_event();
                     }
@@ -516,7 +512,6 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Rating<'_, Message> {
             {
                 if let Some(value) = self.value_for(key) {
                     self.set(shell, value);
-                    state.keyboard = true;
                     shell.capture_event();
                     shell.request_redraw();
                 }
@@ -578,7 +573,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Rating<'_, Message> {
 
         draw_frame(renderer, frame, bounds.position());
 
-        if state.focused && state.keyboard && self.enabled() {
+        if state.focused && crate::focus::keyboard_modality() && self.enabled() {
             crate::focus::draw_ring(renderer, theme, bounds, RING_RADIUS);
         }
     }

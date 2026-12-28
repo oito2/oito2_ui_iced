@@ -61,16 +61,19 @@ use iced::advanced::widget::operation::scrollable::{AbsoluteOffset, Scrollable};
 use iced::advanced::widget::{Id, Operation, Tree, Widget, tree};
 use iced::advanced::{Clipboard, Shell, overlay, renderer};
 use iced::keyboard::{self, key};
-use iced::widget::{button, column, scrollable};
-use iced::{Event, Length, Padding, Rectangle, Size, Vector, mouse};
+use iced::widget::{button, column, container, scrollable};
+use iced::{Border, Event, Length, Padding, Rectangle, Size, Vector, mouse};
 
 use super::highlighted_text::highlighted_text;
 use super::popover::run_widget;
 use super::text_field;
 use crate::appearance;
 use crate::collections::ListCollection;
+use crate::theme::SelectionColors;
 use crate::theme::button::Class as ButtonClass;
 use crate::theme::{HOVER_OPACITY, PRESSED_OPACITY, state_layer};
+use crate::tokens::size;
+use crate::tokens::typography::{self, TextStyle};
 use crate::{Element, Theme};
 
 /// The tallest the suggestion panel grows before it scrolls, unless set
@@ -315,7 +318,7 @@ where
                     input = input.trailing(chevrons());
                 }
 
-                let panel = options(&labels, &field.value, key.highlight);
+                let panel = options(&labels, &field.value, key.highlight, Inner::Pick);
 
                 let anchored = crate::overlay::anchored(input, panel)
                     .menu()
@@ -356,43 +359,68 @@ fn chevrons<'a, Message: 'a>() -> Element<'a, Message> {
 }
 
 /// The list of options, with `query` highlighted in each label and the
-/// option at `highlight` drawn selected.
-fn options<'a, Message: Clone + 'a>(
+/// option at `highlight` drawn selected; `pick` makes the message of a
+/// clicked option.
+pub(crate) fn options<'a, Message: Clone + 'a>(
     labels: &[String],
     query: &str,
     highlight: usize,
-) -> Element<'a, Inner<Message>> {
+    pick: fn(usize) -> Message,
+) -> Element<'a, Message> {
+    let inset = appearance::spacing().xs;
     let rows = labels.iter().enumerate().map(|(index, label)| {
         let selected = index == highlight;
+        let weight = if selected {
+            typography::FONT_WEIGHT_EMPHASIS
+        } else {
+            typography::BODY_MEDIUM.weight
+        };
+        let label = highlighted_text(label.clone(), query).style(TextStyle {
+            weight,
+            ..typography::BODY_MEDIUM
+        });
 
-        button(highlighted_text(label.clone(), query))
-            .width(Length::Fill)
-            .padding([appearance::spacing().sm, appearance::spacing().md])
-            .class(ButtonClass::Custom(Box::new(
-                move |theme: &Theme, status: button::Status| option_style(theme, status, selected),
-            )))
-            .on_press(Inner::Pick(index))
-            .into()
+        container(
+            button(label)
+                .width(Length::Fill)
+                .padding(appearance::spacing().sm)
+                .class(ButtonClass::Custom(Box::new(
+                    move |theme: &Theme, status: button::Status| {
+                        option_style(theme, status, selected)
+                    },
+                )))
+                .on_press(pick(index)),
+        )
+        .padding([0.0, inset])
+        .into()
     });
 
-    scrollable(
-        column(rows)
-            .padding([appearance::spacing().xs, 0.0])
-            .width(Length::Fill),
-    )
-    .width(Length::Fill)
-    .into()
+    scrollable(column(rows).padding([inset, 0.0]).width(Length::Fill))
+        .width(Length::Fill)
+        .into()
 }
 
-/// The style of an option: the secondary container while highlighted,
-/// otherwise transparent with a state layer while hovered or pressed.
+/// The style of an option: the selection color while highlighted, with the
+/// focus ring at high contrast while the keyboard modality is on; otherwise
+/// transparent with a state layer while hovered or pressed.
 fn option_style(theme: &Theme, status: button::Status, selected: bool) -> button::Style {
     let roles = theme.roles();
+    let border = Border::default().rounded(appearance::shape().s);
 
     if selected {
+        let colors = SelectionColors::over(roles.surface_container, roles);
+        let ring = crate::focus::keyboard_modality() && roles.high_contrast;
+
         return button::Style {
-            background: Some(roles.secondary_container.into()),
-            text_color: roles.on_secondary_container,
+            background: Some(colors.selection.into()),
+            text_color: colors.on_selection,
+            border: if ring {
+                border
+                    .color(theme.focus_ring())
+                    .width(size::FOCUS_BORDER_WIDTH)
+            } else {
+                border
+            },
             ..button::Style::default()
         };
     }
@@ -407,6 +435,7 @@ fn option_style(theme: &Theme, status: button::Status, selected: bool) -> button
         background: layer
             .map(|opacity| state_layer(roles.surface_container, roles.on_surface, opacity).into()),
         text_color: roles.on_surface,
+        border,
         ..button::Style::default()
     }
 }

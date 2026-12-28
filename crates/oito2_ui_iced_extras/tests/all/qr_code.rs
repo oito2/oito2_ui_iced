@@ -44,7 +44,7 @@ fn the_code_is_the_size_and_data_too_long_shows_the_message() {
     assert_eq!((code.width, code.height), (160.0, 160.0));
     let long = ui.find(selector::id("long")).expect("long").bounds();
     assert_eq!((long.width, long.height), (160.0, 160.0));
-    assert!(ui.find(localizations.qr_too_long).is_ok());
+    assert!(ui.find(localizations.qr_too_long()).is_ok());
 }
 
 #[test]
@@ -57,8 +57,8 @@ fn the_error_element_replaces_the_message_and_portuguese_is_localized() {
     let mut ui = simulator::Simulator::with_settings(support::settings(), view);
 
     assert!(ui.find("Too long to encode").is_ok());
-    assert!(ui.find(Localizations::en().qr_too_long).is_err());
-    assert!(ui.find(Localizations::pt_br().qr_too_long).is_ok());
+    assert!(ui.find(Localizations::en().qr_too_long()).is_err());
+    assert!(ui.find(Localizations::pt_br().qr_too_long()).is_ok());
 }
 
 #[test]

@@ -164,8 +164,8 @@ pub fn download_trigger<'a, Message>(
     localizations: &Localizations,
 ) -> DownloadTrigger<'a, Message> {
     DownloadTrigger {
-        label: Cow::Borrowed(localizations.download),
-        unavailable: Cow::Borrowed(localizations.download_unavailable),
+        label: Cow::Borrowed(localizations.download()),
+        unavailable: Cow::Borrowed(localizations.download_unavailable()),
         on_press: None,
         busy: false,
         supported: is_supported(),

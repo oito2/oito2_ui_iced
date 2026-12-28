@@ -170,12 +170,12 @@ fn tab_content<'a, Message: 'a>(tab: Tab<'a>, placement: Placement) -> Element<'
 }
 
 /// The marker color of the pill style.
-fn pill_marker(theme: &Theme) -> Color {
+fn pill_marker(theme: &Theme, _focused: bool) -> Color {
     theme.roles().secondary_container
 }
 
 /// The marker color of the subtle style.
-fn subtle_marker(theme: &Theme) -> Color {
+fn subtle_marker(theme: &Theme, _focused: bool) -> Color {
     theme
         .roles()
         .semantic
@@ -184,7 +184,7 @@ fn subtle_marker(theme: &Theme) -> Color {
 }
 
 /// The label color of a pill style tab.
-fn pill_text(theme: &Theme, selected: bool) -> Color {
+fn pill_text(theme: &Theme, selected: bool, _focused: bool) -> Color {
     let roles = theme.roles();
 
     if selected {
@@ -195,7 +195,7 @@ fn pill_text(theme: &Theme, selected: bool) -> Color {
 }
 
 /// The label color of a subtle style tab.
-fn subtle_text(theme: &Theme, selected: bool) -> Color {
+fn subtle_text(theme: &Theme, selected: bool, _focused: bool) -> Color {
     let roles = theme.roles();
 
     if selected {
@@ -487,9 +487,9 @@ pub(crate) enum Target {
 /// The colors and shapes of a [`Strip`].
 #[derive(Debug, Clone, Copy)]
 pub(crate) struct Look {
-    /// The color of the marker behind the selected item; `None` draws no
-    /// marker.
-    pub(crate) marker: Option<fn(&Theme) -> Color>,
+    /// The color of the marker behind the selected item, given whether the
+    /// item shows the keyboard focus; `None` draws no marker.
+    pub(crate) marker: Option<fn(&Theme, bool) -> Color>,
     /// How far the marker is inset from the sides of its target.
     pub(crate) marker_inset: f32,
     /// Whether the marker slides to a newly selected item.
@@ -498,8 +498,9 @@ pub(crate) struct Look {
     pub(crate) radius: f32,
     /// The color of the hover layer.
     pub(crate) hover: fn(&Theme) -> Color,
-    /// The content color of an item, given whether it is selected.
-    pub(crate) text: fn(&Theme, bool) -> Color,
+    /// The content color of an item, given whether it is selected and
+    /// whether it shows the keyboard focus.
+    pub(crate) text: fn(&Theme, bool, bool) -> Color,
     /// What the marker, the hover layer and the focus ring cover.
     pub(crate) target: Target,
 }
@@ -565,8 +566,6 @@ struct Marker {
 #[derive(Debug, Clone, Copy, Default)]
 struct State {
     focused: bool,
-    /// Whether the focus came from the keyboard, which shows the ring.
-    keyboard: bool,
     /// The item the focus moved to since the strip gained the focus.
     index: Option<usize>,
     /// The item a press started on.
@@ -587,7 +586,6 @@ impl operation::Focusable for State {
 
     fn focus(&mut self) {
         self.focused = true;
-        self.keyboard = true;
         self.index = None;
     }
 
@@ -970,7 +968,6 @@ where
                         state.pressed = Some(index);
                         state.index = Some(index);
                         state.focused = true;
-                        state.keyboard = false;
                         shell.capture_event();
                         shell.request_redraw();
                     }
@@ -1046,7 +1043,6 @@ where
                 let target = match *named {
                     key::Named::Enter | key::Named::Space => {
                         state.index = Some(current);
-                        state.keyboard = true;
                         if let Some(on_select) = &self.on_select {
                             shell.publish(on_select(current));
                         }
@@ -1073,7 +1069,6 @@ where
                     }
                 }
 
-                state.keyboard = true;
                 shell.capture_event();
                 shell.request_redraw();
             }
@@ -1100,6 +1095,9 @@ where
         };
         let enabled = self.enabled();
         let selected = self.selected();
+        let focused = (state.focused && crate::focus::keyboard_modality())
+            .then(|| self.current(state))
+            .flatten();
         let hovered = self
             .item_at(layout, cursor)
             .and_then(|index| self.target(layout, index));
@@ -1109,7 +1107,7 @@ where
             if let (Some(color), Some(marker)) =
                 (self.look.marker, self.marker_bounds(state, layout))
             {
-                let color = color(theme);
+                let color = color(theme, focused.is_some() && focused == selected);
 
                 renderer.fill_quad(
                     renderer::Quad {
@@ -1147,7 +1145,8 @@ where
                     continue;
                 }
 
-                let color = (self.look.text)(theme, selected == Some(index));
+                let color =
+                    (self.look.text)(theme, selected == Some(index), focused == Some(index));
                 let text_color = if enabled {
                     color
                 } else {
@@ -1166,12 +1165,9 @@ where
             }
         });
 
-        if state.focused
-            && state.keyboard
-            && let Some(ring) = self
-                .current(state)
-                .and_then(|index| self.target(layout, index))
-                .filter(|ring| ring.intersects(&visible))
+        if let Some(ring) = focused
+            .and_then(|index| self.target(layout, index))
+            .filter(|ring| ring.intersects(&visible))
         {
             crate::focus::draw_ring(renderer, theme, ring, self.look.radius);
         }

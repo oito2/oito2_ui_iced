@@ -15,34 +15,34 @@
 
 //! Localized strings: the lookup of the locale and the keys of the strings.
 
-use oito2_ui_iced::l10n::{Localizations, MaterialStrings, Strings};
-
-#[test]
-fn every_key_has_a_text_in_both_locales() {
-    for l in [Localizations::en(), Localizations::pt_br()] {
-        for key in Strings::KEYS {
-            assert!(l.get(key).is_some_and(|text| !text.is_empty()), "{key}");
-        }
-
-        for key in MaterialStrings::KEYS {
-            assert!(
-                l.material.get(key).is_some_and(|text| !text.is_empty()),
-                "{key}"
-            );
-        }
-    }
-
-    assert_eq!(Localizations::en().get("close"), Some("Close"));
-    assert_eq!(Localizations::pt_br().get("close"), Some("Fechar"));
-}
+use oito2_ui_iced::date::Date;
+use oito2_ui_iced::l10n::{Locale, Localizations};
 
 #[test]
 fn locale_lookup_follows_the_language_code() {
     for tag in ["pt", "pt-BR", "pt_BR", "pt_PT", "PT-br"] {
-        assert_eq!(Localizations::for_locale(tag).locale_name, "pt_BR", "{tag}");
+        assert_eq!(
+            Localizations::for_locale(tag).locale(),
+            Locale::PtBr,
+            "{tag}"
+        );
     }
 
     for tag in ["en", "en-US", "de", "xx", ""] {
-        assert_eq!(Localizations::for_locale(tag).locale_name, "en", "{tag}");
+        assert_eq!(Localizations::for_locale(tag).locale(), Locale::En, "{tag}");
     }
+}
+
+#[test]
+fn a_full_date_names_the_weekday_and_the_month() {
+    let date = Date::new(2026, 11, 9).expect("date");
+
+    assert_eq!(
+        Localizations::en().full_date(date),
+        "Monday, November 9, 2026"
+    );
+    assert_eq!(
+        Localizations::pt_br().full_date(date),
+        "segunda-feira, 9 de novembro de 2026"
+    );
 }

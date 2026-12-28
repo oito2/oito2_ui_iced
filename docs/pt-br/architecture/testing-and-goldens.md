@@ -4,18 +4,18 @@
 
 # Testes e goldens
 
-Como o workspace é testado: testes unitários, testes de comportamento em um simulador headless, imagens golden com tolerância, testes de paridade e as auditorias do showcase. Código: `crates/*/tests/all/`, `crates/oito2_ui_iced_test_utils`, `apps/showcase/src/`.
+Como o workspace é testado: testes unitários, testes de comportamento em um simulador headless, imagens golden com tolerância, vetores de conformidade e as auditorias do showcase. Código: `crates/*/tests/all/`, `crates/oito2_ui_iced_test_utils`, `apps/showcase/src/`.
 
 ## Organização: um binário de teste por crate
 
-Os testes de integração ficam em `crates/<crate>/tests/all/main.rs`, que declara um módulo por área (`tests/all/<area>.rs`), com fixtures em `tests/fixtures/` e goldens em `tests/goldens/`. Um `tests/<name>.rs` no nível de cima seria um binário separado, linkado com todo o Iced; dezenas deles linkados em paralelo esgotam a memória de uma máquina de 16 GB, então eles não são permitidos. Pelo mesmo motivo o workspace compila os binários de debug com `debug = "line-tables-only"`, e as execuções locais limitam os jobs em paralelo (por exemplo `-j 6`).
+Os testes de integração ficam em `crates/<crate>/tests/all/main.rs`, que declara um módulo por área (`tests/all/<area>.rs`), com vetores de conformidade em `tests/vectors/` e goldens em `tests/goldens/`. Um `tests/<name>.rs` no nível de cima seria um binário separado, linkado com todo o Iced; dezenas deles linkados em paralelo esgotam a memória de uma máquina de 16 GB, então eles não são permitidos. Pelo mesmo motivo o workspace compila os binários de debug com `debug = "line-tables-only"`, e as execuções locais limitam os jobs em paralelo (por exemplo `-j 6`).
 
 ## Tipos de teste
 
 | Tipo | Onde | O quê |
 |---|---|---|
 | Unitário | Módulos `#[cfg(test)]` ao lado do código | Regras de cor, contraste, coleções, formatos, atalhos, datas, geometria dos overlays, cálculos de layout |
-| Paridade | `tests/all/*parity.rs` (como `scheme_parity.rs`) e módulos por área | Cada valor das fixtures do oito2_ui (veja [Paridade e geradores](./parity-and-generators.md)) |
+| Conformidade | `tests/all/conformance.rs` | Os casos da especificação do oito2_ui (veja [Conformidade e geradores](./parity-and-generators.md)) |
 | Comportamento | `tests/all/<area>.rs` | Cliques, texto digitado, Tab, Enter, Espaço, setas e Escape no simulador `iced_test`, conferindo as mensagens publicadas |
 | Golden | `tests/all/<area>.rs` com `golden!` | Snapshots comparados com imagens de referência |
 | Doc tests | Exemplos do rustdoc | Os exemplos compilam (`no_run`) ou rodam |

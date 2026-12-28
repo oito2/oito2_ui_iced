@@ -17,4 +17,5 @@
 //! one area and runs against the public API only.
 
 mod code_block;
-mod parity;
+mod conformance;
+mod highlight_js;

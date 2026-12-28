@@ -20,7 +20,7 @@ A Linux-first design system for native Rust desktop apps built on [Iced](https:/
 
 ## Overview
 
-OITO2 apps are written in Dart + Flutter ([oito2_ui](https://github.com/oito2/oito2_ui)), in Rust with Tauri v2 and Svelte ([oito2_uikit](https://github.com/oito2/oito2_uikit)) and in pure Rust. oito2_ui_iced covers the last case: desktop apps with no webview, drawn by Iced, that look like the other two. oito2_ui stays the design source of truth; its parity fixtures (tokens, color schemes, contrast, strings, formats, syntax colors, QR matrices) are copied into this repository and checked by the tests, and a weekly workflow compares them with oito2_ui `main`.
+OITO2 apps are written in Dart + Flutter ([oito2_ui](https://github.com/oito2/oito2_ui)), in Rust with Tauri v2 and Svelte ([oito2_uikit](https://github.com/oito2/oito2_uikit)) and in pure Rust. oito2_ui_iced covers the last case: desktop apps with no webview, drawn by Iced, that look like the other two. oito2_ui stays the design source of truth; the conformance vectors of its specification (color schemes, strings, dates, formats, shortcuts, layout, QR matrices) are copied into this repository and run by the tests, and a weekly workflow compares them with its newest release.
 
 What it offers:
 

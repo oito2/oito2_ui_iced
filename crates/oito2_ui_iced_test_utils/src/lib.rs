@@ -14,14 +14,16 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 //! Helpers for the tests of the OITO2 UI for Iced crates: simulator settings with
-//! the embedded fonts, the pixels of a snapshot, and golden images compared
-//! with a tolerance.
+//! the embedded fonts, the pixels of a snapshot, golden images compared with
+//! a tolerance, and the runner of the conformance vectors.
 //!
 //! Run the tests with `ICED_TEST_BACKEND=tiny-skia`; refresh the goldens
 //! with `OITO2_UPDATE_GOLDENS=1` and look at every changed image before
 //! accepting it.
 
 #![deny(missing_docs)]
+
+pub mod conformance;
 
 use std::fs;
 use std::path::Path;

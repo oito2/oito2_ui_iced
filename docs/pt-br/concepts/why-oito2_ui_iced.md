@@ -12,7 +12,7 @@ Também não havia um design system Material 3 completo para o Iced: os widgets 
 
 ## O que o oito2_ui_iced faz
 
-- Leva a identidade do OITO2 ao Iced: os mesmos tokens, papéis de cor, presets, regras de contraste, strings e chrome da janela do oito2_ui, conferidos com as fixtures de paridade dele nos testes.
+- Leva a identidade do OITO2 ao Iced: os mesmos tokens, papéis de cor, presets, regras de contraste, strings e chrome da janela do oito2_ui, conferidos pelos testes com os vetores de conformidade dele.
 - Estiliza todo widget nativo do Iced por meio de um único `Theme`, então widgets nativos e do OITO2 se misturam.
 - Adiciona 84 componentes principais, de botões e campos a árvores, tours e painéis flutuantes, cada um com foco de teclado e navegação por Tab.
 - Desenha o chrome da janela no lado do cliente no estilo do GNOME, KDE (Breeze), Xfce (Xfwm), COSMIC, Windows e macOS, e acompanha as configurações do desktop ao vivo.

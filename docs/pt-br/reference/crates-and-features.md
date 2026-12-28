@@ -23,7 +23,7 @@ Caminho `crates/oito2_ui_iced`. O crate principal.
 | `window` | `title_bar`, `header_bar`, `controls`, `window_control`, `resize_handles`, `Action`, `perform`, `perform_latest`, `WindowState`, `Labels` |
 | `animation` | Curvas de easing e durações do Material sobre o `Animation` do Iced |
 | `collections` | `ListCollection`, `SelectionController`, `TreeCollection`, `AsyncListController`, `fold_text` |
-| `format` | `Format`: tamanhos em bytes, números compactos, tempos relativos |
+| `format` | `Format`: números e leitura de números digitados, tamanhos em bytes, números compactos, tempos relativos |
 | `shortcuts` | `KeyChord`, `Shortcut`, `Command`, `CommandRegistry`, `SequenceMatcher` |
 | `l10n` | `Localizations` em inglês e português do Brasil |
 | `date` | `Date` e `Time` |
@@ -102,9 +102,8 @@ Caminho `crates/oito2_ui_iced_files`. Depende de `oito2_ui_iced` e de `rfd` (fea
 
 | Crate | Caminho | Finalidade |
 |---|---|---|
-| `oito2_ui_iced_test_utils` | `crates/oito2_ui_iced_test_utils` | Configurações do simulador com as fontes embutidas, pixels de snapshot, goldens com tolerância (`golden!`), leitura do cursor |
+| `oito2_ui_iced_test_utils` | `crates/oito2_ui_iced_test_utils` | Configurações do simulador com as fontes embutidas, pixels de snapshot, goldens com tolerância (`golden!`), leitura do cursor, o executor dos vetores de conformidade |
 | `oito2_ui_iced_showcase` | `apps/showcase` | O app showcase |
 | `oito2_ui_iced_desktop_example` | `examples/desktop` | O código das [receitas](../guides/recipes/index.md) de desktop: ícone na bandeja, notificações, início automático |
-| `oito2_ui_iced_parity` | `tools/parity` | Fixtures de paridade |
 | `oito2_ui_iced_icons` | `tools/icons` | Módulo de ícones Lucide |
 | `oito2_ui_iced_gen_docs` | `tools/gen_docs` | Referência da API do showcase |

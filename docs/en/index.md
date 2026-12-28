@@ -33,7 +33,7 @@ oito2_ui_iced is a design system for native Rust desktop apps built on Iced 0.14
 - [Window chrome](./architecture/window-chrome.md) — title bar, header bar, window controls, resize handles and the window state.
 - [Animation](./architecture/animation.md) — Material curves and durations, and how widgets animate without subscriptions.
 - [System settings](./architecture/system-settings.md) — from the desktop stores to the theme, through `oito2_ui_platform` and the subscription.
-- [Parity and generators](./architecture/parity-and-generators.md) — parity fixtures, the icon and font generators, and the CI workflows.
+- [Conformance and generators](./architecture/parity-and-generators.md) — conformance vectors, the icon and font generators, and the CI workflows.
 - [Testing and goldens](./architecture/testing-and-goldens.md) — the simulator, golden images, audits and the test layout.
 
 ---

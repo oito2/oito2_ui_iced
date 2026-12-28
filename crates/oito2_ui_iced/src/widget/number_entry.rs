@@ -72,6 +72,8 @@ use super::{button, styled_text};
 #[cfg(feature = "svg")]
 use crate::Element;
 #[cfg(feature = "svg")]
+use crate::format::{Format, round};
+#[cfg(feature = "svg")]
 use crate::icon::lucide;
 #[cfg(feature = "svg")]
 use crate::l10n::Localizations;
@@ -87,125 +89,10 @@ pub const MAX_DECIMALS: usize = 20;
 pub const SCRUB_DISTANCE: f32 = 4.0;
 
 #[cfg(feature = "svg")]
-/// The separators of a number format.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-struct Separators {
-    group: char,
-    decimal: char,
-}
-
-#[cfg(feature = "svg")]
-impl Separators {
-    /// The separators of the locale named `locale_name`: a dot between
-    /// thousands and a comma before decimals in Portuguese, the reverse in
-    /// English.
-    fn of(locale_name: &str) -> Self {
-        if locale_name.starts_with("pt") {
-            Self {
-                group: '.',
-                decimal: ',',
-            }
-        } else {
-            Self {
-                group: ',',
-                decimal: '.',
-            }
-        }
-    }
-}
-
-#[cfg(feature = "svg")]
-/// Rounds `value` half away from zero to `decimals` places, leaving values
-/// whose scaled form is not finite as they are.
-fn round(value: f64, decimals: usize) -> f64 {
-    let factor = 10f64.powi(i32::try_from(decimals.min(MAX_DECIMALS)).unwrap_or(0));
-    let scaled = value * factor;
-
-    if scaled.is_finite() {
-        scaled.round() / factor
-    } else {
-        value
-    }
-}
-
-#[cfg(feature = "svg")]
 /// Rounds `value` to `decimals` places and keeps it between `min` and
 /// `max`.
 fn normalize(value: f64, decimals: usize, min: f64, max: f64) -> f64 {
     round(value, decimals).max(min).min(max)
-}
-
-#[cfg(feature = "svg")]
-/// Formats `value` with `decimals` places, the thousands grouped and the
-/// separators of `separators`.
-fn format(value: f64, decimals: usize, separators: Separators) -> String {
-    let decimals = decimals.min(MAX_DECIMALS);
-    let rounded = round(value, decimals);
-    let text = format!("{:.*}", decimals, rounded.abs());
-    let (integer, fraction) = text.split_once('.').unwrap_or((&text, ""));
-
-    let mut out = String::new();
-
-    if rounded < 0.0 {
-        out.push('-');
-    }
-
-    let digits = integer.len();
-
-    for (index, digit) in integer.chars().enumerate() {
-        if index > 0 && (digits - index) % 3 == 0 {
-            out.push(separators.group);
-        }
-
-        out.push(digit);
-    }
-
-    if !fraction.is_empty() {
-        out.push(separators.decimal);
-        out.push_str(fraction);
-    }
-
-    out
-}
-
-#[cfg(feature = "svg")]
-/// Returns whether `text` holds only digits, the separators, signs and
-/// white space, the characters a number can be typed with.
-fn accepts(text: &str, separators: Separators) -> bool {
-    text.chars().all(|c| {
-        c.is_ascii_digit()
-            || c == separators.group
-            || c == separators.decimal
-            || matches!(c, '-' | '+' | '\u{2212}')
-            || c.is_whitespace()
-    })
-}
-
-#[cfg(feature = "svg")]
-/// Reads the number in `text`, written with `separators`, or `None` when
-/// it is not a number.
-fn parse(text: &str, separators: Separators) -> Option<f64> {
-    let mut plain = String::new();
-
-    for c in text.trim().chars() {
-        match c {
-            c if c == separators.group || c.is_whitespace() => {}
-            c if c == separators.decimal => plain.push('.'),
-            '\u{2212}' => plain.push('-'),
-            c => plain.push(c),
-        }
-    }
-
-    let digits = plain.trim_start_matches(['-', '+']);
-    let well_formed = plain.len() - digits.len() <= 1
-        && digits.chars().any(|c| c.is_ascii_digit())
-        && digits.chars().all(|c| c.is_ascii_digit() || c == '.');
-
-    if well_formed {
-        plain.parse().ok()
-    } else {
-        None
-    }
 }
 
 /// A number entry showing `value`, with the localized "Decrease" and
@@ -224,7 +111,7 @@ pub fn number_entry<'a, Message: Clone + 'a>(
             step: 1.0,
             page_step: None,
             decimals: 0,
-            separators: Separators::of(localizations.locale_name),
+            format: Format::new(localizations.locale_name),
         },
         on_change: None,
         decrease_label: localizations.decrease,
@@ -238,7 +125,7 @@ pub fn number_entry<'a, Message: Clone + 'a>(
 
 #[cfg(feature = "svg")]
 /// The numbers of a number entry.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy)]
 struct Config {
     value: f64,
     min: f64,
@@ -246,7 +133,7 @@ struct Config {
     step: f64,
     page_step: Option<f64>,
     decimals: usize,
-    separators: Separators,
+    format: Format,
 }
 
 #[cfg(feature = "svg")]
@@ -258,12 +145,12 @@ impl Config {
 
     /// Formats `value` in the format of the entry.
     fn format(&self, value: f64) -> String {
-        format(value, self.decimals, self.separators)
+        self.format.number(value, self.decimals)
     }
 
     /// Reads a number typed in the format of the entry.
     fn parse(&self, text: &str) -> Option<f64> {
-        parse(text, self.separators)
+        self.format.parse_number(text)
     }
 }
 
@@ -380,8 +267,8 @@ struct Scrub {
 struct EntryState {
     /// The text in the field while it differs from the formatted value.
     draft: Option<String>,
-    /// The value, decimals and separators the field was shown for.
-    shown: Option<(u64, usize, Separators)>,
+    /// The value, decimals and locale the field was shown for.
+    shown: Option<(u64, usize, &'static str)>,
     /// The drag on the buttons, while the left button is held on them.
     scrub: Option<Scrub>,
 }
@@ -557,7 +444,7 @@ impl<Message> Logic<'_, Message> {
     ) {
         match signal {
             Signal::Own(Entry::Input(text)) => {
-                if self.enabled() && accepts(&text, self.config.separators) {
+                if self.enabled() && self.config.format.accepts_number(&text) {
                     state.draft = Some(text);
                 }
 
@@ -615,12 +502,16 @@ impl<Message> Logic<'_, Message> {
     /// does a new format while the field has no focus.
     fn reconcile(&self, state: &mut EntryState, focused: bool) -> Reconcile {
         let config = &self.config;
-        let shown = (config.value.to_bits(), config.decimals, config.separators);
+        let shown = (
+            config.value.to_bits(),
+            config.decimals,
+            config.format.strings().locale_name,
+        );
         let previous = state.shown.replace(shown);
 
         let replace = match previous {
-            Some((value, decimals, separators)) => {
-                value != shown.0 || decimals != shown.1 || (separators != shown.2 && !focused)
+            Some((value, decimals, locale)) => {
+                value != shown.0 || decimals != shown.1 || (locale != shown.2 && !focused)
             }
             None => false,
         };
@@ -717,48 +608,6 @@ impl<'a, Message: Clone + 'a> From<NumberEntry<'a, Message>> for Element<'a, Mes
 mod tests {
     use super::*;
 
-    const EN: Separators = Separators {
-        group: ',',
-        decimal: '.',
-    };
-    const PT: Separators = Separators {
-        group: '.',
-        decimal: ',',
-    };
-
-    #[test]
-    fn formats_with_the_decimals_and_the_locale_separators() {
-        assert_eq!(format(12.0, 0, EN), "12");
-        assert_eq!(format(7.26, 1, EN), "7.3");
-        assert_eq!(format(10.0, 1, EN), "10.0");
-        assert_eq!(format(1234.5, 2, EN), "1,234.50");
-        assert_eq!(format(1234.5, 2, PT), "1.234,50");
-        assert_eq!(format(-1_234_567.0, 0, EN), "-1,234,567");
-        assert_eq!(format(-0.01, 0, EN), "0");
-    }
-
-    #[test]
-    fn parses_the_locale_format_and_rejects_the_rest() {
-        assert_eq!(parse("7.26", EN), Some(7.26));
-        assert_eq!(parse(" 1,234 ", EN), Some(1234.0));
-        assert_eq!(parse("1.234,5", PT), Some(1234.5));
-        assert_eq!(parse("\u{2212}3", EN), Some(-3.0));
-        assert_eq!(parse("+4", EN), Some(4.0));
-        assert_eq!(parse("..", EN), None);
-        assert_eq!(parse("", EN), None);
-        assert_eq!(parse("-", EN), None);
-        assert_eq!(parse("--3", EN), None);
-        assert_eq!(parse("1e5", EN), None);
-        assert_eq!(parse("inf", EN), None);
-    }
-
-    #[test]
-    fn accepts_only_number_characters() {
-        assert!(accepts("-1,234.5", EN));
-        assert!(accepts("1\u{a0}234", EN));
-        assert!(!accepts("12a", EN));
-    }
-
     #[test]
     fn normalizes_by_rounding_half_away_from_zero_and_clamping() {
         assert_eq!(normalize(7.26, 1, 0.0, 10.0), 7.3);
@@ -767,11 +616,5 @@ mod tests {
         assert_eq!(normalize(42.0, 1, 0.0, 10.0), 10.0);
         assert_eq!(normalize(-3.0, 0, 0.0, 10.0), 0.0);
         assert_eq!(normalize(5.5, 0, f64::NEG_INFINITY, f64::INFINITY), 6.0);
-    }
-
-    #[test]
-    fn the_locale_picks_the_separators() {
-        assert_eq!(Separators::of("en"), EN);
-        assert_eq!(Separators::of("pt_BR"), PT);
     }
 }

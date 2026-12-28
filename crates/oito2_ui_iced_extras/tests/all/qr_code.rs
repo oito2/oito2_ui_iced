@@ -13,8 +13,7 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! QR codes: module grids equal to the parity fixture, the size, the
-//! "too much data" message and golden snapshots. Run with
+//! QR codes: the size, the "too much data" message and golden snapshots. Run with
 //! `ICED_TEST_BACKEND=tiny-skia`; refresh the goldens with
 //! `OITO2_UPDATE_GOLDENS=1`.
 
@@ -30,67 +29,6 @@ use oito2_ui_iced_extras::qr_code::{self, ErrorLevel};
 
 #[derive(Debug, Clone)]
 enum Message {}
-
-fn fixture() -> serde_json::Value {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/parity/qr.json");
-    let text = std::fs::read_to_string(path).expect("read the QR fixture");
-    serde_json::from_str(&text).expect("parse the QR fixture")
-}
-
-fn level(name: &str) -> ErrorLevel {
-    ErrorLevel::ALL
-        .into_iter()
-        .find(|level| level.name() == name)
-        .expect("a known error level")
-}
-
-#[test]
-fn every_fixture_code_has_the_same_modules() {
-    let fixture = fixture();
-    let codes = fixture["codes"].as_array().expect("codes");
-    assert_eq!(codes.len(), 24);
-
-    let mut differing = Vec::new();
-    for code in codes {
-        let data = code["data"].as_str().expect("data");
-        let level_name = code["errorLevel"].as_str().expect("level");
-        let expected: Vec<&str> = code["rows"]
-            .as_array()
-            .expect("rows")
-            .iter()
-            .map(|row| row.as_str().expect("row"))
-            .collect();
-
-        let modules = qr_code::modules(data, level(level_name)).expect("the data fits");
-        let actual: Vec<String> = modules
-            .rows()
-            .map(|row| {
-                row.iter()
-                    .map(|&dark| if dark { '1' } else { '0' })
-                    .collect()
-            })
-            .collect();
-
-        assert_eq!(
-            modules.count() as u64,
-            code["moduleCount"].as_u64().expect("module count"),
-            "module count of {data:?} at {level_name}"
-        );
-        if actual != expected {
-            differing.push(format!("{data:?} at {level_name}"));
-        }
-    }
-    assert!(differing.is_empty(), "differing codes: {differing:?}");
-}
-
-#[test]
-fn data_that_does_not_fit_is_an_error_as_in_the_fixture() {
-    let too_long = fixture()["tooLong"].as_bool().expect("tooLong");
-    assert_eq!(
-        qr_code::modules(&"x".repeat(3000), ErrorLevel::High).is_err(),
-        too_long
-    );
-}
 
 #[test]
 fn the_code_is_the_size_and_data_too_long_shows_the_message() {

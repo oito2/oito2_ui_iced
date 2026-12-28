@@ -12,7 +12,7 @@ There was also no complete Material 3 design system for Iced: the native widgets
 
 ## What oito2_ui_iced does
 
-- Brings the OITO2 identity to Iced: the same tokens, color roles, presets, contrast rules, strings and window chrome as oito2_ui, checked against its parity fixtures in the tests.
+- Brings the OITO2 identity to Iced: the same tokens, color roles, presets, contrast rules, strings and window chrome as oito2_ui, checked by the tests with its conformance vectors.
 - Styles every native Iced widget through one `Theme`, so native and OITO2 widgets mix.
 - Adds 84 core components, from buttons and entries to tree views, tours and floating panels, each with keyboard focus and Tab traversal.
 - Draws client-side window chrome in the style of GNOME, KDE (Breeze), Xfce (Xfwm), COSMIC, Windows and macOS, and follows the desktop settings live.

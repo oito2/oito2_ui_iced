@@ -16,6 +16,7 @@
 //! The integration tests of the crate, in one binary: each module covers
 //! one area and runs against the public API only.
 
+mod conformance;
 mod download;
 mod drop_zone;
 mod temp;

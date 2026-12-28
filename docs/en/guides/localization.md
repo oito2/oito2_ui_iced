@@ -8,7 +8,7 @@ How OITO2 widgets get their texts, numbers and dates in English and Brazilian Po
 
 ## The strings
 
-`oito2_ui_iced::l10n::Localizations` holds every text the widgets show — tooltips of window buttons, "Copied", "Clear", calendar labels, file upload messages — with the same keys as oito2_ui, checked against its `l10n.json` fixture.
+`oito2_ui_iced::l10n::Localizations` holds every text the widgets show — tooltips of window buttons, "Copied", "Clear", calendar labels, file upload messages — checked with the `l10n/messages` conformance vectors of oito2_ui.
 
 | Constructor | Language |
 |---|---|
@@ -32,13 +32,15 @@ Widgets that take a `&Localizations` include the close and back buttons, the sea
 
 ## Numbers, sizes and relative times
 
-`oito2_ui_iced::format::Format` formats for a language tag, with the rules of oito2_ui (checked against `format.json`):
+`oito2_ui_iced::format::Format` formats for a language tag, with the rules of oito2_ui (checked with the `format` conformance vectors):
 
 ```rust
 use std::time::{Duration, SystemTime};
 use oito2_ui_iced::format::{ByteUnits, Format};
 
 let format = Format::new("pt-BR");
+let price = format.number(1234.5, 2);
+let typed = format.parse_number("1.234,50");
 let size = format.bytes(1_536_000, ByteUnits::Si, 1);
 let count = format.compact_number(12_400.0);
 let now = SystemTime::now();

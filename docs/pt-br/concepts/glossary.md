@@ -25,7 +25,7 @@
 | **oito2_ui** | O design system em Flutter, fonte de verdade de tokens, cores, strings e comportamento. |
 | **oito2_uikit** | O design system em Svelte 5 + Tauri v2 com a mesma identidade. |
 | **oito2_ui_core, oito2_ui_platform** | Os crates do repositório `oito2_ui_platform` com as regras de plataforma e os leitores de configurações do desktop compartilhados pelas interfaces Rust do OITO2. |
-| **Parity fixtures (fixtures de paridade)** | Arquivos JSON exportados pelo oito2_ui (tokens, esquemas, contraste, strings, formatos, cores de sintaxe, matrizes de QR) que os testes comparam com a implementação em Rust. |
+| **Conformance vectors (vetores de conformidade)** | Arquivos JSON da especificação do oito2_ui, cada um uma suíte de casos com uma entrada e o resultado esperado (esquemas, strings, datas, formatos, atalhos, layout, matrizes de QR), que os testes de cada SDK executam. |
 | **Preset** | Um tema de cores nomeado do `oito2_ui_iced_themes`: Everforest (claro, escuro), Rosé Pine (principal, Moon, Dawn), Nord (escuro, claro), Dracula, Alucard, Catppuccin (Latte, Frappé, Macchiato, Mocha). |
 | **Roving focus (foco itinerante)** | Um grupo que é uma única parada de Tab, cujos itens movem o foco com as setas (barras de abas, grupos de segmentos, grupos de alternância, trilhos, caixas de lista). |
 | **Semantic colors (cores semânticas)** | Tons de status e de destaque seguros para texto: texto primário, texto de erro, sucesso, aviso, informação e link (`ColorRoles::semantic`). |

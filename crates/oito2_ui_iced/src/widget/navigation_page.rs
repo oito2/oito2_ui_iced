@@ -86,7 +86,7 @@ const SEPARATOR_WIDTH: f32 = 1.0;
 
 /// How the destinations of a [`NavigationPage`] are shown.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Arrangement {
+pub enum Arrangement {
     /// A bottom navigation bar below the page.
     Bar,
     /// A rail in the given style beside the page.
@@ -96,7 +96,8 @@ pub(crate) enum Arrangement {
 /// The arrangement for a page `width` wide: a bar on `touch` layouts below
 /// `compact`, otherwise a rail compact below `compact`, extended from
 /// `extended` and labelled between; `forced` picks the rail style instead.
-pub(crate) fn arrangement(
+#[must_use]
+pub fn arrangement(
     width: f32,
     touch: bool,
     compact: f32,

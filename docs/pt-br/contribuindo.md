@@ -11,7 +11,7 @@ Obrigado pelo seu interesse no oito2_ui_iced. Este guia cobre o ambiente de dese
 - [Estrutura do repositório](#estrutura-do-repositório)
 - [Verificações](#verificações)
 - [Testes e imagens golden](#testes-e-imagens-golden)
-- [Fixtures de paridade](#fixtures-de-paridade)
+- [Vetores de conformidade](#vetores-de-conformidade)
 - [Ícones Lucide](#ícones-lucide)
 - [Fontes](#fontes)
 - [Convenções de código](#convenções-de-código)
@@ -21,7 +21,7 @@ Obrigado pelo seu interesse no oito2_ui_iced. Este guia cobre o ambiente de dese
 
 ## Antes de começar
 
-- **Mudanças de design começam no [oito2_ui](https://github.com/oito2/oito2_ui).** Cores, raios, alturas, strings e comportamento são definidos lá e chegam a este repositório pelas fixtures de paridade; o oito2_ui_iced nunca inventa uma cor, um raio ou uma altura.
+- **Mudanças de design começam no [oito2_ui](https://github.com/oito2/oito2_ui).** Cores, raios, alturas, strings e comportamento são definidos lá e chegam a este repositório pela especificação e pelos vetores de conformidade dele; o oito2_ui_iced nunca inventa uma cor, um raio ou uma altura.
 - Abra uma issue antes de uma mudança grande, para que a abordagem seja combinada primeiro.
 - Ao contribuir, você concorda que seu trabalho seja licenciado sob a GPL-3.0-or-later, como o resto do projeto, e segue o [Código de Conduta](codigo-de-conduta.md).
 
@@ -60,7 +60,7 @@ A [página de pré-requisitos](getting-started/prerequisites.md) traz os detalhe
 | `crates/oito2_ui_iced_test_utils` | Auxiliares de teste (não publicado): configurações do simulador, pixels de snapshot, a macro `golden!` |
 | `apps/showcase` | O app showcase (`oito2_ui_iced_showcase`) |
 | `examples/desktop` | `oito2_ui_iced_desktop_example`: o código das [receitas](guides/recipes/index.md) de desktop (ícone na bandeja, notificações, início automático) |
-| `tools/parity` | `oito2_ui_iced_parity`: copia e confere as fixtures de paridade |
+| `tools/sync-conformance.sh` | Copia os vetores de conformidade de uma release do oito2_ui |
 | `tools/icons` | `oito2_ui_iced_icons`: gera o módulo de ícones Lucide |
 | `tools/fonts` | `make_instances.py`: as instâncias estáticas das fontes |
 | `docs/en`, `docs/pt-br` | Esta documentação, em inglês e em português do Brasil |
@@ -98,16 +98,15 @@ Linkar os binários de teste de um crate que depende de todo o Iced consome muit
 - **As fontes nos testes** são as instâncias estáticas embutidas (família `OITO2 Inter`), então uma cópia do Inter instalada no sistema nunca muda o resultado.
 - Toda correção de comportamento observável ganha um teste de regressão que falha sem a correção.
 
-## Fixtures de paridade
+## Vetores de conformidade
 
-As fixtures exportadas pelo oito2_ui só chegam a `crates/*/tests/fixtures/parity/` pela ferramenta de paridade, que também registra o commit de origem em `tools/parity/source.json` e no README de cada diretório de fixtures:
+Os vetores em `crates/*/tests/vectors/` são cópias da pasta `conformance/` de uma release do oito2_ui e nunca são editados à mão. Copie-os a partir de um checkout do oito2_ui que tenha a tag da release:
 
 ```bash
-cargo run -p oito2_ui_iced_parity -- sync <path to oito2_ui>
-cargo run -p oito2_ui_iced_parity -- check <path to oito2_ui>
+tools/sync-conformance.sh <path to oito2_ui> <tag>
 ```
 
-O `check` sai com status 1 quando uma fixture difere do checkout.
+O `tests/all/conformance.rs` de cada crate lista as suas suítes e os casos ainda pendentes. Quando uma mudança faz um caso pendente passar, o teste falha até o caso sair da lista. Veja [Conformidade e geradores](architecture/parity-and-generators.md).
 
 ## Ícones Lucide
 

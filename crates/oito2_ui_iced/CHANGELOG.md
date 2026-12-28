@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `Format::number` and `Format::parse_number`: numbers with fixed decimals in the format of the locale, and reading of typed numbers.
+- The layout rules of the adaptive pages as functions: `navigation_page::arrangement`, `master_detail::is_wide` and `paned_view::clamp_pane_size`.
 - **Theme**: `Theme` with the OITO2 color roles of oito2_ui — the Material 3 roles plus window surfaces, status colors and syntax colors — for nine accents or any accent color, light and dark, standard and high contrast; builders from a palette or from hand-made roles; a density per theme.
 - **Style catalogs** for every native Iced widget, with classes as enums (`Filled`, `Tonal`, `Sidebar`, `Variant`…) plus `Custom`, so Iced's `style` builders keep working.
 - **Contrast** helpers with the WCAG formulas: ratio, foreground choice and `ensure`.

@@ -8,7 +8,7 @@ How `oito2_ui_iced` turns an accent or a preset into the colors of every widget,
 
 ## Tokens
 
-`tokens.rs` holds the values exported by oito2_ui in `tokens.json`, compared by the parity tests:
+`tokens.rs` holds the values of the oito2_ui tokens:
 
 | Module | Contents |
 |---|---|
@@ -41,7 +41,7 @@ ColorRoles  ──►  Theme
 
 - `ColorRoles::base(brightness, accent, contrast)` builds the roles of the OITO2 base themes; `ColorRoles::resolve(&Palette, contrast)` builds them from the raw colors of a family (`Palette`), which is how presets work.
 - `theme::contrast` holds the WCAG helpers: `ratio`, `foreground_for`, `min_ratio`, `ensure`, and the targets `TEXT_AA` (4.5), `NON_TEXT_AA` (3.0) and `TEXT_AAA` (7.0).
-- The parity tests compare every role of every base theme (nine accents × light and dark × standard and high contrast) with `schemes.json`, and every contrast case with `foundation.json`.
+- The tests compare every role of the base themes with the `schemes/base` conformance vectors; the contrast vectors run in `oito2_ui_core`, whose formulas `theme::contrast` uses.
 
 ## The `Theme`
 
@@ -80,7 +80,7 @@ pub enum Class<'a> {
 
 ## Presets
 
-`oito2_ui_iced_themes::Preset` lists the 13 presets. Each one has its official palette (`palettes::catppuccin` reads the `catppuccin` crate, the others are written out), turned into `FamilyColors`, then into a `Palette` (`Palette::from_family`), then into `ColorRoles` with the same contrast rules as the base themes. The parity tests compare all 13 presets × standard and high contrast with `schemes.json`, and the 212 palette colors.
+`oito2_ui_iced_themes::Preset` lists the 13 presets. Each one has its official palette (`palettes::catppuccin` reads the `catppuccin` crate, the others are written out), turned into `FamilyColors`, then into a `Palette` (`Palette::from_family`), then into `ColorRoles` with the same contrast rules as the base themes. The tests run the `schemes/presets` conformance vectors, 13 presets × standard and high contrast, and compare the 212 palette colors they list.
 
 ## Fonts
 

@@ -13,11 +13,13 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! Locale-aware formatting of byte sizes, compact numbers and relative times.
+//! Locale-aware formatting of numbers, byte sizes, compact numbers and
+//! relative times, and reading of typed numbers.
 
 use std::time::SystemTime;
 
 use crate::l10n::{Localizations, TimeUnit};
+use crate::widget::number_entry::MAX_DECIMALS;
 
 /// The units of [`Format::bytes`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -57,8 +59,8 @@ impl NumberLocale {
 const SI_UNITS: [&str; 6] = ["B", "kB", "MB", "GB", "TB", "PB"];
 const IEC_UNITS: [&str; 6] = ["B", "KiB", "MiB", "GiB", "TiB", "PiB"];
 
-/// Locale-aware formatting of byte sizes, compact numbers and relative
-/// times, such as "1.5 MB", "1.23K" and "3 minutes ago".
+/// Locale-aware formatting of numbers, byte sizes, compact numbers and
+/// relative times, such as "1,234.50", "1.5 MB", "1.23K" and "3 minutes ago".
 ///
 /// Numbers follow the locale (English or Brazilian Portuguese); relative
 /// times use the [`Localizations`] of the same locale.
@@ -104,18 +106,27 @@ impl Format {
         let rounded = (value.abs() * factor).round() / factor;
         let text = format!("{rounded:.max_fraction_digits$}");
         let (integer, fraction) = text.split_once('.').unwrap_or((&text, ""));
-        let fraction = fraction.trim_end_matches('0');
 
+        self.grouped(
+            negative && rounded != 0.0,
+            integer,
+            fraction.trim_end_matches('0'),
+        )
+    }
+
+    /// Joins the digits of a number with the locale separators: the integer
+    /// digits in groups of three, then the fraction digits, if any.
+    fn grouped(&self, negative: bool, integer: &str, fraction: &str) -> String {
         let mut out = String::new();
 
-        if negative && rounded != 0.0 {
+        if negative {
             out.push('-');
         }
 
         let digits = integer.len();
 
         for (index, digit) in integer.chars().enumerate() {
-            if index > 0 && (digits - index) % 3 == 0 {
+            if index > 0 && (digits - index).is_multiple_of(3) {
                 out.push(self.locale.group());
             }
 
@@ -128,6 +139,63 @@ impl Format {
         }
 
         out
+    }
+
+    /// Formats `value` with exactly `decimals` decimal places (at most
+    /// [`MAX_DECIMALS`]), rounded half away from zero, the thousands grouped
+    /// and the locale separators, such as `1234.5` with 2 decimals as
+    /// "1,234.50" (or "1.234,50" in Portuguese).
+    #[must_use]
+    pub fn number(&self, value: f64, decimals: usize) -> String {
+        let decimals = decimals.min(MAX_DECIMALS);
+        let rounded = round(value, decimals);
+        let text = format!("{:.*}", decimals, rounded.abs());
+        let (integer, fraction) = text.split_once('.').unwrap_or((&text, ""));
+
+        self.grouped(rounded < 0.0, integer, fraction)
+    }
+
+    /// Reads the number in `text`, written with the locale separators, or
+    /// `None` when it is not a number.
+    ///
+    /// Group separators and white space are ignored, a leading `+`, `-` or
+    /// minus sign (U+2212) is read, and exponents are not.
+    #[must_use]
+    pub fn parse_number(&self, text: &str) -> Option<f64> {
+        let mut plain = String::new();
+
+        for c in text.trim().chars() {
+            match c {
+                c if c == self.locale.group() || c.is_whitespace() => {}
+                c if c == self.locale.decimal() => plain.push('.'),
+                '\u{2212}' => plain.push('-'),
+                c => plain.push(c),
+            }
+        }
+
+        let digits = plain.trim_start_matches(['-', '+']);
+        let well_formed = plain.len() - digits.len() <= 1
+            && digits.chars().any(|c| c.is_ascii_digit())
+            && digits.chars().all(|c| c.is_ascii_digit() || c == '.');
+
+        if well_formed {
+            plain.parse().ok()
+        } else {
+            None
+        }
+    }
+
+    /// Whether `text` holds only digits, the locale separators, signs and
+    /// white space, the characters a number can be typed with.
+    #[cfg(feature = "svg")]
+    pub(crate) fn accepts_number(&self, text: &str) -> bool {
+        text.chars().all(|c| {
+            c.is_ascii_digit()
+                || c == self.locale.group()
+                || c == self.locale.decimal()
+                || matches!(c, '-' | '+' | '\u{2212}')
+                || c.is_whitespace()
+        })
     }
 
     /// Formats a byte count in `units`, such as `1536` as "1.5 kB" (or
@@ -259,6 +327,19 @@ impl Format {
     }
 }
 
+/// Rounds `value` half away from zero to `decimals` places, leaving values
+/// whose scaled form is not finite as they are.
+pub(crate) fn round(value: f64, decimals: usize) -> f64 {
+    let factor = 10f64.powi(i32::try_from(decimals.min(MAX_DECIMALS)).unwrap_or(0));
+    let scaled = value * factor;
+
+    if scaled.is_finite() {
+        scaled.round() / factor
+    } else {
+        value
+    }
+}
+
 /// The number of decimals that leave `value` with three significant digits.
 fn fraction_digits_for(value: f64) -> usize {
     if value >= 100.0 {
@@ -275,4 +356,49 @@ fn text_value(value: f64) -> f64 {
     let factor = 10f64.powi(i32::try_from(fraction_digits_for(value)).unwrap_or(0));
 
     (value * factor).round() / factor
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn en() -> Format {
+        Format::new("en")
+    }
+
+    fn pt() -> Format {
+        Format::new("pt_BR")
+    }
+
+    #[test]
+    fn numbers_keep_the_decimals_and_the_locale_separators() {
+        assert_eq!(en().number(12.0, 0), "12");
+        assert_eq!(en().number(7.26, 1), "7.3");
+        assert_eq!(en().number(10.0, 1), "10.0");
+        assert_eq!(en().number(1234.5, 2), "1,234.50");
+        assert_eq!(pt().number(1234.5, 2), "1.234,50");
+        assert_eq!(en().number(-1_234_567.0, 0), "-1,234,567");
+        assert_eq!(en().number(-0.01, 0), "0");
+    }
+
+    #[test]
+    fn parses_the_locale_format_and_rejects_the_rest() {
+        assert_eq!(en().parse_number("7.26"), Some(7.26));
+        assert_eq!(en().parse_number(" 1,234 "), Some(1234.0));
+        assert_eq!(pt().parse_number("1.234,5"), Some(1234.5));
+        assert_eq!(en().parse_number("\u{2212}3"), Some(-3.0));
+        assert_eq!(en().parse_number("+4"), Some(4.0));
+
+        for text in ["..", "", "-", "--3", "1e5", "inf"] {
+            assert_eq!(en().parse_number(text), None, "{text:?}");
+        }
+    }
+
+    #[cfg(feature = "svg")]
+    #[test]
+    fn accepts_only_number_characters() {
+        assert!(en().accepts_number("-1,234.5"));
+        assert!(en().accepts_number("1\u{a0}234"));
+        assert!(!en().accepts_number("12a"));
+    }
 }

@@ -27,8 +27,7 @@ On machines with 16 GB of RAM or less, add `-j 6` (or fewer jobs) to the build a
 
 | Tool | Command | Does |
 |---|---|---|
-| `oito2_ui_iced_parity` (`tools/parity`) | `cargo run -p oito2_ui_iced_parity -- sync <path to oito2_ui>` | Copies the parity fixtures of oito2_ui into `crates/*/tests/fixtures/parity/` and records the commit in `tools/parity/source.json` |
-| | `cargo run -p oito2_ui_iced_parity -- check <path to oito2_ui>` | Exits with status 1 when a fixture differs |
+| `sync-conformance.sh` (`tools`) | `tools/sync-conformance.sh <path to oito2_ui> <tag>` | Copies the conformance vectors of an oito2_ui release into `crates/*/tests/vectors/` and records the tag and the commit in `source.json` |
 | `oito2_ui_iced_icons` (`tools/icons`) | `cargo run -p oito2_ui_iced_icons -- generate <path to lucide>` | Writes `crates/oito2_ui_iced/src/icon/lucide.rs` and `LICENSE-LUCIDE`, records the tag in `tools/icons/source.json` |
 | | `cargo run -p oito2_ui_iced_icons -- check <path to lucide>` | Exits with status 1 when the module is out of date |
 | `make_instances.py` (`tools/fonts`) | `python3 tools/fonts/make_instances.py <Variable.ttf> <Variable-Italic.ttf> <output dir>` | Static Inter instances (Regular, Medium, SemiBold, Bold and italics) in the family `OITO2 Inter`; needs fontTools |
@@ -53,11 +52,12 @@ On machines with 16 GB of RAM or less, add `-j 6` (or fewer jobs) to the build a
 | `rust-toolchain.toml` | Rust 1.99.0 with `rustfmt` and `clippy` |
 | `clippy.toml` | Allows `unwrap`, `expect` and `panic` inside `#[test]` functions |
 | `deny.toml` | Accepted licenses and the advisories ignored with their reason |
-| `tools/parity/source.json` | The oito2_ui commit and the fixture list |
+| `crates/oito2_ui_iced/tests/vectors/source.json` | The oito2_ui release tag and commit of the conformance vectors |
 | `tools/icons/source.json` | The Lucide tag and icon count |
 
 ## Workflows
 
 | Workflow | Trigger | Jobs |
 |---|---|---|
+| `.github/workflows/conformance.yml` | Push to `main`, pull requests, every Monday, manual | The conformance vectors equal their oito2_ui release; weekly and on demand, also the newest release |
 | `.github/workflows/ci.yml` | Push to `main`, pull requests, manual | Format, lint, docs, dependencies and the generated API reference; tests on Ubuntu, Windows and macOS (Windows and macOS best effort); MSRV 1.97 |

@@ -33,7 +33,7 @@ O oito2_ui_iced é um design system para apps desktop nativos em Rust feitos com
 - [Chrome da janela](./architecture/window-chrome.md) — barra de título, barra de cabeçalho, controles da janela, alças de redimensionamento e o estado da janela.
 - [Animação](./architecture/animation.md) — curvas e durações do Material, e como os widgets animam sem subscriptions.
 - [Configurações do sistema](./architecture/system-settings.md) — dos armazenamentos do desktop ao tema, passando pelo `oito2_ui_platform` e pela subscription.
-- [Paridade e geradores](./architecture/parity-and-generators.md) — as fixtures de paridade, os geradores de ícones e de fontes, e os workflows de CI.
+- [Conformidade e geradores](./architecture/parity-and-generators.md) — os vetores de conformidade, os geradores de ícones e de fontes, e os workflows de CI.
 - [Testes e goldens](./architecture/testing-and-goldens.md) — o simulador, as imagens golden, as auditorias e a organização dos testes.
 
 ---

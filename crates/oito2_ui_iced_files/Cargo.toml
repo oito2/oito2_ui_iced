@@ -9,6 +9,8 @@ authors.workspace = true
 repository.workspace = true
 homepage.workspace = true
 publish = false
+# The tests, goldens and conformance vectors stay out of the package.
+exclude = ["tests/"]
 
 [dependencies]
 iced = { workspace = true, features = ["advanced", "canvas", "image", "x11", "wayland", "thread-pool"] }
@@ -19,6 +21,7 @@ rfd.workspace = true
 iced = { workspace = true, features = ["advanced", "x11", "wayland", "tiny-skia"] }
 iced_test.workspace = true
 oito2_ui_iced_test_utils.workspace = true
+serde_json.workspace = true
 
 [lints]
 workspace = true

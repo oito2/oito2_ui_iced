@@ -275,13 +275,20 @@ enum Shown {
     Detail(usize),
 }
 
+/// Whether a page `width` wide shows the master and the detail side by side,
+/// which it does from `breakpoint` on.
+#[must_use]
+pub fn is_wide(width: f32, breakpoint: f32) -> bool {
+    width >= breakpoint
+}
+
 /// What a page of `length` items with `selected` shows at `width`.
 fn shown(length: usize, selected: Option<usize>, width: f32, breakpoint: f32) -> Shown {
     let selected = selected.filter(|index| *index < length);
 
     if length == 0 {
         Shown::Empty
-    } else if width >= breakpoint {
+    } else if is_wide(width, breakpoint) {
         Shown::Both(selected.unwrap_or(0))
     } else if let Some(index) = selected {
         Shown::Detail(index)

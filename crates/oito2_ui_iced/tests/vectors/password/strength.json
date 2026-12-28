@@ -1,0 +1,1274 @@
+{
+  "suite": "password/strength",
+  "spec": "spec/password.md#password-strength",
+  "description": "Strength level (0 to 4) and hints for a password, optionally with the user's own data.",
+  "constants": {
+    "hints": [
+      "avoidCommon",
+      "avoidPersonalInfo",
+      "avoidWords",
+      "avoidDates",
+      "avoidSequences",
+      "avoidRepeats",
+      "addLength",
+      "mixCharacters"
+    ]
+  },
+  "cases": [
+    {
+      "input": {
+        "password": "",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": []
+      }
+    },
+    {
+      "input": {
+        "password": "a",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "abc",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidSequences",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "Ab1!",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "abcdefg",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "123456",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "12345678",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "password",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "Password1",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "P@ssw0rd",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "p4$$w0rd",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "senha",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "senha123",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "Senha@2024",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "avoidDates",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "!!Senha2024##",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 2,
+        "hints": [
+          "avoidCommon",
+          "avoidDates"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "iloveyou",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "dragon",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "monkey123!",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "avoidSequences",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "qwerty",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "qwertyuiop",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "asdfghjkl",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "zxcvbnm123",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "avoidSequences",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "abcdefgh",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidSequences",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "zyxwvuts",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidSequences",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "987654321",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "aaaaaaaa",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidRepeats",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "aaaaaaaaaaaaaaaa",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidRepeats",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "abababab",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidRepeats",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "abcabcabcabc",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidRepeats",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "1111111111",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidRepeats",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "montanha",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidWords",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "Montanha@77",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 1,
+        "hints": [
+          "avoidWords",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "M0nt4nh4",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidWords",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "coração",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "Coração2024!",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "avoidDates"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "C0r@ç@o",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "açaí",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "São Paulo",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 2,
+        "hints": [
+          "avoidWords",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "ÁÉÍÓÚáéíóú",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 1,
+        "hints": [
+          "avoidRepeats",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "café com leite",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 3,
+        "hints": [
+          "avoidWords"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "sunshine",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "Sunshine!",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "Tr0ub4dor&3",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "correct horse battery staple",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 3,
+        "hints": [
+          "avoidWords",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "Correct-Horse-Battery-Staple-42",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 4,
+        "hints": []
+      }
+    },
+    {
+      "input": {
+        "password": "chuva forte no fim da tarde",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 4,
+        "hints": []
+      }
+    },
+    {
+      "input": {
+        "password": "the quick brown fox jumps",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 4,
+        "hints": []
+      }
+    },
+    {
+      "input": {
+        "password": "1987",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidDates",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "19/03/1987",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidDates",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "2024-11-24",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidDates",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "25121990",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidDates",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "nascido em 1990",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 2,
+        "hints": [
+          "avoidDates"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "a1b2c3d4",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "hello world",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "avoidWords",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "helloworld2023",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "avoidWords",
+          "avoidDates",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "Zx9#qL2!vB7$",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 4,
+        "hints": []
+      }
+    },
+    {
+      "input": {
+        "password": "k8Jq2vN7pX4m",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 4,
+        "hints": []
+      }
+    },
+    {
+      "input": {
+        "password": "xK9#mP2$vL5@nQ8&",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 4,
+        "hints": []
+      }
+    },
+    {
+      "input": {
+        "password": "q7w!Rz",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 1,
+        "hints": [
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "GHJKLQWERTY",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "avoidSequences",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "mñöüß",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 1,
+        "hints": [
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "🔒🔑segredo",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidWords",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "密码密码密码",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidRepeats",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "Пароль2024",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 2,
+        "hints": [
+          "avoidDates",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "        ",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidRepeats",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "😀qwe",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidSequences",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "senha😀1990x",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 1,
+        "hints": [
+          "avoidCommon",
+          "avoidDates",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "😀😀😀1990",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidDates",
+          "avoidRepeats",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "😀😀😀😀",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidRepeats",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "😀😁😂🤣",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "abc😀abc😀abc😀",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 1,
+        "hints": [
+          "avoidRepeats",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "maria",
+        "userInputs": [
+          "Maria Silva",
+          "maria.silva@example.com"
+        ]
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "avoidPersonalInfo",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "maria1990",
+        "userInputs": [
+          "Maria Silva",
+          "maria.silva@example.com"
+        ]
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidCommon",
+          "avoidPersonalInfo",
+          "avoidDates",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "MariaSilva!",
+        "userInputs": [
+          "Maria Silva",
+          "maria.silva@example.com"
+        ]
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidPersonalInfo",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "silva@2024",
+        "userInputs": [
+          "Maria Silva",
+          "maria.silva@example.com"
+        ]
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidPersonalInfo",
+          "avoidDates",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "M4r1@S1lv4",
+        "userInputs": [
+          "Maria Silva",
+          "maria.silva@example.com"
+        ]
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidPersonalInfo",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "example123",
+        "userInputs": [
+          "Maria Silva",
+          "maria.silva@example.com"
+        ]
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidPersonalInfo",
+          "avoidWords",
+          "avoidSequences",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "mariasilvaexample",
+        "userInputs": [
+          "Maria Silva",
+          "maria.silva@example.com"
+        ]
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidPersonalInfo",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "Correct-Horse-Battery-Staple-42",
+        "userInputs": [
+          "Maria Silva",
+          "maria.silva@example.com"
+        ]
+      },
+      "expected": {
+        "level": 4,
+        "hints": []
+      }
+    },
+    {
+      "input": {
+        "password": "Zx9#qL2!vB7$",
+        "userInputs": [
+          "Maria Silva",
+          "maria.silva@example.com"
+        ]
+      },
+      "expected": {
+        "level": 4,
+        "hints": []
+      }
+    },
+    {
+      "input": {
+        "password": "montanha",
+        "userInputs": [
+          "Maria Silva",
+          "maria.silva@example.com"
+        ]
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidWords",
+          "addLength",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "josesilva#42",
+        "userInputs": [
+          "José Silva"
+        ]
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidPersonalInfo"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "1990dcba4321dcba",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 1,
+        "hints": [
+          "avoidDates",
+          "avoidSequences",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "1990house1990mesa",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 2,
+        "hints": [
+          "avoidWords",
+          "avoidDates",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidRepeats",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidRepeats",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidRepeats",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidRepeats",
+          "mixCharacters"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaB1",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidRepeats"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "correcthorsecorrecthorsecorrecthorsecorrecthorsecorrecthorsecorrecthorsecorrecthorsecorrecthorsecorrecthorsecorrecthorsecorrecthorse",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 4,
+        "hints": []
+      }
+    },
+    {
+      "input": {
+        "password": "DVWqyfkrF%AZd6!6X#_yZl!DcI*08WoHmiXWnhREl#*A~si=e!ys~6~4K@T2rum-OT#%zNtT+K&j%=CSFbLRCIe2GWM1wYovdzuMobWRv^3Dr0^501kiKmekn*+Ut%!t",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 4,
+        "hints": []
+      }
+    },
+    {
+      "input": {
+        "password": "DVWqyfkrF%AZd6!6X#_yZl!DcI*08WoHmiXWnhREl#*A~si=e!ys~6~4K@T2rum-OT#%zNtT+K&j%=CSFbLRCIe2GWM1wYovdzuMobWRv^3Dr0^501kiKmekn*+Ut%!tiycrRX_pMSPUa#Ahe~wwR34pkzC#8tWpn~5q4&l8^YU6Cgzg5onBacU3+l%^z%DP+X*zaLLkPZCLk?1VP*MTLnz!VW~NALYX+T~U2z!+%kIui#I1oJLJ%IJ0FUFF%6FD+zV#noXkv^2frcyHlm76K^lqTiOekrUjDeOCLTPi*oS3uuGXt3im-CkLwRzngh@wv@PLF%9o^krqCPB0wvr4h5~K13~V^!U+xNI8qJ#%-&LB^+Yr!8pLYeeV%LSWdsbkx5~q2^~nV%fVTnOn9vE9U_SV2VesOheD&U9U8@wMrIc4K~H6LLZ#5l#4Rr~nU6U8_XA=*ws%el?NBsZGzobe4BOOdacq_MNbfBQOl1Eam*&z91o2%sjsS3gG0zdKi!OuChYNHN*JcZAByo#tOEk3S%?#7Urv8mC*Ru@EC2zRq^Ij4P_sEYcOZTNppX50b!R?zcb%OV9~nwog4Jk?dzFjhQSXO!u!Jh97~F=h&&Z5*8up_&vQL^=Zo5?xMuTT+hZJjF?84Ky9?iiLixYm?pxx!P^Ey4FWd*SNp+*!_f~m4VGQnny!2^5mqdTqX5Q*2oW81qjxE4zJ@tB*aQUlv%O@1MrCWbntCius#K=Xl4KjX4#3Q9DNf~nc@U2bHVfwi=!g%cgmOrFUT%-TkEy&EJm1dyco0Os%IChPT&W+uPMucIc+fL?sM=Adrf*qTI4HSMrU64D*=Ok-H_aKR%oIba~7Z~+zbaq@gQQ@CW@^A!6LZ*~2!mX+P2#=Wh-zD@uX1OFH?R%bME1Y-H9Qh!D_wTvuDyhW_*D^mqHLet9kUm&+Io~qgoSKSJr_huZbd47VZDhU7QM?0rI2ijCQy+Zh5LENPJ0hab2eyD=nk8rx4#jd",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 4,
+        "hints": []
+      }
+    },
+    {
+      "input": {
+        "password": "Σοφοσ#2024x",
+        "userInputs": [
+          "ΣΟΦΟΣ"
+        ]
+      },
+      "expected": {
+        "level": 0,
+        "hints": [
+          "avoidPersonalInfo",
+          "avoidDates",
+          "addLength"
+        ]
+      }
+    },
+    {
+      "input": {
+        "password": "İnverno#47",
+        "userInputs": []
+      },
+      "expected": {
+        "level": 1,
+        "hints": [
+          "avoidWords",
+          "addLength"
+        ]
+      }
+    }
+  ]
+}

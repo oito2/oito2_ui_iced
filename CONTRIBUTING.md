@@ -11,7 +11,7 @@ Thanks for your interest in oito2_ui_iced. This guide covers the development env
 - [Repository layout](#repository-layout)
 - [Checks](#checks)
 - [Tests and golden images](#tests-and-golden-images)
-- [Parity fixtures](#parity-fixtures)
+- [Conformance vectors](#conformance-vectors)
 - [Lucide icons](#lucide-icons)
 - [Fonts](#fonts)
 - [Code conventions](#code-conventions)
@@ -21,7 +21,7 @@ Thanks for your interest in oito2_ui_iced. This guide covers the development env
 
 ## Before you start
 
-- **Design changes start in [oito2_ui](https://github.com/oito2/oito2_ui).** Colors, radii, heights, strings and behavior are defined there and reach this repository through the parity fixtures; oito2_ui_iced never invents a color, a radius or a height.
+- **Design changes start in [oito2_ui](https://github.com/oito2/oito2_ui).** Colors, radii, heights, strings and behavior are defined there and reach this repository through its specification and conformance vectors; oito2_ui_iced never invents a color, a radius or a height.
 - Open an issue before a large change, so the approach can be agreed first.
 - By contributing you agree that your work is licensed under the GPL-3.0-or-later, like the rest of the project, and you follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
@@ -57,10 +57,10 @@ The [prerequisites page](docs/en/getting-started/prerequisites.md) has the detai
 |---|---|
 | `crates/oito2_ui_iced` | Core crate: theme, tokens, fonts, icons, focus, overlay, widgets, window chrome |
 | `crates/oito2_ui_iced_settings`, `_themes`, `_syntax`, `_extras`, `_files` | Satellite crates |
-| `crates/oito2_ui_iced_test_utils` | Test helpers (not published): simulator settings, snapshot pixels, the `golden!` macro |
+| `crates/oito2_ui_iced_test_utils` | Test helpers (not published): simulator settings, snapshot pixels, the `golden!` macro, the runner of the conformance vectors |
 | `apps/showcase` | The showcase app (`oito2_ui_iced_showcase`) |
 | `examples/desktop` | `oito2_ui_iced_desktop_example`: the code of the desktop [recipes](docs/en/guides/recipes/index.md) (tray icon, notifications, autostart) |
-| `tools/parity` | `oito2_ui_iced_parity`: copies and checks the parity fixtures |
+| `tools/sync-conformance.sh` | Copies the conformance vectors of an oito2_ui release |
 | `tools/icons` | `oito2_ui_iced_icons`: generates the Lucide icon module |
 | `tools/fonts` | `make_instances.py`: the static font instances |
 | `docs/en`, `docs/pt-br` | This documentation, in English and Brazilian Portuguese |
@@ -98,16 +98,15 @@ Linking the test binaries of a crate that depends on all of Iced takes a lot of 
 - **Fonts in tests** are the embedded static instances (family `OITO2 Inter`), so a copy of Inter installed on the system never changes the result.
 - Every fix of observable behavior gets a regression test that fails without the fix.
 
-## Parity fixtures
+## Conformance vectors
 
-The fixtures exported by oito2_ui reach `crates/*/tests/fixtures/parity/` only through the parity tool, which also records the source commit in `tools/parity/source.json` and in the README of each fixture directory:
+The vectors in `crates/*/tests/vectors/` are copies of the `conformance/` folder of an oito2_ui release and are never edited by hand. Copy them from an oito2_ui checkout that has the release tag:
 
 ```bash
-cargo run -p oito2_ui_iced_parity -- sync <path to oito2_ui>
-cargo run -p oito2_ui_iced_parity -- check <path to oito2_ui>
+tools/sync-conformance.sh <path to oito2_ui> <tag>
 ```
 
-`check` exits with status 1 when a fixture differs from the checkout.
+`tests/all/conformance.rs` of each crate lists its suites and the cases that are still pending. When a change makes a pending case pass, the test fails until the case leaves the list. See [Conformance and generators](docs/en/architecture/parity-and-generators.md).
 
 ## Lucide icons
 

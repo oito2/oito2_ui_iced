@@ -2,37 +2,45 @@
 
 ---
 
-# Parity and generators
+# Conformance and generators
 
-How the design stays equal to oito2_ui, which files are generated, and what the CI runs. Code: `tools/parity`, `tools/icons`, `tools/fonts`, `.github/workflows/`.
+How the behavior stays equal to the oito2_ui specification, which files are generated, and what the CI runs. Code: `tools/sync-conformance.sh`, `crates/oito2_ui_iced_test_utils/src/conformance.rs`, `tools/icons`, `tools/fonts`, `.github/workflows/`.
 
-## Parity fixtures
+## Conformance vectors
 
-oito2_ui exports its design as JSON fixtures in `tools/parity/fixtures`. The parity tool copies them into the test fixtures of the crates:
+oito2_ui publishes the expected results of its rules as JSON suites in `conformance/`; every SDK runs them. The script copies the suites this repository runs from a release tag:
 
 ```bash
-cargo run -p oito2_ui_iced_parity -- sync <path to oito2_ui>
-cargo run -p oito2_ui_iced_parity -- check <path to oito2_ui>
+tools/sync-conformance.sh <path to oito2_ui> <tag>
 ```
 
-`sync` copies every fixture, then records the source commit in `tools/parity/source.json` and in the README of each fixture directory; `check` exits with status 1 when a fixture differs from the checkout. Fixtures are never edited by hand.
+It reads the files of the tag, so the checkout may be on any branch, and writes the tag and its commit to `crates/oito2_ui_iced/tests/vectors/source.json`. The vectors are never edited by hand, and `tests/` stays out of the published packages.
 
-| Fixture | Copied to | Checked by the tests |
-|---|---|---|
-| `tokens.json` | `crates/oito2_ui_iced/tests/fixtures/parity` | Radii, spacing, sizes, accents, neutrals, status colors, type scale |
-| `schemes.json` | `crates/oito2_ui_iced/…`, `crates/oito2_ui_iced_themes/…` | Every color role of the base themes and of the 13 presets, standard and high contrast; the preset palettes |
-| `foundation.json` | `crates/oito2_ui_iced/…` | Contrast ratios, foreground choice and `ensure` |
-| `l10n.json` | `crates/oito2_ui_iced/…` | Every string in English and Portuguese, and the date and time formats |
-| `format.json` | `crates/oito2_ui_iced/…` | Byte sizes, compact numbers and relative times |
-| `manifest.json` | `crates/oito2_ui_iced/…` | Not compared: records the Flutter version and the package versions the fixtures were exported with |
-| `syntax.json` | `crates/oito2_ui_iced_syntax/…` | The color of each syntax role in every base theme |
-| `qr.json` | `crates/oito2_ui_iced_extras/…` | QR code matrices, module by module |
+| Crate | Suites |
+|---|---|
+| `oito2_ui_iced` | `schemes/base`, `schemes/selection`, `color/format-hex`, `color/parse-hex`, `files/mime-icon`, `password/strength` and all of `dates`, `format`, `l10n`, `layout`, `search`, `shortcuts` and `widgets` |
+| `oito2_ui_iced_themes` | `schemes/presets` |
+| `oito2_ui_iced_syntax` | `syntax/scope-roles`, `files/gitignore-match`, `files/gitignore-trim` |
+| `oito2_ui_iced_extras` | `qr/encode` |
+| `oito2_ui_iced_files` | `files/accept` |
 
-A design change therefore starts in oito2_ui, is exported there, and reaches this repository with `sync`.
+The other 12 suites (contrast, platform and window buttons) run in the `oito2_ui_platform` repository; a test checks that no suite of `index.json` is left out.
+
+### Pending cases
+
+`tests/all/conformance.rs` of each crate is a table: each suite with the function that answers its cases and, while the port is under way, the cases that don't pass yet and the phase that solves them. The test fails when:
+
+- a case outside the list fails;
+- a case of the list passes, so the list never gets out of date;
+- a file in `tests/vectors/` has no line in the table, or the reverse.
+
+The message lists every failing case with its input, the expected and the actual result, and the case numbers in the form the table takes. `Suite::missing` marks a suite that nothing in the crate answers yet; its cases are not run.
+
+A rule therefore changes in oito2_ui first, is released there, and reaches this repository with the script.
 
 ### Known divergence: syntax tokens
 
-oito2_ui highlights code with highlight.js; oito2_ui_iced uses TextMate grammars (`syntect` with the `two-face` grammar set). The colors of each role are compared exactly, but token boundaries differ, so the tokenization is measured as character agreement with highlight.js (at least 60 % per language and 80 % overall) instead of compared exactly.
+The Flutter SDK highlights code with highlight.js; oito2_ui_iced uses TextMate grammars (`syntect` with the `two-face` grammar set), so token boundaries differ. The tokenization is measured as character agreement with the highlight.js samples in `crates/oito2_ui_iced_syntax/tests/data/highlight_js.json` (at least 60 % per language and 80 % overall) instead of compared exactly.
 
 ## Lucide icons
 
@@ -58,5 +66,6 @@ The showcase shows an API reference at the end of the component pages, generated
 | Workflow | Trigger | Jobs |
 |---|---|---|
 | `ci.yml` | Push to `main`, pull requests, manual | **checks**: `cargo fmt`, `cargo clippy` (`-D warnings`), `cargo doc` (`-D warnings`), `cargo deny`, `oito2_ui_iced_gen_docs --check`; **test**: the workspace tests with `ICED_TEST_BACKEND=tiny-skia` on Ubuntu, Windows and macOS (Windows and macOS don't fail the workflow), uploading failing snapshots; **msrv**: `cargo +1.97 check` |
+| `conformance.yml` | Push to `main`, pull requests, every Monday, manual | The vectors equal the oito2_ui release that `source.json` names; weekly and on demand, also the newest release |
 
 Actions are pinned by commit SHA, permissions are read-only and every job has a timeout. There is no release workflow yet.

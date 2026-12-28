@@ -23,7 +23,7 @@ Path `crates/oito2_ui_iced`. The core crate.
 | `window` | `title_bar`, `header_bar`, `controls`, `window_control`, `resize_handles`, `Action`, `perform`, `perform_latest`, `WindowState`, `Labels` |
 | `animation` | Material easing curves and durations over Iced's `Animation` |
 | `collections` | `ListCollection`, `SelectionController`, `TreeCollection`, `AsyncListController`, `fold_text` |
-| `format` | `Format`: byte sizes, compact numbers, relative times |
+| `format` | `Format`: numbers and reading of typed numbers, byte sizes, compact numbers, relative times |
 | `shortcuts` | `KeyChord`, `Shortcut`, `Command`, `CommandRegistry`, `SequenceMatcher` |
 | `l10n` | `Localizations` in English and Brazilian Portuguese |
 | `date` | `Date` and `Time` |
@@ -102,9 +102,8 @@ Path `crates/oito2_ui_iced_files`. Depends on `oito2_ui_iced` and `rfd` (feature
 
 | Crate | Path | Purpose |
 |---|---|---|
-| `oito2_ui_iced_test_utils` | `crates/oito2_ui_iced_test_utils` | Simulator settings with the embedded fonts, snapshot pixels, tolerant goldens (`golden!`), cursor reading |
+| `oito2_ui_iced_test_utils` | `crates/oito2_ui_iced_test_utils` | Simulator settings with the embedded fonts, snapshot pixels, tolerant goldens (`golden!`), cursor reading, the runner of the conformance vectors |
 | `oito2_ui_iced_showcase` | `apps/showcase` | The showcase app |
 | `oito2_ui_iced_desktop_example` | `examples/desktop` | The code of the desktop [recipes](../guides/recipes/index.md): tray icon, notifications, autostart |
-| `oito2_ui_iced_parity` | `tools/parity` | Parity fixtures |
 | `oito2_ui_iced_icons` | `tools/icons` | Lucide icon module |
 | `oito2_ui_iced_gen_docs` | `tools/gen_docs` | API reference of the showcase |

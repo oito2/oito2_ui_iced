@@ -86,7 +86,8 @@ impl Side {
 
 /// Clamps `size` between `min_pane` and the space of `available` pixels
 /// left after `min_page`; the smallest pane size wins when both do not fit.
-pub(crate) fn clamp_pane_size(size: f32, min_pane: f32, min_page: f32, available: f32) -> f32 {
+#[must_use]
+pub fn clamp_pane_size(size: f32, min_pane: f32, min_page: f32, available: f32) -> f32 {
     let max = min_pane.max(available - min_page);
     size.clamp(min_pane, max)
 }

@@ -1,6 +1,6 @@
 [package]
 name = "oito2_ui_iced_test_utils"
-description = "Test helpers of the OITO2 UI for Iced crates: simulator settings, snapshot pixels and tolerant golden images."
+description = "Test helpers of the OITO2 UI for Iced crates: simulator settings, snapshot pixels, tolerant golden images and the conformance vectors."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -15,6 +15,7 @@ iced = { workspace = true, features = ["advanced", "x11", "wayland", "tiny-skia"
 iced_test.workspace = true
 oito2_ui_iced.workspace = true
 png.workspace = true
+serde_json.workspace = true
 
 [lints]
 workspace = true

@@ -8,7 +8,7 @@ Como o `oito2_ui_iced` transforma uma cor de destaque ou um preset nas cores de 
 
 ## Tokens
 
-O `tokens.rs` guarda os valores exportados pelo oito2_ui no `tokens.json`, comparados pelos testes de paridade:
+O `tokens.rs` guarda os valores dos tokens do oito2_ui:
 
 | Módulo | Conteúdo |
 |---|---|
@@ -41,7 +41,7 @@ ColorRoles  ──►  Theme
 
 - `ColorRoles::base(brightness, accent, contrast)` monta os papéis dos temas base do OITO2; `ColorRoles::resolve(&Palette, contrast)` monta os papéis a partir das cores brutas de uma família (`Palette`), que é como os presets funcionam.
 - `theme::contrast` reúne os auxiliares da WCAG: `ratio`, `foreground_for`, `min_ratio`, `ensure`, e as metas `TEXT_AA` (4.5), `NON_TEXT_AA` (3.0) e `TEXT_AAA` (7.0).
-- Os testes de paridade comparam cada papel de cada tema base (nove cores de destaque × claro e escuro × contraste padrão e alto) com o `schemes.json`, e cada caso de contraste com o `foundation.json`.
+- Os testes comparam cada papel dos temas base com os vetores de conformidade `schemes/base`; os vetores de contraste rodam no `oito2_ui_core`, cujas fórmulas o `theme::contrast` usa.
 
 ## O `Theme`
 
@@ -80,7 +80,7 @@ pub enum Class<'a> {
 
 ## Presets
 
-`oito2_ui_iced_themes::Preset` lista os 13 presets. Cada um tem sua paleta oficial (`palettes::catppuccin` lê o crate `catppuccin`, os outros estão escritos por extenso), transformada em `FamilyColors`, depois em uma `Palette` (`Palette::from_family`), depois em `ColorRoles` com as mesmas regras de contraste dos temas base. Os testes de paridade comparam os 13 presets × contraste padrão e alto com o `schemes.json`, além das 212 cores das paletas.
+`oito2_ui_iced_themes::Preset` lista os 13 presets. Cada um tem sua paleta oficial (`palettes::catppuccin` lê o crate `catppuccin`, os outros estão escritos por extenso), transformada em `FamilyColors`, depois em uma `Palette` (`Palette::from_family`), depois em `ColorRoles` com as mesmas regras de contraste dos temas base. Os testes executam os vetores de conformidade `schemes/presets`, 13 presets × contraste padrão e alto, e comparam as 212 cores de paleta que eles listam.
 
 ## Fontes
 

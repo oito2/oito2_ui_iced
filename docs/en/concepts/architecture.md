@@ -62,10 +62,10 @@ Widgets never keep the value they show: the model is the single source of truth,
 | `oito2_ui_iced_syntax` | `oito2_ui_iced`, `syntect`, `two-face` | Token roles, languages, highlighter, code block, JetBrains Mono |
 | `oito2_ui_iced_extras` | `oito2_ui_iced`, `qrcode`, `image` | QR code, signature pad, image cropper, navigation menu |
 | `oito2_ui_iced_files` | `oito2_ui_iced`, `rfd` | Files and type groups, file chooser, drop zone, upload, download |
-| `oito2_ui_iced_test_utils` | `oito2_ui_iced`, `iced_test`, `png` | Test helpers; not published |
+| `oito2_ui_iced_test_utils` | `oito2_ui_iced`, `iced_test`, `png`, `serde_json` | Test helpers; not published |
 | `oito2_ui_iced_showcase` (`apps/showcase`) | every crate above | The showcase app |
 | `oito2_ui_iced_desktop_example` (`examples/desktop`) | `oito2_ui_iced` and desktop crates | The code of the desktop recipes |
-| `oito2_ui_iced_parity`, `oito2_ui_iced_icons`, `oito2_ui_iced_gen_docs` (`tools/`) | `serde_json`, `syn` | Parity fixtures, the Lucide icon module and the showcase API reference |
+| `oito2_ui_iced_icons`, `oito2_ui_iced_gen_docs` (`tools/`) | `serde_json`, `syn` | The Lucide icon module and the showcase API reference |
 
 Inside `oito2_ui_iced`, one module per concern: `theme` (roles, contrast, one submodule per native widget catalog), `tokens`, `font`, `icon`, `density`, `focus`, `overlay`, `widget` (one module per family), `window`, `animation`, `collections`, `format`, `shortcuts`, `l10n`, `date`, and `foundation` (a re-export of `oito2_ui_core`).
 
@@ -87,7 +87,7 @@ Inside `oito2_ui_iced`, one module per concern: `theme` (roles, contrast, one su
 
 | Decision | Rationale |
 |---|---|
-| oito2_ui is the design source of truth | One design for three runtimes; the parity fixtures catch drift in CI. |
+| oito2_ui is the design source of truth | One design for three runtimes; the conformance vectors catch drift in CI. |
 | A custom `Theme` implementing every native `Catalog`, with classes as enums plus `Custom` | Native widgets and OITO2 widgets share one style system; `Custom` keeps an escape hatch, and `From<StyleFn>` keeps Iced's `style` builder working. |
 | Widgets at three levels: styled native widget, composition, custom widget | A native widget is used when it does the job; custom widgets only for layout, state or overlays Iced lacks. |
 | Own focus layer (`focusable`, `navigation`, roving groups) | Iced 0.14 focuses only text inputs and doesn't bind Tab; the layer is a widget, so the headless simulator exercises it. |
@@ -96,5 +96,5 @@ Inside `oito2_ui_iced`, one module per concern: `theme` (roles, contrast, one su
 | Density as a thread-local setting | Iced lays widgets out without the theme. |
 | Static font instances (`OITO2 Inter`, `OITO2 JetBrains Mono`) | The text stack matches faces by exact weight, so variable fonts fall back to system fonts; the own family name keeps an installed Inter from replacing them. |
 | No accessibility tree | Iced 0.14 has no AccessKit integration; declared, not hidden. |
-| Dates as own `Date` and `Time` types | No calendar dependency; the formats come from the parity fixtures. |
+| Dates as own `Date` and `Time` types | No calendar dependency; the formats follow the specification. |
 | Iced pinned to 0.14 in `Cargo.lock` | Minor Iced versions break the API; migrations happen as a block. |

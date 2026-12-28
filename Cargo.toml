@@ -12,7 +12,6 @@ members = [
     "examples/desktop",
     "tools/gen_docs",
     "tools/icons",
-    "tools/parity",
 ]
 
 # One version for every crate of the workspace; bumped together at each release.

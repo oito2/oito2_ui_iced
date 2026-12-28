@@ -4,18 +4,18 @@
 
 # Testing and goldens
 
-How the workspace is tested: unit tests, behavior tests in a headless simulator, golden images with a tolerance, parity tests, and the audits of the showcase. Code: `crates/*/tests/all/`, `crates/oito2_ui_iced_test_utils`, `apps/showcase/src/`.
+How the workspace is tested: unit tests, behavior tests in a headless simulator, golden images with a tolerance, conformance vectors, and the audits of the showcase. Code: `crates/*/tests/all/`, `crates/oito2_ui_iced_test_utils`, `apps/showcase/src/`.
 
 ## Layout: one test binary per crate
 
-Integration tests live in `crates/<crate>/tests/all/main.rs`, which declares one module per area (`tests/all/<area>.rs`), with fixtures in `tests/fixtures/` and goldens in `tests/goldens/`. A top-level `tests/<name>.rs` would be a separate binary linked with all of Iced; dozens of them linked in parallel exhaust the memory of a 16 GB machine, so they are not allowed. For the same reason the workspace builds debug binaries with `debug = "line-tables-only"`, and local runs limit parallel jobs (for example `-j 6`).
+Integration tests live in `crates/<crate>/tests/all/main.rs`, which declares one module per area (`tests/all/<area>.rs`), with conformance vectors in `tests/vectors/` and goldens in `tests/goldens/`. A top-level `tests/<name>.rs` would be a separate binary linked with all of Iced; dozens of them linked in parallel exhaust the memory of a 16 GB machine, so they are not allowed. For the same reason the workspace builds debug binaries with `debug = "line-tables-only"`, and local runs limit parallel jobs (for example `-j 6`).
 
 ## Kinds of tests
 
 | Kind | Where | What |
 |---|---|---|
 | Unit | `#[cfg(test)]` modules next to the code | Color rules, contrast, collections, formats, shortcuts, dates, geometry of overlays, layout math |
-| Parity | `tests/all/*parity.rs` (such as `scheme_parity.rs`) and per-area modules | Every value of the oito2_ui fixtures (see [Parity and generators](./parity-and-generators.md)) |
+| Conformance | `tests/all/conformance.rs` | The cases of the oito2_ui specification (see [Conformance and generators](./parity-and-generators.md)) |
 | Behavior | `tests/all/<area>.rs` | Clicks, typed text, Tab, Enter, Space, arrows and Escape in the `iced_test` simulator, checking the published messages |
 | Golden | `tests/all/<area>.rs` with `golden!` | Snapshots compared with reference images |
 | Doc tests | Rustdoc examples | Examples compile (`no_run`) or run |

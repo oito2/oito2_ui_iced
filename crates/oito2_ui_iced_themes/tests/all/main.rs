@@ -16,5 +16,6 @@
 //! The integration tests of the crate, in one binary: each module covers
 //! one area and runs against the public API only.
 
-mod palette_parity;
-mod preset_parity;
+mod conformance;
+mod palettes;
+mod presets;

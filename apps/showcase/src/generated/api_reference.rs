@@ -1760,7 +1760,7 @@ pub static ITEMS: &[Item] = &[
         name: "format",
         kind: Kind::Module,
         signature: "pub mod format",
-        docs: "Locale-aware formatting of byte sizes, compact numbers and relative times.",
+        docs: "Locale-aware formatting of numbers, byte sizes, compact numbers and\nrelative times, and reading of typed numbers.",
         members: &[],
     },
     Item {
@@ -1789,7 +1789,7 @@ pub static ITEMS: &[Item] = &[
         name: "Format",
         kind: Kind::Struct,
         signature: "pub struct Format { .. }",
-        docs: "Locale-aware formatting of byte sizes, compact numbers and relative\ntimes, such as \"1.5 MB\", \"1.23K\" and \"3 minutes ago\".\n\nNumbers follow the locale (English or Brazilian Portuguese); relative\ntimes use the [`Localizations`] of the same locale.",
+        docs: "Locale-aware formatting of numbers, byte sizes, compact numbers and\nrelative times, such as \"1,234.50\", \"1.5 MB\", \"1.23K\" and \"3 minutes ago\".\n\nNumbers follow the locale (English or Brazilian Portuguese); relative\ntimes use the [`Localizations`] of the same locale.",
         members: &[
             Member {
                 name: "new",
@@ -1802,6 +1802,18 @@ pub static ITEMS: &[Item] = &[
                 kind: Kind::Method,
                 signature: "pub fn strings(&self) -> &Localizations",
                 summary: "The strings used for relative times.",
+            },
+            Member {
+                name: "number",
+                kind: Kind::Method,
+                signature: "pub fn number(&self, value: f64, decimals: usize) -> String",
+                summary: "Formats `value` with exactly `decimals` decimal places (at most [`MAX_DECIMALS`]), rounded half away from zero, the thousands grouped and the locale separators, such as `1234.5` with 2 decimals as \"1,234.50\" (or \"1.234,50\" in Portuguese).",
+            },
+            Member {
+                name: "parse_number",
+                kind: Kind::Method,
+                signature: "pub fn parse_number(&self, text: &str) -> Option<f64>",
+                summary: "Reads the number in `text`, written with the locale separators, or `None` when it is not a number.",
             },
             Member {
                 name: "bytes",
@@ -12342,6 +12354,14 @@ pub static ITEMS: &[Item] = &[
         members: &[],
     },
     Item {
+        path: "oito2_ui_iced::widget::master_detail::is_wide",
+        name: "is_wide",
+        kind: Kind::Function,
+        signature: "pub fn is_wide(width: f32, breakpoint: f32) -> bool",
+        docs: "Whether a page `width` wide shows the master and the detail side by side,\nwhich it does from `breakpoint` on.",
+        members: &[],
+    },
+    Item {
         path: "oito2_ui_iced::widget::master_detail::master_detail",
         name: "master_detail",
         kind: Kind::Function,
@@ -12622,6 +12642,27 @@ pub static ITEMS: &[Item] = &[
         members: &[],
     },
     Item {
+        path: "oito2_ui_iced::widget::navigation_page::Arrangement",
+        name: "Arrangement",
+        kind: Kind::Enum,
+        signature: "pub enum Arrangement {\n    Bar,\n    Rail(NavigationRailStyle),\n}",
+        docs: "How the destinations of a [`NavigationPage`] are shown.",
+        members: &[
+            Member {
+                name: "Bar",
+                kind: Kind::Variant,
+                signature: "Bar",
+                summary: "A bottom navigation bar below the page.",
+            },
+            Member {
+                name: "Rail",
+                kind: Kind::Variant,
+                signature: "Rail(NavigationRailStyle)",
+                summary: "A rail in the given style beside the page.",
+            },
+        ],
+    },
+    Item {
         path: "oito2_ui_iced::widget::navigation_page::BAR_HEIGHT",
         name: "BAR_HEIGHT",
         kind: Kind::Constant,
@@ -12699,6 +12740,14 @@ pub static ITEMS: &[Item] = &[
                 summary: "Sets whether a line separates the rail from the page (true by default).",
             },
         ],
+    },
+    Item {
+        path: "oito2_ui_iced::widget::navigation_page::arrangement",
+        name: "arrangement",
+        kind: Kind::Function,
+        signature: "pub fn arrangement(\n    width: f32,\n    touch: bool,\n    compact: f32,\n    extended: Option<f32>,\n    forced: Option<NavigationRailStyle>,\n) -> Arrangement",
+        docs: "The arrangement for a page `width` wide: a bar on `touch` layouts below\n`compact`, otherwise a rail compact below `compact`, extended from\n`extended` and labelled between; `forced` picks the rail style instead.",
+        members: &[],
     },
     Item {
         path: "oito2_ui_iced::widget::navigation_page::navigation_page",
@@ -13307,6 +13356,14 @@ pub static ITEMS: &[Item] = &[
                 summary: "Whether the pane and the page are stacked vertically.",
             },
         ],
+    },
+    Item {
+        path: "oito2_ui_iced::widget::paned_view::clamp_pane_size",
+        name: "clamp_pane_size",
+        kind: Kind::Function,
+        signature: "pub fn clamp_pane_size(size: f32, min_pane: f32, min_page: f32, available: f32) -> f32",
+        docs: "Clamps `size` between `min_pane` and the space of `available` pixels\nleft after `min_page`; the smallest pane size wins when both do not fit.",
+        members: &[],
     },
     Item {
         path: "oito2_ui_iced::widget::paned_view::paned_view",

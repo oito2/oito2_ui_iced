@@ -211,23 +211,27 @@ fn thumbnail(ui: &mut Simulator<'_>, theme: &Theme, name: iced::Rectangle) -> Ve
         .collect()
 }
 
-/// Redraws until the picture beside the file name at `name` shows.
+/// Redraws until the picture of [`catalog_controller`] shows beside the file
+/// name at `name`: every pixel of it has the same green.
 fn wait_for_preview(ui: &mut Simulator<'_>, theme: &Theme, name: iced::Rectangle) {
-    let icon = thumbnail(ui, theme, name);
+    let mut shown = false;
 
     for _ in 0..500 {
         ui.simulate([Event::Window(
             window::Event::RedrawRequested(Instant::now()),
         )]);
+        shown = thumbnail(ui, theme, name)
+            .iter()
+            .all(|[_, green, _, _]| *green == 96);
 
-        if thumbnail(ui, theme, name) != icon {
-            return;
+        if shown {
+            break;
         }
 
         std::thread::sleep(std::time::Duration::from_millis(10));
     }
 
-    assert_ne!(thumbnail(ui, theme, name), icon, "the preview shows");
+    assert!(shown, "the preview shows");
 }
 
 #[test]

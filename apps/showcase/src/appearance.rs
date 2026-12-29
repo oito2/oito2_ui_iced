@@ -20,7 +20,7 @@ use std::fmt;
 
 use oito2_ui_iced::Theme;
 use oito2_ui_iced::appearance::{Appearance as Preferences, Density, InputDensity, Roundness};
-use oito2_ui_iced::foundation::{WindowButtonLayout, WindowControlStyle};
+use oito2_ui_iced::foundation::{DecorationMode, WindowButtonLayout, WindowControlStyle};
 use oito2_ui_iced::l10n::Localizations;
 use oito2_ui_iced::theme::Brightness;
 use oito2_ui_iced::tokens::Accent;
@@ -259,6 +259,27 @@ impl fmt::Display for Desktop {
             Some(WindowControlStyle::Macos) => "macOS",
             Some(WindowControlStyle::None) => "No buttons",
             Some(style) => style.as_str(),
+        })
+    }
+}
+
+/// Who draws the title bar and the borders of the window.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct WindowDecoration(pub DecorationMode);
+
+impl WindowDecoration {
+    /// Every decoration mode.
+    pub fn all() -> Vec<Self> {
+        DecorationMode::ALL.into_iter().map(Self).collect()
+    }
+}
+
+impl fmt::Display for WindowDecoration {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self.0 {
+            DecorationMode::Auto => "Automatic",
+            DecorationMode::ClientSide => "App",
+            DecorationMode::ServerSide => "System",
         })
     }
 }

@@ -67,7 +67,7 @@ resize_handles
 
 ## 6. Chrome da janela
 
-Um app abre a janela com `decorations: false` e desenha o chrome ele mesmo: `window::header_bar` (título, áreas de início e de fim, busca) ou `window::title_bar`, controles da janela em seis estilos e `window::resize_handles` em volta da view inteira. O chrome publica `window::Action`s que o app executa com `window::perform_latest` e acompanha o `WindowState` que o app mantém a partir dos eventos da janela.
+Um `DecorationMode` decide se o app ou o sistema desenha a barra de título e as bordas. Quando é o app, ele mesmo desenha o chrome: `window::header_bar` (título, áreas de início e de fim, busca) ou `window::title_bar`, controles da janela em seis estilos e `window::resize_handles` em volta da view inteira. O chrome publica `window::Action`s que o app executa com `window::perform_latest` e acompanha o `WindowState` que o app mantém a partir dos eventos da janela.
 
 ![A barra de cabeçalho em cada estilo de controles da janela](../../img/window-controls.png)
 <!-- TODO: capturar a barra de cabeçalho nos estilos GNOME, Breeze, Xfwm, COSMIC, Windows e macOS -->

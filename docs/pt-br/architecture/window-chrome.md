@@ -6,6 +6,20 @@
 
 Como uma janela do Iced sem decorações ganha barra de título, controles da janela e bordas de redimensionamento no estilo de cada desktop. Código: `crates/oito2_ui_iced/src/window/`.
 
+## Decoração
+
+Um `DecorationMode` diz quem desenha a barra de título e as bordas:
+
+| Modo | Resultado |
+|---|---|
+| `Auto` | O app no GNOME, KDE, COSMIC, Budgie, Pantheon, Windows e macOS; o sistema nos outros desktops Linux |
+| `ClientSide` | O app, sempre |
+| `ServerSide` | O sistema, sempre |
+
+`WindowState::new(mode)` resolve o modo, e o campo `system_decorated` dele é o `decorations` com que a janela deve abrir. `WindowState::set_decoration_mode(id, mode)` troca a janela aberta, e não mexe nela quando o resultado é o mesmo. O Iced só sabe alternar a decoração, não defini-la, então nada mais no app pode mudá-la.
+
+Enquanto o sistema decora a janela, a barra de título é uma barra de ferramentas comum: sem botões da janela e sem arrastar, maximizar ou abrir o menu da janela na área vazia.
+
 ## Ações em vez de efeitos colaterais
 
 O chrome nunca mexe na janela diretamente. Todo builder recebe um mapeamento `on_action: impl Fn(window::Action) -> Message` e publica:
@@ -40,11 +54,11 @@ O título fica centralizado, exceto no estilo Windows. Enquanto a janela não es
 
 ## Alças de redimensionamento
 
-O Iced upstream não tem borda de redimensionamento para janelas sem decorações. `window::resize_handles(content, on_action)` envolve a view inteira com oito alças invisíveis — bordas com `RESIZE_BORDER` (6) pixels de espessura e cantos com `RESIZE_CORNER` (12) pixels de largura — que mostram o cursor de redimensionamento correspondente e publicam `Action::Resize(direction)`. O conteúdo continua totalmente utilizável embaixo delas.
+O Iced upstream não tem borda de redimensionamento para janelas sem decorações. `window::resize_handles(content, state, on_action)` envolve a view inteira com oito alças invisíveis — bordas com `RESIZE_BORDER` (6) pixels de espessura e cantos em L com braços de `RESIZE_CORNER` (16) pixels — que mostram o cursor de redimensionamento correspondente e publicam `Action::Resize(direction)`. O conteúdo continua totalmente utilizável embaixo delas. As alças somem enquanto a janela está maximizada, em tela cheia ou decorada pelo sistema, e no macOS, que redimensiona sozinho as janelas sem decorações.
 
 ## Estado da janela
 
-`WindowState { maximized, focused, fullscreen }` fica no modelo do app:
+`WindowState { maximized, focused, fullscreen, decoration_mode, system_decorated }` fica no modelo do app:
 
 1. Assine `iced::window::events()`.
 2. Chame `state.update(&event)`; ele devolve `true` quando o posicionamento pode ter mudado.

@@ -8,16 +8,17 @@ How an Iced app with oito2_ui_iced fits into the desktop: an undecorated window 
 
 ## The window
 
-Open the window without system decorations and give it an application id on Linux, which Wayland compositors and X11 window managers use to group the window and match it with its desktop entry:
+Open the window with the decoration that suits the desktop and give it an application id on Linux, which Wayland compositors and X11 window managers use to group the window and match it with its desktop entry:
 
 ```rust
 use iced::window;
+use oito2_ui_iced::window::{DecorationMode, WindowState};
 
 fn settings() -> window::Settings {
     window::Settings {
         size: iced::Size::new(960.0, 640.0),
         min_size: Some(iced::Size::new(480.0, 360.0)),
-        decorations: false,
+        decorations: WindowState::new(DecorationMode::Auto).system_decorated,
         platform_specific: platform_specific(),
         ..window::Settings::default()
     }
@@ -44,11 +45,13 @@ Pass it to the application with `.window(settings())`. Use the same id as the na
 Draw the title bar and the resize borders yourself:
 
 1. Put a `window::header_bar(Message::Window)` (or `window::title_bar`) at the top of the view, with the app's controls in its `start` and `end` slots.
-2. Wrap the whole view in `window::resize_handles(view, Message::Window)`.
+2. Wrap the whole view in `window::resize_handles(view, self.window, Message::Window)`.
 3. In `update`, run `oito2_ui_iced::window::perform_latest(action)` for `Message::Window(action)` (or `perform(id, action)` with several windows).
-4. Keep a `WindowState` from `iced::window::events()` and pass it to the bar with `.state(…)`, so it shows the restore glyph when maximized and dims when the window loses focus.
+4. Keep a `WindowState`, created with the same `WindowState::new(DecorationMode::Auto)`, up to date from `iced::window::events()` and pass it to the bar with `.state(…)`, so it shows the restore glyph when maximized and dims when the window loses focus.
 
 Drag, double click to maximize and the right-click window menu work on the bar's empty area.
+
+`DecorationMode::Auto` lets the app draw the title bar on GNOME, KDE, COSMIC, Budgie, Pantheon, Windows and macOS, and leaves it to the system on the other desktops, where the bar becomes a plain toolbar and the resize handles are gone. To let the user choose, return the task of `self.window.set_decoration_mode(id, mode)` from `update`: it changes the open window only when the result differs.
 
 ## The desktop settings
 

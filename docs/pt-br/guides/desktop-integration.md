@@ -8,16 +8,17 @@ Como um app Iced com o oito2_ui_iced se encaixa no desktop: uma janela sem decor
 
 ## A janela
 
-Abra a janela sem as decorações do sistema e dê a ela um application id no Linux, que compositores Wayland e gerenciadores de janelas X11 usam para agrupar a janela e associá-la à sua desktop entry:
+Abra a janela com a decoração adequada ao desktop e dê a ela um application id no Linux, que compositores Wayland e gerenciadores de janelas X11 usam para agrupar a janela e associá-la à sua desktop entry:
 
 ```rust
 use iced::window;
+use oito2_ui_iced::window::{DecorationMode, WindowState};
 
 fn settings() -> window::Settings {
     window::Settings {
         size: iced::Size::new(960.0, 640.0),
         min_size: Some(iced::Size::new(480.0, 360.0)),
-        decorations: false,
+        decorations: WindowState::new(DecorationMode::Auto).system_decorated,
         platform_specific: platform_specific(),
         ..window::Settings::default()
     }
@@ -44,11 +45,13 @@ Passe-a à aplicação com `.window(settings())`. Use o mesmo id como nome do ar
 Desenhe você mesmo a barra de título e as bordas de redimensionamento:
 
 1. Coloque um `window::header_bar(Message::Window)` (ou `window::title_bar`) no topo da view, com os controles do app nos slots `start` e `end`.
-2. Envolva a view inteira em `window::resize_handles(view, Message::Window)`.
+2. Envolva a view inteira em `window::resize_handles(view, self.window, Message::Window)`.
 3. No `update`, execute `oito2_ui_iced::window::perform_latest(action)` para `Message::Window(action)` (ou `perform(id, action)` com várias janelas).
-4. Mantenha um `WindowState` a partir de `iced::window::events()` e passe-o à barra com `.state(…)`, para que ela mostre o glifo de restaurar quando maximizada e esmaeça quando a janela perde o foco.
+4. Mantenha um `WindowState`, criado com o mesmo `WindowState::new(DecorationMode::Auto)`, atualizado a partir de `iced::window::events()` e passe-o à barra com `.state(…)`, para que ela mostre o glifo de restaurar quando maximizada e esmaeça quando a janela perde o foco.
 
 Arrastar, clicar duas vezes para maximizar e o menu da janela no clique direito funcionam na área vazia da barra.
+
+Com `DecorationMode::Auto`, o app desenha a barra de título no GNOME, KDE, COSMIC, Budgie, Pantheon, Windows e macOS, e a deixa para o sistema nos outros desktops, onde a barra vira uma barra de ferramentas comum e as alças de redimensionamento somem. Para deixar o usuário escolher, devolva no `update` a task de `self.window.set_decoration_mode(id, mode)`: ela só muda a janela aberta quando o resultado é diferente.
 
 ## As configurações do desktop
 

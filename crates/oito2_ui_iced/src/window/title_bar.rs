@@ -51,6 +51,10 @@ enum Title<'a, Message> {
 /// [`INACTIVE_OPACITY`]. A line in the `outline_variant` role runs along
 /// the bottom edge.
 ///
+/// While the system draws the decoration of the window
+/// ([`WindowState::system_decorated`]), the bar is a plain toolbar: it has
+/// no window buttons and its empty area does nothing.
+///
 /// Built by [`title_bar`] and [`header_bar`]; turns into an [`Element`].
 pub struct TitleBar<'a, Message> {
     title: Option<Title<'a, Message>>,
@@ -170,8 +174,9 @@ impl<'a, Message> TitleBar<'a, Message> {
         self
     }
 
-    /// The state of the window: maximized shows the restore button and an
-    /// unfocused window dims the bar.
+    /// The state of the window: maximized shows the restore button, an
+    /// unfocused window dims the bar and a window decorated by the system
+    /// makes it a plain toolbar.
     #[must_use]
     pub fn state(mut self, state: WindowState) -> Self {
         self.state = state;
@@ -242,8 +247,10 @@ where
         let layout = layout.unwrap_or_else(|| WindowButtonLayout::default_for(style));
         let opacity = if state.focused { 1.0 } else { INACTIVE_OPACITY };
         let content_height = (height - BORDER_WIDTH).max(0.0);
-        let shows_controls = style != WindowControlStyle::None;
-        let edge = if style == WindowControlStyle::Windows {
+        let owns_window = !state.system_decorated;
+        let shows_controls = owns_window && style != WindowControlStyle::None;
+        let leading_inset = if owns_window { leading_inset } else { 0.0 };
+        let edge = if owns_window && style == WindowControlStyle::Windows {
             0.0
         } else {
             appearance::spacing().sm
@@ -347,7 +354,7 @@ where
             }),
         ];
 
-        mouse_area(
+        let area = mouse_area(
             container(bar)
                 .style(move |theme: &Theme| {
                     let mut style = container::Catalog::style(theme, &ContainerClass::TitleBar);
@@ -356,11 +363,16 @@ where
                 })
                 .width(Length::Fill)
                 .height(height),
-        )
-        .on_press(on_action(Action::Drag))
-        .on_double_click(on_action(Action::ToggleMaximize))
-        .on_right_press(on_action(Action::ShowSystemMenu))
-        .into()
+        );
+
+        if owns_window {
+            area.on_press(on_action(Action::Drag))
+                .on_double_click(on_action(Action::ToggleMaximize))
+                .on_right_press(on_action(Action::ShowSystemMenu))
+                .into()
+        } else {
+            area.into()
+        }
     }
 }
 

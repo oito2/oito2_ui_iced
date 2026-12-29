@@ -83,11 +83,11 @@ Os widgets leem as preferências enquanto fazem o layout. Chame `oito2_ui_iced::
 
 ### A janela não tem barra de título, ou tem duas barras de título
 
-O oito2_ui_iced desenha o próprio chrome. Abra a janela com `decorations: false` e coloque um `window::header_bar` ou `window::title_bar` na view; com `decorations: true`, a barra do sistema aparece acima da do OITO2.
+O `decorations` da janela e o `WindowState` da view precisam concordar. Crie os dois a partir de `WindowState::new(mode)`: abra a janela com o campo `system_decorated` dele e passe o estado à `window::header_bar` ou `window::title_bar` com `.state(…)`. Depois, mude o modo só com `WindowState::set_decoration_mode`.
 
 ### A janela não pode ser redimensionada
 
-Uma janela sem decorações não tem bordas do sistema. Envolva a view inteira em `oito2_ui_iced::window::resize_handles(view, Message::Window)` e execute as ações publicadas com `window::perform_latest`.
+Uma janela sem decorações não tem bordas do sistema. Envolva a view inteira em `oito2_ui_iced::window::resize_handles(view, self.window, Message::Window)` e execute as ações publicadas com `window::perform_latest`.
 
 ## Arquivos
 

@@ -252,8 +252,14 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  Message::Window(action) => window::perform_latest(action),",
             ),
             doc::prose(
-                "Open the window with `decorations: false` so the bar replaces the native \
-                 one, and wrap the whole window in `window::resize_handles` to resize it from \
+                "`WindowState::new` takes a `DecorationMode`: with `Auto` the app draws the title \
+                 bar on GNOME, KDE, COSMIC, Budgie, Pantheon, Windows and macOS, and the system \
+                 draws it on the other desktops. Open the window with its `system_decorated` flag \
+                 as `decorations`; `WindowState::set_decoration_mode` switches while the app \
+                 runs. In a window the system decorates, the bar is a plain toolbar.",
+            ),
+            doc::prose(
+                "Wrap the whole window in `window::resize_handles` to resize it from \
                  its edges. Keep a `WindowState` in the model and feed it the events of \
                  `iced::window::events`: `WindowState::update` applies the focus changes and \
                  tells when to query the maximized flag again with `WindowState::query`, whose \

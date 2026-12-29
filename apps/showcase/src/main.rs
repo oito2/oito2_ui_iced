@@ -35,6 +35,7 @@ use iced::{Element, Length, Subscription, Task, keyboard, window};
 
 use appearance::{
     Appearance, Choice, ContrastChoice, Desktop, Family, InputChoice, Language, Mode,
+    WindowDecoration,
 };
 use catalog::{Action, Group, PageId, Pages, Shell};
 use oito2_ui_iced::appearance::{Density, Roundness};
@@ -46,7 +47,7 @@ use oito2_ui_iced::tokens::{Accent, spacing, typography};
 use oito2_ui_iced::widget::helpers::ReadingDirection;
 use oito2_ui_iced::widget::info::InfoType;
 use oito2_ui_iced::widget::{command_palette, dialog, focusable, sheet, toast};
-use oito2_ui_iced::window::{Labels, Placement, WindowState};
+use oito2_ui_iced::window::{DecorationMode, Labels, Placement, WindowState};
 use oito2_ui_iced::{Theme, focus, font};
 use oito2_ui_iced_settings::SystemSettings;
 
@@ -67,7 +68,7 @@ fn main() -> iced::Result {
         .window(window::Settings {
             size: iced::Size::new(1100.0, 760.0),
             min_size: Some(iced::Size::new(480.0, 360.0)),
-            decorations: false,
+            decorations: WindowState::new(DecorationMode::Auto).system_decorated,
             platform_specific: platform_specific(),
             ..window::Settings::default()
         })
@@ -94,6 +95,7 @@ struct Showcase {
     settings: SystemSettings,
     appearance: Appearance,
     window: WindowState,
+    window_id: Option<window::Id>,
     settings_open: bool,
     page: PageId,
     pages: Pages,
@@ -126,6 +128,7 @@ enum Message {
     TextScale(Choice<f32>),
     Language(Language),
     Desktop(Desktop),
+    Decoration(WindowDecoration),
     Navigate(PageId),
     Search(String),
     Page(catalog::Message),
@@ -195,7 +198,8 @@ impl Showcase {
         Self {
             settings,
             appearance: Appearance::default(),
-            window: WindowState::default(),
+            window: WindowState::new(DecorationMode::Auto),
+            window_id: None,
             settings_open: false,
             page: PageId::default(),
             pages,
@@ -226,6 +230,7 @@ impl Showcase {
         match message {
             Message::Window(action) => return oito2_ui_iced::window::perform_latest(action),
             Message::WindowEvent(id, event) => {
+                self.window_id = Some(id);
                 if self.window.update(&event) {
                     return WindowState::query(id).map(Message::Placement);
                 }
@@ -260,6 +265,11 @@ impl Showcase {
             Message::TextScale(scale) => self.appearance.text_scale = scale,
             Message::Language(language) => self.appearance.language = language,
             Message::Desktop(desktop) => self.appearance.desktop = desktop,
+            Message::Decoration(WindowDecoration(mode)) => {
+                if let Some(id) = self.window_id {
+                    return self.window.set_decoration_mode(id, mode);
+                }
+            }
             Message::Navigate(page) => self.page = page,
             Message::Search(search) => self.search = search,
             Message::Page(message) => {
@@ -472,7 +482,11 @@ impl Showcase {
             Message::Toast,
         );
 
-        oito2_ui_iced::window::resize_handles(focus::navigation(content), Message::Window)
+        oito2_ui_iced::window::resize_handles(
+            focus::navigation(content),
+            self.window,
+            Message::Window,
+        )
     }
 
     /// The example sheet: at the bottom with two snap points when `bottom`,
@@ -585,6 +599,15 @@ impl Showcase {
                 "Desktop",
                 pick_list(Desktop::all(), Some(appearance.desktop), Message::Desktop).into()
             ),
+            field(
+                "Decoration",
+                pick_list(
+                    WindowDecoration::all(),
+                    Some(WindowDecoration(self.window.decoration_mode)),
+                    Message::Decoration
+                )
+                .into()
+            ),
         ]
         .spacing(spacing::MD)
         .width(440);
@@ -616,9 +639,11 @@ mod tests {
         settings
     }
 
-    /// The showcase on GNOME with no system preferences.
+    /// The showcase on GNOME with no system preferences, in a window that
+    /// draws its own title bar on any machine.
     fn showcase() -> Showcase {
         let mut app = Showcase::new();
+        app.window = WindowState::new(DecorationMode::ClientSide);
         let _ = app.update(Message::System(SystemSettings::fallback(
             Platform::new(OperatingSystem::Linux, false),
             Some(DesktopEnvironment::Gnome),
@@ -647,6 +672,22 @@ mod tests {
         let mut ui = Simulator::with_settings(settings(), app.view());
         assert!(ui.find("Color theme").is_ok());
         assert!(ui.find("Desktop").is_ok());
+    }
+
+    #[test]
+    fn the_decoration_setting_changes_the_window_state() {
+        let mut app = showcase();
+        app.window_id = Some(window::Id::unique());
+
+        for (mode, system) in [
+            (DecorationMode::ServerSide, true),
+            (DecorationMode::ClientSide, false),
+        ] {
+            let _ = app.update(Message::Decoration(WindowDecoration(mode)));
+
+            assert_eq!(app.window.decoration_mode, mode);
+            assert_eq!(app.window.system_decorated, system);
+        }
     }
 
     #[test]

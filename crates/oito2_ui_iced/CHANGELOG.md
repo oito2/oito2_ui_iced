@@ -31,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `timer::format_duration` takes milliseconds, which may be negative, and whether they are of a countdown.
 - `navigation_page::arrangement` takes the number of destinations: the bottom bar needs two or more. With the bar, the ends of the rail move to a title bar above the page.
 - With touch, controls keep their size and answer in an area of at least 48 pixels.
+- `window::resize_handles` takes the `WindowState`: the handles are gone while the window is maximized, full screen or decorated by the system, and on macOS. The corners are an L with 16-pixel arms (`window::RESIZE_CORNER`).
+- `WindowState` has the new fields `decoration_mode` and `system_decorated`; while the system decorates the window, `TitleBar` is a plain toolbar.
 
 ### Fixed
 
@@ -41,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `window::DecorationMode`: the app or the system draws the title bar and the borders, by default as the other applications of the desktop. `WindowState::new` resolves it and `WindowState::set_decoration_mode` switches the open window.
 - `shortcuts::Command::with_alternate_shortcuts`: more than one shortcut for a command.
 - `password::PasswordStrength`: the strength of a password, with hints to improve it.
 - `Freedesktop::for_mime_type`: the icon of a file type.

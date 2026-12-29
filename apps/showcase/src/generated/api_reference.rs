@@ -19001,7 +19001,7 @@ pub static ITEMS: &[Item] = &[
         name: "window",
         kind: Kind::Module,
         signature: "pub mod window",
-        docs: "Client-side window chrome for undecorated windows: a title bar and a\nheader bar that drag, maximize and open the system menu, window control\nbuttons in the visual family of each desktop, and resize handles on the\nedges.\n\nThe chrome publishes [`Action`] values through the `on_action` mapping\nof each builder; the application turns them into window tasks with\n[`perform`] (or [`perform_latest`] for a single-window application).\nThe chrome follows the [`WindowState`] the application keeps from the\nwindow events.",
+        docs: "Window chrome: a title bar and a header bar that drag, maximize and open\nthe system menu, window control buttons in the visual family of each\ndesktop, and resize handles on the edges.\n\nA [`DecorationMode`] says who draws the title bar and the borders. In a\nwindow the system decorates, the bars are plain toolbars and the handles\nare gone.\n\nThe chrome publishes [`Action`] values through the `on_action` mapping\nof each builder; the application turns them into window tasks with\n[`perform`] (or [`perform_latest`] for a single-window application).\nThe chrome follows the [`WindowState`] the application keeps from the\nwindow events.",
         members: &[],
     },
     Item {
@@ -19180,8 +19180,8 @@ pub static ITEMS: &[Item] = &[
         path: "oito2_ui_iced::window::RESIZE_CORNER",
         name: "RESIZE_CORNER",
         kind: Kind::Constant,
-        signature: "pub const RESIZE_CORNER: f32 = 12.0;",
-        docs: "Side of the corner resize handles, in logical pixels.",
+        signature: "pub const RESIZE_CORNER: f32 = 16.0;",
+        docs: "Length of each arm of the corner resize handles, in logical pixels. The\narms are as thick as the edges.",
         members: &[],
     },
     Item {
@@ -19189,7 +19189,7 @@ pub static ITEMS: &[Item] = &[
         name: "TitleBar",
         kind: Kind::Struct,
         signature: "pub struct TitleBar<'a, Message> { .. }",
-        docs: "The title bar of an undecorated window: a title, items after the\nleading window buttons and before the trailing ones, and the window\ncontrol buttons on the sides given by a [`WindowButtonLayout`].\n\nA press on the empty area of the bar drags the window, a double click\ntoggles maximization and a right press opens the window menu. The title\nis centered, except with the Windows control style; while the window is\nnot focused the title and the buttons are drawn at\n[`INACTIVE_OPACITY`]. A line in the `outline_variant` role runs along\nthe bottom edge.\n\nBuilt by [`title_bar`] and [`header_bar`]; turns into an [`Element`].",
+        docs: "The title bar of an undecorated window: a title, items after the\nleading window buttons and before the trailing ones, and the window\ncontrol buttons on the sides given by a [`WindowButtonLayout`].\n\nA press on the empty area of the bar drags the window, a double click\ntoggles maximization and a right press opens the window menu. The title\nis centered, except with the Windows control style; while the window is\nnot focused the title and the buttons are drawn at\n[`INACTIVE_OPACITY`]. A line in the `outline_variant` role runs along\nthe bottom edge.\n\nWhile the system draws the decoration of the window\n([`WindowState::system_decorated`]), the bar is a plain toolbar: it has\nno window buttons and its empty area does nothing.\n\nBuilt by [`title_bar`] and [`header_bar`]; turns into an [`Element`].",
         members: &[
             Member {
                 name: "title",
@@ -19237,7 +19237,7 @@ pub static ITEMS: &[Item] = &[
                 name: "state",
                 kind: Kind::Method,
                 signature: "pub fn state(self, state: WindowState) -> Self",
-                summary: "The state of the window: maximized shows the restore button and an unfocused window dims the bar.",
+                summary: "The state of the window: maximized shows the restore button, an unfocused window dims the bar and a window decorated by the system makes it a plain toolbar.",
             },
             Member {
                 name: "labels",
@@ -19314,8 +19314,8 @@ pub static ITEMS: &[Item] = &[
         path: "oito2_ui_iced::window::WindowState",
         name: "WindowState",
         kind: Kind::Struct,
-        signature: "pub struct WindowState {\n    pub maximized: bool,\n    pub focused: bool,\n    pub fullscreen: bool,\n}",
-        docs: "The state of a window as the chrome shows it: the maximize button turns\ninto a restore button while the window is maximized, and the title bar\ndims while the window is not focused.\n\nThe application keeps one in its model and feeds it the events of\n[`iced::window::events`]: [`WindowState::update`] applies the focus\nchanges and tells when the maximized and full-screen flags must be\nqueried again with [`WindowState::query`], whose result goes to\n[`WindowState::apply`].",
+        signature: "pub struct WindowState {\n    pub maximized: bool,\n    pub focused: bool,\n    pub fullscreen: bool,\n    pub decoration_mode: DecorationMode,\n    pub system_decorated: bool,\n}",
+        docs: "The state of a window as the chrome shows it: the maximize button turns\ninto a restore button while the window is maximized, and the title bar\ndims while the window is not focused.\n\nThe application keeps one in its model and feeds it the events of\n[`iced::window::events`]: [`WindowState::update`] applies the focus\nchanges and tells when the maximized and full-screen flags must be\nqueried again with [`WindowState::query`], whose result goes to\n[`WindowState::apply`].\n\nIt also knows who draws the title bar and the borders: create it with\n[`WindowState::new`], open the window with its\n[`WindowState::system_decorated`] flag as the `decorations` of the\nwindow settings, and switch while the application runs with\n[`WindowState::set_decoration_mode`].",
         members: &[
             Member {
                 name: "maximized",
@@ -19334,6 +19334,30 @@ pub static ITEMS: &[Item] = &[
                 kind: Kind::Field,
                 signature: "pub fullscreen: bool",
                 summary: "Whether the window is in full-screen mode.",
+            },
+            Member {
+                name: "decoration_mode",
+                kind: Kind::Field,
+                signature: "pub decoration_mode: DecorationMode",
+                summary: "The decoration the application asks for.",
+            },
+            Member {
+                name: "system_decorated",
+                kind: Kind::Field,
+                signature: "pub system_decorated: bool",
+                summary: "Whether the system draws the title bar and the borders of the window: the title bar of the application is then a plain toolbar, and the window has no resize handles of its own.",
+            },
+            Member {
+                name: "new",
+                kind: Kind::Method,
+                signature: "pub fn new(mode: DecorationMode) -> Self",
+                summary: "The state of a window about to open with the decoration `mode`, on the running platform and desktop. [`DecorationMode::Auto`] gives the decoration the other applications of the desktop have.",
+            },
+            Member {
+                name: "set_decoration_mode",
+                kind: Kind::Method,
+                signature: "pub fn set_decoration_mode<T>(&mut self, id: Id, mode: DecorationMode) -> Task<T>",
+                summary: "Asks for the decoration `mode` for the open window `id`. The task shows or hides the decoration of the system, and does nothing when the window already has the decoration that `mode` gives.",
             },
             Member {
                 name: "update",
@@ -19391,8 +19415,8 @@ pub static ITEMS: &[Item] = &[
         path: "oito2_ui_iced::window::resize_handles",
         name: "resize_handles",
         kind: Kind::Function,
-        signature: "pub fn resize_handles<'a, Message>(\n    content: impl Into<Element<'a, Message, Theme>>,\n    on_action: impl Fn(Action) -> Message + 'a,\n) -> Element<'a, Message, Theme>\nwhere\n    Message: Clone + 'a,",
-        docs: "Wraps the whole window `content` with eight invisible handles on the\nedges and corners that resize the window.",
+        signature: "pub fn resize_handles<'a, Message>(\n    content: impl Into<Element<'a, Message, Theme>>,\n    state: WindowState,\n    on_action: impl Fn(Action) -> Message + 'a,\n) -> Element<'a, Message, Theme>\nwhere\n    Message: Clone + 'a,",
+        docs: "Wraps the whole window `content` with eight invisible handles that resize\nthe window: a band along each edge and an L in each corner.\n\nThe handles are gone while the window in `state` is maximized, full\nscreen or decorated by the system, and on macOS, where the system resizes\nundecorated windows; `content` keeps its state meanwhile.",
         members: &[],
     },
     Item {

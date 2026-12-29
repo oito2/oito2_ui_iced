@@ -33,7 +33,7 @@ use oito2_ui_iced::l10n::Localizations;
 use oito2_ui_iced::theme::Brightness;
 use oito2_ui_iced::tokens::spacing;
 use oito2_ui_iced::widget::{controls, toggles};
-use oito2_ui_iced::window::{Labels, Placement, WindowState};
+use oito2_ui_iced::window::{DecorationMode, Labels, Placement, WindowState};
 use oito2_ui_iced::{Theme, appearance, focus, font};
 use oito2_ui_iced_settings::SystemSettings;
 
@@ -49,7 +49,7 @@ fn main() -> iced::Result {
         .fold(app, |app, bytes| app.font(bytes))
         .default_font(font::INTER)
         .window(window::Settings {
-            decorations: false,
+            decorations: WindowState::new(DecorationMode::Auto).system_decorated,
             ..window::Settings::default()
         })
         .run()
@@ -74,7 +74,7 @@ impl App {
     fn new() -> Self {
         Self {
             settings: oito2_ui_iced_settings::read(),
-            window: WindowState::default(),
+            window: WindowState::new(DecorationMode::Auto),
             wifi: true,
         }
     }
@@ -127,6 +127,7 @@ impl App {
 
         oito2_ui_iced::window::resize_handles(
             focus::navigation(column![header, content]),
+            self.window,
             Message::Window,
         )
     }
@@ -139,7 +140,7 @@ impl App {
 cargo run
 ```
 
-A janela abre sem as decorações do sistema, com a barra de cabeçalho no estilo e no layout de botões do seu desktop. Arraste o cabeçalho para mover a janela, clique duas vezes nele para maximizar e arraste as bordas para redimensionar. Pressione **Tab** para levar o foco ao interruptor e depois **Espaço** para alterná-lo. Mude a cor de destaque, o estilo escuro ou o alto contraste nas configurações do desktop: o app os acompanha enquanto roda.
+No GNOME, KDE, COSMIC, Budgie, Pantheon, Windows e macOS, a janela abre sem as decorações do sistema, com a barra de cabeçalho no estilo e no layout de botões do seu desktop; nos outros desktops, o sistema desenha a barra de título e a barra de cabeçalho vira uma barra de ferramentas comum. Em uma janela sem as decorações do sistema, arraste o cabeçalho para mover a janela, clique duas vezes nele para maximizar e arraste as bordas para redimensionar. Pressione **Tab** para levar o foco ao interruptor e depois **Espaço** para alterná-lo. Mude a cor de destaque, o estilo escuro ou o alto contraste nas configurações do desktop: o app os acompanha enquanto roda.
 
 ## O que cada peça faz
 
@@ -151,7 +152,7 @@ A janela abre sem as decorações do sistema, com a barra de cabeçalho no estil
 | `appearance::set` | Informa aos widgets o arredondamento, a densidade, o tamanho do texto e o movimento com que eles fazem o layout |
 | `focus::navigation` | Move o foco de teclado com Tab e Shift+Tab |
 | `window::header_bar`, `resize_handles` | O chrome no lado do cliente da janela sem decorações |
-| `WindowState` | Se a janela está maximizada e com foco, para o chrome |
+| `WindowState` | Quem decora a janela, e se ela está maximizada e com foco, para o chrome |
 
 ## Próximos passos
 

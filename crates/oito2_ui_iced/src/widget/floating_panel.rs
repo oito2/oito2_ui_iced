@@ -79,7 +79,7 @@ use crate::density;
 use crate::foundation::{WindowButton, WindowButtonLayout, WindowControlStyle};
 use crate::theme::container::elevation;
 use crate::tokens::size;
-use crate::window::{self, Action, Labels, RESIZE_BORDER, RESIZE_CORNER, WindowState};
+use crate::window::{self, Action, Labels, RESIZE_BORDER, WindowState};
 use crate::{Element, Theme};
 
 /// The default distance one arrow key press moves or resizes the panel.
@@ -98,6 +98,9 @@ pub const DEFAULT_RECT: Rectangle = Rectangle {
 
 /// The elevation of the panel shadow.
 const ELEVATION: f32 = 8.0;
+
+/// The side of the square corner that resizes the panel both ways.
+const RESIZE_CORNER: f32 = 12.0;
 
 /// The width of the panel border.
 const BORDER_WIDTH: f32 = 1.0;

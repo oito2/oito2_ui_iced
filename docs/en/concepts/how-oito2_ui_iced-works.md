@@ -67,7 +67,7 @@ resize_handles
 
 ## 6. Window chrome
 
-An app opens its window with `decorations: false` and draws the chrome itself: `window::header_bar` (title, start and end slots, search) or `window::title_bar`, window controls in six styles, and `window::resize_handles` around the whole view. The chrome publishes `window::Action`s that the app runs with `window::perform_latest`, and follows the `WindowState` the app keeps from the window events.
+A `DecorationMode` decides whether the app or the system draws the title bar and the borders. When it is the app, it draws the chrome itself: `window::header_bar` (title, start and end slots, search) or `window::title_bar`, window controls in six styles, and `window::resize_handles` around the whole view. The chrome publishes `window::Action`s that the app runs with `window::perform_latest`, and follows the `WindowState` the app keeps from the window events.
 
 ![The header bar in each window control style](../../img/window-controls.png)
 <!-- TODO: capture the header bar in the GNOME, Breeze, Xfwm, COSMIC, Windows and macOS styles -->

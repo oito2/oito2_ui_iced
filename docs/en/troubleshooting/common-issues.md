@@ -83,11 +83,11 @@ The widgets read the preferences while they lay out. Call `oito2_ui_iced::appear
 
 ### The window has no title bar, or two title bars
 
-oito2_ui_iced draws its own chrome. Open the window with `decorations: false` and put a `window::header_bar` or `window::title_bar` in the view; with `decorations: true` the system bar appears above the OITO2 one.
+The `decorations` of the window and the `WindowState` of the view must agree. Create both from `WindowState::new(mode)`: open the window with its `system_decorated` flag and pass the state to the `window::header_bar` or `window::title_bar` with `.state(…)`. Change the mode later only with `WindowState::set_decoration_mode`.
 
 ### The window can't be resized
 
-An undecorated window has no system borders. Wrap the whole view in `oito2_ui_iced::window::resize_handles(view, Message::Window)` and run the published actions with `window::perform_latest`.
+An undecorated window has no system borders. Wrap the whole view in `oito2_ui_iced::window::resize_handles(view, self.window, Message::Window)` and run the published actions with `window::perform_latest`.
 
 ## Files
 

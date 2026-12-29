@@ -6,6 +6,20 @@
 
 How an undecorated Iced window gets a title bar, window controls and resize borders in the style of each desktop. Code: `crates/oito2_ui_iced/src/window/`.
 
+## Decoration
+
+A `DecorationMode` says who draws the title bar and the borders:
+
+| Mode | Result |
+|---|---|
+| `Auto` | The app on GNOME, KDE, COSMIC, Budgie, Pantheon, Windows and macOS; the system on the other Linux desktops |
+| `ClientSide` | The app, everywhere |
+| `ServerSide` | The system, everywhere |
+
+`WindowState::new(mode)` resolves it, and its `system_decorated` flag is the `decorations` to open the window with. `WindowState::set_decoration_mode(id, mode)` switches the open window, and leaves it alone when the result is the same. Iced can only toggle the decoration, not set it, so nothing else in the app may change it.
+
+While the system decorates the window, the title bar is a plain toolbar: no window buttons, and no drag, maximize or window menu on its empty area.
+
 ## Actions instead of side effects
 
 The chrome never touches the window itself. Every builder takes an `on_action: impl Fn(window::Action) -> Message` mapping and publishes:
@@ -40,11 +54,11 @@ The title is centered except in the Windows style. While the window is not focus
 
 ## Resize handles
 
-Iced upstream has no resize border for undecorated windows. `window::resize_handles(content, on_action)` wraps the whole view with eight invisible handles — edges `RESIZE_BORDER` (6) pixels thick and corners `RESIZE_CORNER` (12) pixels wide — that show the matching resize cursor and publish `Action::Resize(direction)`. The content stays fully usable under them.
+Iced upstream has no resize border for undecorated windows. `window::resize_handles(content, state, on_action)` wraps the whole view with eight invisible handles — edges `RESIZE_BORDER` (6) pixels thick and L-shaped corners with arms `RESIZE_CORNER` (16) pixels long — that show the matching resize cursor and publish `Action::Resize(direction)`. The content stays fully usable under them. The handles are gone while the window is maximized, full screen or decorated by the system, and on macOS, which resizes undecorated windows by itself.
 
 ## Window state
 
-`WindowState { maximized, focused, fullscreen }` lives in the app model:
+`WindowState { maximized, focused, fullscreen, decoration_mode, system_decorated }` lives in the app model:
 
 1. Subscribe to `iced::window::events()`.
 2. Call `state.update(&event)`; it returns `true` when the placement may have changed.

@@ -33,7 +33,7 @@ use oito2_ui_iced::l10n::Localizations;
 use oito2_ui_iced::theme::Brightness;
 use oito2_ui_iced::tokens::spacing;
 use oito2_ui_iced::widget::{controls, toggles};
-use oito2_ui_iced::window::{Labels, Placement, WindowState};
+use oito2_ui_iced::window::{DecorationMode, Labels, Placement, WindowState};
 use oito2_ui_iced::{Theme, appearance, focus, font};
 use oito2_ui_iced_settings::SystemSettings;
 
@@ -49,7 +49,7 @@ fn main() -> iced::Result {
         .fold(app, |app, bytes| app.font(bytes))
         .default_font(font::INTER)
         .window(window::Settings {
-            decorations: false,
+            decorations: WindowState::new(DecorationMode::Auto).system_decorated,
             ..window::Settings::default()
         })
         .run()
@@ -74,7 +74,7 @@ impl App {
     fn new() -> Self {
         Self {
             settings: oito2_ui_iced_settings::read(),
-            window: WindowState::default(),
+            window: WindowState::new(DecorationMode::Auto),
             wifi: true,
         }
     }
@@ -127,6 +127,7 @@ impl App {
 
         oito2_ui_iced::window::resize_handles(
             focus::navigation(column![header, content]),
+            self.window,
             Message::Window,
         )
     }
@@ -139,7 +140,7 @@ impl App {
 cargo run
 ```
 
-The window opens without system decorations, with the header bar in the style and button layout of your desktop. Drag the header to move the window, double-click it to maximize, and drag the edges to resize. Press **Tab** to move the focus to the switch, then **Space** to toggle it. Change the accent color, the dark style or high contrast in the desktop settings: the app follows them while it runs.
+On GNOME, KDE, COSMIC, Budgie, Pantheon, Windows and macOS the window opens without system decorations, with the header bar in the style and button layout of your desktop; on the other desktops the system draws the title bar and the header bar is a plain toolbar. In a window without system decorations, drag the header to move the window, double-click it to maximize, and drag the edges to resize. Press **Tab** to move the focus to the switch, then **Space** to toggle it. Change the accent color, the dark style or high contrast in the desktop settings: the app follows them while it runs.
 
 ## What each piece does
 
@@ -151,7 +152,7 @@ The window opens without system decorations, with the header bar in the style an
 | `appearance::set` | Tells the widgets the roundness, density, text size and motion they lay out with |
 | `focus::navigation` | Moves the keyboard focus with Tab and Shift+Tab |
 | `window::header_bar`, `resize_handles` | The client-side chrome of the undecorated window |
-| `WindowState` | Whether the window is maximized and focused, for the chrome |
+| `WindowState` | Who decorates the window, and whether it is maximized and focused, for the chrome |
 
 ## Next steps
 

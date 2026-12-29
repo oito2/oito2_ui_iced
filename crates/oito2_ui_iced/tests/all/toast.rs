@@ -348,3 +348,21 @@ fn the_dismiss_button_follows_the_density() {
 
     density::set(InputDensity::Pointer);
 }
+
+#[test]
+fn a_toast_dismissed_before_it_shows_is_removed() {
+    let mut live: crate::live::Live<Toasts<Message>, Message> =
+        crate::live::Live::new(SIZE, Toasts::new(), view, |toasts, message| {
+            if let Message::Toast(event) = message {
+                let _ = toasts.update(*event);
+            }
+        });
+
+    let id = live.state.push(Toast::new("Saved").with_duration(None));
+    live.state.dismiss(id);
+    live.rebuild();
+    live.settle();
+
+    assert!(live.find("Saved").is_none());
+    assert_eq!(live.messages, [Message::Toast(toast::Event::Removed(id))]);
+}

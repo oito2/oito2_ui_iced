@@ -1198,10 +1198,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
                 );
             }
 
-            if self.enabled()
-                && crate::focus::keyboard_modality()
-                && (state.focused || state.focus_inside)
-            {
+            if self.enabled() && state.focused {
                 crate::focus::draw_ring(renderer, theme, bounds, appearance::shape().m);
             }
         });

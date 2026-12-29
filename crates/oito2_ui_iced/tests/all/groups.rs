@@ -544,3 +544,17 @@ fn groups_light_high_contrast() {
 
     snapshot(&theme, "groups_light_high_contrast");
 }
+
+#[test]
+fn a_toggle_group_without_a_message_is_dimmed() {
+    let theme = Theme::base(Brightness::Light, Accent::Blue.color(), Contrast::Standard);
+    let shot = |enabled: bool| {
+        let group = toggle_group::toggle_group([toggle_group::item("b", "B")], &["b"])
+            .on_change_maybe(enabled.then_some(Message::Styles));
+        let mut ui = Simulator::with_settings(support::settings(), group);
+
+        support::pixels(&ui.snapshot(&theme).expect("snapshot"), "toggle_group")
+    };
+
+    assert!(support::difference(&shot(true), &shot(false)) > 0.0);
+}

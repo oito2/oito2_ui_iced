@@ -861,7 +861,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Panel<'_, Messag
             Color::TRANSPARENT,
         );
 
-        if state.focused && self.on_change.is_some() {
+        if state.focused && crate::focus::keyboard_modality() && self.on_change.is_some() {
             let width = size::FOCUS_BORDER_WIDTH;
 
             renderer.fill_quad(

@@ -530,3 +530,31 @@ fn the_menu_pastes_nothing_without_digits() {
     assert!(live.messages.is_empty());
     assert_eq!(live.state, "99");
 }
+
+#[test]
+fn the_keyboard_treats_the_code_as_a_secret() {
+    use iced::advanced::input_method::{InputMethod, Purpose};
+
+    let mut live = Live::new(
+        (400.0, 200.0),
+        String::new(),
+        with_paste_menu,
+        |_, _: &Message| {},
+    );
+    let entry = live.find(selector::id("pin")).expect("entry").center();
+
+    live.click(entry);
+    live.frame(std::time::Instant::now());
+
+    assert!(
+        matches!(
+            live.input_method,
+            InputMethod::Enabled {
+                purpose: Purpose::Secure,
+                ..
+            }
+        ),
+        "{:?}",
+        live.input_method
+    );
+}

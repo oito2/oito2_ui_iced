@@ -579,6 +579,11 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer> for Menu<'a
     }
 
     fn diff(&self, tree: &mut Tree) {
+        // A pending change is of an item of the previous row.
+        if tree.children.len() != self.children.len() {
+            tree.state.downcast_mut::<State>().timer = None;
+        }
+
         tree.diff_children(&self.children);
     }
 

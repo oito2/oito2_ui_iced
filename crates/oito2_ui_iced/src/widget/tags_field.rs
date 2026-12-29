@@ -108,9 +108,8 @@ const REMOVE_ICON_SIZE: f32 = 14.0;
 /// literal of the OITO2 widget).
 const REMOVE_HOVER_RADIUS: f32 = 12.0;
 
-/// The opacity of the accent fill of the focused chip of the subtle style
-/// (the literal of the OITO2 widget).
-const SUBTLE_FOCUS_OPACITY: f32 = opacity::FOCUS;
+/// The opacity of the accent fill of the focused chip (the literal of the OITO2 widget).
+const CHIP_FOCUS_OPACITY: f32 = opacity::FOCUS;
 
 /// The width of the suggestion panel outline, kept free so the highlighted
 /// option does not cover it.
@@ -122,14 +121,14 @@ const CARET_WIDTH: f32 = 2.0;
 /// The text style of the typed text.
 const INPUT_STYLE: typography::TextStyle = typography::BODY_LARGE;
 
-/// The look of the chips of a [`TagsField`].
+/// The look of the chips of a [`TagsField`]. The focused chip takes a faint
+/// accent fill and accent text in every style.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum TagsFieldStyle {
     /// Chips filled with the secondary container color.
     #[default]
     Filled,
-    /// Chips on a neutral fill with medium-weight text; the focused chip
-    /// takes a faint accent fill and accent text.
+    /// Chips on a neutral fill with medium-weight text.
     Subtle,
 }
 
@@ -1713,22 +1712,15 @@ impl Focusable for ChipState {
     }
 }
 
-impl Chip<'_> {
-    /// The fill and the content color of the chip.
-    fn colors(&self, theme: &Theme, focused: bool) -> (Color, Color) {
-        let roles = theme.roles();
+/// The fill and the content color of a chip of `style`.
+fn chip_colors(style: TagsFieldStyle, theme: &Theme, focused: bool) -> (Color, Color) {
+    let roles = theme.roles();
+    let accent = roles.semantic.primary_text;
 
-        match self.style {
-            TagsFieldStyle::Filled => (roles.secondary_container, roles.on_secondary_container),
-            TagsFieldStyle::Subtle if focused => (
-                roles
-                    .semantic
-                    .primary_text
-                    .scale_alpha(SUBTLE_FOCUS_OPACITY),
-                roles.semantic.primary_text,
-            ),
-            TagsFieldStyle::Subtle => (roles.surface_container_highest, roles.on_surface),
-        }
+    match style {
+        _ if focused => (accent.scale_alpha(CHIP_FOCUS_OPACITY), accent),
+        TagsFieldStyle::Filled => (roles.secondary_container, roles.on_secondary_container),
+        TagsFieldStyle::Subtle => (roles.surface_container_highest, roles.on_surface),
     }
 }
 
@@ -1923,7 +1915,7 @@ impl Widget<Inner, Theme, iced::Renderer> for Chip<'_> {
     ) {
         let state = tree.state.downcast_ref::<ChipState>();
         let bounds = layout.bounds();
-        let (fill, foreground) = self.colors(theme, state.focused && self.enabled);
+        let (fill, foreground) = chip_colors(self.style, theme, state.focused && self.enabled);
 
         renderer.fill_quad(
             renderer::Quad {
@@ -2045,6 +2037,20 @@ mod tests {
         list.iter()
             .map(|delimiter| (*delimiter).to_owned())
             .collect()
+    }
+
+    #[test]
+    fn the_focused_chip_takes_the_accent_in_every_style() {
+        let theme = Theme::light();
+        let accent = theme.roles().semantic.primary_text;
+
+        for style in [TagsFieldStyle::Filled, TagsFieldStyle::Subtle] {
+            let (fill, foreground) = chip_colors(style, &theme, true);
+
+            assert_eq!(fill, accent.scale_alpha(CHIP_FOCUS_OPACITY));
+            assert_eq!(foreground, accent);
+            assert_ne!(chip_colors(style, &theme, false).0, fill);
+        }
     }
 
     #[test]

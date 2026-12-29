@@ -704,3 +704,53 @@ fn a_collapsing_pane_slides_and_keeps_its_size() {
     assert!(page.x > 0.0 && page.x < 301.0, "{page:?}");
     assert_eq!(live.find(selector::id("pane")).expect("pane").width, 300.0);
 }
+
+#[test]
+fn a_key_held_down_toggles_the_pane_once() {
+    for key in [Named::Enter, Named::Space] {
+        let mut live = collapsible(Side::Start);
+
+        live.key(Named::Tab);
+        live.hold(key);
+
+        assert_eq!(live.messages, [Message::Collapsed(true)]);
+    }
+}
+
+#[test]
+fn new_limits_move_the_sizes_within_them() {
+    type Limits = (splitter::State, f32);
+
+    fn view((state, max): &Limits) -> Element<'static, Message> {
+        splitter::splitter(
+            state,
+            vec![
+                splitter::pane(block("a", "A")).fraction(0.5).max_size(*max),
+                splitter::pane(block("b", "B")),
+            ],
+        )
+        .on_change(Message::Split)
+        .into()
+    }
+
+    let mut live: Live<Limits, Message> = Live::new(
+        (801.0, 300.0),
+        (splitter::State::new(), 1000.0),
+        view,
+        |state, message| {
+            if let Message::Split(new) = message {
+                state.0 = new.clone();
+            }
+        },
+    );
+
+    live.drag(Point::new(400.5, 150.0), iced::Vector::new(100.0, 0.0));
+    let before = live.find(selector::id("a")).expect("pane").width;
+    assert!(before > 450.0, "{before}");
+
+    live.state.1 = 300.0;
+    live.rebuild();
+
+    assert_eq!(live.find(selector::id("a")).expect("pane").width, 300.0);
+    assert_eq!(live.find(selector::id("b")).expect("pane").width, 500.0);
+}

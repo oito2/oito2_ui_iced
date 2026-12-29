@@ -419,11 +419,13 @@ pub struct OptionButton<'a, Message> {
     label: Option<Cow<'a, str>>,
     on_press: Option<Message>,
     id: Option<Id>,
+    in_title_bar: bool,
 }
 
 /// A small square outlined button showing `content`, usually an icon, such
-/// as the buttons next to a list. It is as tall and wide as a pointer
-/// button. Give an icon-only button a [`OptionButton::label`].
+/// as the buttons next to a list. It is as tall and wide as the control
+/// height of the density, or as the items of a title bar with
+/// [`OptionButton::in_title_bar`]. Give an icon-only button a [`OptionButton::label`].
 pub fn option_button<'a, Message>(
     content: impl Into<Element<'a, Message>>,
 ) -> OptionButton<'a, Message> {
@@ -432,6 +434,7 @@ pub fn option_button<'a, Message>(
         label: None,
         on_press: None,
         id: None,
+        in_title_bar: false,
     }
 }
 
@@ -458,6 +461,7 @@ pub fn option_color<'a, Message: 'a>(
         label: Some(label.into_fragment()),
         on_press: None,
         id: None,
+        in_title_bar: false,
     }
 }
 
@@ -484,6 +488,13 @@ impl<'a, Message> OptionButton<'a, Message> {
         self
     }
 
+    /// Makes the button as tall and wide as the other items of a title bar.
+    #[must_use]
+    pub fn in_title_bar(mut self) -> Self {
+        self.in_title_bar = true;
+        self
+    }
+
     /// Sets the widget [`Id`].
     #[must_use]
     pub fn id(mut self, id: impl Into<Id>) -> Self {
@@ -494,7 +505,11 @@ impl<'a, Message> OptionButton<'a, Message> {
 
 impl<'a, Message: Clone + 'a> From<OptionButton<'a, Message>> for Element<'a, Message> {
     fn from(button: OptionButton<'a, Message>) -> Self {
-        let side = Minimum::Fixed(size::BUTTON_HEIGHT);
+        let side = if button.in_title_bar {
+            Minimum::Fixed(crate::density::title_bar_item_height())
+        } else {
+            Minimum::Control(0.0)
+        };
         let native = iced::widget::Button::new(min_size(button.content, side, side))
             .padding(0)
             .class(button::Class::Outlined)
@@ -833,7 +848,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Disk<Message> {
                     bounds,
                     border: Border::default()
                         .color(Color {
-                            a: self.color.a * ring_alpha,
+                            a: ring_alpha,
                             ..color
                         })
                         .width(ring)

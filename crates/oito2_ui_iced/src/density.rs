@@ -108,7 +108,6 @@ pub fn title_bar_height() -> f32 {
 /// The height of a control in a title bar: [`size::TITLE_BAR_ITEM_HEIGHT`]
 /// for a pointer, or more when a label at the text scale of the current
 /// thread needs it, and the control height for touch.
-#[cfg(feature = "svg")]
 pub(crate) fn title_bar_item_height() -> f32 {
     match get() {
         InputDensity::Pointer => {

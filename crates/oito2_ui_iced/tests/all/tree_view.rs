@@ -1132,3 +1132,56 @@ fn a_pending_node_shows_a_dot() {
 
     assert!(support::difference(&shot(true), &shot(false)) > 0.0);
 }
+
+/// A disabled branch, open when `open`, with an enabled leaf inside, and an
+/// enabled leaf after it.
+fn disabled_branch(open: bool) -> Harness {
+    let tree = TreeCollection::new(vec![
+        TreeNode::branch("off", vec![TreeNode::leaf("inside")]).with_disabled(true),
+        TreeNode::leaf("on"),
+    ])
+    .expect("unique values");
+    let mut files = Files::with_tree(tree);
+
+    if open {
+        files.state.set_expanded("off", true);
+    }
+
+    Harness::new(files)
+}
+
+#[test]
+fn the_focus_makes_the_first_enabled_row_active() {
+    let mut ui = disabled_branch(false);
+
+    ui.key(Named::Tab);
+    ui.key(Named::ArrowRight);
+    ui.key(Named::Enter);
+    assert!(!ui.model.state.is_expanded("off"), "{:?}", ui.messages);
+
+    ui.key(Named::ArrowUp);
+    assert!(ui.selected().is_empty(), "no enabled row above");
+}
+
+#[test]
+fn the_back_arrow_does_not_select_a_disabled_parent() {
+    let mut ui = disabled_branch(true);
+
+    ui.click_text("inside");
+    ui.key(Named::ArrowLeft);
+
+    assert_eq!(ui.selected(), sorted(&["inside"]));
+}
+
+#[test]
+fn a_click_on_the_arrow_of_a_disabled_branch_does_nothing() {
+    let mut ui = disabled_branch(false);
+    let label = ui.text("off").expect("row");
+
+    ui.click_at(Point::new(
+        spacing::XS + spacing::XS + 10.0,
+        label.center_y(),
+    ));
+
+    assert!(ui.messages.is_empty(), "{:?}", ui.messages);
+}

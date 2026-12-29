@@ -1105,10 +1105,11 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
         if state.focused && state.active.is_none() {
             let entries = self.entries();
 
-            state.active = entries
-                .iter()
+            let enabled = || entries.iter().filter(|entry| !entry.node.disabled);
+
+            state.active = enabled()
                 .find(|entry| self.state.is_selected(&entry.node.value))
-                .or(entries.first())
+                .or_else(|| enabled().next())
                 .map(|entry| entry.node.value.clone());
         }
     }
@@ -1196,8 +1197,12 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
     }
 
     /// Toggles the check box of `node`, or else its selection in a
-    /// multiple-selection tree.
+    /// multiple-selection tree. A disabled node stays as it is.
     fn toggle_space(&self, node: &TreeNode<T>, shell: &mut Shell<'_, Message>) {
+        if node.disabled {
+            return;
+        }
+
         if self.checkable {
             self.toggle_check(node, shell);
         } else if self.state.selection_mode() == SelectionMode::Multiple {
@@ -1351,6 +1356,7 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
                     } else if node.is_branch()
                         && let Some(child) = entries.get(index + 1)
                         && child.depth > current.depth
+                        && !child.node.disabled
                     {
                         self.activate(state, &child.node.value, false, shell);
                     }
@@ -1363,7 +1369,8 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
                     if node.is_branch() && self.is_open(node) && !self.filtering() {
                         self.set_expanded(node, false, shell);
                     } else if let Some(parent) = self.collection.parent_of(&node.value)
-                        && self.index_of(parent).is_some()
+                        && let Some(index) = self.index_of(parent)
+                        && !entries[index].node.disabled
                     {
                         self.activate(state, parent, false, shell);
                     }
@@ -2222,7 +2229,7 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
                 };
 
                 if node.is_branch() && !self.filtering() && within(parts.first()) {
-                    if !self.state.is_loading(&node.value) {
+                    if !node.disabled && !self.state.is_loading(&node.value) {
                         self.set_expanded(node, !self.is_open(node), shell);
                     }
                 } else if self.checkable && !node.disabled && within(parts.get(1)) {

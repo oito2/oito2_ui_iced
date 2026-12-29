@@ -540,3 +540,31 @@ fn color_disk_light_high_contrast() {
 
     disk_snapshot(&theme, "color_disk_light_high_contrast");
 }
+
+#[test]
+fn an_option_button_of_a_title_bar_is_as_tall_as_its_items() {
+    let mut ui = ui(controls::option_button(text("+"))
+        .in_title_bar()
+        .on_press(Message::Add)
+        .id("option"));
+    let side = 32.0;
+
+    assert_eq!(
+        bounds(&mut ui, "option").size(),
+        iced::Size::new(side, side)
+    );
+}
+
+#[test]
+fn the_ring_of_a_selected_transparent_disk_shows() {
+    let theme = Theme::light();
+    let shot = |selected: bool| {
+        let mut ui = ui(controls::color_disk(iced::Color::TRANSPARENT, "None")
+            .selected(selected)
+            .on_press(Message::Add));
+
+        support::pixels(&ui.snapshot(&theme).expect("snapshot"), "disk")
+    };
+
+    assert!(support::difference(&shot(false), &shot(true)) > 0.0);
+}

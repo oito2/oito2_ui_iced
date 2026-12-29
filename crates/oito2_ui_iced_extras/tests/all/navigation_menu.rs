@@ -50,6 +50,8 @@ struct App {
     selected: Option<usize>,
     interactive: bool,
     direction: ReadingDirection,
+    /// How many of the items show.
+    items: usize,
 }
 
 impl App {
@@ -59,6 +61,7 @@ impl App {
             selected: Some(2),
             interactive: true,
             direction: ReadingDirection::LeftToRight,
+            items: 4,
         }
     }
 
@@ -72,7 +75,9 @@ impl App {
                 navigation_menu::item("Docs").panel(text("Docs panel")),
                 navigation_menu::item("Blog").on_press(Message::Blog),
                 navigation_menu::item("Soon"),
-            ],
+            ]
+            .into_iter()
+            .take(self.items),
         )
         .selected(self.selected)
         .direction(self.direction);
@@ -522,4 +527,17 @@ fn navigation_menu_open_rtl_light() {
         ReadingDirection::RightToLeft,
         "navigation_menu_open_rtl_light",
     );
+}
+
+#[test]
+fn a_new_number_of_items_cancels_a_pending_hover() {
+    let mut ui = Harness::new(App::new());
+    let docs = ui.bounds("Docs").center();
+
+    ui.move_to(docs);
+    ui.redraw(Duration::ZERO);
+    ui.app.items = 1;
+    ui.redraw(Duration::from_secs(5));
+
+    assert!(ui.messages.is_empty(), "{:?}", ui.messages);
 }

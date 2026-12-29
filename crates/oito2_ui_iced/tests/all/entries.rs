@@ -948,3 +948,14 @@ fn backspace_after_a_refused_character_edits_the_segment() {
 
     assert_eq!(ui.state, ["1", ""]);
 }
+
+#[test]
+fn a_text_segment_fits_wide_letters() {
+    let mut ui = Harness::new(SegmentsModel::new());
+    let digits = ui.bounds("s0").width;
+
+    ui.model.numeric = false;
+    let letters = ui.bounds("s0").width;
+
+    assert!(letters > digits, "{letters} {digits}");
+}

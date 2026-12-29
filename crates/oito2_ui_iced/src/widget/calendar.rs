@@ -390,6 +390,8 @@ struct CalendarState {
     focused: Date,
     range_start: Option<Date>,
     hovered: Option<Date>,
+    /// The mode and the selected range last shown.
+    range: (bool, Option<DateRange>),
     anchor: Option<Date>,
     limits: (Date, Date),
 }
@@ -402,6 +404,7 @@ impl Default for CalendarState {
             focused: Date::MIN,
             range_start: None,
             hovered: None,
+            range: (false, None),
             anchor: None,
             limits: (Date::MIN, Date::MAX),
         }
@@ -484,10 +487,19 @@ impl<Message> Config<'_, Message> {
 
     /// Sets the shown month and the focused day on first sight, and follows
     /// a selection or limits changed from outside: the focused day moves to
-    /// the new selection, within the limits, and its month shows.
+    /// the new selection, within the limits, and its month shows. A new mode
+    /// or selected range drops a range in progress.
     fn reconcile(&self, state: &mut CalendarState) -> Reconcile {
         let anchor = self.anchor();
         let limits = (self.first, self.last);
+        let range = (self.range_mode, self.range);
+        let dropped = state.range != range && state.range_start.is_some();
+
+        if state.range != range {
+            state.range = range;
+            state.range_start = None;
+            state.hovered = None;
+        }
 
         if !state.ready {
             let today = self.clamp(self.today);
@@ -530,7 +542,7 @@ impl<Message> Config<'_, Message> {
         }
 
         Reconcile {
-            rebuild,
+            rebuild: rebuild || dropped,
             focus: None,
         }
     }
@@ -1039,6 +1051,7 @@ impl<'a, Message: Clone + 'a> Widget<Msg<Message, CalendarEvent>, Theme, iced::R
             Event::Keyboard(keyboard::Event::KeyPressed {
                 key: keyboard::Key::Named(named),
                 modifiers,
+                repeat,
                 ..
             }) if state.focused
                 && !modifiers.control()
@@ -1046,7 +1059,10 @@ impl<'a, Message: Clone + 'a> Widget<Msg<Message, CalendarEvent>, Theme, iced::R
                 && !modifiers.logo() =>
             {
                 if matches!(named, key::Named::Enter | key::Named::Space) {
-                    shell.publish(Msg::Own(CalendarEvent::Pick(self.focused)));
+                    // A key held down picks once.
+                    if !repeat {
+                        shell.publish(Msg::Own(CalendarEvent::Pick(self.focused)));
+                    }
                 } else if let Some(target) = self.target(*named, modifiers.shift()) {
                     shell.publish(Msg::Own(CalendarEvent::Focus(target)));
                 } else {

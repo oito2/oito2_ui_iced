@@ -28,7 +28,7 @@ use oito2_ui_iced::l10n::Localizations;
 use oito2_ui_iced::theme::{Brightness, Contrast};
 use oito2_ui_iced::tokens::Accent;
 use oito2_ui_iced::widget::button;
-use oito2_ui_iced::widget::steps::{self, Axis, StepState};
+use oito2_ui_iced::widget::steps::{self, Axis};
 use oito2_ui_iced::{Element, Theme, focus};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -169,20 +169,28 @@ fn steps_describe_their_position_and_state() {
     let pt = Localizations::pt_br();
 
     assert_eq!(
-        steps::description("Account", 0, 3, steps::state_of(0, 1, false), &en),
+        steps::description("Account", 0, 3, 1, false, &en),
         "Account, Step 1 of 3, Completed"
     );
     assert_eq!(
-        steps::description("Profile", 1, 3, StepState::Current, &en),
+        steps::description("Profile", 1, 3, 1, false, &en),
         "Profile, Step 2 of 3, Current"
     );
     assert_eq!(
-        steps::description("Done", 2, 3, StepState::Upcoming, &en),
+        steps::description("Done", 2, 3, 1, false, &en),
         "Done, Step 3 of 3"
     );
     assert_eq!(
-        steps::description("Pagamento", 2, 4, StepState::Error, &pt),
+        steps::description("Pagamento", 2, 4, 1, true, &pt),
         "Pagamento, Passo 3 de 4, Requer atenção"
+    );
+    assert_eq!(
+        steps::description("Payment", 2, 4, 2, true, &en),
+        format!(
+            "Payment, Step 3 of 4, {}, {}",
+            en.step_current(),
+            en.step_error()
+        )
     );
 }
 

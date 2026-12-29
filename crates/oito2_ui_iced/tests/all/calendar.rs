@@ -750,3 +750,50 @@ fn date_picker_open_light() {
 fn date_picker_open_dark() {
     snapshot_open(&Theme::dark(), "date_picker_open_dark");
 }
+
+#[test]
+fn a_key_held_down_picks_the_day_once() {
+    let mut ui = crate::live::Live::<Vec<DateRange>, Message>::new(
+        (480.0, 480.0),
+        Vec::new(),
+        |_| {
+            let range = calendar::calendar(day(2026, 3, 20))
+                .initial_month(day(2026, 3, 1))
+                .autofocus(true)
+                .on_range_select(Message::Range);
+
+            oito2_ui_iced::focus::navigation(column![range].padding(20)).into()
+        },
+        |_, _| {},
+    );
+
+    ui.key(Named::Tab);
+    ui.hold(Named::Enter);
+    assert!(ui.messages.is_empty(), "the range waits for its other end");
+
+    ui.key(Named::ArrowRight);
+    ui.hold(Named::Space);
+    assert_eq!(ui.messages.len(), 1);
+}
+
+#[test]
+fn a_new_mode_or_range_drops_the_range_in_progress() {
+    let mut ui = Harness::new(Calendar {
+        range_mode: true,
+        ..Calendar::new()
+    });
+    let body = ui.bounds("grid");
+
+    ui.click_at(cell(body, day(2026, 3, 10)));
+    ui.model.range = Some(DateRange::new(day(2026, 3, 2), day(2026, 3, 4)));
+    ui.send([]);
+    ui.click_at(cell(body, day(2026, 3, 20)));
+    assert!(ui.messages.is_empty(), "a new range starts");
+
+    ui.model.range_mode = false;
+    ui.send([]);
+    ui.model.range_mode = true;
+    ui.send([]);
+    ui.click_at(cell(body, day(2026, 3, 24)));
+    assert!(ui.messages.is_empty(), "a new range starts");
+}

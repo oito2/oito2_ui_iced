@@ -3837,7 +3837,7 @@ pub static ITEMS: &[Item] = &[
                 name: "parse_time",
                 kind: Kind::Method,
                 signature: "pub fn parse_time(&self, text: &str) -> Option<Time>",
-                summary: "Parses a time typed in a time entry: an hour of one or two digits, a separator (`:`, `.`, `h` or `H`), two minute digits and an optional AM or PM marker before or after (the locale's markers, or `a`, `am`, `p`, `pm`, in any case, with or without spaces and dots). Without a marker the hour is 0 to 23; with one it is 1 to 12. Returns `None` for any other text.",
+                summary: "Parses a time typed in a time entry: an hour of one or two digits, a separator (`:`, `.`, `h` or `H`), two minute digits and an optional AM or PM marker before or after (the locale's markers, or `a`, `am`, `p`, `pm`, in any case, with or without spaces and dots). Without a marker the hour is 0 to 23; with one it is 1 to 12. Returns `None` for any other text, and for one longer than 32 characters.",
             },
         ],
     },
@@ -10892,6 +10892,12 @@ pub static ITEMS: &[Item] = &[
                 summary: "Sets the label shown as a tooltip.",
             },
             Member {
+                name: "in_title_bar",
+                kind: Kind::Method,
+                signature: "pub fn in_title_bar(self) -> Self",
+                summary: "Makes the button as tall and wide as the other items of a title bar.",
+            },
+            Member {
                 name: "id",
                 kind: Kind::Method,
                 signature: "pub fn id(self, id: impl Into<Id>) -> Self",
@@ -10975,7 +10981,7 @@ pub static ITEMS: &[Item] = &[
         name: "option_button",
         kind: Kind::Function,
         signature: "pub fn option_button<'a, Message>(\n    content: impl Into<Element<'a, Message>>,\n) -> OptionButton<'a, Message>",
-        docs: "A small square outlined button showing `content`, usually an icon, such\nas the buttons next to a list. It is as tall and wide as a pointer\nbutton. Give an icon-only button a [`OptionButton::label`].",
+        docs: "A small square outlined button showing `content`, usually an icon, such\nas the buttons next to a list. It is as tall and wide as the control\nheight of the density, or as the items of a title bar with\n[`OptionButton::in_title_bar`]. Give an icon-only button a [`OptionButton::label`].",
         members: &[],
     },
     Item {
@@ -17507,8 +17513,8 @@ pub static ITEMS: &[Item] = &[
         path: "oito2_ui_iced::widget::steps::description",
         name: "description",
         kind: Kind::Function,
-        signature: "pub fn description(\n    title: &str,\n    index: usize,\n    count: usize,\n    state: StepState,\n    localizations: &Localizations,\n) -> String",
-        docs: "The localized description of a step: its title, its position and its\nstate, such as \"Profile, Step 2 of 3, Current\". `index` counts from 0.",
+        signature: "pub fn description(\n    title: &str,\n    index: usize,\n    count: usize,\n    current: usize,\n    has_error: bool,\n    localizations: &Localizations,\n) -> String",
+        docs: "The localized description of a step: its title, its position and its\nstate, such as \"Profile, Step 2 of 3, Current\". `index` and the step\n`current` count from 0. The current step says so also when it `has_error`.",
         members: &[],
     },
     Item {
@@ -18059,7 +18065,7 @@ pub static ITEMS: &[Item] = &[
         name: "TagsFieldStyle",
         kind: Kind::Enum,
         signature: "pub enum TagsFieldStyle {\n    Filled,\n    Subtle,\n}",
-        docs: "The look of the chips of a [`TagsField`].",
+        docs: "The look of the chips of a [`TagsField`]. The focused chip takes a faint\naccent fill and accent text in every style.",
         members: &[
             Member {
                 name: "Filled",
@@ -18071,7 +18077,7 @@ pub static ITEMS: &[Item] = &[
                 name: "Subtle",
                 kind: Kind::Variant,
                 signature: "Subtle",
-                summary: "Chips on a neutral fill with medium-weight text; the focused chip takes a faint accent fill and accent text.",
+                summary: "Chips on a neutral fill with medium-weight text.",
             },
         ],
     },
@@ -18789,7 +18795,7 @@ pub static ITEMS: &[Item] = &[
         name: "toggle_group",
         kind: Kind::Function,
         signature: "pub fn toggle_group<'a, T, Message>(\n    items: impl IntoIterator<Item = Item<'a, T, Message>>,\n    selected: &[T],\n) -> ToggleGroup<'a, T, Message>\nwhere\n    T: Clone,",
-        docs: "A toggle group of `items` with the items of the `selected` values on.\nWithout [`ToggleGroup::on_change`] the group is disabled.",
+        docs: "A toggle group of `items` with the items of the `selected` values on.\nWithout [`ToggleGroup::on_change`] the group is disabled and dimmed.",
         members: &[],
     },
     Item {

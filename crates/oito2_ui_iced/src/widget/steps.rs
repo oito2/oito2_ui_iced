@@ -145,27 +145,32 @@ pub fn state_of(index: usize, current: usize, has_error: bool) -> StepState {
 }
 
 /// The localized description of a step: its title, its position and its
-/// state, such as "Profile, Step 2 of 3, Current". `index` counts from 0.
+/// state, such as "Profile, Step 2 of 3, Current". `index` and the step
+/// `current` count from 0. The current step says so also when it `has_error`.
 #[must_use]
 pub fn description(
     title: &str,
     index: usize,
     count: usize,
-    state: StepState,
+    current: usize,
+    has_error: bool,
     localizations: &Localizations,
 ) -> String {
     let position = localizations.step_of(
         i64::try_from(index + 1).unwrap_or(i64::MAX),
         i64::try_from(count).unwrap_or(i64::MAX),
     );
-    let state = match state {
-        StepState::Completed => Some(localizations.step_completed()),
-        StepState::Current => Some(localizations.step_current()),
-        StepState::Error => Some(localizations.step_error()),
-        StepState::Upcoming => None,
+    let (state, error) = match state_of(index, current, has_error) {
+        StepState::Completed => (Some(localizations.step_completed()), None),
+        StepState::Current => (Some(localizations.step_current()), None),
+        StepState::Error => (
+            (index == current).then(|| localizations.step_current()),
+            Some(localizations.step_error()),
+        ),
+        StepState::Upcoming => (None, None),
     };
 
-    [Some(title), Some(position.as_str()), state]
+    [Some(title), Some(position.as_str()), state, error]
         .into_iter()
         .flatten()
         .collect::<Vec<_>>()

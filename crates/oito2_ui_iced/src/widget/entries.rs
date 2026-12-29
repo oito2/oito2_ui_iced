@@ -1654,12 +1654,12 @@ fn filter_segment(text: &str, segment: &Segment<'_>, advance: Option<char>) -> S
         .collect()
 }
 
-/// The width of a segment field that fits `length` digits, plus the
-/// padding.
-fn segment_width<R: text::Renderer<Font = iced::Font>>(length: usize) -> f32 {
-    let digits = "0".repeat(length);
+/// The width of a segment field that fits `length` digits, or as many wide
+/// letters when it is not `numeric`, plus the padding.
+fn segment_width<R: text::Renderer<Font = iced::Font>>(length: usize, numeric: bool) -> f32 {
+    let sample = if numeric { "0" } else { "W" }.repeat(length);
     let width = R::Paragraph::with_text(text::Text {
-        content: digits.as_str(),
+        content: sample.as_str(),
         bounds: Size::INFINITE,
         size: Pixels(VALUE_STYLE.scaled_size()),
         line_height: text::LineHeight::Absolute(Pixels(VALUE_STYLE.scaled_line_height())),
@@ -1998,6 +1998,7 @@ impl<'a, Message: 'a> From<SegmentedEntry<'a, Message>> for Element<'a, Message>
                     .align_x(alignment::Horizontal::Center)
                     .width(Length::Fixed(segment_width::<iced::Renderer>(
                         segment.length,
+                        segment.numeric,
                     )));
 
             if enabled {

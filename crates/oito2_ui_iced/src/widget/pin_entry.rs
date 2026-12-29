@@ -64,6 +64,7 @@
 use std::rc::Rc;
 
 use iced::advanced::clipboard::Kind;
+use iced::advanced::input_method::{InputMethod, Purpose};
 use iced::advanced::layout::{self, Layout};
 use iced::advanced::text::{self, Renderer as _};
 use iced::advanced::widget::operation::{Focusable, Operation, TextInput};
@@ -437,7 +438,7 @@ fn absorb<A, B>(shell: &mut Shell<'_, A>, local: &Shell<'_, B>) {
     }
 
     shell.request_redraw_at(local.redraw_request());
-    shell.request_input_method(local.input_method());
+    shell.request_input_method(&secured(local.input_method()));
 
     if local.is_layout_invalid() {
         shell.invalidate_layout();
@@ -445,6 +446,21 @@ fn absorb<A, B>(shell: &mut Shell<'_, A>, local: &Shell<'_, B>) {
 
     if local.are_widgets_invalid() {
         shell.invalidate_widgets();
+    }
+}
+
+/// `method` with the purpose of a secret, so the keyboard does not learn the
+/// code.
+fn secured(method: &InputMethod) -> InputMethod {
+    match method.clone() {
+        InputMethod::Enabled {
+            cursor, preedit, ..
+        } => InputMethod::Enabled {
+            cursor,
+            purpose: Purpose::Secure,
+            preedit,
+        },
+        InputMethod::Disabled => InputMethod::Disabled,
     }
 }
 

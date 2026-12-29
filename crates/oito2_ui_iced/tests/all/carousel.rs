@@ -494,3 +494,42 @@ fn a_page_that_no_longer_shows_gives_up_the_focus() {
     ui.key(Named::ArrowRight);
     assert_eq!(ui.messages, [Press::Card(0), Press::Page(2)]);
 }
+
+#[test]
+fn a_focused_button_of_a_page_leaves_the_carousel_without_a_ring() {
+    let mut ui: crate::live::Live<(), Press> = crate::live::Live::new(
+        (400.0, 300.0),
+        (),
+        |()| {
+            let page = container(button::filled("Card").on_press(Press::Card(0)))
+                .center(Length::Fill)
+                .into();
+
+            focus::navigation(
+                container(
+                    carousel::carousel(&Controller::new(), [page])
+                        .height(HEIGHT)
+                        .on_page_change(Press::Page)
+                        .id("carousel"),
+                )
+                .padding(8),
+            )
+            .into()
+        },
+        |(), _| {},
+    );
+    let theme = Theme::light();
+    let area = ui.find(selector::id("carousel")).expect("carousel");
+    let edge = Point::new(area.x - 1.0, area.center_y());
+
+    ui.key(Named::Tab);
+    ui.frame(Instant::now());
+    let ringed = ui.screenshot(&theme)(edge);
+
+    ui.key(Named::Tab);
+    ui.frame(Instant::now());
+    let card = ui.find("Card").expect("card");
+    let focused = ui.find(selector::is_focused()).expect("focus");
+    assert!(focused.contains(card.center()), "{focused:?}");
+    assert!(ui.screenshot(&theme)(edge) != ringed);
+}

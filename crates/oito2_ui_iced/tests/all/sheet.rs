@@ -397,3 +397,22 @@ fn sheet_light_high_contrast() {
 fn sheet_bottom_light() {
     snapshot(bottom(0), &Theme::light(), "sheet_bottom_light");
 }
+
+#[test]
+fn a_key_held_down_moves_the_sheet_once() {
+    let mut live: crate::live::Live<usize, Message> = crate::live::Live::new(
+        SIZE,
+        0,
+        |current| view(Some(bottom(*current))),
+        |current, message| {
+            if let Message::Snap(next) = message {
+                *current = *next;
+            }
+        },
+    );
+
+    live.key(Named::Tab);
+    live.hold(Named::Enter);
+
+    assert_eq!(live.messages, [Message::Snap(1)]);
+}

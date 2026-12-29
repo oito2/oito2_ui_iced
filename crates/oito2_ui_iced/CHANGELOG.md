@@ -40,6 +40,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The text of an obscured `copy_field` leaves the clipboard 60 seconds after a copy (`copy::SECRET_CLEAR_DELAY`).
 - A password shown in a password field hides when the window loses the focus.
 - `pin_entry` needs messages that are `Clone`.
+- `steps::description` takes the current step and whether the step has an error, in place of its state: a current step with an error says both.
+- An `option_button` is as tall as the control height of the density.
+- A text segment of a `segmented_entry` is wide enough for wide letters.
 
 ### Fixed
 
@@ -65,9 +68,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A progress of `NaN` shows as 0%.
 - Views with a search host handle the events of their overlays.
 - A drag of a pane divider no longer counts as the first click of a double click.
+- A tree view that takes the focus makes the first enabled row active, and the keys and the arrow of a disabled branch do nothing on disabled nodes.
+- Enter or Space held down on the handle of a pane or a sheet, or on a day of a calendar, acts once.
+- A calendar drops a range in progress when its mode or its selected range changes.
+- A splitter keeps its panes within limits that change.
+- A toast dismissed before it was first shown no longer stays on the screen.
+- The description of a toast keeps the contrast of a text.
+- The focused chip of a tags field shows the accent in the filled style too.
+- A toggle group without `on_change` is dimmed.
+- The ring of a selected transparent `color_disk` shows.
+- The focus ring of the handles of panes and sheets and of floating panels shows only after a navigation key, and that of a carousel only while the carousel itself has the focus.
+- The page numbers of a pagination have the group separator of the locale.
+- `Localizations::parse_time` refuses a text longer than 32 characters.
+- A PIN entry asks the keyboard not to learn the code.
 
 ### Added
 
+- `OptionButton::in_title_bar`: an option button as tall as the items of a title bar.
 - `widget::island` and `page_header`, `widget::sidebar`, `widget::menu_bar`, `widget::status_bar` and `widget::command_search`: the parts of a window in the frame and islands layout, with the container classes `Frame` and `Island`.
 - `menu::submenu` and `Item::shortcut`: menus inside menus, and the keys of a command at the end of its item.
 - `TitleBar::tabs`, `header_search`, `menu`, `frame` and `with_bottom_bar`, and `IconButton::in_title_bar` for the buttons of the app in a bar.

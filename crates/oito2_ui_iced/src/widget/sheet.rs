@@ -76,8 +76,7 @@ use iced::keyboard::{self, key};
 use iced::widget::text::{Fragment, IntoFragment};
 use iced::widget::{Row, Space, column, container};
 use iced::{
-    Alignment, Background, Border, Color, Event, Length, Padding, Point, Rectangle, Size, mouse,
-    touch,
+    Alignment, Background, Border, Event, Length, Padding, Point, Rectangle, Size, mouse, touch,
 };
 
 use super::dialog::layer::{self, DRAG_SLOP, Edge, Layer, Placement, Surface};
@@ -650,6 +649,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Handle<'_, Message> {
             Event::Keyboard(keyboard::Event::KeyPressed {
                 key: keyboard::Key::Named(named),
                 modifiers,
+                repeat,
                 ..
             }) if state.focused && modifiers.is_empty() && !shell.is_event_captured() => {
                 if matches!(
@@ -659,7 +659,10 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Handle<'_, Message> {
                         | key::Named::Enter
                         | key::Named::Space
                 ) {
-                    if let Some(target) = handle_target(*current, *count, Some(*named)) {
+                    // Enter or Space held down moves the sheet once.
+                    let held = *repeat && matches!(named, key::Named::Enter | key::Named::Space);
+
+                    if !held && let Some(target) = handle_target(*current, *count, Some(*named)) {
                         shell.publish(on_snap(target));
                     }
                     shell.capture_event();
@@ -694,18 +697,11 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Handle<'_, Message> {
         );
 
         if self.snaps.is_some() && tree.state.downcast_ref::<HandleState>().focused {
-            let width = size::FOCUS_BORDER_WIDTH;
-
-            renderer.fill_quad(
-                renderer::Quad {
-                    bounds: pill.expand(spacing::XXS + width),
-                    border: Border::default()
-                        .color(roles.primary)
-                        .width(width)
-                        .rounded(appearance::shape().s),
-                    ..renderer::Quad::default()
-                },
-                Color::TRANSPARENT,
+            crate::focus::draw_ring(
+                renderer,
+                theme,
+                pill.expand(spacing::XXS),
+                appearance::shape().s - size::FOCUS_BORDER_WIDTH,
             );
         }
     }

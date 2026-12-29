@@ -139,13 +139,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
         .width(Length::Fixed(560.0)),
     );
 
-    let state_text = steps::description(
-        "Profile",
-        1,
-        3,
-        steps::state_of(1, current, false),
-        &ctx.l10n,
-    );
+    let state_text = steps::description("Profile", 1, 3, current, false, &ctx.l10n);
 
     doc::page(
         "Steps",

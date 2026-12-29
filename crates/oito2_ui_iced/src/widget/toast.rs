@@ -119,6 +119,19 @@ const DISMISS_ICON_SIZE: f32 = 16.0;
 /// The opacity of the description text over the toast content color.
 const DESCRIPTION_OPACITY: f32 = 0.8;
 
+/// The color of the description text: the content color of the toast,
+/// softened, with the contrast of a text on the surface of the toast.
+fn description_color(theme: &Theme) -> Color {
+    let roles = theme.roles();
+    let surface = roles.inverse_surface;
+
+    contrast::ensure(
+        state_layer(surface, roles.on_inverse_surface, DESCRIPTION_OPACITY),
+        &[surface],
+        contrast::TEXT_AA,
+    )
+}
+
 /// The elevation of a toast surface.
 const ELEVATION: f32 = 6.0;
 
@@ -547,12 +560,7 @@ fn toast_view<'a, Message: Clone + 'a>(
         texts = texts.push(
             styled_text(description.clone(), typography::BODY_MEDIUM).style(|theme: &Theme| {
                 text::Style {
-                    color: Some(
-                        theme
-                            .roles()
-                            .on_inverse_surface
-                            .scale_alpha(DESCRIPTION_OPACITY),
-                    ),
+                    color: Some(description_color(theme)),
                 }
             }),
         );
@@ -732,12 +740,13 @@ struct Track {
 }
 
 impl Track {
-    /// The track of `item`, shown at once when `initial`.
+    /// The track of `item`, shown at once when `initial`. An item that is
+    /// already closing never shows.
     fn new<Message>(item: &Item<'_, Message>, initial: bool) -> Self {
         let phase = match (initial, item.closing) {
-            (true, true) => Phase::Gone(false),
+            (_, true) => Phase::Gone(false),
             (true, false) => Phase::Shown,
-            (false, _) => Phase::Entering(None),
+            (false, false) => Phase::Entering(None),
         };
 
         Self {
@@ -1587,6 +1596,23 @@ mod tests {
 
         toasts.dismiss(id);
         assert!(!toasts.replace(id, Toast::new("Again")));
+    }
+
+    #[test]
+    fn the_description_keeps_the_text_contrast() {
+        use crate::theme::{Brightness, Contrast};
+
+        for brightness in [Brightness::Light, Brightness::Dark] {
+            for level in [Contrast::Standard, Contrast::High] {
+                let theme = Theme::base(brightness, crate::tokens::Accent::Blue.color(), level);
+                let roles = theme.roles();
+                let color = description_color(&theme);
+
+                assert!(contrast::ratio(color, roles.inverse_surface) >= contrast::TEXT_AA);
+                assert_ne!(color, roles.on_inverse_surface);
+                assert!((color.a - 1.0).abs() < f32::EPSILON);
+            }
+        }
     }
 
     #[test]

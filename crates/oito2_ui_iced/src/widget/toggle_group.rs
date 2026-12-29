@@ -152,7 +152,7 @@ pub struct ToggleGroup<'a, T, Message> {
 }
 
 /// A toggle group of `items` with the items of the `selected` values on.
-/// Without [`ToggleGroup::on_change`] the group is disabled.
+/// Without [`ToggleGroup::on_change`] the group is disabled and dimmed.
 pub fn toggle_group<'a, T, Message>(
     items: impl IntoIterator<Item = Item<'a, T, Message>>,
     selected: &[T],
@@ -343,7 +343,6 @@ where
             } else {
                 content.into()
             };
-            let enabled_look = item.enabled;
             let button = iced::widget::Button::new(content)
                 .padding(Padding::from([0.0, appearance::spacing().sm]))
                 .width(if vertical {
@@ -353,7 +352,7 @@ where
                 })
                 .on_press_maybe(message.clone())
                 .class(Class::Custom(Box::new(move |theme, status| {
-                    item_style(theme, status, on, enabled_look)
+                    item_style(theme, status, on, can_toggle)
                 })));
 
             let child: Element<'a, Message> = match item.tooltip {

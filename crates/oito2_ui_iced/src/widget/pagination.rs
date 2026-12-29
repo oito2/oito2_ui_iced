@@ -59,6 +59,7 @@ use super::min_size::{Minimum, min_size};
 use super::{button, focusable, menu, styled_text};
 use crate::appearance;
 use crate::collections::ListCollection;
+use crate::format::Format;
 use crate::icon::lucide;
 use crate::l10n::Localizations;
 use crate::theme::{
@@ -313,9 +314,15 @@ impl<'a, Message: Clone + 'a> Pagination<'a, Message> {
                 .into(),
             );
         } else {
+            let format = Format::new(self.localizations.locale().tag());
+
             for item in items(page, count, self.sibling_count, self.boundary_count) {
                 buttons.push(match item {
-                    Some(number) => page_button(number, number == page, self.go(number)),
+                    Some(number) => {
+                        let label = format.number(f64::from(number), 0);
+
+                        page_button(label, number == page, self.go(number))
+                    }
                     None => container(styled_text("…", typography::BODY_MEDIUM))
                         .center_x(ELLIPSIS_WIDTH)
                         .into(),
@@ -409,15 +416,15 @@ fn chevron(direction: ReadingDirection, forward: bool) -> crate::icon::Icon {
     }
 }
 
-/// The button of page `page`, filled when it is the `current` page, at
+/// The button of the page written `label`, filled when it is the `current` page, at
 /// least as wide and tall as the control height of the density.
 fn page_button<'a, Message: Clone + 'a>(
-    page: u32,
+    label: String,
     current: bool,
     on_press: Option<Message>,
 ) -> Element<'a, Message> {
     let label = min_size(
-        styled_text(page.to_string(), typography::LABEL_LARGE),
+        styled_text(label, typography::LABEL_LARGE),
         Minimum::Control(2.0 * appearance::spacing().sm),
         Minimum::Control(0.0),
     );

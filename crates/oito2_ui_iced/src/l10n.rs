@@ -288,9 +288,13 @@ impl Localizations {
     /// AM or PM marker before or after (the locale's markers, or `a`, `am`,
     /// `p`, `pm`, in any case, with or without spaces and dots). Without a
     /// marker the hour is 0 to 23; with one it is 1 to 12. Returns `None`
-    /// for any other text.
+    /// for any other text, and for one longer than 32 characters.
     #[must_use]
     pub fn parse_time(&self, text: &str) -> Option<Time> {
+        if text.chars().nth(MAX_TIME_LENGTH).is_some() {
+            return None;
+        }
+
         let digits_at = text.find(|c: char| c.is_ascii_digit())?;
         let (prefix, rest) = text.split_at(digits_at);
 
@@ -329,6 +333,9 @@ impl Localizations {
         Time::new(hour % 12 + if is_pm { 12 } else { 0 }, minute)
     }
 }
+
+/// The most characters a typed time has.
+const MAX_TIME_LENGTH: usize = 32;
 
 /// An AM or PM marker in lower case, without its white space and dots.
 fn marker(text: &str) -> String {

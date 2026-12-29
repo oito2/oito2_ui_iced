@@ -110,9 +110,15 @@ fn along(axis: Axis, point: Point) -> f32 {
 }
 
 impl Handle {
-    /// Whether the line is highlighted: hovered, dragged or focused.
+    /// Whether the line shows the focus: focused with the keyboard.
+    fn shows_focus(&self) -> bool {
+        self.focused && crate::focus::keyboard_modality()
+    }
+
+    /// Whether the line is highlighted: hovered, dragged or showing the
+    /// focus.
     fn highlighted(&self, bounds: Rectangle, cursor: mouse::Cursor) -> bool {
-        self.focused || self.drag.is_some() || cursor.is_over(bounds)
+        self.shows_focus() || self.drag.is_some() || cursor.is_over(bounds)
     }
 
     /// Whether a drag is in progress.
@@ -191,14 +197,22 @@ impl Handle {
             Event::Keyboard(keyboard::Event::KeyPressed {
                 key: keyboard::Key::Named(named),
                 modifiers,
+                repeat,
                 ..
             }) if self.focused && modifiers.is_empty() && !shell.is_event_captured() => {
-                key_request(axis, *named, keyboard_step)
+                match key_request(axis, *named, keyboard_step) {
+                    // A key held down toggles once.
+                    Some(Request::Toggle) if *repeat => {
+                        shell.capture_event();
+                        None
+                    }
+                    request => request,
+                }
             }
             _ => None,
         };
 
-        let drawn = (self.highlighted(bounds, cursor), self.focused);
+        let drawn = (self.highlighted(bounds, cursor), self.shows_focus());
 
         if let Event::Window(window::Event::RedrawRequested(_)) = event {
             self.drawn = Some(drawn);
@@ -822,7 +836,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Split<'_, Message> {
                 let handle = state.handles.get(divider).copied().unwrap_or_default();
                 let handle_bounds = handle_bounds(self.axis, bounds, *start, !self.overflows);
                 let highlighted = self.resizable && handle.highlighted(handle_bounds, cursor);
-                let focused = self.resizable && handle.focused;
+                let focused = self.resizable && handle.shows_focus();
 
                 let collapsed = (0..self.children.len())
                     .any(|index| self.clipped.is_some() && self.hidden(index));

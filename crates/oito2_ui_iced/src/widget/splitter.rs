@@ -217,8 +217,8 @@ impl State {
     }
 
     /// Makes the state fit `limits` and `available` pixels: starts over when
-    /// the number of panes changed, then lays the panes out again when the
-    /// space changed.
+    /// the number of panes changed, lays the panes out again when the space
+    /// changed, and moves the sizes within the limits otherwise.
     fn prepare(&mut self, limits: &[Limits], available: f32) {
         if self.collapsed.len() != limits.len() {
             *self = Self {
@@ -231,6 +231,8 @@ impl State {
 
         if self.sizes.len() != limits.len() || self.available != available {
             self.fit(limits, available);
+        } else {
+            self.balance(limits);
         }
     }
 

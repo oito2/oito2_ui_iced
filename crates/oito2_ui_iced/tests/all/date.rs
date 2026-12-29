@@ -101,3 +101,13 @@ fn display_and_order() {
     assert!(Time::new(24, 0).is_none() && Time::new(0, 60).is_none());
     assert!(Time::MIDNIGHT < time);
 }
+
+#[test]
+fn a_text_longer_than_any_time_is_refused() {
+    let en = oito2_ui_iced::l10n::Localizations::en();
+    let time = oito2_ui_iced::date::Time::new(21, 30);
+
+    assert_eq!(en.parse_time("9:30 p.m."), time);
+    assert_eq!(en.parse_time(&format!("9:30{}pm", " ".repeat(26))), time);
+    assert_eq!(en.parse_time(&format!("9:30{}pm", " ".repeat(27))), None);
+}

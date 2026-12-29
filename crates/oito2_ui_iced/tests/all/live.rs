@@ -20,6 +20,7 @@
 use std::time::{Duration, Instant};
 
 use iced::advanced::clipboard::{Clipboard, Kind};
+use iced::advanced::input_method::InputMethod;
 use iced::advanced::renderer::Headless;
 use iced::advanced::widget::operation::{self, Operation};
 use iced::keyboard::{self, Modifiers, key::Named};
@@ -52,6 +53,8 @@ pub struct Live<S, M: 'static> {
     /// Every message published so far.
     pub messages: Vec<M>,
     pub clipboard: Memory,
+    /// The input method asked for by the last event.
+    pub input_method: InputMethod,
     view: fn(&S) -> Element<'static, M>,
     update: fn(&mut S, &M),
     ui: Option<UserInterface<'static, M, Theme, iced::Renderer>>,
@@ -81,6 +84,7 @@ impl<S, M> Live<S, M> {
             state,
             messages: Vec::new(),
             clipboard: Memory::default(),
+            input_method: InputMethod::Disabled,
             view,
             update,
             ui: None,
@@ -118,6 +122,10 @@ impl<S, M> Live<S, M> {
                 &mut self.clipboard,
                 &mut messages,
             );
+            if let State::Updated { input_method, .. } = &state {
+                self.input_method = input_method.clone();
+            }
+
             let stale = !messages.is_empty() || matches!(state, State::Outdated);
 
             for message in messages {
@@ -231,6 +239,19 @@ impl<S, M> Live<S, M> {
 
     pub fn key(&mut self, key: Named) {
         self.send(simulator::tap_key(key, None));
+    }
+
+    /// Holds `key` down for two repeats, then releases it.
+    pub fn hold(&mut self, key: Named) {
+        let mut events: Vec<Event> = simulator::tap_key(key, None).collect();
+        let mut repeated = events[0].clone();
+
+        if let Event::Keyboard(keyboard::Event::KeyPressed { repeat, .. }) = &mut repeated {
+            *repeat = true;
+        }
+
+        events.splice(1..1, [repeated.clone(), repeated]);
+        self.send(events);
     }
 
     pub fn typewrite(&mut self, text: &str) {

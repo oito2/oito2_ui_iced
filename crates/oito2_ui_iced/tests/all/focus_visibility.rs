@@ -23,7 +23,7 @@ use oito2_ui_iced_test_utils as support;
 
 use iced::keyboard::{self, Modifiers, key::Named};
 use iced::widget::{Space, container};
-use iced::{Color, Event, Length, Point, mouse, touch};
+use iced::{Color, Event, Length, Point, Rectangle, Size, mouse, touch};
 use iced_test::{selector, simulator};
 use oito2_ui_iced::collections::{
     ListCollection, SelectionController, SelectionOptions, TreeCollection,
@@ -37,8 +37,8 @@ use oito2_ui_iced::widget::navigation_rail::{self, NavigationRailStyle};
 use oito2_ui_iced::widget::{
     angle_slider, button, calendar, chips,
     controls::color_disk,
-    list_box, menu, page_indicator, rating, segment_group, slider, tab_bar, text_field,
-    toggle_group, toggles,
+    floating_panel, list_box, menu, page_indicator, paned_view, rating, segment_group, sheet,
+    slider, tab_bar, text_field, toggle_group, toggles,
     tree_view::{self, TreeState},
 };
 use oito2_ui_iced::{Element, Theme};
@@ -268,6 +268,38 @@ fn controls() -> Vec<(&'static str, Element<'static, ()>)> {
             page_indicator::page_indicator(4, 1)
                 .on_select(|_| ())
                 .into(),
+        ),
+        (
+            "pane handle",
+            paned_view::paned_view("Pane", "Page", 120.0)
+                .min_pane_size(100.0)
+                .min_page_size(100.0)
+                .on_resize(|_| ())
+                .into(),
+        ),
+        (
+            "sheet handle",
+            sheet::host(
+                Space::new().width(Length::Fill).height(Length::Fill),
+                Some(sheet::sheet("Sheet").side(sheet::Side::Bottom).snap_points(
+                    [0.3, 0.8],
+                    0,
+                    |_| (),
+                )),
+            ),
+        ),
+        (
+            "floating panel",
+            floating_panel::floating_panel(
+                floating_panel::PanelState::new(Rectangle::new(
+                    Point::new(20.0, 20.0),
+                    Size::new(240.0, 160.0),
+                )),
+                "Panel",
+                "Content",
+            )
+            .on_change(|_| ())
+            .into(),
         ),
     ]
 }

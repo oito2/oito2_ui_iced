@@ -373,3 +373,19 @@ fn pagination_light_high_contrast() {
 
     snapshot(&theme, "pagination_light_high_contrast");
 }
+
+#[test]
+fn page_numbers_follow_the_locale() {
+    for (localizations, shown) in [
+        (Localizations::en(), "1,200"),
+        (Localizations::pt_br(), "1.200"),
+    ] {
+        let view: Element<'_, ()> = pagination::pagination(1, 1200)
+            .localizations(&localizations)
+            .on_change(|_| ())
+            .into();
+        let mut ui = simulator::Simulator::with_size(support::settings(), (900.0, 200.0), view);
+
+        assert!(ui.find(shown).is_ok(), "{shown}");
+    }
+}

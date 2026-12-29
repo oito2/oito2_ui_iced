@@ -59,6 +59,8 @@ use iced::{Event, Length, Padding};
 #[cfg(feature = "svg")]
 use self::host::{Effects, Host, Msg, Reconcile, Signal, Target};
 #[cfg(feature = "svg")]
+use super::touch_target::touch_target;
+#[cfg(feature = "svg")]
 use super::{button, text_field};
 #[cfg(feature = "svg")]
 use crate::appearance;
@@ -376,6 +378,7 @@ struct TitleState {
 impl<'a, Message: Clone + 'a> From<SearchTitleField<'a, Message>> for Element<'a, Message> {
     fn from(field: SearchTitleField<'a, Message>) -> Self {
         let height = density::control_height();
+        let slot = density::slot_length();
         let active = field.active;
         let has_text = !field.value.is_empty();
 
@@ -401,11 +404,11 @@ impl<'a, Message: Clone + 'a> From<SearchTitleField<'a, Message>> for Element<'a
                 Vec::new()
             };
 
-            field_control(input, height, trailing, false)
+            field_control(input, slot, trailing, false)
         } else {
             container(field.title.map(Msg::App))
                 .padding(Padding {
-                    left: height + appearance::spacing().sm,
+                    left: slot + appearance::spacing().sm,
                     ..Padding::ZERO
                 })
                 .center_y(Length::Fill)
@@ -418,10 +421,12 @@ impl<'a, Message: Clone + 'a> From<SearchTitleField<'a, Message>> for Element<'a
             .tooltip(field.toggle_label)
             .on_press(Msg::Own(Search::Toggle));
 
-        let content = container(Stack::new().push(base).push(toggle).width(Length::Fill))
-            .width(Length::Fixed(field.width))
-            .height(Length::Fixed(height))
-            .into();
+        let content = touch_target(
+            container(Stack::new().push(base).push(toggle).width(Length::Fill))
+                .width(Length::Fixed(field.width))
+                .height(Length::Fixed(height)),
+        )
+        .into();
 
         let on_input = field.on_input;
         let on_active_change = Rc::clone(&field.on_active_change);
@@ -492,6 +497,7 @@ pub(crate) fn field_control<'a, Message: Clone + 'a>(
     let style = typography::BODY_LARGE;
     let height = density::control_height();
     let vertical = ((height - style.scaled_line_height()) / 2.0).max(0.0);
+    let slot = density::slot_length();
     let count = trailing.len() as f32;
 
     let padding = Padding {
@@ -505,7 +511,7 @@ pub(crate) fn field_control<'a, Message: Clone + 'a>(
         right: if trailing.is_empty() {
             appearance::spacing().md
         } else {
-            height * count
+            slot * count
         },
     };
 
@@ -527,16 +533,18 @@ pub(crate) fn field_control<'a, Message: Clone + 'a>(
     for element in trailing {
         decorations = decorations.push(
             container(element)
-                .center_x(Length::Fixed(height))
+                .center_x(Length::Fixed(slot))
                 .center_y(Length::Fixed(height)),
         );
     }
 
-    Stack::new()
-        .push(input)
-        .push(decorations)
-        .width(Length::Fill)
-        .into()
+    touch_target(
+        Stack::new()
+            .push(input)
+            .push(decorations)
+            .width(Length::Fill),
+    )
+    .into()
 }
 
 /// A wrapper that keeps the state of a composed field in the widget tree,

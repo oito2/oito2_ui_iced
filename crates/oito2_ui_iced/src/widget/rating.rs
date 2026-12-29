@@ -65,6 +65,7 @@ use iced::{
 };
 
 use super::helpers::ReadingDirection;
+use super::touch_target::touch_target;
 use crate::appearance;
 use crate::l10n::{Locale, Localizations};
 use crate::{Element, Theme};
@@ -596,7 +597,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Rating<'_, Message> {
 
 impl<'a, Message: 'a> From<Rating<'a, Message>> for Element<'a, Message> {
     fn from(rating: Rating<'a, Message>) -> Self {
-        IcedElement::new(rating)
+        touch_target(IcedElement::new(rating)).into()
     }
 }
 

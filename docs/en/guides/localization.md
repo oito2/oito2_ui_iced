@@ -57,7 +57,7 @@ let when = format.relative_time(now - Duration::from_secs(300), now);
 | `parse_date(text, reference)` | Like `parse_compact_date`, expanding one- or two-digit years around `reference` |
 | `time_of_day(time, use_24_hour)`, `parse_time(text)` | `h:mm AM` or `HH:mm`, and the formats a time entry accepts |
 | `full_date(date)` | The date in words, with the weekday: `Monday, November 9, 2026` or `segunda-feira, 9 de novembro de 2026` |
-| `month_year(date)`, `first_day_of_week()` | Title and first column of a calendar |
+| `month_year(date)`, `first_day_of_week()` | Title and first column of a calendar; `l10n::first_day_of_week(tag)` answers for any language tag |
 
 The date and time entries, the calendar and the date picker use them; "today" always comes from the app.
 

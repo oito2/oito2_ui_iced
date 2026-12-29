@@ -24,14 +24,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Focus rings show only after a navigation key, in an application whose root is `focus::navigation` or that calls `focus::set_keyboard_modality`; a press of the pointer hides them.
 - Rows of lists and trees, menu items, autocomplete options and command palette results show the focus as a background, with the ring only at high contrast.
 - Selected rows, list tiles and navigation destinations use the selection colors, and the label of a selected row is stronger. Menu items and options have rounded corners and a margin.
+- `shortcuts::SequenceMatcher::press` takes whether the press is a repeat of a key held down, which never runs a command; `KeyChord::from_event` and `matches_event` take the position of the key.
+- While a text input has the focus, only shortcuts with a function key, Command, or Control without Alt run.
+- A disabled command leaves its shortcut to the next command that has it, and hides an outer command with the same id.
+- `CommandRegistry::search` ranks commands as the command palette does.
+- `timer::format_duration` takes milliseconds, which may be negative, and whether they are of a countdown.
+- `navigation_page::arrangement` takes the number of destinations: the bottom bar needs two or more. With the bar, the ends of the rail move to a title bar above the page.
+- With touch, controls keep their size and answer in an area of at least 48 pixels.
 
 ### Fixed
 
+- `Format` rounds the decimal digits of numbers and byte sizes, not their binary approximation.
+- `avatar::initials` and searches handle letters, marks and spaces outside the basic alphabets.
 - The date range of a narrow date picker stays on one line.
 - With `animated(false)`, expandables and scroll areas no longer ask for animation frames.
 
 ### Added
 
+- `shortcuts::Command::with_alternate_shortcuts`: more than one shortcut for a command.
+- `password::PasswordStrength`: the strength of a password, with hints to improve it.
+- `Freedesktop::for_mime_type`: the icon of a file type.
+- `l10n::first_day_of_week`: the first day of the week of a language tag.
+- `widget::touch_target`: the touch area of a control.
+- The rules of widgets to come: `widget::alert`, `breadcrumb`, `data_table`, `sparkline`, `usage_bar` and `week_schedule`; and `InfoType::severity`.
 - `appearance`: the roundness, density, pointer or touch sizes, reduced motion and text scale of every widget, set per thread with `appearance::set` and carried by the theme.
 - `density::title_bar_height`, and `scaled_size` and `scaled_line_height` of the type styles.
 - `tokens::density`, `layout`, `motion` and `opacity`, and `density::navigation_icon_size`.

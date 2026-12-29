@@ -75,12 +75,73 @@ impl Localizations {
     }
 }
 
+/// The first day of a calendar week for a language tag such as `en-GB` or
+/// `pt_BR`, from 0 (Sunday) to 6 (Saturday).
+///
+/// The region of the tag decides, or the main region of its language when it
+/// names none. A week starts on Monday everywhere else.
+#[must_use]
+pub fn first_day_of_week(tag: &str) -> u32 {
+    let mut parts = tag.split(['-', '_']);
+    let language = parts.next().unwrap_or_default().to_ascii_lowercase();
+    let mut script = None;
+    let mut region = None;
+
+    for part in parts {
+        match part.len() {
+            4 if script.is_none() && part.bytes().all(|b| b.is_ascii_alphabetic()) => {
+                script = Some(part.to_ascii_lowercase());
+            }
+            2 if part.bytes().all(|b| b.is_ascii_alphabetic()) => {
+                region = Some(part.to_ascii_uppercase());
+                break;
+            }
+            _ => break,
+        }
+    }
+
+    if let Some(region) = region {
+        return match region.as_str() {
+            "AG" | "AS" | "BD" | "BR" | "BS" | "BT" | "BW" | "BZ" | "CA" | "CO" | "DM" | "DO"
+            | "ET" | "GT" | "GU" | "HK" | "HN" | "ID" | "IL" | "IN" | "IS" | "JM" | "JP" | "KE"
+            | "KH" | "KR" | "LA" | "MH" | "MM" | "MO" | "MT" | "MX" | "MZ" | "NI" | "NP" | "PA"
+            | "PE" | "PH" | "PK" | "PR" | "PT" | "PY" | "SA" | "SG" | "SV" | "TH" | "TT" | "TW"
+            | "UM" | "US" | "VE" | "VI" | "WS" | "YE" | "ZA" | "ZW" => 0,
+            "MV" => 5,
+            "AF" | "BH" | "DJ" | "DZ" | "EG" | "IQ" | "IR" | "JO" | "KW" | "LY" | "OM" | "QA"
+            | "SD" | "SY" => 6,
+            _ => 1,
+        };
+    }
+
+    match (language.as_str(), script.as_deref()) {
+        ("zh", Some("hant" | "hanb" | "bopo")) | ("tg", Some("arab")) => 0,
+        ("yue", Some("hans")) | ("en", Some("shaw")) => 1,
+        ("az" | "ku" | "uz", Some("arab")) => 6,
+        (
+            "aa" | "af" | "am" | "as" | "bal" | "bho" | "bn" | "brx" | "ceb" | "ch" | "chr" | "cr"
+            | "dav" | "doi" | "dz" | "ebu" | "en" | "fil" | "gez" | "gn" | "gu" | "guz" | "haw"
+            | "he" | "hi" | "hnj" | "id" | "ik" | "in" | "is" | "iu" | "iw" | "ja" | "jv" | "jw"
+            | "kam" | "ki" | "kln" | "km" | "kn" | "ko" | "kok" | "ks" | "lah" | "lkt" | "lo"
+            | "luo" | "luy" | "mai" | "mas" | "mer" | "mh" | "mic" | "ml" | "mni" | "moh" | "mr"
+            | "mt" | "my" | "nd" | "ne" | "nr" | "nso" | "nv" | "oj" | "om" | "or" | "pa" | "pt"
+            | "qu" | "quc" | "raj" | "sa" | "saq" | "sat" | "sd" | "sid" | "sm" | "sn" | "ss"
+            | "st" | "su" | "ta" | "te" | "th" | "ti" | "tl" | "tn" | "trv" | "ts" | "ur" | "ve"
+            | "wal" | "xh" | "yue" | "zu",
+            _,
+        ) => 0,
+        ("dv", _) => 5,
+        ("ae" | "ar" | "ckb" | "fa" | "lrc" | "mzn" | "ps" | "syr", _) => 6,
+        _ => 1,
+    }
+}
+
 /// Calendar data and date and time formats of the date and time widgets.
 impl Localizations {
     /// The first day of a calendar week, from 0 (Sunday) to 6 (Saturday).
     #[must_use]
     pub fn first_day_of_week(&self) -> u32 {
-        0
+        first_day_of_week(self.locale().tag())
     }
 
     /// The month and year of `date`, as a calendar heading: "November 2026"

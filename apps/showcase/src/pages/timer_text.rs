@@ -166,9 +166,9 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
         // #region format
         text(
             [
-                timer::format_duration(Duration::from_secs(75), false),
-                timer::format_duration(Duration::from_secs(3720), false),
-                timer::format_duration(Duration::from_millis(9870), true),
+                timer::format_duration(75_000, false, false),
+                timer::format_duration(3_720_000, false, false),
+                timer::format_duration(9_870, true, false),
             ]
             .join("  ·  "),
         ),
@@ -217,8 +217,9 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             countdown,
             doc::subheading("Formatting a duration"),
             doc::prose(
-                "`format_duration` formats a `Duration` as `m:ss`, or `h:mm:ss` from an hour, \
-                 with truncated tenths of a second when `tenths` is set. `timer_label` gives \
+                "`format_duration` formats milliseconds as `m:ss`, or `h:mm:ss` from an hour, \
+                 with truncated tenths of a second when `tenths` is set, a `-` before a \
+                 negative time, and whole seconds rounded up for a `countdown`. `timer_label` gives \
                  the text a timer shows at an instant.",
             ),
             format,

@@ -79,6 +79,7 @@ mod timer;
 mod toast;
 mod toggles;
 mod tokens;
+mod touch_target;
 mod tour;
 mod tree_view;
 mod window;

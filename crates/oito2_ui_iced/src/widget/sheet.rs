@@ -82,6 +82,7 @@ use iced::{
 
 use super::dialog::layer::{self, DRAG_SLOP, Edge, Layer, Placement, Surface};
 use super::styled_text;
+use super::touch_target::is_touch;
 use crate::animation::motion_duration;
 use crate::appearance;
 use crate::l10n::Localizations;
@@ -526,7 +527,11 @@ impl<Message> Handle<'_, Message> {
     /// The height of the handle row.
     fn height(&self) -> f32 {
         if self.snaps.is_some() {
-            appearance::spacing().xl
+            if is_touch() {
+                size::MIN_TOUCH_TARGET
+            } else {
+                appearance::spacing().xl
+            }
         } else {
             appearance::spacing().sm + PILL.height
         }

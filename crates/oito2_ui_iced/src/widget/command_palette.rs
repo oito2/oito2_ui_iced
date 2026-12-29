@@ -69,10 +69,10 @@ use iced::advanced::{Clipboard, Shell, overlay, renderer};
 use iced::keyboard::{self, key};
 use iced::{Event, Length, Rectangle, Size, Vector, mouse};
 
-use crate::collections::fold_text;
 use crate::focus::operations::{focus_first, focus_last, has_focus};
-use crate::shortcuts::Command;
 use crate::{Element, Theme};
+
+pub use crate::shortcuts::matching_commands;
 
 #[cfg(feature = "svg")]
 pub use self::palette::{CommandPalette, command_palette};
@@ -82,51 +82,6 @@ pub const MAX_WIDTH: f32 = 560.0;
 
 /// The largest height of the palette panel, in logical pixels.
 pub const MAX_HEIGHT: f32 = 440.0;
-
-/// Returns the enabled `commands` that contain every word of `query` in
-/// their label, description, group or keywords, ignoring case and accents,
-/// best match first.
-///
-/// Commands whose label starts with the first word come first, then those
-/// whose label contains every word, then the rest; commands of equal rank
-/// keep their order. An empty query returns every enabled command.
-pub fn matching_commands<'c, M>(commands: &[&'c Command<M>], query: &str) -> Vec<&'c Command<M>> {
-    let folded = fold_text(query);
-    let words: Vec<&str> = folded.split_whitespace().collect();
-    let mut ranked: Vec<(u8, &'c Command<M>)> = Vec::new();
-
-    for command in commands.iter().copied().filter(|c| c.enabled) {
-        let label = fold_text(&command.label);
-        let mut text = command.label.clone();
-
-        for part in [&command.description, &command.group]
-            .into_iter()
-            .flatten()
-            .chain(&command.keywords)
-        {
-            text.push(' ');
-            text.push_str(part);
-        }
-
-        let text = fold_text(&text);
-
-        if !words.iter().all(|word| text.contains(word)) {
-            continue;
-        }
-
-        let rank = match words.first() {
-            None => 1,
-            Some(first) if label.starts_with(first) => 0,
-            Some(_) if words.iter().all(|word| label.contains(word)) => 1,
-            Some(_) => 2,
-        };
-
-        ranked.push((rank, command));
-    }
-
-    ranked.sort_by_key(|(rank, _)| *rank);
-    ranked.into_iter().map(|(_, command)| command).collect()
-}
 
 /// Returns the highlight after moving `step` rows from `current` among
 /// `count` rows, wrapping around at both ends.
@@ -1308,6 +1263,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Reveal<'_, Message> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::shortcuts::Command;
 
     fn commands() -> Vec<Command<u8>> {
         vec![

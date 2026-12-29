@@ -19,8 +19,10 @@ use std::collections::HashSet;
 use std::fmt;
 use std::str::FromStr;
 
-use iced::keyboard::key::Named;
+use iced::keyboard::key::{Code, Named, Physical};
 use iced::keyboard::{Key, Modifiers};
+
+use crate::collections::is_space;
 
 pub use oito2_ui_core::OperatingSystem;
 
@@ -150,18 +152,31 @@ impl KeyChord {
         self
     }
 
-    /// Creates the chord of a pressed `key` with the held `modifiers`.
+    /// Creates the chord of a pressed `key`, at the position `physical` of
+    /// the keyboard, with the held `modifiers`.
+    ///
+    /// With Shift held, a character typed on a digit key is read as the
+    /// digit, and one typed on a punctuation key of the US English layout as
+    /// that key, so `Shift+1` and `Shift+/` match whether the system reports
+    /// the key or the character it types. Every other key is read as
+    /// produced, whatever its position.
     ///
     /// The chord sets `control` and `meta` as pressed, never `primary`;
     /// [`matches`](Self::matches) resolves `primary` when comparing. Returns
     /// `None` when `key` is a modifier key on its own or is unidentified.
     #[must_use]
-    pub fn from_event(key: &Key, modifiers: Modifiers) -> Option<Self> {
-        if Self::is_modifier_key(key) || matches!(key, Key::Unidentified) {
+    pub fn from_event(key: &Key, physical: Physical, modifiers: Modifiers) -> Option<Self> {
+        let unshifted = modifiers
+            .shift()
+            .then(|| unshifted_key(key, physical))
+            .flatten();
+
+        if unshifted.is_none() && (Self::is_modifier_key(key) || matches!(key, Key::Unidentified)) {
             return None;
         }
+
         Some(Self {
-            key: normalized(key.clone()),
+            key: unshifted.unwrap_or_else(|| normalized(key.clone())),
             primary: false,
             control: modifiers.control(),
             shift: modifiers.shift(),
@@ -175,17 +190,27 @@ impl KeyChord {
     #[must_use]
     pub fn from_keyboard_event(event: &iced::keyboard::Event) -> Option<Self> {
         match event {
-            iced::keyboard::Event::KeyPressed { key, modifiers, .. } => {
-                Self::from_event(key, *modifiers)
-            }
+            iced::keyboard::Event::KeyPressed {
+                key,
+                physical_key,
+                modifiers,
+                ..
+            } => Self::from_event(key, *physical_key, *modifiers),
             _ => None,
         }
     }
 
-    /// Whether the press of `key` with `modifiers` is this chord on `os`.
+    /// Whether the press of `key`, at the position `physical` of the
+    /// keyboard, with `modifiers` is this chord on `os`.
     #[must_use]
-    pub fn matches_event(&self, key: &Key, modifiers: Modifiers, os: OperatingSystem) -> bool {
-        Self::from_event(key, modifiers).is_some_and(|pressed| self.matches(&pressed, os))
+    pub fn matches_event(
+        &self,
+        key: &Key,
+        physical: Physical,
+        modifiers: Modifiers,
+        os: OperatingSystem,
+    ) -> bool {
+        Self::from_event(key, physical, modifiers).is_some_and(|pressed| self.matches(&pressed, os))
     }
 
     /// Whether `key` is a modifier key on its own: Control, Shift, Alt or
@@ -213,6 +238,17 @@ impl KeyChord {
     #[must_use]
     pub fn has_command_modifier(&self) -> bool {
         self.primary || self.control || self.alt || self.meta
+    }
+
+    /// Whether the chord can run a command on `os` while a text field has
+    /// the focus: its key is a function key, or it holds a modifier other
+    /// than Shift that types no text. Alt alone and Control with Alt type
+    /// characters, as Option does on Apple keyboards and AltGr on Windows.
+    #[must_use]
+    pub fn runs_while_typing(&self, os: OperatingSystem) -> bool {
+        let chord = self.resolve(os);
+
+        is_function_key(&chord.key) || chord.meta || (chord.control && !chord.alt)
     }
 
     /// Returns the chord with `primary` turned into Command (meta) or
@@ -254,7 +290,15 @@ impl KeyChord {
         push(chord.control, "⌃", "Ctrl");
         push(chord.alt, "⌥", "Alt");
         push(chord.shift, "⇧", "Shift");
-        push(chord.meta, "⌘", "Super");
+        push(
+            chord.meta,
+            "⌘",
+            if os == OperatingSystem::Windows {
+                "Win"
+            } else {
+                "Super"
+            },
+        );
         parts.push(Self::key_label(&chord.key, os));
         parts
     }
@@ -309,6 +353,86 @@ fn normalized(key: Key) -> Key {
         Key::Character(text) => Key::Character(text.to_lowercase().into()),
         other => other,
     }
+}
+
+/// The key that a character typed with Shift stands for: the digit of a
+/// digit key, or the punctuation key that types it on the US English and
+/// Brazilian layouts; `None` when the key is read as produced.
+fn unshifted_key(key: &Key, physical: Physical) -> Option<Key> {
+    let Physical::Code(code) = physical else {
+        return None;
+    };
+    let digit = match code {
+        Code::Digit0 => Some("0"),
+        Code::Digit1 => Some("1"),
+        Code::Digit2 => Some("2"),
+        Code::Digit3 => Some("3"),
+        Code::Digit4 => Some("4"),
+        Code::Digit5 => Some("5"),
+        Code::Digit6 => Some("6"),
+        Code::Digit7 => Some("7"),
+        Code::Digit8 => Some("8"),
+        Code::Digit9 => Some("9"),
+        _ => None,
+    };
+
+    // A dead key, such as the diaeresis of the Brazilian layout, is reported
+    // as unidentified.
+    if let Some(digit) = digit
+        && matches!(key, Key::Character(_) | Key::Unidentified)
+    {
+        return Some(Key::Character(digit.into()));
+    }
+
+    let Key::Character(character) = key else {
+        return None;
+    };
+    let plain = match (character.as_str(), code) {
+        ("?", Code::Slash | Code::IntlRo) => "/",
+        ("<", Code::Comma) => ",",
+        (">", Code::Period) => ".",
+        (":", Code::Semicolon) => ";",
+        ("_", Code::Minus) => "-",
+        ("+", Code::Equal) => "=",
+        ("{", Code::BracketLeft) => "[",
+        ("}", Code::BracketRight) => "]",
+        _ => return None,
+    };
+
+    Some(Key::Character(plain.into()))
+}
+
+/// Whether `key` is one of the function keys F1 to F24.
+fn is_function_key(key: &Key) -> bool {
+    matches!(
+        key,
+        Key::Named(
+            Named::F1
+                | Named::F2
+                | Named::F3
+                | Named::F4
+                | Named::F5
+                | Named::F6
+                | Named::F7
+                | Named::F8
+                | Named::F9
+                | Named::F10
+                | Named::F11
+                | Named::F12
+                | Named::F13
+                | Named::F14
+                | Named::F15
+                | Named::F16
+                | Named::F17
+                | Named::F18
+                | Named::F19
+                | Named::F20
+                | Named::F21
+                | Named::F22
+                | Named::F23
+                | Named::F24
+        )
+    )
 }
 
 /// The error of parsing a [`Shortcut`] from text.
@@ -383,7 +507,7 @@ impl Shortcut {
     /// unknown, including an empty `text`.
     pub fn parse(text: &str) -> Result<Self, ParseShortcutError> {
         let mut chords = Vec::new();
-        for chord in text.split_whitespace() {
+        for chord in text.split(is_space).filter(|chord| !chord.is_empty()) {
             let mut parts: Vec<&str> = chord.split('+').collect();
             let key_name = parts.pop().unwrap_or_default();
             let names: HashSet<String> = parts.iter().map(|part| part.to_lowercase()).collect();
@@ -503,6 +627,10 @@ mod tests {
         Shortcut::parse(text).expect("valid shortcut")
     }
 
+    /// A key whose position plays no part.
+    const ANYWHERE: Physical =
+        Physical::Unidentified(iced::keyboard::key::NativeCode::Unidentified);
+
     fn key(text: &str) -> Key {
         Key::Character(text.into())
     }
@@ -614,6 +742,7 @@ mod tests {
             shortcut("Ctrl+Alt+Meta+Delete").label(Linux),
             "Ctrl+Alt+Super+Delete"
         );
+        assert_eq!(shortcut("Meta+E").label(Windows), "Win+E");
         assert_eq!(shortcut("Ctrl+Alt+Meta+Delete").label(Macos), "⌃⌥⌘⌦");
         assert_eq!(shortcut("PageUp").label(Linux), "PgUp");
         assert_eq!(shortcut("Up").label(Macos), "↑");
@@ -643,18 +772,22 @@ mod tests {
 
     #[test]
     fn builds_a_chord_from_an_event() {
-        let chord = KeyChord::from_event(&key("K"), Modifiers::CTRL | Modifiers::SHIFT);
+        let chord = KeyChord::from_event(&key("K"), ANYWHERE, Modifiers::CTRL | Modifiers::SHIFT);
         let expected = KeyChord::character("k").with_control().with_shift();
         assert_eq!(chord, Some(expected));
         assert_eq!(
-            KeyChord::from_event(&key("k"), Modifiers::LOGO).map(|c| c.meta),
+            KeyChord::from_event(&key("k"), ANYWHERE, Modifiers::LOGO).map(|c| c.meta),
             Some(true)
         );
-        assert!(KeyChord::from_event(&Key::Named(Named::Control), Modifiers::CTRL).is_none());
-        assert!(KeyChord::from_event(&Key::Named(Named::Shift), Modifiers::SHIFT).is_none());
-        assert!(KeyChord::from_event(&Key::Unidentified, Modifiers::empty()).is_none());
+        assert!(
+            KeyChord::from_event(&Key::Named(Named::Control), ANYWHERE, Modifiers::CTRL).is_none()
+        );
+        assert!(
+            KeyChord::from_event(&Key::Named(Named::Shift), ANYWHERE, Modifiers::SHIFT).is_none()
+        );
+        assert!(KeyChord::from_event(&Key::Unidentified, ANYWHERE, Modifiers::empty()).is_none());
         assert_eq!(
-            KeyChord::from_event(&key(" "), Modifiers::empty()),
+            KeyChord::from_event(&key(" "), ANYWHERE, Modifiers::empty()),
             Some(KeyChord::new(Key::Named(Named::Space)))
         );
     }
@@ -662,21 +795,73 @@ mod tests {
     #[test]
     fn matches_key_events_with_the_primary_modifier() {
         let wanted = &shortcut("Mod+K").chords()[0].clone();
-        assert!(wanted.matches_event(&key("k"), Modifiers::CTRL, Linux));
-        assert!(!wanted.matches_event(&key("k"), Modifiers::LOGO, Linux));
-        assert!(wanted.matches_event(&key("k"), Modifiers::LOGO, Macos));
-        assert!(!wanted.matches_event(&key("k"), Modifiers::CTRL, Macos));
-        assert!(!wanted.matches_event(&key("k"), Modifiers::CTRL | Modifiers::SHIFT, Linux));
-        assert!(!wanted.matches_event(&key("j"), Modifiers::CTRL, Linux));
-        assert!(!wanted.matches_event(&Key::Named(Named::Control), Modifiers::CTRL, Linux));
+        assert!(wanted.matches_event(&key("k"), ANYWHERE, Modifiers::CTRL, Linux));
+        assert!(!wanted.matches_event(&key("k"), ANYWHERE, Modifiers::LOGO, Linux));
+        assert!(wanted.matches_event(&key("k"), ANYWHERE, Modifiers::LOGO, Macos));
+        assert!(!wanted.matches_event(&key("k"), ANYWHERE, Modifiers::CTRL, Macos));
+        assert!(!wanted.matches_event(
+            &key("k"),
+            ANYWHERE,
+            Modifiers::CTRL | Modifiers::SHIFT,
+            Linux
+        ));
+        assert!(!wanted.matches_event(&key("j"), ANYWHERE, Modifiers::CTRL, Linux));
+        assert!(!wanted.matches_event(
+            &Key::Named(Named::Control),
+            ANYWHERE,
+            Modifiers::CTRL,
+            Linux
+        ));
     }
 
     #[test]
     fn matches_named_and_punctuation_events() {
         let enter = &shortcut("Alt+Enter").chords()[0].clone();
-        assert!(enter.matches_event(&Key::Named(Named::Enter), Modifiers::ALT, Linux));
+        assert!(enter.matches_event(&Key::Named(Named::Enter), ANYWHERE, Modifiers::ALT, Linux));
         let help = &shortcut("Shift+/").chords()[0].clone();
-        assert!(help.matches_event(&key("/"), Modifiers::SHIFT, Linux));
+        assert!(help.matches_event(&key("/"), ANYWHERE, Modifiers::SHIFT, Linux));
+    }
+
+    #[test]
+    fn shift_is_read_as_the_key_it_types_on() {
+        let read = |character: &str, code: Code, modifiers: Modifiers| {
+            KeyChord::from_event(&key(character), Physical::Code(code), modifiers)
+                .map(|chord| chord.key)
+        };
+
+        assert_eq!(read("?", Code::Slash, Modifiers::SHIFT), Some(key("/")));
+        assert_eq!(read("?", Code::Minus, Modifiers::SHIFT), Some(key("?")));
+        assert_eq!(read("&", Code::Digit1, Modifiers::empty()), Some(key("&")));
+        assert_eq!(read("&", Code::Digit1, Modifiers::SHIFT), Some(key("1")));
+        assert_eq!(
+            KeyChord::from_event(
+                &Key::Unidentified,
+                Physical::Code(Code::Digit6),
+                Modifiers::SHIFT
+            )
+            .map(|chord| chord.key),
+            Some(key("6"))
+        );
+    }
+
+    #[test]
+    fn only_chords_that_type_no_text_run_while_typing() {
+        let runs = |text: &str, os| shortcut(text).chords()[0].runs_while_typing(os);
+
+        for text in ["F1", "Alt+F4", "Mod+K", "Meta+Alt+K"] {
+            assert!(runs(text, Windows), "{text}");
+        }
+        for text in [
+            "G",
+            "Shift+/",
+            "Esc",
+            "Alt+K",
+            "Mod+Alt+K",
+            "Ctrl+Alt+Shift+K",
+        ] {
+            assert!(!runs(text, Windows), "{text}");
+        }
+        assert!(runs("Mod+Alt+K", Macos));
     }
 
     #[test]

@@ -68,6 +68,7 @@ use oito2_ui_iced::tokens::typography;
 use oito2_ui_iced::widget::copy;
 use oito2_ui_iced::widget::helpers::ReadingDirection;
 use oito2_ui_iced::widget::scroll_area::{self, Direction};
+use oito2_ui_iced::widget::touch_target;
 use oito2_ui_iced::{Element, Theme};
 use oito2_ui_iced::{appearance, density};
 
@@ -236,7 +237,17 @@ impl<'a, Message: Clone + 'a> From<CodeBlock<'a, Message>> for Element<'a, Messa
         }));
 
         if block.copy_button {
-            items.push(space().width(density::control_height()).into());
+            items.push(
+                space()
+                    .width(
+                        touch_target::tap_target(
+                            Size::new(density::control_height(), density::control_height()),
+                            density::get() == density::InputDensity::Touch,
+                        )
+                        .width,
+                    )
+                    .into(),
+            );
         }
 
         if rtl {

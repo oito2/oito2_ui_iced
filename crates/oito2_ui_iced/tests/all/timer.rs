@@ -53,13 +53,11 @@ fn shows(ui: &mut Simulator<'_>, text: &str) -> bool {
 
 #[test]
 fn durations_format_like_a_clock() {
-    assert_eq!(timer::format_duration(secs(5), false), "0:05");
-    assert_eq!(timer::format_duration(secs(61 * 60 + 2), false), "1:01:02");
-    assert_eq!(
-        timer::format_duration(Duration::from_millis(1250), true),
-        "0:01.2"
-    );
-    assert_eq!(timer::format_duration(Duration::ZERO, true), "0:00.0");
+    assert_eq!(timer::format_duration(5_000, false, false), "0:05");
+    assert_eq!(timer::format_duration(3_662_000, false, false), "1:01:02");
+    assert_eq!(timer::format_duration(1_250, true, false), "0:01.2");
+    assert_eq!(timer::format_duration(-61_000, false, false), "-1:01");
+    assert_eq!(timer::format_duration(0, true, false), "0:00.0");
 }
 
 #[test]

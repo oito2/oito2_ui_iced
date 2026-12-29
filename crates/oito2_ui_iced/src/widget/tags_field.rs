@@ -81,6 +81,7 @@ use iced::{
 };
 
 use super::styled_text;
+use super::touch_target::{is_touch, touch_target};
 use crate::appearance;
 use crate::collections::ListCollection;
 use crate::l10n::Localizations;
@@ -766,13 +767,14 @@ fn chip<'a, Message>(
         },
     };
 
-    Element::new(Chip {
+    touch_target(Element::new(Chip {
         label: styled_text(tag.to_owned(), text_style).into(),
         remove: remove_button(enabled, field.localizations.remove_item(tag)),
         index,
         style: field.style,
         enabled,
-    })
+    }))
+    .into()
 }
 
 /// The "x" of a chip with its tooltip, when the field is enabled.
@@ -1034,9 +1036,15 @@ impl<'a, Message: 'a> Field<'a, Message> {
         width: f32,
     ) -> layout::Node {
         let height = density::control_height();
-        let vertical = ((height - INPUT_STYLE.scaled_line_height()) / 2.0).max(0.0);
+        let slot = density::slot_length();
+        // The tags of the touch density bring the margin of their targets.
+        let vertical = if is_touch() && !self.field.tags.is_empty() {
+            0.0
+        } else {
+            ((height - INPUT_STYLE.scaled_line_height()) / 2.0).max(0.0)
+        };
         let right = if self.has_trailing {
-            height
+            slot
         } else {
             appearance::spacing().sm
         };
@@ -1065,11 +1073,11 @@ impl<'a, Message: 'a> Field<'a, Message> {
         let trailing = self.trailing.as_widget_mut().layout(
             trailing_tree,
             renderer,
-            &layout::Limits::new(Size::ZERO, Size::new(height, height)),
+            &layout::Limits::new(Size::ZERO, Size::new(slot, height)),
         );
         let trailing_size = trailing.size();
         let trailing = trailing.move_to(Point::new(
-            width - height + (height - trailing_size.width) / 2.0,
+            width - slot + (slot - trailing_size.width) / 2.0,
             (total - trailing_size.height) / 2.0,
         ));
 
@@ -1183,7 +1191,7 @@ impl<'a, Message: 'a> Widget<Message, Theme, iced::Renderer> for Field<'a, Messa
 
         let width = limits.width(self.field.width).max().width;
         let right = if self.has_trailing {
-            density::control_height()
+            density::slot_length()
         } else {
             appearance::spacing().sm
         };

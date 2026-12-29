@@ -106,7 +106,7 @@ The vectors in `crates/*/tests/vectors/` are copies of the `conformance/` folder
 tools/sync-conformance.sh <path to oito2_ui> <tag>
 ```
 
-`tests/all/conformance.rs` of each crate lists its suites and the cases that are still pending. When a change makes a pending case pass, the test fails until the case leaves the list. See [Conformance and generators](docs/en/architecture/parity-and-generators.md).
+`tests/all/conformance.rs` of each crate lists its suites with the function that answers each one, and every case must pass. See [Conformance and generators](docs/en/architecture/parity-and-generators.md).
 
 ## Lucide icons
 

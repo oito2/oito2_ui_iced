@@ -23,6 +23,7 @@
 //! - [`highlighter`]: runs of tokens, and a highlighter for the Iced text
 //!   editor;
 //! - [`code_block`]: the code block widget;
+//! - [`gitignore`]: the rules of a gitignore file and the paths they ignore;
 //! - [`font`]: the embedded JetBrains Mono font.
 //!
 //! [`SyntaxColors`]: oito2_ui_iced::theme::SyntaxColors
@@ -42,6 +43,7 @@
 
 pub mod code_block;
 pub mod font;
+pub mod gitignore;
 pub mod highlighter;
 pub mod language;
 pub mod role;

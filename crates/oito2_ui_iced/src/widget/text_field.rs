@@ -48,6 +48,7 @@ use iced::widget::{Column, Row, Space, Stack, container, text_input};
 use iced::{Length, Padding};
 
 use super::styled_text;
+use super::touch_target::touch_target;
 use crate::appearance;
 use crate::theme::text::Class as TextClass;
 use crate::theme::text_input::Class;
@@ -195,6 +196,7 @@ impl<'a, Message: Clone + 'a> TextField<'a, Message> {
 impl<'a, Message: Clone + 'a> From<TextField<'a, Message>> for Element<'a, Message> {
     fn from(field: TextField<'a, Message>) -> Self {
         let height = density::control_height();
+        let slot = density::slot_length();
         let vertical = vertical_padding();
 
         #[cfg(feature = "svg")]
@@ -211,7 +213,7 @@ impl<'a, Message: Clone + 'a> From<TextField<'a, Message>> for Element<'a, Messa
                 appearance::spacing().md
             },
             right: if field.trailing.is_some() {
-                height
+                slot
             } else {
                 appearance::spacing().md
             },
@@ -231,9 +233,9 @@ impl<'a, Message: Clone + 'a> From<TextField<'a, Message>> for Element<'a, Messa
                 Class::Default
             });
 
-        let boxed = |content: Element<'a, Message>| -> Element<'a, Message> {
+        let boxed = |content: Element<'a, Message>, width: f32| -> Element<'a, Message> {
             container(content)
-                .center_x(Length::Fixed(height))
+                .center_x(Length::Fixed(width))
                 .center_y(Length::Fixed(height))
                 .into()
         };
@@ -250,13 +252,14 @@ impl<'a, Message: Clone + 'a> From<TextField<'a, Message>> for Element<'a, Messa
                         },
                     )))
                     .into(),
+                height,
             ));
         }
 
         decorations = decorations.push(Space::new().width(Length::Fill));
 
         if let Some(trailing) = field.trailing {
-            decorations = decorations.push(boxed(trailing));
+            decorations = decorations.push(boxed(trailing, slot));
         }
 
         // The native input stays focusable while disabled; a disabled field
@@ -267,10 +270,12 @@ impl<'a, Message: Clone + 'a> From<TextField<'a, Message>> for Element<'a, Messa
             super::controls::exclude_focus(input)
         };
 
-        let control = Stack::new()
-            .push(input)
-            .push(decorations)
-            .width(Length::Fill);
+        let control = touch_target(
+            Stack::new()
+                .push(input)
+                .push(decorations)
+                .width(Length::Fill),
+        );
 
         let mut column = Column::new()
             .spacing(appearance::spacing().xs)

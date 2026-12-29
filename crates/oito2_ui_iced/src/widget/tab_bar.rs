@@ -159,7 +159,11 @@ fn tab_content<'a, Message: 'a>(tab: Tab<'a>, placement: Placement) -> Element<'
         label.into()
     };
 
-    let content = min_size(content, Minimum::None, Minimum::Control(0.0));
+    let content = min_size(
+        content,
+        Minimum::Target(2.0 * appearance::spacing().md),
+        Minimum::Target(0.0),
+    );
     let slot = container(content).padding(Padding::from([0.0, appearance::spacing().md]));
 
     match placement {

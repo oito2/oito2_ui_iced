@@ -19,27 +19,37 @@
 
 use std::collections::BTreeSet;
 use std::path::Path;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
-use iced::Color;
-use iced::keyboard::key::Named;
+use iced::keyboard::key::{Code, Named, NativeCode, Physical};
 use iced::keyboard::{Key, Modifiers};
+use iced::{Color, Size};
 use oito2_ui_iced::Theme;
-use oito2_ui_iced::collections::fold_text;
+use oito2_ui_iced::collections::{SortDescriptor, SortDirection, fold_text};
 use oito2_ui_iced::date::{Date, Time};
 use oito2_ui_iced::format::{ByteUnits, Format};
-use oito2_ui_iced::l10n::{AccentColor, Localizations, Month, TimeUnit, Weekday};
+use oito2_ui_iced::icon::Freedesktop;
+use oito2_ui_iced::l10n::{
+    AccentColor, Localizations, Month, TimeUnit, Weekday, first_day_of_week,
+};
+use oito2_ui_iced::password::{PasswordHint, PasswordStrength};
 use oito2_ui_iced::shortcuts::{
     Command, CommandRegistry, KeyChord, KeyMatch, OperatingSystem, ParseShortcutError,
     SequenceMatcher, Shortcut,
 };
 use oito2_ui_iced::theme::{Brightness, Contrast};
 use oito2_ui_iced::tokens::Accent;
+use oito2_ui_iced::widget::breadcrumb::{self, BreadcrumbMetrics};
+use oito2_ui_iced::widget::data_table::{self, ColumnWidth};
+use oito2_ui_iced::widget::info::InfoType;
 use oito2_ui_iced::widget::navigation_page::{self, Arrangement};
 use oito2_ui_iced::widget::navigation_rail::NavigationRailStyle;
-use oito2_ui_iced::widget::timer::{Timer, format_duration, timer_label};
+use oito2_ui_iced::widget::sparkline::{self, SparklineStats, Trend};
+use oito2_ui_iced::widget::timer::format_duration;
+use oito2_ui_iced::widget::usage_bar::{self, UsageTone};
 use oito2_ui_iced::widget::{
-    avatar, color_picker, command_palette, highlighted_text, master_detail, pagination, paned_view,
+    alert, avatar, color_picker, command_palette, highlighted_text, master_detail, pagination,
+    paned_view, touch_target, week_schedule,
 };
 use oito2_ui_iced_test_utils::conformance::{self, Suite, run};
 use serde_json::{Value, json};
@@ -56,50 +66,42 @@ fn the_suites_give_their_expected_results() {
             Suite::new("dates/parse-date", parse_date),
             Suite::new("dates/parse-time", parse_time),
             Suite::new("dates/week-number", week_number),
-            Suite::missing("files/mime-icon", 5),
-            Suite::new("format/bytes", bytes).pending(5, "357-359"),
-            Suite::new("format/compact-number", compact_number)
-                .pending(5, "30-39,48-49,58-59,62-63"),
-            Suite::new("format/duration", duration).pending(5, "68-77"),
-            Suite::new("format/number", number).pending(5, "14-15,43-44"),
+            Suite::new("files/mime-icon", mime_icon),
+            Suite::new("format/bytes", bytes),
+            Suite::new("format/compact-number", compact_number),
+            Suite::new("format/duration", duration),
+            Suite::new("format/number", number),
             Suite::new("format/parse-number", parse_number),
             Suite::new("format/relative-time", relative_time),
             Suite::new("l10n/locale-fallback", locale_fallback),
             Suite::new("l10n/messages", message),
             Suite::new("layout/master-detail", master_detail_layout),
-            Suite::new("layout/navigation-style", navigation_style)
-                .pending(5, "135,137,153-154,162-165,171-174"),
+            Suite::new("layout/navigation-style", navigation_style),
             Suite::new("layout/pane-size", pane_size),
-            Suite::missing("layout/tap-target", 5),
-            Suite::missing("password/strength", 5),
+            Suite::new("layout/tap-target", tap_target),
+            Suite::new("password/strength", password_strength),
             Suite::new("schemes/base", base_scheme),
-            Suite::new("search/fold", fold).pending(5, "21-23"),
-            Suite::new("search/highlight", highlight).pending(5, "11,19"),
+            Suite::new("search/fold", fold),
+            Suite::new("search/highlight", highlight),
             Suite::new("search/rank-commands", rank_commands),
-            Suite::new("search/rank-commands", search_commands).pending(5, "4-5,25"),
-            Suite::new("shortcuts/dispatch", dispatch).pending(5, "12-13,15,17-19,24"),
-            Suite::new("shortcuts/event-key", event_key)
-                .pending(5, "0-1,4,6-7,9-10,12-13,23,25-27"),
-            Suite::new("shortcuts/label", shortcut_label).pending(5, "13,31"),
+            Suite::new("search/rank-commands", search_commands),
+            Suite::new("shortcuts/dispatch", dispatch),
+            Suite::new("shortcuts/event-key", event_key),
+            Suite::new("shortcuts/label", shortcut_label),
             Suite::new("shortcuts/match", shortcut_match),
             Suite::new("shortcuts/parse", parse_shortcut),
-            Suite::missing("widgets/alert-stack", 5),
-            Suite::new("widgets/avatar", avatar_initials)
-                .part("/initials")
-                .pending(5, "17"),
+            Suite::new("widgets/alert-stack", alert_stack),
+            Suite::new("widgets/avatar", avatar_initials).part("/initials"),
             Suite::new("widgets/avatar", avatar_color).part("/color"),
-            Suite::missing("widgets/breadcrumb", 5),
-            Suite::missing("widgets/column-widths", 5),
-            Suite::missing("widgets/info-severity", 5),
+            Suite::new("widgets/breadcrumb", breadcrumb),
+            Suite::new("widgets/column-widths", column_widths).single_precision(),
+            Suite::new("widgets/info-severity", info_severity),
             Suite::new("widgets/pagination", page_items),
-            Suite::missing("widgets/sort-cycle", 5),
-            Suite::missing("widgets/sparkline", 5),
-            Suite::missing("widgets/usage-bar", 5),
-            Suite::new("widgets/week-schedule-day-order", first_day_of_week)
-                .part("/firstDayOfWeekIndex")
-                .pending(5, "1,4-6"),
-            Suite::missing("widgets/week-schedule-day-order", 5).part("/days"),
-            Suite::missing("widgets/week-schedule-index", 5),
+            Suite::new("widgets/sort-cycle", sort_cycle),
+            Suite::new("widgets/sparkline", sparkline),
+            Suite::new("widgets/usage-bar", usage_bar),
+            Suite::new("widgets/week-schedule-day-order", week_schedule_days),
+            Suite::new("widgets/week-schedule-index", week_schedule_index),
         ],
     );
 }
@@ -168,6 +170,13 @@ fn real(value: &Value) -> f64 {
         .as_f64()
         .or_else(|| value.as_str()?.parse().ok())
         .expect("a number")
+}
+
+fn count(value: &Value) -> usize {
+    value
+        .as_u64()
+        .and_then(|count| usize::try_from(count).ok())
+        .expect("a count")
 }
 
 fn single(value: &Value) -> f32 {
@@ -288,20 +297,13 @@ fn compact_number(input: &Value) -> Value {
     format(input).compact_number(real(&input["value"])).into()
 }
 
-/// The text of a time. The formatter takes a `Duration`, so a negative time
-/// has no answer.
 fn duration(input: &Value) -> Value {
-    let Ok(milliseconds) = u64::try_from(whole(&input["milliseconds"])) else {
-        return Value::Null;
-    };
-    let time = Duration::from_millis(milliseconds);
-    let tenths = flag(&input["tenths"]);
-
-    if flag(&input["countdown"]) {
-        timer_label(&Timer::countdown(time), Instant::now(), tenths).into()
-    } else {
-        format_duration(time, tenths).into()
-    }
+    format_duration(
+        whole(&input["milliseconds"]),
+        flag(&input["tenths"]),
+        flag(&input["countdown"]),
+    )
+    .into()
 }
 
 fn number(input: &Value) -> Value {
@@ -634,6 +636,7 @@ fn navigation_style(input: &Value) -> Value {
     let arrangement = navigation_page::arrangement(
         single(&input["width"]),
         flag(&input["usesTouchInput"]),
+        count(&input["destinations"]),
         breakpoint("compactBreakpoint").unwrap_or(navigation_page::COMPACT_BREAKPOINT),
         breakpoint("extendedBreakpoint"),
         forced,
@@ -746,9 +749,7 @@ fn search_commands(input: &Value) -> Value {
         .collect()
 }
 
-/// The commands that run. A command holds one shortcut, so scopes with a
-/// command of several have no answer, and neither do repeated presses,
-/// which the matcher can't tell apart.
+/// The commands that run.
 fn dispatch(input: &Value) -> Value {
     let mut scopes = Vec::new();
 
@@ -760,14 +761,15 @@ fn dispatch(input: &Value) -> Value {
             let mut entry = Command::new(id, id, id.to_owned())
                 .with_enabled(command["enabled"].as_bool().unwrap_or(true));
 
-            match texts(&command["shortcuts"])[..] {
-                [] => {}
-                [shortcut] => {
-                    entry = entry.with_shortcut(Shortcut::parse(shortcut).expect("a shortcut"));
-                }
-                _ => return Value::Null,
+            let mut shortcuts = texts(&command["shortcuts"])
+                .into_iter()
+                .map(|shortcut| Shortcut::parse(shortcut).expect("a shortcut"));
+
+            if let Some(shortcut) = shortcuts.next() {
+                entry = entry.with_shortcut(shortcut);
             }
 
+            entry = entry.with_alternate_shortcuts(shortcuts);
             registry.register(entry);
         }
 
@@ -780,16 +782,17 @@ fn dispatch(input: &Value) -> Value {
     let mut ran = Vec::new();
 
     for press in list(&input["presses"]) {
-        if press["repeat"].as_bool() == Some(true) {
-            return Value::Null;
-        }
-
         let shortcut = Shortcut::parse(text(&press["chord"])).expect("a chord");
         let chord = &shortcut.chords()[0];
 
-        if let KeyMatch::Run(command) =
-            matcher.press(&scopes, chord, os(input), flag(&input["textField"]), now)
-        {
+        if let KeyMatch::Run(command) = matcher.press(
+            &scopes,
+            chord,
+            os(input),
+            flag(&input["textField"]),
+            press["repeat"].as_bool().unwrap_or(false),
+            now,
+        ) {
             ran.push(command.id.clone());
         }
     }
@@ -797,8 +800,37 @@ fn dispatch(input: &Value) -> Value {
     ran.into()
 }
 
-/// The key of a press. The chord is made from the key value alone, so the
-/// physical key of the input is not used.
+/// The position of a key by its name in the vectors.
+fn physical(code: &str) -> Physical {
+    let code = match code {
+        "Slash" => Code::Slash,
+        "IntlRo" => Code::IntlRo,
+        "Minus" => Code::Minus,
+        "Comma" => Code::Comma,
+        "IntlBackslash" => Code::IntlBackslash,
+        "Period" => Code::Period,
+        "Semicolon" => Code::Semicolon,
+        "Equal" => Code::Equal,
+        "NumpadAdd" => Code::NumpadAdd,
+        "BracketLeft" => Code::BracketLeft,
+        "BracketRight" => Code::BracketRight,
+        "NumpadEnter" => Code::NumpadEnter,
+        "Enter" => Code::Enter,
+        "KeyK" => Code::KeyK,
+        "KeyY" => Code::KeyY,
+        "KeyQ" => Code::KeyQ,
+        "Digit0" => Code::Digit0,
+        "Digit1" => Code::Digit1,
+        "Digit2" => Code::Digit2,
+        "Digit6" => Code::Digit6,
+        "Numpad1" => Code::Numpad1,
+        _ => return Physical::Unidentified(NativeCode::Unidentified),
+    };
+
+    Physical::Code(code)
+}
+
+/// The key of a press.
 fn event_key(input: &Value) -> Value {
     let key = match text(&input["key"]) {
         "Enter" | "NumpadEnter" => Key::Named(Named::Enter),
@@ -810,7 +842,7 @@ fn event_key(input: &Value) -> Value {
         Modifiers::empty()
     };
 
-    KeyChord::from_event(&key, modifiers)
+    KeyChord::from_event(&key, physical(text(&input["code"])), modifiers)
         .map(|chord| key_name(&chord.key))
         .into()
 }
@@ -891,6 +923,193 @@ fn page_items(input: &Value) -> Value {
     .into()
 }
 
-fn first_day_of_week(input: &Value) -> Value {
-    localizations(input).first_day_of_week().into()
+/// The first day of the week of the locale and the day of each row.
+fn week_schedule_days(input: &Value) -> Value {
+    let first = first_day_of_week(text(&input["locale"]));
+    let days: Vec<usize> = (0..7)
+        .map(|row| week_schedule::day_of_row(row, first))
+        .collect();
+
+    json!({ "firstDayOfWeekIndex": first, "days": days })
+}
+
+fn week_schedule_index(input: &Value) -> Value {
+    week_schedule::index_of(
+        count(&input["day"]),
+        count(&input["slot"]),
+        count(&input["slotsPerDay"]),
+    )
+    .into()
+}
+
+fn mime_icon(input: &Value) -> Value {
+    Freedesktop::for_mime_type(text(&input["mimeType"]))
+        .name()
+        .into()
+}
+
+fn tap_target(input: &Value) -> Value {
+    let control = Size::new(single(&input["width"]), single(&input["height"]));
+    let target = touch_target::tap_target(control, flag(&input["usesTouchInput"]));
+
+    json!({ "width": target.width, "height": target.height })
+}
+
+fn password_strength(input: &Value) -> Value {
+    let strength =
+        PasswordStrength::estimate(text(&input["password"]), &texts(&input["userInputs"]));
+    let hints: Vec<&str> = strength
+        .hints
+        .iter()
+        .map(|hint| match hint {
+            PasswordHint::AvoidCommon => "avoidCommon",
+            PasswordHint::AvoidPersonalInfo => "avoidPersonalInfo",
+            PasswordHint::AvoidWords => "avoidWords",
+            PasswordHint::AvoidDates => "avoidDates",
+            PasswordHint::AvoidSequences => "avoidSequences",
+            PasswordHint::AvoidRepeats => "avoidRepeats",
+            PasswordHint::AddLength => "addLength",
+            PasswordHint::MixCharacters => "mixCharacters",
+        })
+        .collect();
+
+    json!({ "level": strength.level, "hints": hints })
+}
+
+fn info_type(value: &Value) -> InfoType {
+    match text(value) {
+        "success" => InfoType::Success,
+        "warning" => InfoType::Warning,
+        "danger" => InfoType::Danger,
+        "important" => InfoType::Important,
+        _ => InfoType::Information,
+    }
+}
+
+fn info_severity(input: &Value) -> Value {
+    info_type(&input["type"]).severity().into()
+}
+
+fn alert_stack(input: &Value) -> Value {
+    let types: Vec<InfoType> = list(&input["types"]).iter().map(info_type).collect();
+    let leaving: Vec<usize> = list(&input["leaving"]).iter().map(count).collect();
+    let arrangement = alert::arrange(
+        &types,
+        count(&input["maxVisible"]),
+        flag(&input["expanded"]),
+        &leaving,
+    );
+
+    json!({ "visible": arrangement.visible, "hidden": arrangement.hidden })
+}
+
+fn breadcrumb(input: &Value) -> Value {
+    let widths: Vec<f32> = list(&input["widths"]).iter().map(single).collect();
+    let fitted = breadcrumb::collapse(
+        &widths,
+        single(&input["maxWidth"]),
+        BreadcrumbMetrics {
+            button_width: single(&input["buttonWidth"]),
+            min_segment_width: single(&input["minSegmentWidth"]),
+            edit_width: single(&input["editWidth"]),
+        },
+    );
+    let (collapsed, visible): (Vec<usize>, Vec<usize>) =
+        (0..widths.len()).partition(|index| fitted.collapsed.contains(index));
+
+    json!({
+        "visible": visible,
+        "collapsed": collapsed,
+        "lastTruncated": fitted.last_truncated,
+    })
+}
+
+fn column_widths(input: &Value) -> Value {
+    let columns: Vec<(&str, ColumnWidth)> = list(&input["columns"])
+        .iter()
+        .map(|column| {
+            let width = &column["width"];
+            let width = match width["fixed"].as_f64() {
+                Some(fixed) => ColumnWidth::Fixed(fixed as f32),
+                None => ColumnWidth::Flex {
+                    flex: single(&width["flex"]),
+                    min: single(&width["min"]),
+                },
+            };
+
+            (text(&column["id"]), width)
+        })
+        .collect();
+    let overrides = input["overrides"]
+        .as_object()
+        .expect("overrides")
+        .iter()
+        .map(|(id, width)| (id.clone(), single(width)))
+        .collect();
+
+    data_table::column_widths(&columns, single(&input["available"]), &overrides).into()
+}
+
+fn sort_cycle(input: &Value) -> Value {
+    let current = input["current"].as_object().map(|sort| {
+        SortDescriptor::new(text(&sort["column"])).with_direction(match text(&sort["direction"]) {
+            "descending" => SortDirection::Descending,
+            _ => SortDirection::Ascending,
+        })
+    });
+
+    data_table::next_sort(current.as_ref(), text(&input["activated"]))
+        .map(|sort| {
+            let direction = match sort.direction {
+                SortDirection::Ascending => "ascending",
+                SortDirection::Descending => "descending",
+            };
+
+            json!({ "column": sort.column, "direction": direction })
+        })
+        .into()
+}
+
+fn usage_bar(input: &Value) -> Value {
+    let fraction = usage_bar::fraction(real(&input["value"]), real(&input["total"]));
+    let tone = match usage_bar::tone(
+        fraction,
+        real(&input["warningAt"]),
+        real(&input["dangerAt"]),
+    ) {
+        UsageTone::Neutral => None,
+        UsageTone::Warning => Some("warning"),
+        UsageTone::Danger => Some("danger"),
+    };
+
+    json!({ "fraction": fraction, "tone": tone })
+}
+
+fn sparkline(input: &Value) -> Value {
+    let values: Vec<f64> = list(&input["values"]).iter().map(real).collect();
+    let threshold = real(&input["trendThreshold"]);
+    let stats = SparklineStats::of(&values);
+    let summary = |l10n: Localizations| sparkline::describe(stats.as_ref(), threshold, &l10n);
+
+    json!({
+        "stats": stats.map(|stats| json!({
+            "count": stats.count,
+            "min": stats.min,
+            "max": stats.max,
+            "first": stats.first,
+            "last": stats.last,
+            "minIndex": stats.min_index,
+            "maxIndex": stats.max_index,
+            "lastIndex": stats.last_index,
+            "trend": match stats.trend(threshold) {
+                Trend::Rising => "rising",
+                Trend::Steady => "steady",
+                Trend::Falling => "falling",
+            },
+        })),
+        "summary": {
+            "en": summary(Localizations::en()),
+            "pt-BR": summary(Localizations::pt_br()),
+        },
+    })
 }

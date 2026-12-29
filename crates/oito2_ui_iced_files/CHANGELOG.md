@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The crate is now `oito2_ui_iced_files` (it was `oito2_iced_files`), at version `0.9.0-alpha.1`.
 
+### Fixed
+
+- Accepted extensions may have several parts, such as `tar.gz`, and an empty extension accepts no file.
+
 ### Added
 
 - `pick` opens the file chooser of the platform (the XDG desktop portal on Linux) as an Iced task.

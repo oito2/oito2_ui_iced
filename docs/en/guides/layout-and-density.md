@@ -39,6 +39,8 @@ For your own views, `appearance::spacing()` gives the spacing scale of the densi
 | `density::navigation_icon_size()` | The icons of the navigation: 20 (pointer) or 24 (touch) |
 | `control_height_of(density)`, `icon_size_of(density)` | The sizes of a given input density, at the normal text size |
 
+With touch, the controls keep their drawn size and answer in an area of at least 48 pixels. `widget::touch_target::touch_target(content)` gives the same area to a control of yours.
+
 ## Spacing, radii and sizes
 
 Use the tokens instead of numbers, so custom layouts line up with the widgets:
@@ -80,7 +82,7 @@ Several widgets switch layout by their own width:
 | Widget | Wide | Narrow |
 |---|---|---|
 | `master_detail` | List and detail side by side, with a resizable divider (from 620 px, `DEFAULT_BREAKPOINT`) | List, then detail with a back button |
-| `navigation_page` | Labelled or extended navigation rail beside the content | Below 600 px (`COMPACT_BREAKPOINT`): a compact rail, or a bottom navigation bar with the touch density |
+| `navigation_page` | Labelled or extended navigation rail beside the content | Below 600 px (`COMPACT_BREAKPOINT`): a compact rail, or, with touch and two or more destinations, a bottom navigation bar, with the ends of the rail in a title bar above the page |
 | `pagination` | Page numbers with ellipses | Compact form below 420 px (`COMPACT_WIDTH`) |
 
 For layouts of your own, use Iced's `responsive` widget, which gives the available size to a closure.

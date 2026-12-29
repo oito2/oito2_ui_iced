@@ -82,17 +82,27 @@ use iced::{
 
 use super::helpers::DoubleClick;
 use super::min_size::{Minimum, min_size};
+use super::touch_target::is_touch;
 use super::{scroll_area, styled_text};
 use crate::appearance;
 use crate::collections::{SelectionController, SelectionMode};
 use crate::theme::{DISABLED_CONTENT_OPACITY, HOVER_OPACITY, PRESSED_OPACITY};
 use crate::theme::{SelectionColors, selection};
 use crate::tokens::typography::TextStyle;
-use crate::tokens::{motion, spacing, typography};
+use crate::tokens::{motion, size, spacing, typography};
 use crate::{Element, Theme};
 
 /// The smallest height of a row (a literal in the OITO2 design).
 pub const ROW_MIN_HEIGHT: f32 = 32.0;
+
+/// The least height of a row for the current input density.
+fn row_min_height() -> f32 {
+    if is_touch() {
+        size::MIN_TOUCH_TARGET
+    } else {
+        ROW_MIN_HEIGHT
+    }
+}
 
 /// The space between two rows (a literal in the OITO2 design).
 const ROW_SPACING: f32 = 2.0;
@@ -347,7 +357,7 @@ fn row<'a, Message: 'a>(
     container(min_size(
         line,
         Minimum::None,
-        Minimum::Fixed(ROW_MIN_HEIGHT - 2.0 * appearance::spacing().xs),
+        Minimum::Fixed(row_min_height() - 2.0 * appearance::spacing().xs),
     ))
     .padding([appearance::spacing().xs, appearance::spacing().sm])
     .width(Length::Fill)

@@ -222,7 +222,7 @@ fn a_click_on_the_button_while_open_closes_the_menu() {
 
 #[test]
 fn buttons_and_items_follow_the_control_height_of_the_density() {
-    for (density, height) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 40.0)] {
+    for (density, item) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 48.0)] {
         density::set(density);
 
         let mut ui = simulator::Simulator::with_settings(support::settings(), popup(true));
@@ -230,9 +230,9 @@ fn buttons_and_items_follow_the_control_height_of_the_density() {
         let name = ui.find("Name").expect("item").bounds();
         let date = ui.find("Date").expect("item").bounds();
 
-        assert_eq!(button.height, height, "{density:?}");
+        assert_eq!(button.height, 40.0, "{density:?}");
         assert!(button.width >= menu::MIN_WIDTH, "{density:?}");
-        assert!((date.y - name.y - 2.0 * height).abs() < 0.01, "{density:?}");
+        assert!((date.y - name.y - 2.0 * item).abs() < 0.01, "{density:?}");
     }
 
     density::set(InputDensity::Pointer);

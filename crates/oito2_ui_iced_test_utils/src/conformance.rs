@@ -16,10 +16,9 @@
 //! Runs the conformance vectors of the OITO2 UI specification.
 //!
 //! A crate copies the suites it runs to `tests/vectors/` and lists them in
-//! one table of [`Suite`]s, each with the function that answers its cases
-//! and the cases it does not pass yet. [`run`] fails when a case outside the
-//! pending list fails, and also when a pending case passes, so the list
-//! always tells what is missing.
+//! one table of [`Suite`]s, each with the function that answers its cases.
+//! [`run`] fails when a case fails, and also when a suite of
+//! the folder is not in the table.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -42,18 +41,15 @@ const SHOWN_INPUT: usize = 300;
 /// The most differences a message describes for one case.
 const SHOWN_DIFFERENCES: usize = 4;
 
+/// The tolerance of a suite answered in single precision.
+const SINGLE_TOLERANCE: f64 = 1e-4;
+
 /// A suite of the conformance vectors, or a part of its results.
 pub struct Suite {
     name: &'static str,
-    answer: Option<Answer>,
+    answer: Answer,
     part: &'static str,
-    pending: Vec<Pending>,
-}
-
-/// Cases of a suite that fail until a phase of the port.
-struct Pending {
-    phase: u32,
-    cases: BTreeSet<usize>,
+    least_tolerance: f64,
 }
 
 impl Suite {
@@ -62,25 +58,18 @@ impl Suite {
     pub fn new(name: &'static str, answer: Answer) -> Self {
         Self {
             name,
-            answer: Some(answer),
+            answer,
             part: "",
-            pending: Vec::new(),
+            least_tolerance: 0.0,
         }
     }
 
-    /// The suite `name`, which nothing answers before `phase`: all its cases
-    /// are pending.
+    /// Allows the rounding of answers computed in single precision, as
+    /// layouts are.
     #[must_use]
-    pub fn missing(name: &'static str, phase: u32) -> Self {
-        Self {
-            name,
-            answer: None,
-            part: "",
-            pending: vec![Pending {
-                phase,
-                cases: BTreeSet::new(),
-            }],
-        }
+    pub fn single_precision(mut self) -> Self {
+        self.least_tolerance = SINGLE_TOLERANCE;
+        self
     }
 
     /// Compares only the part of the expected result at the JSON pointer
@@ -88,18 +77,6 @@ impl Suite {
     #[must_use]
     pub fn part(mut self, pointer: &'static str) -> Self {
         self.part = pointer;
-        self
-    }
-
-    /// Lists the cases that fail until `phase`, by their position in the
-    /// file from 0: numbers and ranges separated by commas, such as
-    /// `"0-3,8"`.
-    #[must_use]
-    pub fn pending(mut self, phase: u32, cases: &str) -> Self {
-        self.pending.push(Pending {
-            phase,
-            cases: parse_cases(cases),
-        });
         self
     }
 
@@ -120,22 +97,15 @@ impl Suite {
             problems.push(format!("{label}: the file is not the suite {}", self.name));
         }
 
-        let Some(answer) = self.answer else {
-            return problems;
-        };
-
-        let tolerance = suite["tolerance"].as_f64().unwrap_or(0.0);
-        let mut failing = BTreeSet::new();
-        let mut unexpected = Vec::new();
-        let listed: BTreeSet<usize> = self
-            .pending
-            .iter()
-            .flat_map(|pending| pending.cases.iter().copied())
-            .collect();
+        let tolerance = suite["tolerance"]
+            .as_f64()
+            .unwrap_or(0.0)
+            .max(self.least_tolerance);
+        let mut failing = Vec::new();
 
         for (index, case) in cases.iter().enumerate() {
             let expected = case["expected"].pointer(self.part).unwrap_or(&Value::Null);
-            let actual = answer(&case["input"]);
+            let actual = (self.answer)(&case["input"]);
             let mut differences = Vec::new();
 
             compare("", expected, &actual, tolerance, &mut differences);
@@ -144,53 +114,34 @@ impl Suite {
                 continue;
             }
 
-            failing.insert(index);
+            let total = differences.len();
+            differences.truncate(SHOWN_DIFFERENCES);
 
-            if !listed.contains(&index) {
-                let total = differences.len();
-                differences.truncate(SHOWN_DIFFERENCES);
-
-                if total > SHOWN_DIFFERENCES {
-                    differences.push(format!("and {} more", total - SHOWN_DIFFERENCES));
-                }
-
-                let input: String = case["input"]
-                    .to_string()
-                    .chars()
-                    .take(SHOWN_INPUT)
-                    .collect();
-
-                unexpected.push(format!(
-                    "  case {index} {input}\n    {}",
-                    differences.join("\n    ")
-                ));
+            if total > SHOWN_DIFFERENCES {
+                differences.push(format!("and {} more", total - SHOWN_DIFFERENCES));
             }
-        }
 
-        if !unexpected.is_empty() {
-            let total = unexpected.len();
-            unexpected.truncate(SHOWN_CASES);
-            let fresh: BTreeSet<usize> = failing.difference(&listed).copied().collect();
+            let input: String = case["input"]
+                .to_string()
+                .chars()
+                .take(SHOWN_INPUT)
+                .collect();
 
-            problems.push(format!(
-                "{label}: {total} of {} cases fail and are not pending: \"{}\"\n{}",
-                cases.len(),
-                format_cases(&fresh),
-                unexpected.join("\n")
+            failing.push(format!(
+                "  case {index} {input}\n    {}",
+                differences.join("\n    ")
             ));
         }
 
-        for pending in &self.pending {
-            let passing: BTreeSet<usize> = pending.cases.difference(&failing).copied().collect();
+        if !failing.is_empty() {
+            let total = failing.len();
+            failing.truncate(SHOWN_CASES);
 
-            if !passing.is_empty() {
-                problems.push(format!(
-                    "{label}: the cases \"{}\", pending for phase {}, pass or don't exist; \
-                     remove them from the list",
-                    format_cases(&passing),
-                    pending.phase
-                ));
-            }
+            problems.push(format!(
+                "{label}: {total} of {} cases fail\n{}",
+                cases.len(),
+                failing.join("\n")
+            ));
         }
 
         problems
@@ -201,9 +152,8 @@ impl Suite {
 ///
 /// # Panics
 ///
-/// Panics with every problem found: a case that fails and is not pending, a
-/// pending case that passes, a file that no suite of the table runs and a
-/// suite without a file.
+/// Panics with every problem found: a case that fails, a file that no suite
+/// of the table runs and a suite without a file.
 pub fn run(folder: &str, suites: &[Suite]) {
     let folder = Path::new(folder);
     let files: BTreeSet<String> = suites_in(folder).into_iter().collect();
@@ -322,51 +272,6 @@ fn compare(
 
         differences.push(format!("{path}expected {expected}, got {actual}"));
     }
-}
-
-/// Reads a list of case numbers and ranges, such as `"0-3,8"`.
-fn parse_cases(text: &str) -> BTreeSet<usize> {
-    let mut cases = BTreeSet::new();
-
-    for item in text.split(',') {
-        let (first, last) = item.split_once('-').unwrap_or((item, item));
-        let range = first
-            .trim()
-            .parse::<usize>()
-            .ok()
-            .zip(last.trim().parse().ok());
-        assert!(range.is_some(), "{item:?} is not a case number or a range");
-
-        if let Some((first, last)) = range {
-            cases.extend(first..=last);
-        }
-    }
-
-    cases
-}
-
-/// Writes `cases` in the form [`parse_cases`] reads.
-fn format_cases(cases: &BTreeSet<usize>) -> String {
-    let mut ranges: Vec<(usize, usize)> = Vec::new();
-
-    for &case in cases {
-        match ranges.last_mut() {
-            Some((_, last)) if *last + 1 == case => *last = case,
-            _ => ranges.push((case, case)),
-        }
-    }
-
-    ranges
-        .iter()
-        .map(|(first, last)| {
-            if first == last {
-                first.to_string()
-            } else {
-                format!("{first}-{last}")
-            }
-        })
-        .collect::<Vec<_>>()
-        .join(",")
 }
 
 /// `color` as the vectors write it: `#RRGGBB`, with the alpha at the end
@@ -546,26 +451,21 @@ mod tests {
     }
 
     #[test]
-    fn a_suite_passes_when_only_its_pending_cases_fail() {
+    fn a_suite_passes_when_every_case_passes() {
         let folder = folder("passes");
-        let folder = folder.to_str().expect("a UTF-8 path");
 
-        run(folder, &[Suite::new("math/square", square)]);
         run(
-            folder,
-            &[Suite::new("math/square", double).pending(5, "1,3")],
+            folder.to_str().expect("a UTF-8 path"),
+            &[Suite::new("math/square", square)],
         );
-        run(folder, &[Suite::missing("math/square", 5)]);
     }
 
     #[test]
-    fn a_failing_case_outside_the_list_is_a_problem() {
-        let problems = Suite::new("math/square", double)
-            .pending(5, "3")
-            .check(&folder("fails"));
+    fn the_failing_cases_are_a_problem() {
+        let problems = Suite::new("math/square", double).check(&folder("fails"));
 
         assert_eq!(problems.len(), 1);
-        assert!(problems[0].contains("not pending: \"1\""), "{problems:?}");
+        assert!(problems[0].contains("2 of 4 cases fail"), "{problems:?}");
         assert!(
             problems[0].contains("/square: expected 1, got 2.0"),
             "{problems:?}"
@@ -573,13 +473,21 @@ mod tests {
     }
 
     #[test]
-    fn a_pending_case_that_passes_is_a_problem() {
-        let problems = Suite::new("math/square", double)
-            .pending(5, "0-3")
-            .check(&folder("stale"));
+    fn single_precision_allows_its_rounding() {
+        let suite = || {
+            Suite::new(
+                "math/square",
+                |input| json!({ "square": input.as_f64().map(|n| n * n + 1e-6) }),
+            )
+        };
 
-        assert_eq!(problems.len(), 1);
-        assert!(problems[0].contains("\"0,2\", pending for phase 5"));
+        assert_eq!(suite().check(&folder("exact")).len(), 1);
+        assert!(
+            suite()
+                .single_precision()
+                .check(&folder("single"))
+                .is_empty()
+        );
     }
 
     #[test]
@@ -593,12 +501,5 @@ mod tests {
         let suite = Suite::new("math/square", |input| json!(input.as_f64().map(|n| n * n)));
 
         assert!(suite.part("/square").check(&folder("part")).is_empty());
-    }
-
-    #[test]
-    fn case_lists_are_written_as_they_are_read() {
-        for text in ["0", "0-3,8", "1,3,5-6"] {
-            assert_eq!(format_cases(&parse_cases(text)), text);
-        }
     }
 }

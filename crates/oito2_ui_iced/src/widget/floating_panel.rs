@@ -73,6 +73,7 @@ use iced::{
     mouse, touch,
 };
 
+use super::touch_target::is_touch;
 use crate::appearance;
 use crate::density;
 use crate::foundation::{WindowButton, WindowButtonLayout, WindowControlStyle};
@@ -103,7 +104,11 @@ const BORDER_WIDTH: f32 = 1.0;
 
 /// The height of the title bar.
 fn bar_height() -> f32 {
-    density::title_bar_height()
+    density::title_bar_height().max(if is_touch() {
+        size::MIN_TOUCH_TARGET + 1.0
+    } else {
+        0.0
+    })
 }
 
 /// The rectangle and the minimized and maximized flags of a floating

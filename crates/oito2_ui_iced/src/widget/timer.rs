@@ -252,11 +252,19 @@ impl Timer {
     }
 }
 
-/// Formats `duration` as `m:ss`, or `h:mm:ss` from an hour, with tenths of
-/// a second (truncated) when `tenths` is set.
+/// Formats a time in `milliseconds` as `m:ss`, or `h:mm:ss` from an hour,
+/// with tenths of a second when `tenths` is set. A negative time starts
+/// with `-`.
+///
+/// What does not show is cut off, except in a `countdown` without tenths,
+/// which is rounded up to the whole second, so it reads `0:00` only at its
+/// end.
 #[must_use]
-pub fn format_duration(duration: Duration, tenths: bool) -> String {
-    let total = duration.as_secs();
+pub fn format_duration(milliseconds: i64, tenths: bool, countdown: bool) -> String {
+    let sign = if milliseconds < 0 { "-" } else { "" };
+    let magnitude = milliseconds.unsigned_abs();
+    let round_up = countdown && !tenths && milliseconds > 0 && !magnitude.is_multiple_of(1000);
+    let total = magnitude / 1000 + u64::from(round_up);
     let hours = total / 3600;
     let minutes = total / 60 % 60;
     let seconds = total % 60;
@@ -267,9 +275,9 @@ pub fn format_duration(duration: Duration, tenths: bool) -> String {
     };
 
     if tenths {
-        format!("{base}.{}", duration.subsec_millis() / 100)
+        format!("{sign}{base}.{}", magnitude % 1000 / 100)
     } else {
-        base
+        format!("{sign}{base}")
     }
 }
 
@@ -278,17 +286,19 @@ pub fn format_duration(duration: Duration, tenths: bool) -> String {
 /// elapsed time of a stopwatch.
 #[must_use]
 pub fn timer_label(timer: &Timer, now: Instant, tenths: bool) -> String {
-    let shown = match timer.remaining(now) {
-        Some(remaining) if !tenths => {
-            let whole = remaining.as_secs() + u64::from(remaining.subsec_nanos() > 0);
-
-            Duration::from_secs(whole)
-        }
-        Some(remaining) => remaining,
-        None => timer.elapsed(now),
+    let remaining = timer.remaining(now);
+    let milliseconds = match remaining {
+        // A rest below a millisecond still counts as time left.
+        Some(remaining) if !tenths => remaining.as_nanos().div_ceil(1_000_000),
+        Some(remaining) => remaining.as_millis(),
+        None => timer.elapsed(now).as_millis(),
     };
 
-    format_duration(shown, tenths)
+    format_duration(
+        i64::try_from(milliseconds).unwrap_or(i64::MAX),
+        tenths,
+        remaining.is_some(),
+    )
 }
 
 /// The time of a [`Timer`] as text. See [`timer_text`].
@@ -655,11 +665,10 @@ mod tests {
 
     #[test]
     fn durations_format_like_a_clock() {
-        assert_eq!(format_duration(Duration::from_secs(5), false), "0:05");
-        assert_eq!(
-            format_duration(Duration::from_secs(61 * 60 + 2), false),
-            "1:01:02"
-        );
-        assert_eq!(format_duration(Duration::from_millis(1250), true), "0:01.2");
+        assert_eq!(format_duration(5_000, false, false), "0:05");
+        assert_eq!(format_duration(3_662_000, false, false), "1:01:02");
+        assert_eq!(format_duration(1_250, true, false), "0:01.2");
+        assert_eq!(format_duration(1, false, true), "0:01");
+        assert_eq!(format_duration(-1_500, false, false), "-0:01");
     }
 }

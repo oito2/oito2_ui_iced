@@ -26,15 +26,14 @@ Ele lê os arquivos da tag, então o checkout pode estar em qualquer branch, e e
 
 As outras 12 suítes (contraste, plataforma e botões da janela) rodam no repositório `oito2_ui_platform`; um teste confere que nenhuma suíte do `index.json` ficou de fora.
 
-### Casos pendentes
+### A tabela de suítes
 
-O `tests/all/conformance.rs` de cada crate é uma tabela: cada suíte com a função que responde aos casos e, enquanto o port está em andamento, os casos que ainda não passam e a fase que os resolve. O teste falha quando:
+O `tests/all/conformance.rs` de cada crate é uma tabela: cada suíte com a função que responde aos casos. O teste falha quando:
 
-- um caso fora da lista falha;
-- um caso da lista passa, então a lista nunca fica desatualizada;
+- um caso falha;
 - um arquivo em `tests/vectors/` não tem linha na tabela, ou o contrário.
 
-A mensagem lista cada caso que falhou com a entrada, o resultado esperado e o obtido, e os números dos casos na forma que a tabela recebe. `Suite::missing` marca uma suíte que nada no crate responde ainda; os casos dela não são executados.
+A mensagem lista os casos que falharam com a entrada, o resultado esperado e o obtido. Uma suíte respondida por código de layout em precisão simples é marcada com `single_precision()`, que admite o arredondamento dela.
 
 Uma regra, portanto, muda primeiro no oito2_ui, é publicada lá e chega a este repositório com o script.
 

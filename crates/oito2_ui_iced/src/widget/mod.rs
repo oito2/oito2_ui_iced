@@ -15,9 +15,11 @@
 
 //! OITO2 widgets.
 
+pub mod alert;
 pub mod angle_slider;
 pub mod autocomplete;
 pub mod avatar;
+pub mod breadcrumb;
 pub mod button;
 pub mod calendar;
 pub mod carousel;
@@ -28,6 +30,7 @@ pub mod containers;
 pub mod context_menu;
 pub mod controls;
 pub mod copy;
+pub mod data_table;
 pub mod diagonal_clip;
 pub mod dialog;
 pub mod draggable;
@@ -62,6 +65,7 @@ pub mod segment_group;
 pub mod selectable;
 pub mod sheet;
 pub mod slider;
+pub mod sparkline;
 pub mod split_button;
 pub mod splitter;
 pub mod steps;
@@ -74,8 +78,11 @@ pub mod timer;
 pub mod toast;
 pub mod toggle_group;
 pub mod toggles;
+pub mod touch_target;
 pub mod tour;
 pub mod tree_view;
+pub mod usage_bar;
+pub mod week_schedule;
 
 mod focusable;
 mod min_size;

@@ -60,6 +60,7 @@ use iced::{
 
 use super::helpers::ReadingDirection;
 use super::styled_text;
+use super::touch_target::touch_target;
 use crate::animation::standard;
 use crate::appearance;
 use crate::tokens::{motion, size, typography};
@@ -655,7 +656,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for PageIndicator<'_, Messa
 
 impl<'a, Message: 'a> From<PageIndicator<'a, Message>> for Element<'a, Message> {
     fn from(indicator: PageIndicator<'a, Message>) -> Self {
-        IcedElement::new(indicator)
+        touch_target(IcedElement::new(indicator)).into()
     }
 }
 

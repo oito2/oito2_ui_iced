@@ -1444,6 +1444,107 @@
    ]
   },
   {
+   "language": "gitignore",
+   "code": "# Build output\n/target/\n*.log\n!keep.log\ndocs/**/*.pdf\nbuild-[0-9]?\n\\#notes.txt\n",
+   "runs": [
+    {
+     "text": "# Build output",
+     "scope": "comment",
+     "role": "comment"
+    },
+    {
+     "text": "\n",
+     "scope": null,
+     "role": null
+    },
+    {
+     "text": "/",
+     "scope": "keyword",
+     "role": "keyword"
+    },
+    {
+     "text": "target",
+     "scope": null,
+     "role": null
+    },
+    {
+     "text": "/",
+     "scope": "keyword",
+     "role": "keyword"
+    },
+    {
+     "text": "\n",
+     "scope": null,
+     "role": null
+    },
+    {
+     "text": "*",
+     "scope": "meta",
+     "role": "attribute"
+    },
+    {
+     "text": ".log\n",
+     "scope": null,
+     "role": null
+    },
+    {
+     "text": "!",
+     "scope": "keyword",
+     "role": "keyword"
+    },
+    {
+     "text": "keep.log\ndocs/",
+     "scope": null,
+     "role": null
+    },
+    {
+     "text": "**",
+     "scope": "meta",
+     "role": "attribute"
+    },
+    {
+     "text": "/",
+     "scope": null,
+     "role": null
+    },
+    {
+     "text": "*",
+     "scope": "meta",
+     "role": "attribute"
+    },
+    {
+     "text": ".pdf\nbuild-",
+     "scope": null,
+     "role": null
+    },
+    {
+     "text": "[0-9]",
+     "scope": "regexp",
+     "role": "string"
+    },
+    {
+     "text": "?",
+     "scope": "meta",
+     "role": "attribute"
+    },
+    {
+     "text": "\n",
+     "scope": null,
+     "role": null
+    },
+    {
+     "text": "\\#",
+     "scope": "symbol",
+     "role": "constant"
+    },
+    {
+     "text": "notes.txt\n",
+     "scope": null,
+     "role": null
+    }
+   ]
+  },
+  {
    "language": "go",
    "code": "package main\n\nimport \"fmt\"\n\n// Point is a position.\ntype Point struct{ X, Y int }\n\nfunc (p *Point) Move(dx int) error {\n\tp.X += dx\n\tfmt.Println(\"moved\", true, nil, 3.14)\n\treturn nil\n}\n",
    "runs": [

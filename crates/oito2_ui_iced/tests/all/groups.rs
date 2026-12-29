@@ -331,7 +331,16 @@ fn group_items_follow_the_control_height_of_the_density() {
         let toggles = ui.find(selector::id("toggles")).expect("toggles").bounds();
 
         assert_eq!(segments.height, height + 2.0 * 5.0, "{density:?}");
-        assert_eq!(toggles.height, height + 2.0 * 3.0, "{density:?}");
+        let least = if density == InputDensity::Touch {
+            48.0
+        } else {
+            0.0
+        };
+        assert_eq!(
+            toggles.height,
+            (height + 2.0 * 3.0).max(least),
+            "{density:?}"
+        );
         assert!(toggles.width >= 3.0 * height + 2.0, "{density:?}");
     }
 
@@ -396,7 +405,7 @@ fn the_forward_arrow_scrolls_the_chips() {
 
 #[test]
 fn the_chip_bar_is_as_tall_as_a_control() {
-    for (density, height) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 40.0)] {
+    for (density, height) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 48.0)] {
         density::set(density);
 
         let view: Element<'static, Message> = container(chip_bar(2000.0, true)).id("bar").into();

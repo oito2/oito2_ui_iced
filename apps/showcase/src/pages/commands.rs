@@ -190,12 +190,13 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::heading("Usage"),
             doc::prose(
                 "A `Command` has a unique `id`, a `label` and the message it publishes, and \
-                 optionally a `Shortcut`, a group, a description and keywords. A \
+                 optionally a `Shortcut`, more of them with `with_alternate_shortcuts`, a group, a \
+                 description and keywords. A \
                  `CommandRegistry` holds the commands of a scope: `register` adds or replaces \
                  one by id, `search` finds them, `find_by_shortcut` finds the command of a \
                  shortcut and `conflicts` lists the pairs whose shortcuts clash, or where one \
                  is a prefix of the other. A disabled command neither reacts to its shortcut \
-                 nor appears in searches.",
+                 nor appears in searches, and leaves its shortcut to the next command that has it.",
             ),
             doc::code(
                 ctx,
@@ -205,24 +206,25 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                 "The application runs the shortcuts: it listens to `iced::keyboard::listen()`, \
                  turns each key press into a `KeyChord` with `KeyChord::from_keyboard_event` and \
                  hands it to a `SequenceMatcher`, which returns the command to run once the \
-                 chords of its shortcut are complete. Scopes are matched innermost first, and \
-                 an inner command replaces an outer one with the same id.",
+                 chords of its shortcut are complete. A press that repeats a key held down never runs \
+                 a command. Scopes are matched innermost first, and \
+                 an inner command, even a disabled one, replaces an outer one with the same id.",
             ),
             doc::code(
                 ctx,
                 "Message::Key(event) => {\n    \
                      if let Some(chord) = KeyChord::from_keyboard_event(&event)\n        \
                          && let KeyMatch::Run(command) =\n            \
-                             self.matcher.press(&[&self.commands], &chord, os, typing, Instant::now())\n    \
+                             self.matcher.press(&[&self.commands], &chord, os, typing, repeat, Instant::now())\n    \
                      {\n        \
                          return self.update(command.action.clone());\n    \
                      }\n\
                  }",
             ),
             doc::note(
-                "Shortcuts without Control, Alt, Command or the primary modifier, such as `R R` \
-                 or `Shift+/`, don't run while a text input has the focus (`typing`), so they \
-                 don't steal typing.",
+                "While a text input has the focus (`typing`), only shortcuts that type nothing \
+                 run: those with a function key, Command, or Control without Alt. `R R`, `Shift+/` \
+                 and `Alt+K` wait, so they don't steal typing.",
             ),
             doc::heading("Examples"),
             doc::subheading("Shortcuts and their labels"),
@@ -278,7 +280,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                     "oito2_ui_iced::shortcuts::KeyMatch",
                     "oito2_ui_iced::shortcuts::uses_command_key",
                     "oito2_ui_iced::widget::command_palette::command_palette",
-                    "oito2_ui_iced::widget::command_palette::matching_commands",
+                    "oito2_ui_iced::shortcuts::matching_commands",
                 ],
             ),
         ],

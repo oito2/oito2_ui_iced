@@ -76,6 +76,7 @@ use super::controls::{color_disk, exclude_focus};
 use super::helpers::ReadingDirection;
 use super::search::host::{Effects, Host, Msg, Reconcile, Signal};
 use super::segment_group::{segment, segment_group};
+use super::touch_target::touch_target;
 use super::{button, popover, styled_text};
 use crate::appearance;
 use crate::l10n::Localizations;
@@ -795,7 +796,7 @@ fn compose<'a, Message: Clone + 'a>(state: &PickerState, props: &Props) -> Compo
         }),
     }));
 
-    column = column.push(IcedElement::new(ChannelSlider {
+    column = column.push(touch_target(IcedElement::new(ChannelSlider {
         value: hsv.hue / 360.0,
         colors: (0..=6).map(|step| pure(f64::from(step) * 60.0)).collect(),
         thumb: pure(hsv.hue),
@@ -805,10 +806,10 @@ fn compose<'a, Message: Clone + 'a>(state: &PickerState, props: &Props) -> Compo
             Box::new(|position| Msg::Own(Own::Hue(position)))
                 as Box<dyn Fn(f64) -> Msg<Message, Own> + 'a>
         }),
-    }));
+    })));
 
     if props.show_alpha {
-        column = column.push(IcedElement::new(ChannelSlider {
+        column = column.push(touch_target(IcedElement::new(ChannelSlider {
             value: hsv.alpha,
             colors: vec![Color { a: 0.0, ..opaque }, opaque],
             thumb: color,
@@ -818,7 +819,7 @@ fn compose<'a, Message: Clone + 'a>(state: &PickerState, props: &Props) -> Compo
                 Box::new(|alpha| Msg::Own(Own::Alpha(alpha)))
                     as Box<dyn Fn(f64) -> Msg<Message, Own> + 'a>
             }),
-        }));
+        })));
     }
 
     column = column.push(
@@ -947,11 +948,7 @@ fn text_field<'a, Message: Clone + 'a>(
         .height(Length::Fixed(height))
         .align_y(Alignment::Center);
 
-    Stack::new()
-        .push(input)
-        .push(prefix)
-        .width(Length::Fill)
-        .into()
+    touch_target(Stack::new().push(input).push(prefix).width(Length::Fill)).into()
 }
 
 /// A square swatch of `color` with the corner `radius`, over a

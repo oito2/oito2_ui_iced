@@ -146,11 +146,18 @@ mod parsed {
     use crate::tokens::typography;
     use crate::widget::calendar::{Pick, calendar};
     use crate::widget::search::host::{Effects, Host, Msg, Reconcile, Signal};
+    use crate::widget::touch_target::touch_target;
     use crate::widget::{button, controls, number_entry, popover, segment_group, styled_text};
     use crate::{Element, Theme, density};
 
     /// The width of the hour and minute entries of the time popover.
     const NUMBER_WIDTH: f32 = 112.0;
+
+    /// The width of the number entries for the current input density, with
+    /// the room that wider touch buttons take.
+    fn number_width() -> f32 {
+        NUMBER_WIDTH + 2.0 * (density::slot_length() - density::control_height())
+    }
 
     /// A part of a date-and-time entry, and the popover it opens.
     #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -647,6 +654,7 @@ mod parsed {
             }
 
             let height = density::control_height();
+            let slot = density::slot_length();
             let vertical = vertical_padding();
             let toggle = self.open_message(if self.open == Some(part) {
                 None
@@ -660,7 +668,7 @@ mod parsed {
                     bottom: vertical,
                     left: appearance::spacing().md,
                     right: if toggle.is_some() {
-                        height
+                        slot
                     } else {
                         appearance::spacing().md
                     },
@@ -700,16 +708,18 @@ mod parsed {
 
                 decorations = decorations.push(
                     container(trailing.on_press(Msg::App(toggle)))
-                        .center_x(Length::Fixed(height))
+                        .center_x(Length::Fixed(slot))
                         .center_y(Length::Fixed(height)),
                 );
             }
 
-            Stack::new()
-                .push(input)
-                .push(decorations)
-                .width(Length::Fill)
-                .into()
+            touch_target(
+                Stack::new()
+                    .push(input)
+                    .push(decorations)
+                    .width(Length::Fill),
+            )
+            .into()
         }
 
         /// The calendar of the date field.
@@ -811,7 +821,7 @@ mod parsed {
 
                 number_entry::number_entry(&rules.localizations, shown)
                     .range(min, max)
-                    .width(NUMBER_WIDTH)
+                    .width(number_width())
                     .on_change(move |value| {
                         let value = value as u32;
                         let hour = if twelve {
@@ -829,7 +839,7 @@ mod parsed {
 
                 number_entry::number_entry(&rules.localizations, f64::from(minute))
                     .range(0.0, 59.0)
-                    .width(NUMBER_WIDTH)
+                    .width(number_width())
                     .on_change(move |value| pick(Time::new(hour, value as u32), true))
             };
 
@@ -897,6 +907,7 @@ mod parsed {
                 };
                 let mut anchor = popover(control, panel)
                     .open(self.open == Some(part))
+                    .max_width(popover::MAX_WIDTH + 2.0 * (number_width() - NUMBER_WIDTH))
                     .padding(appearance::spacing().sm);
 
                 if let Some(close) = self.open_message(None) {

@@ -64,8 +64,10 @@ Iced doesn't move the focus into overlays, so menus keep the focus on their butt
 `oito2_ui_iced::shortcuts` works without a user interface:
 
 - `KeyChord` is one key press with modifiers; `Shortcut` is a chord or a sequence of chords, parsed from text such as `Mod+K` or `G H`. `Mod` means Command on Apple systems and Control elsewhere.
-- `KeyChord::from_keyboard_event` and `KeyChord::matches_event` connect them to Iced keyboard events.
-- `Command` and `CommandRegistry` register actions with optional shortcuts, search them without accents, and detect clashes (`conflicts`); `find_by_chord` returns the command of a chord; `SequenceMatcher` handles sequences with a timeout.
+- `KeyChord::from_keyboard_event` and `KeyChord::matches_event` connect them to Iced keyboard events. The position of the key counts too, so a shortcut on a punctuation key works in layouts where the key gives another character.
+- `Command` and `CommandRegistry` register actions with one or more shortcuts (`with_alternate_shortcuts`), search them without accents, and detect clashes (`conflicts`); `find_by_chord` returns the command of a chord; `SequenceMatcher` handles sequences with a timeout and the scopes of a window.
+- A disabled command leaves its shortcut to the next command that has it, in its scope or in an outer one. A key held down runs its command once.
+- While a text input has the focus, only shortcuts that type nothing run: those with a function key, Command, or Control without Alt.
 - `widget::command_palette` is the user interface over a registry.
 
 The showcase subscribes to `keyboard::listen()`, turns each event into a chord and runs the matching command (Ctrl+K opens the palette, Ctrl+, the settings).

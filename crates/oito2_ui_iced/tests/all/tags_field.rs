@@ -600,7 +600,7 @@ fn tags_field_remove_tooltip_pt_br() {
 
 #[test]
 fn the_field_is_as_tall_as_a_control_and_grows_with_rows() {
-    for (density, height) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 40.0)] {
+    for (density, height) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 48.0)] {
         density::set(density);
 
         let mut ui = Harness::new(App::new(&["dart"]));

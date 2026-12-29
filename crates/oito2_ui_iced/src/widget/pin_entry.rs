@@ -66,6 +66,7 @@ use iced::widget::text::LineHeight;
 use iced::widget::text_input;
 use iced::{Border, Event, Length, Padding, Pixels, Point, Rectangle, Size, mouse};
 
+use super::touch_target::touch_target;
 use crate::appearance;
 use crate::l10n::Localizations;
 use crate::theme::text_input::Class as InputClass;
@@ -255,13 +256,14 @@ impl<'a, Message: 'a> From<PinEntry<'a, Message>> for Element<'a, Message> {
                 .code_entry(i64::try_from(entry.length).unwrap_or(i64::MAX))
         });
 
-        Element::new(Cells {
+        touch_target(Element::new(Cells {
             input: input.into(),
             label,
             entry,
             cell,
             width,
-        })
+        }))
+        .into()
     }
 }
 

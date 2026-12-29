@@ -78,6 +78,7 @@ O chrome então fica como o GNOME no GNOME, o Breeze no KDE Plasma, o Xfwm no Xf
 O Iced informa as teclas pressionadas via `iced::keyboard::listen()`. Transforme-as em combinações e procure-as num `CommandRegistry`, como o showcase faz para Ctrl+K e Ctrl+,:
 
 ```rust
+use iced::keyboard;
 use oito2_ui_iced::shortcuts::{Command, CommandRegistry, KeyChord, OperatingSystem, Shortcut};
 
 let mut commands = CommandRegistry::new();
@@ -88,7 +89,8 @@ if let Ok(shortcut) = Shortcut::parse("Mod+K") {
 }
 
 // No update, para Message::Key(event) vindo de keyboard::listen():
-if let Some(chord) = KeyChord::from_keyboard_event(&event)
+if !matches!(event, keyboard::Event::KeyPressed { repeat: true, .. })
+    && let Some(chord) = KeyChord::from_keyboard_event(&event)
     && let Some(command) = commands.find_by_chord(&chord, OperatingSystem::current())
 {
     let action = command.action.clone();
@@ -96,7 +98,7 @@ if let Some(chord) = KeyChord::from_keyboard_event(&event)
 }
 ```
 
-`Mod` é Command no macOS e Control nos demais. `widget::command_palette` mostra o mesmo registro como uma lista pesquisável.
+Um evento com `repeat` vem de uma tecla mantida pressionada, por isso fica de fora. `Mod` é Command no macOS e Control nos demais. `widget::command_palette` mostra o mesmo registro como uma lista pesquisável.
 
 ## Fontes
 

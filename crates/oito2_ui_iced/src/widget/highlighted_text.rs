@@ -42,6 +42,8 @@ use iced::widget::{Stack, container, rich_text};
 use iced::{Color, Length};
 
 use crate::Element;
+use crate::collections::{FoldedText, fold_text_with_offsets, is_combining_mark, is_space};
+use crate::text::is_letter_or_number;
 use crate::theme::text::Class;
 use crate::tokens::typography::{self, TextStyle};
 
@@ -78,62 +80,61 @@ impl Default for Options {
 /// Returns the byte ranges of `text` that match `query` and `queries`,
 /// sorted and merged where they overlap or touch.
 ///
-/// Each range starts and ends on a character boundary of `text`; a match
-/// of decomposed text covers the combining accents inside it.
+/// Each range covers whole characters of `text`: "stras" covers the whole
+/// "Straß" of "Straße". While case and accents are ignored, it also covers
+/// the combining accents that follow them.
 pub fn matches(text: &str, query: &str, queries: &[&str], options: Options) -> Vec<Range<usize>> {
-    let (haystack, starts) = if options.ignore_case {
-        fold_with_offsets(text)
-    } else {
-        let mut starts: Vec<usize> = text.char_indices().map(|(index, _)| index).collect();
-        starts.push(text.len());
-        (text.chars().collect(), starts)
-    };
-
-    let mut terms: Vec<Vec<char>> = Vec::new();
-
-    for raw in std::iter::once(query).chain(queries.iter().copied()) {
-        let term: String = if options.ignore_case {
-            fold_with_offsets(raw).0.into_iter().collect()
+    let fold = |text: &str| {
+        if options.ignore_case {
+            fold_text_with_offsets(text)
         } else {
-            raw.to_owned()
-        };
-
-        if options.split_words {
-            terms.extend(term.split_whitespace().map(|word| word.chars().collect()));
-        } else {
-            terms.push(term.trim().chars().collect());
+            unfolded(text)
         }
-    }
-
-    let is_word_char = |index: Option<usize>| {
-        index
-            .and_then(|index| haystack.get(index))
-            .is_some_and(|c| c.is_alphanumeric() || *c == '_')
     };
+    let FoldedText {
+        folded: haystack,
+        starts,
+    } = fold(text);
+    let searches: Vec<String> = std::iter::once(query)
+        .chain(queries.iter().copied())
+        .map(|search| fold(search).folded)
+        .collect();
+    let terms = searches
+        .iter()
+        .flat_map(|search| -> Vec<&str> {
+            if options.split_words {
+                search.split(is_space).collect()
+            } else {
+                vec![search.trim_matches(is_space)]
+            }
+        })
+        .filter(|term| !term.is_empty());
 
+    let is_word_char = |c: Option<char>| c.is_some_and(|c| is_letter_or_number(c) || c == '_');
     let mut ranges: Vec<Range<usize>> = Vec::new();
 
-    for term in terms.iter().filter(|term| !term.is_empty()) {
-        if term.len() > haystack.len() {
-            continue;
-        }
-
-        for start in 0..=haystack.len() - term.len() {
-            let end = start + term.len();
-
-            if haystack[start..end] != term[..] {
+    for term in terms {
+        for (start, _) in haystack.char_indices() {
+            if !haystack[start..].starts_with(term) {
                 continue;
             }
 
+            let end = start + term.len();
+
             if options.whole_words
-                && (is_word_char(start.checked_sub(1)) || is_word_char(Some(end)))
+                && (is_word_char(haystack[..start].chars().next_back())
+                    || is_word_char(haystack[end..].chars().next()))
             {
                 continue;
             }
 
-            if starts[start] < starts[end] {
-                ranges.push(starts[start]..starts[end]);
-            }
+            let last = starts[end - 1];
+            let end = if options.ignore_case {
+                character_end(text, last)
+            } else {
+                end
+            };
+            ranges.push(starts[start]..end);
 
             if !options.match_all {
                 break;
@@ -155,61 +156,28 @@ pub fn matches(text: &str, query: &str, queries: &[&str], options: Options) -> V
     merged
 }
 
-/// Folds `text` to lower case without accents and returns its characters
-/// with the byte index in `text` of the character each one came from, plus
-/// a final entry holding `text.len()`.
-///
-/// Lowercases every character, drops combining diacritical marks
-/// (U+0300 to U+036F), replaces accented Latin letters with their plain
-/// letter and spells out `ß`, `æ` and `œ` as `ss`, `ae` and `oe`.
-fn fold_with_offsets(text: &str) -> (Vec<char>, Vec<usize>) {
-    let mut folded = Vec::with_capacity(text.len());
-    let mut starts = Vec::with_capacity(text.len() + 1);
-
-    for (index, c) in text.char_indices() {
-        for lower in c.to_lowercase() {
-            if ('\u{0300}'..='\u{036F}').contains(&lower) {
-                continue;
-            }
-
-            for plain in fold_char(lower).chars() {
-                folded.push(plain);
-                starts.push(index);
-            }
-        }
-    }
-
+/// `text` as it is, with the position of the character of every byte.
+fn unfolded(text: &str) -> FoldedText {
+    let mut starts: Vec<usize> = text
+        .char_indices()
+        .flat_map(|(start, c)| std::iter::repeat_n(start, c.len_utf8()))
+        .collect();
     starts.push(text.len());
 
-    (folded, starts)
+    FoldedText {
+        folded: text.to_owned(),
+        starts,
+    }
 }
 
-/// The plain spelling of a lowercase Latin letter with an accent, or the
-/// letter itself.
-fn fold_char(c: char) -> Cow<'static, str> {
-    let plain = match c {
-        'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' | 'ā' => "a",
-        'ç' | 'ć' | 'č' => "c",
-        'è' | 'é' | 'ê' | 'ë' | 'ē' | 'ę' | 'ě' => "e",
-        'ì' | 'í' | 'î' | 'ï' | 'ī' | 'ı' => "i",
-        'ñ' | 'ń' | 'ň' => "n",
-        'ò' | 'ó' | 'ô' | 'õ' | 'ö' | 'ø' | 'ō' => "o",
-        'ù' | 'ú' | 'û' | 'ü' | 'ū' | 'ů' => "u",
-        'ý' | 'ÿ' => "y",
-        'ś' | 'š' => "s",
-        'ź' | 'ż' | 'ž' => "z",
-        'ł' => "l",
-        'ř' => "r",
-        'ť' => "t",
-        'ď' => "d",
-        'ğ' => "g",
-        'ß' => "ss",
-        'æ' => "ae",
-        'œ' => "oe",
-        other => return Cow::Owned(other.to_string()),
-    };
-
-    Cow::Borrowed(plain)
+/// The end of the character of `text` that starts at `start`, with the
+/// combining accents that follow it.
+fn character_end(text: &str, start: usize) -> usize {
+    text[start..]
+        .char_indices()
+        .skip(1)
+        .find(|(_, c)| !is_combining_mark(*c))
+        .map_or(text.len(), |(offset, _)| start + offset)
 }
 
 /// Text showing `text` with the matches of the words of `query` drawn

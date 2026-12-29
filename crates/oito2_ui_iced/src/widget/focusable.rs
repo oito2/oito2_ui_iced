@@ -22,6 +22,7 @@ use iced::advanced::{Clipboard, Shell, overlay, renderer};
 use iced::keyboard::{self, key};
 use iced::{Element, Event, Length, Rectangle, Size, Vector, mouse};
 
+use super::touch_target;
 use crate::Theme;
 use crate::appearance;
 
@@ -30,6 +31,10 @@ use crate::appearance;
 /// While focused, the wrapper draws the focus ring of the theme just outside
 /// the bounds of the content and publishes its activation message on Enter or
 /// Space. A mouse press outside the content removes the focus.
+///
+/// With the touch density, the wrapper is at least 48 pixels on each side,
+/// with the content centered in it, and a tap in the margin goes to the
+/// nearest point of the content.
 pub fn focusable<'a, Message, Renderer>(
     content: impl Into<Element<'a, Message, Theme, Renderer>>,
 ) -> Focusable<'a, Message, Renderer>
@@ -107,6 +112,14 @@ impl operation::Focusable for State {
     }
 }
 
+/// The bounds of the content, without the margin of its tap target.
+fn control_bounds(layout: Layout<'_>) -> Rectangle {
+    layout
+        .children()
+        .next()
+        .map_or_else(|| layout.bounds(), |content| content.bounds())
+}
+
 impl<Message, Renderer> Widget<Message, Theme, Renderer> for Focusable<'_, Message, Renderer>
 where
     Message: Clone,
@@ -147,7 +160,7 @@ where
             .as_widget_mut()
             .layout(&mut tree.children[0], renderer, limits);
 
-        layout::Node::with_children(content.size(), vec![content])
+        touch_target::place(content, limits)
     }
 
     fn operate(
@@ -158,12 +171,13 @@ where
         operation: &mut dyn Operation,
     ) {
         let state = tree.state.downcast_mut::<State>();
+        let bounds = control_bounds(layout);
 
         if self.enabled {
-            operation.focusable(self.id.as_ref(), layout.bounds(), state);
+            operation.focusable(self.id.as_ref(), bounds, state);
         } else {
             state.is_focused = false;
-            operation.container(self.id.as_ref(), layout.bounds());
+            operation.container(self.id.as_ref(), bounds);
         }
 
         let Some(content_layout) = layout.children().next() else {
@@ -196,7 +210,7 @@ where
                 &mut tree.children[0],
                 event,
                 content_layout,
-                cursor,
+                touch_target::redirect(cursor, layout.bounds(), content_layout.bounds()),
                 renderer,
                 clipboard,
                 shell,
@@ -248,13 +262,13 @@ where
                 theme,
                 style,
                 content_layout,
-                cursor,
+                touch_target::redirect(cursor, layout.bounds(), content_layout.bounds()),
                 viewport,
             );
         }
 
         if self.enabled && tree.state.downcast_ref::<State>().is_focused {
-            crate::focus::draw_ring(renderer, theme, layout.bounds(), self.radius);
+            crate::focus::draw_ring(renderer, theme, control_bounds(layout), self.radius);
         }
     }
 
@@ -273,7 +287,7 @@ where
                 self.content.as_widget().mouse_interaction(
                     &tree.children[0],
                     content_layout,
-                    cursor,
+                    touch_target::redirect(cursor, layout.bounds(), content_layout.bounds()),
                     viewport,
                     renderer,
                 )

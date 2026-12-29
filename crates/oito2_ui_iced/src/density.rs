@@ -53,6 +53,15 @@ pub fn control_height() -> f32 {
     control_height_of(get()).max(text_height())
 }
 
+/// The least length that a tappable part inside a control takes at the
+/// current density: the control height, or the tap target for touch.
+pub(crate) fn slot_length() -> f32 {
+    match get() {
+        InputDensity::Pointer => control_height(),
+        InputDensity::Touch => control_height().max(size::MIN_TOUCH_TARGET),
+    }
+}
+
 /// Height that fits one line of field text at the current text scale.
 fn text_height() -> f32 {
     typography::BODY_LARGE.scaled_line_height() + 2.0 * spacing::XS

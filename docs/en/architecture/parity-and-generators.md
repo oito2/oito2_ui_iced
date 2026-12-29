@@ -26,15 +26,14 @@ It reads the files of the tag, so the checkout may be on any branch, and writes 
 
 The other 12 suites (contrast, platform and window buttons) run in the `oito2_ui_platform` repository; a test checks that no suite of `index.json` is left out.
 
-### Pending cases
+### The table of suites
 
-`tests/all/conformance.rs` of each crate is a table: each suite with the function that answers its cases and, while the port is under way, the cases that don't pass yet and the phase that solves them. The test fails when:
+`tests/all/conformance.rs` of each crate is a table: each suite with the function that answers its cases. The test fails when:
 
-- a case outside the list fails;
-- a case of the list passes, so the list never gets out of date;
+- a case fails;
 - a file in `tests/vectors/` has no line in the table, or the reverse.
 
-The message lists every failing case with its input, the expected and the actual result, and the case numbers in the form the table takes. `Suite::missing` marks a suite that nothing in the crate answers yet; its cases are not run.
+The message lists the failing cases with their input, the expected and the actual result. A suite answered by layout code in single precision is marked with `single_precision()`, which allows its rounding.
 
 A rule therefore changes in oito2_ui first, is released there, and reaches this repository with the script.
 

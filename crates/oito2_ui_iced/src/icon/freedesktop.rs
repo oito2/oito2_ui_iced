@@ -31,6 +31,7 @@
 //! ```
 
 use super::{Icon, lucide};
+use crate::collections::is_space;
 
 /// An icon of the freedesktop.org Icon Naming Specification.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -336,6 +337,49 @@ pub enum Freedesktop {
     EmblemSystem,
     /// `emblem-unreadable`.
     EmblemUnreadable,
+    // MIME types.
+    /// `application-x-executable`.
+    ApplicationXExecutable,
+    /// `application-x-generic`.
+    ApplicationXGeneric,
+    /// `audio-x-generic`.
+    AudioXGeneric,
+    /// `font-x-generic`.
+    FontXGeneric,
+    /// `image-x-generic`.
+    ImageXGeneric,
+    /// `package-x-generic`.
+    PackageXGeneric,
+    /// `text-html`.
+    TextHtml,
+    /// `text-x-generic`.
+    TextXGeneric,
+    /// `text-x-generic-template`.
+    TextXGenericTemplate,
+    /// `text-x-script`.
+    TextXScript,
+    /// `video-x-generic`.
+    VideoXGeneric,
+    /// `x-office-address-book`.
+    XOfficeAddressBook,
+    /// `x-office-calendar`.
+    XOfficeCalendar,
+    /// `x-office-document`.
+    XOfficeDocument,
+    /// `x-office-document-template`.
+    XOfficeDocumentTemplate,
+    /// `x-office-drawing`.
+    XOfficeDrawing,
+    /// `x-office-drawing-template`.
+    XOfficeDrawingTemplate,
+    /// `x-office-presentation`.
+    XOfficePresentation,
+    /// `x-office-presentation-template`.
+    XOfficePresentationTemplate,
+    /// `x-office-spreadsheet`.
+    XOfficeSpreadsheet,
+    /// `x-office-spreadsheet-template`.
+    XOfficeSpreadsheetTemplate,
     // Places.
     /// `folder`.
     Folder,
@@ -444,7 +488,7 @@ pub enum Freedesktop {
 
 impl Freedesktop {
     /// Every icon, in declaration order.
-    pub const ALL: [Freedesktop; 199] = [
+    pub const ALL: [Freedesktop; 220] = [
         Freedesktop::AddressBookNew,
         Freedesktop::ApplicationExit,
         Freedesktop::AppointmentNew,
@@ -593,6 +637,27 @@ impl Freedesktop {
         Freedesktop::EmblemSymbolicLink,
         Freedesktop::EmblemSystem,
         Freedesktop::EmblemUnreadable,
+        Freedesktop::ApplicationXExecutable,
+        Freedesktop::ApplicationXGeneric,
+        Freedesktop::AudioXGeneric,
+        Freedesktop::FontXGeneric,
+        Freedesktop::ImageXGeneric,
+        Freedesktop::PackageXGeneric,
+        Freedesktop::TextHtml,
+        Freedesktop::TextXGeneric,
+        Freedesktop::TextXGenericTemplate,
+        Freedesktop::TextXScript,
+        Freedesktop::VideoXGeneric,
+        Freedesktop::XOfficeAddressBook,
+        Freedesktop::XOfficeCalendar,
+        Freedesktop::XOfficeDocument,
+        Freedesktop::XOfficeDocumentTemplate,
+        Freedesktop::XOfficeDrawing,
+        Freedesktop::XOfficeDrawingTemplate,
+        Freedesktop::XOfficePresentation,
+        Freedesktop::XOfficePresentationTemplate,
+        Freedesktop::XOfficeSpreadsheet,
+        Freedesktop::XOfficeSpreadsheetTemplate,
         Freedesktop::Folder,
         Freedesktop::FolderRemote,
         Freedesktop::NetworkServer,
@@ -797,6 +862,27 @@ impl Freedesktop {
             Freedesktop::EmblemSymbolicLink => "emblem-symbolic-link",
             Freedesktop::EmblemSystem => "emblem-system",
             Freedesktop::EmblemUnreadable => "emblem-unreadable",
+            Freedesktop::ApplicationXExecutable => "application-x-executable",
+            Freedesktop::ApplicationXGeneric => "application-x-generic",
+            Freedesktop::AudioXGeneric => "audio-x-generic",
+            Freedesktop::FontXGeneric => "font-x-generic",
+            Freedesktop::ImageXGeneric => "image-x-generic",
+            Freedesktop::PackageXGeneric => "package-x-generic",
+            Freedesktop::TextHtml => "text-html",
+            Freedesktop::TextXGeneric => "text-x-generic",
+            Freedesktop::TextXGenericTemplate => "text-x-generic-template",
+            Freedesktop::TextXScript => "text-x-script",
+            Freedesktop::VideoXGeneric => "video-x-generic",
+            Freedesktop::XOfficeAddressBook => "x-office-address-book",
+            Freedesktop::XOfficeCalendar => "x-office-calendar",
+            Freedesktop::XOfficeDocument => "x-office-document",
+            Freedesktop::XOfficeDocumentTemplate => "x-office-document-template",
+            Freedesktop::XOfficeDrawing => "x-office-drawing",
+            Freedesktop::XOfficeDrawingTemplate => "x-office-drawing-template",
+            Freedesktop::XOfficePresentation => "x-office-presentation",
+            Freedesktop::XOfficePresentationTemplate => "x-office-presentation-template",
+            Freedesktop::XOfficeSpreadsheet => "x-office-spreadsheet",
+            Freedesktop::XOfficeSpreadsheetTemplate => "x-office-spreadsheet-template",
             Freedesktop::Folder => "folder",
             Freedesktop::FolderRemote => "folder-remote",
             Freedesktop::NetworkServer => "network-server",
@@ -1002,6 +1088,27 @@ impl Freedesktop {
             Freedesktop::EmblemSymbolicLink => lucide::LINK,
             Freedesktop::EmblemSystem => lucide::SETTINGS,
             Freedesktop::EmblemUnreadable => lucide::FILE_X,
+            Freedesktop::ApplicationXExecutable => lucide::APP_WINDOW,
+            Freedesktop::ApplicationXGeneric => lucide::FILE,
+            Freedesktop::AudioXGeneric => lucide::FILE_MUSIC,
+            Freedesktop::FontXGeneric => lucide::FILE_TYPE,
+            Freedesktop::ImageXGeneric => lucide::FILE_IMAGE,
+            Freedesktop::PackageXGeneric => lucide::FILE_ARCHIVE,
+            Freedesktop::TextHtml => lucide::FILE_CODE,
+            Freedesktop::TextXGeneric => lucide::FILE_TEXT,
+            Freedesktop::TextXGenericTemplate => lucide::NOTEPAD_TEXT_DASHED,
+            Freedesktop::TextXScript => lucide::FILE_TERMINAL,
+            Freedesktop::VideoXGeneric => lucide::FILE_PLAY,
+            Freedesktop::XOfficeAddressBook => lucide::CONTACT,
+            Freedesktop::XOfficeCalendar => lucide::CALENDAR,
+            Freedesktop::XOfficeDocument => lucide::FILE_PEN_LINE,
+            Freedesktop::XOfficeDocumentTemplate => lucide::SQUARE_DASHED_TEXT,
+            Freedesktop::XOfficeDrawing => lucide::SHAPES,
+            Freedesktop::XOfficeDrawingTemplate => lucide::TRIANGLE_DASHED,
+            Freedesktop::XOfficePresentation => lucide::PRESENTATION,
+            Freedesktop::XOfficePresentationTemplate => lucide::LAYOUT_TEMPLATE,
+            Freedesktop::XOfficeSpreadsheet => lucide::FILE_SPREADSHEET,
+            Freedesktop::XOfficeSpreadsheetTemplate => lucide::SQUARE_DASHED_KANBAN,
             Freedesktop::Folder => lucide::FOLDER,
             Freedesktop::FolderRemote => lucide::FOLDER_SYNC,
             Freedesktop::NetworkServer => lucide::SERVER,
@@ -1056,6 +1163,47 @@ impl Freedesktop {
         }
     }
 
+    /// The icon of a file of the MIME type `mime_type`, such as
+    /// `text/html`; its case, the spaces around it and its parameters are
+    /// ignored. An empty or unknown type gives
+    /// [`ApplicationXGeneric`](Self::ApplicationXGeneric).
+    #[must_use]
+    pub fn for_mime_type(mime_type: &str) -> Self {
+        let mime_type = mime_type
+            .split(';')
+            .next()
+            .unwrap_or_default()
+            .trim_matches(is_space)
+            .to_lowercase();
+        let (kind, subtype) = mime_type.split_once('/').unwrap_or((&mime_type, ""));
+        let bare = subtype.strip_prefix("x-").unwrap_or(subtype);
+        let template = subtype.contains("template");
+
+        exact_mime_type(&mime_type)
+            .or_else(|| office_type(subtype, template))
+            .or_else(|| match kind {
+                "application" | "text" if SCRIPTS.contains(&bare) => Some(Self::TextXScript),
+                "application" | "text"
+                    if subtype.ends_with("+json") || subtype.ends_with("+xml") =>
+                {
+                    Some(Self::TextXGeneric)
+                }
+                "application" if ARCHIVES.contains(&bare) => Some(Self::PackageXGeneric),
+                "application" if EXECUTABLES.contains(&bare) => Some(Self::ApplicationXExecutable),
+                "application" if bare.starts_with("font-") => Some(Self::FontXGeneric),
+                _ => None,
+            })
+            .unwrap_or(match kind {
+                "audio" => Self::AudioXGeneric,
+                "font" => Self::FontXGeneric,
+                "image" => Self::ImageXGeneric,
+                "text" if template => Self::TextXGenericTemplate,
+                "text" => Self::TextXGeneric,
+                "video" => Self::VideoXGeneric,
+                _ => Self::ApplicationXGeneric,
+            })
+    }
+
     /// The icon for a specification `name`, such as `document-save`, or
     /// `None` when nothing matches.
     ///
@@ -1083,4 +1231,144 @@ impl Freedesktop {
 
         None
     }
+}
+
+/// The subtypes of scripts, without their `x-`.
+const SCRIPTS: [&str; 19] = [
+    "awk",
+    "bat",
+    "csh",
+    "ecmascript",
+    "fish",
+    "javascript",
+    "ksh",
+    "lua",
+    "perl",
+    "php",
+    "powershell",
+    "python",
+    "python3",
+    "r",
+    "ruby",
+    "sh",
+    "shellscript",
+    "tcl",
+    "zsh",
+];
+
+/// The `application` subtypes of archives, without their `x-`.
+const ARCHIVES: [&str; 30] = [
+    "7z-compressed",
+    "ace-compressed",
+    "archive",
+    "arj",
+    "bzip",
+    "bzip2",
+    "bzip-compressed-tar",
+    "bzip2-compressed-tar",
+    "compress",
+    "compressed-tar",
+    "cpio",
+    "gtar",
+    "gzip",
+    "lha",
+    "lz4",
+    "lzip",
+    "lzma",
+    "lzma-compressed-tar",
+    "rar",
+    "rar-compressed",
+    "redhat-package-manager",
+    "rpm",
+    "stuffit",
+    "tar",
+    "tarz",
+    "xz",
+    "xz-compressed-tar",
+    "zip",
+    "zip-compressed",
+    "zstd-compressed-tar",
+];
+
+/// The `application` subtypes of programs, without their `x-`.
+const EXECUTABLES: [&str; 9] = [
+    "dosexec",
+    "elf",
+    "executable",
+    "mach-binary",
+    "ms-dos-executable",
+    "msdownload",
+    "msi",
+    "pie-executable",
+    "sharedlib",
+];
+
+/// The icon of the types that have one of their own.
+fn exact_mime_type(mime_type: &str) -> Option<Freedesktop> {
+    let icon = match mime_type {
+        "inode/directory" | "inode/mount-point" => Freedesktop::Folder,
+        "text/html" | "application/xhtml+xml" => Freedesktop::TextHtml,
+        "application/pdf"
+        | "application/rtf"
+        | "text/rtf"
+        | "application/msword"
+        | "application/epub+zip" => Freedesktop::XOfficeDocument,
+        "text/csv" | "text/tab-separated-values" => Freedesktop::XOfficeSpreadsheet,
+        "text/calendar" | "application/ics" => Freedesktop::XOfficeCalendar,
+        "text/vcard" | "text/x-vcard" | "text/directory" => Freedesktop::XOfficeAddressBook,
+        "image/vnd.dxf" => Freedesktop::XOfficeDrawing,
+        "application/json" | "application/xml" | "application/yaml" | "application/toml"
+        | "application/sql" => Freedesktop::TextXGeneric,
+        "application/zip"
+        | "application/gzip"
+        | "application/vnd.rar"
+        | "application/java-archive"
+        | "application/vnd.debian.binary-package"
+        | "application/vnd.android.package-archive"
+        | "application/vnd.flatpak"
+        | "application/vnd.snap"
+        | "application/zstd" => Freedesktop::PackageXGeneric,
+        "application/vnd.ms-fontobject" => Freedesktop::FontXGeneric,
+        "application/vnd.microsoft.portable-executable" | "application/vnd.appimage" => {
+            Freedesktop::ApplicationXExecutable
+        }
+        _ => return None,
+    };
+
+    Some(icon)
+}
+
+/// The icon of an office document by its subtype.
+fn office_type(subtype: &str, template: bool) -> Option<Freedesktop> {
+    let is = |parts: &[&str], prefix: &str| {
+        parts.iter().any(|part| subtype.contains(part)) || subtype.starts_with(prefix)
+    };
+    let (icon, template_icon) = if is(&["spreadsheet", "ms-excel"], "vnd.sun.xml.calc") {
+        (
+            Freedesktop::XOfficeSpreadsheet,
+            Freedesktop::XOfficeSpreadsheetTemplate,
+        )
+    } else if is(&["presentation", "ms-powerpoint"], "vnd.sun.xml.impress") {
+        (
+            Freedesktop::XOfficePresentation,
+            Freedesktop::XOfficePresentationTemplate,
+        )
+    } else if is(
+        &["wordprocessing", "opendocument.text", "ms-word"],
+        "vnd.sun.xml.writer",
+    ) {
+        (
+            Freedesktop::XOfficeDocument,
+            Freedesktop::XOfficeDocumentTemplate,
+        )
+    } else if is(&["opendocument.graphics", "visio"], "vnd.sun.xml.draw") {
+        (
+            Freedesktop::XOfficeDrawing,
+            Freedesktop::XOfficeDrawingTemplate,
+        )
+    } else {
+        return None;
+    };
+
+    Some(if template { template_icon } else { icon })
 }

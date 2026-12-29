@@ -643,7 +643,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message
     ) -> layout::Node {
         let padding = appearance::spacing().md;
         let gap = label_gap();
-        let control_height = density::control_height();
+        let control_height = density::slot_length();
         let max_width = limits.max().width;
         let content_limits = layout::Limits::new(
             Size::ZERO,

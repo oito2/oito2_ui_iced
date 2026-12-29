@@ -258,7 +258,16 @@ impl<'a, Message: Clone + 'a> From<SplitButton<'a, Message>> for Element<'a, Mes
             id,
         );
         let arrow = part(
-            Mark::new(Shape::ChevronDown).into(),
+            min_size(
+                Mark::new(Shape::ChevronDown),
+                if crate::widget::touch_target::is_touch() {
+                    Minimum::Target(2.0 * appearance::spacing().sm)
+                } else {
+                    Minimum::None
+                },
+                Minimum::None,
+            )
+            .into(),
             variant,
             end,
             Padding::from([0.0, appearance::spacing().sm]),

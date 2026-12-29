@@ -3019,6 +3019,7 @@ dependencies = [
  "oito2_ui_core",
  "oito2_ui_iced_test_utils",
  "serde_json",
+ "unicode-properties",
 ]
 
 [[package]]

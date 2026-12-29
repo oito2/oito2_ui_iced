@@ -271,7 +271,8 @@ impl Showcase {
                 return task;
             }
             Message::Key(event) => {
-                if let Some(chord) = KeyChord::from_keyboard_event(&event)
+                if !matches!(event, keyboard::Event::KeyPressed { repeat: true, .. })
+                    && let Some(chord) = KeyChord::from_keyboard_event(&event)
                     && let Some(command) = self
                         .commands
                         .find_by_chord(&chord, OperatingSystem::current())

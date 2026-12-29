@@ -68,6 +68,7 @@ use iced::{
 };
 
 use super::min_size::{Minimum, min_size};
+use super::touch_target::touch_target;
 use super::{styled_text, tooltip};
 use crate::animation::standard;
 use crate::appearance;
@@ -334,8 +335,8 @@ where
 
             let content = min_size(
                 item.content,
-                Minimum::Control(2.0 * appearance::spacing().sm),
-                Minimum::Control(0.0),
+                Minimum::Target(2.0 * appearance::spacing().sm),
+                item_height(vertical),
             );
             let content: Element<'a, Message> = if vertical {
                 container(content).center_x(Length::Fill).into()
@@ -377,11 +378,35 @@ where
             ring_radius: appearance::shape().full,
         };
 
-        container(roving)
-            .padding(spacing::XXS + 1.0)
-            .style(|theme| track_style(theme, track_radius(spacing::XXS)))
-            .into()
+        track(roving, spacing::XXS)
     }
+}
+
+/// The least height of the items of a group: the control height, or a whole
+/// tap target for the items of a `vertical` group, which touch each other.
+pub(crate) fn item_height(vertical: bool) -> Minimum {
+    if vertical {
+        Minimum::Target(0.0)
+    } else {
+        Minimum::Control(0.0)
+    }
+}
+
+/// The recessed track with `padding` around the items of a group. For
+/// touch, a tap on the track goes to the nearest item.
+pub(crate) fn track<'a, Message: Clone + 'a>(
+    items: Roving<'a, Message>,
+    padding: f32,
+) -> Element<'a, Message> {
+    let inset = padding + 1.0;
+
+    touch_target(
+        container(items)
+            .padding(inset)
+            .style(move |theme| track_style(theme, track_radius(padding))),
+    )
+    .inset(inset)
+    .into()
 }
 
 /// How long the selection marker takes to slide to a new item.

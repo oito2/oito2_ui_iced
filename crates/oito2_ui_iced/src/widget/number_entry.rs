@@ -74,6 +74,8 @@ use crate::Element;
 #[cfg(feature = "svg")]
 use crate::appearance;
 #[cfg(feature = "svg")]
+use crate::density;
+#[cfg(feature = "svg")]
 use crate::format::{Format, round};
 #[cfg(feature = "svg")]
 use crate::icon::lucide;
@@ -371,11 +373,10 @@ impl<Message> Logic<'_, Message> {
         true
     }
 
-    /// The area of the buttons: the end of the input, two control heights
-    /// wide.
+    /// The area of the buttons at the end of the input.
     fn buttons(context: &Context) -> Option<Rectangle> {
         let input = context.input_bounds?;
-        let width = (input.height * 2.0).min(input.width);
+        let width = (density::slot_length() * 2.0).min(input.width);
 
         Some(Rectangle {
             x: input.x + input.width - width,

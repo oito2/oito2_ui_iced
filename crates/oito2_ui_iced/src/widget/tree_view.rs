@@ -125,6 +125,15 @@ pub const TYPE_AHEAD_RESET: Duration = motion::DELAY_TYPE_AHEAD;
 /// The width of the disclosure column (a literal in the OITO2 design).
 const DISCLOSURE_WIDTH: f32 = 20.0;
 
+/// The width of the disclosure column for the current input density.
+fn disclosure_width() -> f32 {
+    if super::touch_target::is_touch() {
+        crate::tokens::size::MIN_TOUCH_TARGET
+    } else {
+        DISCLOSURE_WIDTH
+    }
+}
+
 /// The side of the disclosure arrow (a literal in the OITO2 design).
 const ARROW_SIZE: f32 = 16.0;
 
@@ -788,8 +797,7 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
     }
 
     fn row_extent(&self) -> f32 {
-        self.row_height
-            .unwrap_or_else(crate::density::control_height)
+        self.row_height.unwrap_or_else(crate::density::slot_length)
     }
 
     /// The rows to show: the open part of the tree, or every node of the
@@ -1341,12 +1349,12 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
                     .animated(self.animated);
 
                 container(tooltip(spinner, self.loading_label))
-                    .center(DISCLOSURE_WIDTH)
+                    .center(disclosure_width())
                     .into()
             } else {
                 Space::new()
-                    .width(DISCLOSURE_WIDTH)
-                    .height(DISCLOSURE_WIDTH)
+                    .width(disclosure_width())
+                    .height(disclosure_width())
                     .into()
             };
 

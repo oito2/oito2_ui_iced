@@ -17,7 +17,8 @@
 //! and the input.
 //!
 //! - With the touch [`density`] set, below the compact
-//!   breakpoint, the destinations are a bottom navigation bar.
+//!   breakpoint, two or more destinations are a bottom navigation bar, and
+//!   the leading and trailing elements a title bar above the page.
 //! - Otherwise they are a [navigation rail](super::navigation_rail) at the
 //!   start side: compact (icons only) below the compact breakpoint,
 //!   labelled up to the extended breakpoint, and extended (labels beside
@@ -83,6 +84,9 @@ pub const BAR_HEIGHT: f32 = 80.0;
 /// The size of the pill behind the selected destination of the bottom bar.
 const BAR_INDICATOR: Size = Size::new(64.0, 32.0);
 
+/// The space at both ends of the title bar above the page.
+const TITLE_BAR_MARGIN: f32 = 4.0;
+
 /// The width of the line between the rail and the page.
 const SEPARATOR_WIDTH: f32 = 1.0;
 
@@ -95,13 +99,15 @@ pub enum Arrangement {
     Rail(NavigationRailStyle),
 }
 
-/// The arrangement for a page `width` wide: a bar on `touch` layouts below
-/// `compact`, otherwise a rail compact below `compact`, extended from
-/// `extended` and labelled between; `forced` picks the rail style instead.
+/// The arrangement of `destinations` destinations for a page `width` wide:
+/// a bar for two or more on `touch` layouts below `compact`, otherwise a rail
+/// compact below `compact`, extended from `extended` and labelled between;
+/// `forced` picks the rail style instead.
 #[must_use]
 pub fn arrangement(
     width: f32,
     touch: bool,
+    destinations: usize,
     compact: f32,
     extended: Option<f32>,
     forced: Option<NavigationRailStyle>,
@@ -111,7 +117,7 @@ pub fn arrangement(
     }
 
     if width < compact {
-        if touch {
+        if touch && destinations >= 2 {
             Arrangement::Bar
         } else {
             Arrangement::Rail(NavigationRailStyle::Compact)
@@ -173,14 +179,16 @@ impl<'a, Message> NavigationPage<'a, Message> {
         self
     }
 
-    /// Places `leading` above the rail destinations.
+    /// Places `leading` above the rail destinations, or at the start of a
+    /// title bar above the page while the destinations are a bottom bar.
     #[must_use]
     pub fn leading(mut self, leading: impl Into<Element<'a, Message>>) -> Self {
         self.leading = Some(leading.into());
         self
     }
 
-    /// Places `trailing` below the rail destinations.
+    /// Places `trailing` below the rail destinations, or at the end of a
+    /// title bar above the page while the destinations are a bottom bar.
     #[must_use]
     pub fn trailing(mut self, trailing: impl Into<Element<'a, Message>>) -> Self {
         self.trailing = Some(trailing.into());
@@ -312,6 +320,8 @@ where
 {
     fn from(page: NavigationPage<'a, Message>) -> Self {
         let selected = page.selected.min(page.items.len().saturating_sub(1));
+        let has_title_bar = page.leading.is_some() || page.trailing.is_some();
+        let destinations = page.items.len();
         let callback = |on_select: &Option<Rc<dyn Fn(usize) -> Message + 'a>>| {
             on_select.clone().map(|on_select| {
                 Box::new(move |index: usize| on_select(index)) as Box<dyn Fn(usize) -> Message + 'a>
@@ -354,6 +364,8 @@ where
         Element::new(Adaptive {
             children,
             arrangements,
+            destinations,
+            has_title_bar,
             compact: page.compact_breakpoint,
             extended: page.extended_breakpoint,
             forced: page.rail_style,
@@ -370,6 +382,8 @@ where
 struct Adaptive<'a, Message> {
     children: Vec<Element<'a, Message>>,
     arrangements: Vec<Arrangement>,
+    destinations: usize,
+    has_title_bar: bool,
     compact: f32,
     extended: Option<f32>,
     forced: Option<NavigationRailStyle>,
@@ -401,7 +415,9 @@ impl<Message> Adaptive<'_, Message> {
     /// order.
     fn visible(&self, active: usize) -> Vec<usize> {
         match self.arrangements.get(active) {
-            Some(Arrangement::Bar) => vec![self.page(), active],
+            Some(Arrangement::Bar) => {
+                vec![self.leading(), self.trailing(), self.page(), active]
+            }
             _ => vec![self.leading(), active, self.trailing(), self.page()],
         }
     }
@@ -447,7 +463,14 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Adaptive<'_, Message> {
     ) -> layout::Node {
         let size = limits.max();
         let touch = density::get() == InputDensity::Touch;
-        let chosen = arrangement(size.width, touch, self.compact, self.extended, self.forced);
+        let chosen = arrangement(
+            size.width,
+            touch,
+            self.destinations,
+            self.compact,
+            self.extended,
+            self.forced,
+        );
         let active = self
             .arrangements
             .iter()
@@ -482,10 +505,36 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Adaptive<'_, Message> {
                     layout::Limits::new(Size::ZERO, size),
                     &|bar: Size| Point::new(0.0, (size.height - bar.height).max(0.0)),
                 );
+                let title_bar = if self.has_title_bar {
+                    density::title_bar_height()
+                        .max(crate::tokens::size::MIN_TOUCH_TARGET)
+                        .min((size.height - bar.height).max(0.0))
+                } else {
+                    0.0
+                };
+                let margin = TITLE_BAR_MARGIN.min(size.width / 2.0);
+                let y = |item: Size| (title_bar - item.height).max(0.0) / 2.0;
+                let room = size.width - 2.0 * margin;
+                let end = place(
+                    trailing,
+                    layout::Limits::new(Size::ZERO, Size::new(room, title_bar)),
+                    &|item| Point::new(size.width - margin - item.width, y(item)),
+                );
+                place(
+                    leading,
+                    layout::Limits::new(
+                        Size::ZERO,
+                        Size::new((room - end.width).max(0.0), title_bar),
+                    ),
+                    &|item| Point::new(margin, y(item)),
+                );
                 place(
                     page,
-                    exact(Size::new(size.width, (size.height - bar.height).max(0.0))),
-                    &|_| Point::ORIGIN,
+                    exact(Size::new(
+                        size.width,
+                        (size.height - bar.height - title_bar).max(0.0),
+                    )),
+                    &|_| Point::new(0.0, title_bar),
                 );
             }
             Some(Arrangement::Rail(style)) => {
@@ -708,11 +757,15 @@ mod tests {
     #[test]
     fn narrow_layouts_use_a_bar_on_touch_and_a_compact_rail_on_pointer() {
         assert_eq!(
-            arrangement(400.0, true, 600.0, None, None),
+            arrangement(400.0, true, 3, 600.0, None, None),
             Arrangement::Bar
         );
         assert_eq!(
-            arrangement(400.0, false, 600.0, None, None),
+            arrangement(400.0, true, 1, 600.0, None, None),
+            Arrangement::Rail(NavigationRailStyle::Compact)
+        );
+        assert_eq!(
+            arrangement(400.0, false, 3, 600.0, None, None),
             Arrangement::Rail(COMPACT)
         );
     }
@@ -720,15 +773,15 @@ mod tests {
     #[test]
     fn the_rail_extends_from_the_extended_breakpoint() {
         assert_eq!(
-            arrangement(800.0, false, 600.0, None, None),
+            arrangement(800.0, false, 3, 600.0, None, None),
             Arrangement::Rail(LABELLED)
         );
         assert_eq!(
-            arrangement(900.0, true, 600.0, Some(900.0), None),
+            arrangement(900.0, true, 3, 600.0, Some(900.0), None),
             Arrangement::Rail(EXTENDED)
         );
         assert_eq!(
-            arrangement(899.0, false, 600.0, Some(900.0), None),
+            arrangement(899.0, false, 3, 600.0, Some(900.0), None),
             Arrangement::Rail(LABELLED)
         );
     }
@@ -736,7 +789,7 @@ mod tests {
     #[test]
     fn a_forced_style_wins_over_the_width() {
         assert_eq!(
-            arrangement(300.0, true, 600.0, None, Some(EXTENDED)),
+            arrangement(300.0, true, 3, 600.0, None, Some(EXTENDED)),
             Arrangement::Rail(EXTENDED)
         );
     }

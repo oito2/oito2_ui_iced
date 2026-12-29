@@ -15,24 +15,34 @@
 
 //! Case and accent folding for searching and comparing text.
 
+/// Whether `c` separates words: white space or a byte order mark.
+pub(crate) fn is_space(c: char) -> bool {
+    c.is_whitespace() || c == '\u{FEFF}'
+}
+
+/// Whether `c` is a combining accent that folding removes.
+pub(crate) fn is_combining_mark(c: char) -> bool {
+    ('\u{0300}'..='\u{036F}').contains(&c)
+}
+
 /// Returns the plain ASCII spelling of an accented or special lowercase
 /// Latin letter, or `None` when the letter has no folding.
 fn plain_letter(c: char) -> Option<&'static str> {
     Some(match c {
-        'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' | 'ā' => "a",
+        'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' | 'ā' | 'ă' | 'ą' => "a",
         'ç' | 'ć' | 'č' => "c",
         'è' | 'é' | 'ê' | 'ë' | 'ē' | 'ę' | 'ě' => "e",
         'ì' | 'í' | 'î' | 'ï' | 'ī' | 'ı' => "i",
         'ñ' | 'ń' | 'ň' => "n",
-        'ò' | 'ó' | 'ô' | 'õ' | 'ö' | 'ø' | 'ō' => "o",
-        'ù' | 'ú' | 'û' | 'ü' | 'ū' | 'ů' => "u",
+        'ò' | 'ó' | 'ô' | 'õ' | 'ö' | 'ø' | 'ō' | 'ő' => "o",
+        'ù' | 'ú' | 'û' | 'ü' | 'ū' | 'ů' | 'ű' => "u",
         'ý' | 'ÿ' => "y",
-        'ś' | 'š' => "s",
+        'ś' | 'š' | 'ş' | 'ș' => "s",
         'ź' | 'ż' | 'ž' => "z",
-        'ł' => "l",
-        'ř' => "r",
-        'ť' => "t",
-        'ď' => "d",
+        'ĺ' | 'ľ' | 'ł' => "l",
+        'ŕ' | 'ř' => "r",
+        'ť' | 'ţ' | 'ț' => "t",
+        'ď' | 'đ' => "d",
         'ğ' => "g",
         'ß' => "ss",
         'æ' => "ae",
@@ -78,7 +88,7 @@ pub fn fold_text_with_offsets(text: &str) -> FoldedText {
     let mut buffer = [0_u8; 4];
     for (offset, original) in text.char_indices() {
         for lower in original.to_lowercase() {
-            if ('\u{0300}'..='\u{036F}').contains(&lower) {
+            if is_combining_mark(lower) {
                 continue;
             }
             let piece = plain_letter(lower).unwrap_or_else(|| lower.encode_utf8(&mut buffer));
@@ -100,6 +110,7 @@ mod tests {
         assert_eq!(fold_text("PÊRA"), "pera");
         assert_eq!(fold_text("Straße æon œuvre"), "strasse aeon oeuvre");
         assert_eq!(fold_text("Łódź ı"), "lodz i");
+        assert_eq!(fold_text("ĂĄŐŰŞȘĹĽŔŢȚĐ"), "aaoussllrttd");
     }
 
     #[test]

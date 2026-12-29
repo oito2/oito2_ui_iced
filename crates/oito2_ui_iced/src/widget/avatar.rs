@@ -59,7 +59,9 @@ use iced::{
 };
 
 use super::styled_text;
+use crate::collections::is_space;
 use crate::l10n::Localizations;
+use crate::text::simple_uppercase;
 use crate::theme::contrast;
 use crate::tokens::{Accent, typography};
 use crate::{Element, Theme};
@@ -159,24 +161,25 @@ impl Shape {
 }
 
 /// Returns the initials of `name`: the first letters of its first and last
-/// words, in upper case, or an empty string when `name` is blank.
+/// words, in upper case, or an empty string when `name` is blank. A letter
+/// without an upper case of one character, such as `ß`, stays as it is.
 ///
 /// A letter keeps the combining marks, variation selectors, skin tone
 /// modifiers and zero-width-joined characters that follow it, so
 /// decomposed accents and emoji sequences stay whole.
 #[must_use]
 pub fn initials(name: &str) -> String {
-    let mut words = name.split_whitespace();
+    let mut words = name.split(is_space).filter(|word| !word.is_empty());
     let Some(first) = words.next() else {
         return String::new();
     };
     let mut letters = first_letter(first);
 
-    if let Some(last) = words.last() {
+    if let Some(last) = words.next_back() {
         letters.push_str(&first_letter(last));
     }
 
-    letters.to_uppercase()
+    letters.chars().map(simple_uppercase).collect()
 }
 
 /// The first user-perceived character of `word`.

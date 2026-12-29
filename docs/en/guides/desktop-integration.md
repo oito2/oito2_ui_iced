@@ -78,6 +78,7 @@ The chrome then looks like GNOME on GNOME, Breeze on KDE Plasma, Xfwm on Xfce, C
 Iced reports key presses through `iced::keyboard::listen()`. Turn them into chords and look them up in a `CommandRegistry`, as the showcase does for Ctrl+K and Ctrl+,:
 
 ```rust
+use iced::keyboard;
 use oito2_ui_iced::shortcuts::{Command, CommandRegistry, KeyChord, OperatingSystem, Shortcut};
 
 let mut commands = CommandRegistry::new();
@@ -88,7 +89,8 @@ if let Ok(shortcut) = Shortcut::parse("Mod+K") {
 }
 
 // In update, for Message::Key(event) from keyboard::listen():
-if let Some(chord) = KeyChord::from_keyboard_event(&event)
+if !matches!(event, keyboard::Event::KeyPressed { repeat: true, .. })
+    && let Some(chord) = KeyChord::from_keyboard_event(&event)
     && let Some(command) = commands.find_by_chord(&chord, OperatingSystem::current())
 {
     let action = command.action.clone();
@@ -96,7 +98,7 @@ if let Some(chord) = KeyChord::from_keyboard_event(&event)
 }
 ```
 
-`Mod` is Command on macOS and Control elsewhere. `widget::command_palette` shows the same registry as a searchable list.
+A press with `repeat` comes from a key held down, so it is left out. `Mod` is Command on macOS and Control elsewhere. `widget::command_palette` shows the same registry as a searchable list.
 
 ## Fonts
 

@@ -652,7 +652,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Scroller<'_, Message> {
             .children()
             .first()
             .map_or(0.0, |inner| inner.size().width);
-        let arrow = density::control_height();
+        let arrow = density::slot_length();
 
         let (can_go_back, can_go_forward) = if !self.arrows || content_width <= width + 0.5 {
             (false, false)

@@ -53,7 +53,7 @@ use iced::{Background, Border, Length, Padding};
 
 use super::min_size::{Minimum, min_size};
 use super::styled_text;
-use super::toggle_group::{DISABLED_ITEM_OPACITY, ITEM_TEXT, Roving, track_radius, track_style};
+use super::toggle_group::{DISABLED_ITEM_OPACITY, ITEM_TEXT, Roving, item_height, track};
 use crate::appearance;
 #[cfg(feature = "svg")]
 use crate::icon::{Icon, icon};
@@ -208,7 +208,11 @@ where
             #[cfg(not(feature = "svg"))]
             let content: Element<'a, Message> = segment.label;
 
-            let content = min_size(content, Minimum::None, Minimum::Control(0.0));
+            let content = min_size(
+                content,
+                Minimum::Target(2.0 * appearance::spacing().md),
+                item_height(vertical),
+            );
             let content: Element<'a, Message> = if vertical {
                 container(content).align_left(Length::Fill).into()
             } else {
@@ -245,9 +249,6 @@ where
             ring_radius: appearance::shape().full,
         };
 
-        container(roving)
-            .padding(appearance::spacing().xs + 1.0)
-            .style(|theme| track_style(theme, track_radius(appearance::spacing().xs)))
-            .into()
+        track(roving, appearance::spacing().xs)
     }
 }

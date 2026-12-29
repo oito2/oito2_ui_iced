@@ -228,7 +228,7 @@ fn the_wheel_scrolls_overflowing_tabs() {
 
 #[test]
 fn tabs_are_as_tall_as_a_control() {
-    for (density, height) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 40.0)] {
+    for (density, height) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 48.0)] {
         density::set(density);
 
         let view: Element<'static, Message> = column![

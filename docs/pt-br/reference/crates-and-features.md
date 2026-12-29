@@ -20,12 +20,13 @@ Caminho `crates/oito2_ui_iced`. O crate principal.
 | `density` | `set`, `get`, `control_height`, `title_bar_height`, `icon_size` e o reexport de `InputDensity` |
 | `focus` | `navigation`, `focusable`, `ring`, `edge_interceptor`, `operations` |
 | `overlay` | `anchored`, `place`, `Placement`, `Alignment`, `Side` |
-| `widget` | Todos os widgets do OITO2, um módulo por família; veja [Componentes](./components.md) |
+| `widget` | Todos os widgets do OITO2, um módulo por família; veja [Componentes](./components.md). `alert`, `breadcrumb`, `data_table`, `sparkline`, `usage_bar` e `week_schedule` têm por enquanto só as regras dos seus widgets; `touch_target` dá a um controle a sua área de toque |
 | `window` | `title_bar`, `header_bar`, `controls`, `window_control`, `resize_handles`, `Action`, `perform`, `perform_latest`, `WindowState`, `Labels` |
 | `animation` | Curvas de easing e durações do Material sobre o `Animation` do Iced |
 | `collections` | `ListCollection`, `SelectionController`, `TreeCollection`, `AsyncListController`, `fold_text` |
 | `format` | `Format`: números e leitura de números digitados, tamanhos em bytes, números compactos, tempos relativos |
-| `shortcuts` | `KeyChord`, `Shortcut`, `Command`, `CommandRegistry`, `SequenceMatcher` |
+| `shortcuts` | `KeyChord`, `Shortcut`, `Command`, `CommandRegistry`, `SequenceMatcher`, `matching_commands` |
+| `password` | `PasswordStrength`: a força de uma senha e as dicas para melhorá-la |
 | `l10n` | `Localizations` em inglês e português do Brasil |
 | `date` | `Date` e `Time` |
 | `foundation` | Reexport de `oito2_ui_core`: plataforma, ambiente desktop, estilo dos controles da janela e layout dos botões |
@@ -72,8 +73,9 @@ Caminho `crates/oito2_ui_iced_syntax`. Depende de `oito2_ui_iced`, `syntect` e `
 |---|---|
 | `code_block` | `code_block(&l10n, code)`: números de linha, botão de cópia, rolagem horizontal, JetBrains Mono |
 | `highlighter` | `highlight`, `highlight_cached`, `Highlighter` para o `text_editor::highlight_with` do Iced |
-| `language` | `LANGUAGES` (27 linguagens com aliases), `find`, `supports` |
-| `role` | `Role` (11 papéis de token) e a tabela de escopos TextMate |
+| `language` | `LANGUAGES` (28 linguagens com aliases), `find`, `supports` |
+| `role` | `Role` (11 papéis de token) e as tabelas de escopos TextMate e highlight.js |
+| `gitignore` | `Gitignore`: as regras de um texto gitignore e a regra que decide um caminho |
 | `font` | Quatro faces JetBrains Mono (`JETBRAINS_MONO_FONTS`), `JETBRAINS_MONO`, `JETBRAINS_MONO_LICENSE` |
 
 ## `oito2_ui_iced_extras`

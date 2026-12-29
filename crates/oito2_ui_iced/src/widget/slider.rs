@@ -91,6 +91,7 @@ use iced::{
 
 use super::styled_text;
 use super::toggle_group::ITEM_TEXT;
+use super::touch_target::touch_target;
 use crate::appearance;
 use crate::theme::text::Class as TextClass;
 use crate::theme::{DISABLED_CONTAINER_OPACITY, DISABLED_CONTENT_OPACITY};
@@ -528,7 +529,7 @@ where
             None
         };
 
-        let track: Element<'a, Message> = IcedElement::new(Track {
+        let track: Element<'a, Message> = touch_target(IcedElement::new(Track {
             value: slider.value,
             min: slider.min,
             max: slider.max,
@@ -540,7 +541,8 @@ where
             vertical: slider.vertical,
             length: slider.length,
             id: slider.id,
-        });
+        }))
+        .into();
 
         assemble(
             track,
@@ -577,7 +579,7 @@ where
             None
         };
 
-        let track: Element<'a, Message> = IcedElement::new(RangeTrack {
+        let track: Element<'a, Message> = touch_target(IcedElement::new(RangeTrack {
             values: [start, end],
             min: slider.min,
             max: slider.max,
@@ -589,7 +591,8 @@ where
             vertical: slider.vertical,
             length: slider.length,
             ids: [slider.id, slider.end_id],
-        });
+        }))
+        .into();
 
         assemble(
             track,

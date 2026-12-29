@@ -18,6 +18,7 @@
 
 use std::time::SystemTime;
 
+use crate::collections::is_space;
 use crate::l10n::{Locale, Localizations, TimeUnit};
 use crate::widget::number_entry::MAX_DECIMALS;
 
@@ -97,18 +98,15 @@ impl Format {
         &self.strings
     }
 
-    /// Formats `value` rounded half away from zero to at most
-    /// `max_fraction_digits` decimals, without trailing zeros and with the
-    /// locale separators.
-    fn decimal(&self, value: f64, max_fraction_digits: usize) -> String {
-        let negative = value < 0.0;
-        let factor = 10f64.powi(i32::try_from(max_fraction_digits).unwrap_or(0));
-        let rounded = (value.abs() * factor).round() / factor;
-        let text = format!("{rounded:.max_fraction_digits$}");
+    /// Formats `value`, a finite number, with at most `max_fraction_digits`
+    /// decimals, rounded half away from zero, without trailing zeros and
+    /// with the locale separators.
+    pub(crate) fn decimal(&self, value: f64, max_fraction_digits: usize) -> String {
+        let text = rounded_text(value.abs(), max_fraction_digits);
         let (integer, fraction) = text.split_once('.').unwrap_or((&text, ""));
 
         self.grouped(
-            negative && rounded != 0.0,
+            value < 0.0 && !is_zero(&text),
             integer,
             fraction.trim_end_matches('0'),
         )
@@ -142,17 +140,19 @@ impl Format {
     }
 
     /// Formats `value` with exactly `decimals` decimal places (at most
-    /// [`MAX_DECIMALS`]), rounded half away from zero, the thousands grouped
-    /// and the locale separators, such as `1234.5` with 2 decimals as
+    /// [`MAX_DECIMALS`]), rounded half away from zero on its exact value, so
+    /// `1.115` with 2 decimals reads "1.11", the thousands grouped and the locale separators, such as `1234.5` with 2 decimals as
     /// "1,234.50" (or "1.234,50" in Portuguese).
     #[must_use]
     pub fn number(&self, value: f64, decimals: usize) -> String {
-        let decimals = decimals.min(MAX_DECIMALS);
-        let rounded = round(value, decimals);
-        let text = format!("{:.*}", decimals, rounded.abs());
+        if let Some(text) = not_finite(value) {
+            return text.to_owned();
+        }
+
+        let text = rounded_text(value.abs(), decimals.min(MAX_DECIMALS));
         let (integer, fraction) = text.split_once('.').unwrap_or((&text, ""));
 
-        self.grouped(rounded < 0.0, integer, fraction)
+        self.grouped(value < 0.0 && !is_zero(&text), integer, fraction)
     }
 
     /// Reads the number in `text`, written with the locale separators, or
@@ -164,9 +164,9 @@ impl Format {
     pub fn parse_number(&self, text: &str) -> Option<f64> {
         let mut plain = String::new();
 
-        for c in text.trim().chars() {
+        for c in text.trim_matches(is_space).chars() {
             match c {
-                c if c == self.locale.group() || c.is_whitespace() => {}
+                c if c == self.locale.group() || is_space(c) => {}
                 c if c == self.locale.decimal() => plain.push('.'),
                 '\u{2212}' => plain.push('-'),
                 c => plain.push(c),
@@ -202,8 +202,9 @@ impl Format {
     /// "1,5 kB" in Portuguese), with at most `fraction_digits` decimals.
     ///
     /// Picks the largest unit, up to petabytes, that keeps the value at
-    /// least 1; counts below one kilobyte keep no decimals. Negative counts
-    /// keep their sign.
+    /// least 1; counts below one kilobyte keep no decimals. The decimals are
+    /// rounded apart from the integer part, so 1150 bytes read "1.1 kB".
+    /// Negative counts keep their sign.
     #[must_use]
     pub fn bytes(&self, bytes: i64, units: ByteUnits, fraction_digits: usize) -> String {
         let (base, names) = match units {
@@ -220,7 +221,7 @@ impl Format {
         }
 
         // Moves to the next unit when rounding would show the base itself.
-        let digits = if unit == 0 { 0 } else { fraction_digits };
+        let digits = fraction_digits.min(MAX_DECIMALS);
         let factor = 10f64.powi(i32::try_from(digits).unwrap_or(0));
 
         if unit > 0 && unit < names.len() - 1 && (value * factor).round() / factor >= base {
@@ -228,48 +229,77 @@ impl Format {
             unit += 1;
         }
 
-        let digits = if unit == 0 { 0 } else { fraction_digits };
+        let factor = if unit == 0 { 1.0 } else { factor };
+        let mut integer = value.floor();
+        let mut fraction = ((value - integer) * factor).round();
 
-        format!("{sign}{} {}", self.decimal(value, digits), names[unit])
+        if fraction >= factor {
+            integer += 1.0;
+            fraction = 0.0;
+        }
+
+        let fraction = if fraction == 0.0 {
+            String::new()
+        } else {
+            format!("{fraction:0digits$.0}")
+        };
+        let number = self.grouped(
+            false,
+            &format!("{integer:.0}"),
+            fraction.trim_end_matches('0'),
+        );
+
+        format!("{sign}{number} {}", names[unit])
     }
 
     /// Formats `value` in compact form with three significant digits, such
     /// as `1234` as "1.23K" (or "1,23 mil" in Portuguese).
+    ///
+    /// The digits of the integer part are never removed or grouped. A value
+    /// that is not finite reads `NaN`, `∞` or `-∞`.
     #[must_use]
     pub fn compact_number(&self, value: f64) -> String {
         const SUFFIXES_EN: [&str; 5] = ["", "K", "M", "B", "T"];
         const SUFFIXES_PT: [&str; 5] = ["", "\u{a0}mil", "\u{a0}mi", "\u{a0}bi", "\u{a0}tri"];
+
+        if let Some(text) = not_finite(value) {
+            return text.to_owned();
+        }
 
         let suffixes = match self.locale {
             NumberLocale::English => &SUFFIXES_EN,
             NumberLocale::Portuguese => &SUFFIXES_PT,
         };
         let magnitude = value.abs();
-        let mut scale = 0;
-        let mut scaled = magnitude;
+        let mut rounded = parsed(&significant(magnitude));
+        let mut divisor = 1.0;
+        let mut suffix = "";
+        let mut scale = 1.0;
 
-        while scaled >= 1000.0 && scale < suffixes.len() - 1 {
-            scaled /= 1000.0;
-            scale += 1;
+        // Rounding to three digits can reach the next scale.
+        for name in &suffixes[1..] {
+            scale *= 1000.0;
+
+            if rounded < scale {
+                break;
+            }
+
+            divisor = scale;
+            suffix = name;
+            rounded = parsed(&significant(rounded / scale)) * scale;
         }
 
-        let mut text = self.significant(scaled);
+        let text = significant(magnitude / divisor);
+        let text = match text.split_once('.') {
+            Some((integer, fraction)) => match fraction.trim_end_matches('0') {
+                "" => integer.to_owned(),
+                fraction => format!("{integer}{}{fraction}", self.locale.decimal()),
+            },
+            None => text,
+        };
+        let sign = if value < 0.0 { "-" } else { "" };
 
-        // Three significant digits can round up to 1000: move to the next unit.
-        if scale < suffixes.len() - 1 && text_value(scaled) >= 1000.0 {
-            scaled /= 1000.0;
-            scale += 1;
-            text = self.significant(scaled);
-        }
-
-        let sign = if value < 0.0 && text != "0" { "-" } else { "" };
-
-        format!("{sign}{text}{}", suffixes[scale])
-    }
-
-    /// Formats a non-negative `value` with three significant digits.
-    fn significant(&self, value: f64) -> String {
-        self.decimal(value, fraction_digits_for(value))
+        format!("{sign}{text}{suffix}")
     }
 
     /// Describes `time` relative to `now`, such as "3 minutes ago" or
@@ -327,35 +357,72 @@ impl Format {
     }
 }
 
-/// Rounds `value` half away from zero to `decimals` places, leaving values
-/// whose scaled form is not finite as they are.
+/// Rounds `value` half away from zero to `decimals` places, on its exact
+/// decimal expansion; a value that is not finite stays as it is.
+#[cfg(feature = "svg")]
 pub(crate) fn round(value: f64, decimals: usize) -> f64 {
-    let factor = 10f64.powi(i32::try_from(decimals.min(MAX_DECIMALS)).unwrap_or(0));
-    let scaled = value * factor;
+    if !value.is_finite() {
+        return value;
+    }
 
-    if scaled.is_finite() {
-        scaled.round() / factor
+    let rounded = parsed(&rounded_text(value.abs(), decimals.min(MAX_DECIMALS)));
+
+    if value < 0.0 && rounded != 0.0 {
+        -rounded
     } else {
-        value
+        rounded
     }
 }
 
-/// The number of decimals that leave `value` with three significant digits.
-fn fraction_digits_for(value: f64) -> usize {
-    if value >= 100.0 {
-        0
-    } else if value >= 10.0 {
-        1
-    } else {
-        2
-    }
+/// Writes `magnitude`, a finite number from 0 up, with exactly `decimals`
+/// decimal places and a `.`, rounded half away from zero on its exact
+/// decimal expansion.
+fn rounded_text(magnitude: f64, decimals: usize) -> String {
+    // The formatting of the standard library is exact but rounds a half to
+    // the even digit. The value is a half exactly when it needs one binary
+    // place more than the decimals, and the next number above it then rounds
+    // away from zero.
+    let places = i32::try_from(decimals).unwrap_or(i32::MAX - 1);
+    let half = (magnitude * 2f64.powi(places + 1)).fract() == 0.0
+        && (magnitude * 2f64.powi(places)).fract() != 0.0;
+    let magnitude = if half { magnitude.next_up() } else { magnitude };
+
+    format!("{magnitude:.decimals$}")
 }
 
-/// Returns `value` rounded to three significant digits.
-fn text_value(value: f64) -> f64 {
-    let factor = 10f64.powi(i32::try_from(fraction_digits_for(value)).unwrap_or(0));
+/// Writes `magnitude`, a finite number from 0 up, rounded to three
+/// significant digits, keeping every digit of the integer part.
+fn significant(magnitude: f64) -> String {
+    let text = format!("{magnitude:e}");
+    let exponent: i32 = text
+        .split_once('e')
+        .and_then(|(_, exponent)| exponent.parse().ok())
+        .unwrap_or(0);
 
-    (value * factor).round() / factor
+    rounded_text(magnitude, usize::try_from(2 - exponent).unwrap_or(0))
+}
+
+/// Reads a number written by [`rounded_text`].
+fn parsed(text: &str) -> f64 {
+    text.parse().unwrap_or(0.0)
+}
+
+/// Whether the number written as `text` is zero.
+fn is_zero(text: &str) -> bool {
+    text.chars().all(|c| matches!(c, '0' | '.'))
+}
+
+/// The text of a value that is not finite.
+fn not_finite(value: f64) -> Option<&'static str> {
+    if value.is_nan() {
+        Some("NaN")
+    } else if value == f64::INFINITY {
+        Some("∞")
+    } else if value == f64::NEG_INFINITY {
+        Some("-∞")
+    } else {
+        None
+    }
 }
 
 #[cfg(test)]
@@ -379,6 +446,25 @@ mod tests {
         assert_eq!(pt().number(1234.5, 2), "1.234,50");
         assert_eq!(en().number(-1_234_567.0, 0), "-1,234,567");
         assert_eq!(en().number(-0.01, 0), "0");
+    }
+
+    #[test]
+    fn numbers_round_half_away_from_zero_on_the_exact_value() {
+        assert_eq!(en().number(0.125, 2), "0.13");
+        assert_eq!(en().number(-0.125, 2), "-0.13");
+        assert_eq!(en().number(2.5, 0), "3");
+        assert_eq!(en().number(1.115, 2), "1.11");
+        assert_eq!(en().number(0.5, 0), "1");
+        assert_eq!(en().number(f64::INFINITY, 2), "∞");
+    }
+
+    #[cfg(feature = "svg")]
+    #[test]
+    fn rounded_values_match_the_text_of_a_field() {
+        assert!((round(1.115, 2) - 1.11).abs() < f64::EPSILON);
+        assert!((round(-0.125, 2) + 0.13).abs() < f64::EPSILON);
+        assert!(round(-0.001, 2).is_sign_positive());
+        assert!(round(f64::NEG_INFINITY, 2).is_infinite());
     }
 
     #[test]

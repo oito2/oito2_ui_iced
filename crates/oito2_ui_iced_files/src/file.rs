@@ -202,7 +202,8 @@ impl TypeGroup {
 /// Whether `file` is one of the `accept`ed types.
 ///
 /// A group matches when the file name ends with one of its extensions
-/// (ignoring case and a leading dot), or when the MIME type of the file is
+/// (ignoring case and a leading dot), which may have several parts, such as
+/// `tar.gz`, or when the MIME type of the file is
 /// one of its MIME types, where `image/*` matches every image type. No
 /// groups, or a group without extensions and MIME types, accept every file.
 #[must_use]
@@ -211,7 +212,7 @@ pub fn matches_types(file: &File, accept: &[TypeGroup]) -> bool {
         return true;
     }
 
-    let extension = file.extension();
+    let name = file.name.to_lowercase();
     let mime = file.mime_type.as_ref().map(|mime| mime.to_lowercase());
     let mime_matches = |pattern: &String| {
         let wanted = pattern.to_lowercase();
@@ -230,11 +231,12 @@ pub fn matches_types(file: &File, accept: &[TypeGroup]) -> bool {
             return true;
         }
 
-        group
-            .clean_extensions()
-            .iter()
-            .any(|wanted| extension.as_deref() == Some(wanted.as_str()))
-            || group.mime_types.iter().any(mime_matches)
+        group.clean_extensions().iter().any(|wanted| {
+            !wanted.is_empty()
+                && name
+                    .strip_suffix(wanted.as_str())
+                    .is_some_and(|start| start.ends_with('.'))
+        }) || group.mime_types.iter().any(mime_matches)
     })
 }
 

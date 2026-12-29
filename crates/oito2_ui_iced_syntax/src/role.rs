@@ -99,6 +99,37 @@ impl Role {
         }
     }
 
+    /// The role of a token scope of highlight.js, such as `title.function`.
+    ///
+    /// The scope is looked up whole in [`HIGHLIGHT_JS_ROLES`]: any other
+    /// scope, a longer form of a listed one included, is plain
+    /// [`Role::Foreground`] text.
+    #[must_use]
+    pub fn of_highlight_js(scope: &str) -> Role {
+        HIGHLIGHT_JS_ROLES
+            .iter()
+            .find(|(name, _)| *name == scope)
+            .map_or(Role::Foreground, |(_, role)| *role)
+    }
+
+    /// The name of this role in lower case, such as `keyword`.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Role::Foreground => "foreground",
+            Role::Comment => "comment",
+            Role::Keyword => "keyword",
+            Role::String => "string",
+            Role::Number => "number",
+            Role::Function => "function",
+            Role::Type => "type",
+            Role::Tag => "tag",
+            Role::Attribute => "attribute",
+            Role::Constant => "constant",
+            Role::Invalid => "invalid",
+        }
+    }
+
     /// The role of its name in lower case, such as `keyword`; `None` for
     /// any other text.
     pub fn from_name(name: &str) -> Option<Role> {
@@ -118,6 +149,56 @@ impl Role {
         })
     }
 }
+
+/// The role of every token scope of highlight.js that has one. See
+/// [`Role::of_highlight_js`].
+pub const HIGHLIGHT_JS_ROLES: &[(&str, Role)] = &[
+    ("comment", Role::Comment),
+    ("quote", Role::Comment),
+    ("keyword", Role::Keyword),
+    ("doctag", Role::Keyword),
+    ("template-tag", Role::Keyword),
+    ("bullet", Role::Keyword),
+    ("string", Role::String),
+    ("regexp", Role::String),
+    ("regex", Role::String),
+    ("character", Role::String),
+    ("code", Role::String),
+    ("addition", Role::String),
+    ("number", Role::Number),
+    ("title", Role::Function),
+    ("title.function", Role::Function),
+    ("title.function.invoke", Role::Function),
+    ("function", Role::Function),
+    ("function.dispatch", Role::Function),
+    ("type", Role::Type),
+    ("built_in", Role::Type),
+    ("title.class", Role::Type),
+    ("title.class.inherited", Role::Type),
+    ("tag", Role::Tag),
+    ("name", Role::Tag),
+    ("selector-tag", Role::Tag),
+    ("section", Role::Tag),
+    ("attr", Role::Attribute),
+    ("attribute", Role::Attribute),
+    ("property", Role::Attribute),
+    ("meta", Role::Attribute),
+    ("selector-attr", Role::Attribute),
+    ("selector-class", Role::Attribute),
+    ("selector-id", Role::Attribute),
+    ("selector-pseudo", Role::Attribute),
+    ("template-variable", Role::Attribute),
+    ("variable", Role::Attribute),
+    ("literal", Role::Constant),
+    ("symbol", Role::Constant),
+    ("char.escape", Role::Constant),
+    ("variable.constant", Role::Constant),
+    ("variable.language", Role::Constant),
+    ("link", Role::Constant),
+    ("label", Role::Constant),
+    ("deletion", Role::Invalid),
+    ("delete", Role::Invalid),
+];
 
 /// The role of every TextMate scope prefix the syntax colors color.
 ///
@@ -161,6 +242,12 @@ pub const SCOPE_ROLES: &[(&str, Role)] = &[
     ("markup.inserted", Role::String),
     ("markup.raw", Role::String),
     ("meta.link.inline.description", Role::String),
+    // Gitignore patterns: plain text with marked wildcards.
+    ("entity.name.pattern.git", Role::Foreground),
+    ("keyword.operator.path.asterisk.fnmatch", Role::Attribute),
+    ("keyword.operator.logical.path.fnmatch", Role::Keyword),
+    ("keyword.control.char-class", Role::String),
+    ("constant.character.escape.path.fnmatch", Role::Constant),
     // Numbers.
     ("constant.numeric", Role::Number),
     ("constant.other.color", Role::Number),

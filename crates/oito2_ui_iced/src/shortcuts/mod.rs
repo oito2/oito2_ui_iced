@@ -29,5 +29,7 @@
 mod commands;
 mod key;
 
-pub use commands::{Command, CommandRegistry, KeyMatch, SequenceMatcher, available_in, conflicts};
+pub use commands::{
+    Command, CommandRegistry, KeyMatch, SequenceMatcher, available_in, conflicts, matching_commands,
+};
 pub use key::{KeyChord, OperatingSystem, ParseShortcutError, Shortcut, uses_command_key};

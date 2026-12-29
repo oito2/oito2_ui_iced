@@ -24,7 +24,7 @@ use serde_json::Value;
 fn the_suites_give_their_expected_results() {
     run(
         concat!(env!("CARGO_MANIFEST_DIR"), "/tests/vectors"),
-        &[Suite::new("files/accept", accept).pending(5, "9,22-23")],
+        &[Suite::new("files/accept", accept)],
     );
 }
 

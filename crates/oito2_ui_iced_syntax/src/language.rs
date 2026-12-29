@@ -35,7 +35,7 @@ use std::sync::LazyLock;
 use syntect::parsing::{SyntaxReference, SyntaxSet};
 
 /// The languages of the code block of the design system, by name.
-pub const LANGUAGES: [&str; 27] = [
+pub const LANGUAGES: [&str; 28] = [
     "bash",
     "c",
     "cpp",
@@ -44,6 +44,7 @@ pub const LANGUAGES: [&str; 27] = [
     "dart",
     "diff",
     "dockerfile",
+    "gitignore",
     "go",
     "html",
     "ini",

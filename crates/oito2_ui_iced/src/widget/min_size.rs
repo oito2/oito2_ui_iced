@@ -32,6 +32,9 @@ pub enum Minimum {
     /// the given number of pixels (taken by padding or borders around the
     /// wrapper).
     Control(f32),
+    /// The control height, or the tap target of the touch density, minus the
+    /// given number of pixels.
+    Target(f32),
 }
 
 impl Minimum {
@@ -40,6 +43,7 @@ impl Minimum {
             Minimum::None => 0.0,
             Minimum::Fixed(length) => length,
             Minimum::Control(inset) => (crate::density::control_height() - inset).max(0.0),
+            Minimum::Target(inset) => (crate::density::slot_length() - inset).max(0.0),
         }
     }
 }

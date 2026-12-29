@@ -39,6 +39,8 @@ Nas suas próprias views, `appearance::spacing()` dá a escala de espaçamento d
 | `density::navigation_icon_size()` | Os ícones da navegação: 20 (ponteiro) ou 24 (toque) |
 | `control_height_of(density)`, `icon_size_of(density)` | Os tamanhos de uma densidade de entrada dada, no tamanho normal de texto |
 
+Com o toque, os controles mantêm o tamanho desenhado e respondem numa área de pelo menos 48 pixels. `widget::touch_target::touch_target(content)` dá a mesma área a um controle seu.
+
 ## Espaçamento, raios e tamanhos
 
 Use os tokens em vez de números, para que layouts personalizados se alinhem aos widgets:
@@ -80,7 +82,7 @@ Vários widgets mudam de layout conforme a própria largura:
 | Widget | Largo | Estreito |
 |---|---|---|
 | `master_detail` | Lista e detalhe lado a lado, com um divisor redimensionável (a partir de 620 px, `DEFAULT_BREAKPOINT`) | Lista, depois detalhe com um botão de voltar |
-| `navigation_page` | Trilho de navegação com rótulos ou estendido ao lado do conteúdo | Abaixo de 600 px (`COMPACT_BREAKPOINT`): um trilho compacto, ou uma barra de navegação inferior com a densidade de toque |
+| `navigation_page` | Trilho de navegação com rótulos ou estendido ao lado do conteúdo | Abaixo de 600 px (`COMPACT_BREAKPOINT`): um trilho compacto, ou, com toque e dois ou mais destinos, uma barra de navegação inferior, com as pontas do trilho numa barra de título acima da página |
 | `pagination` | Números de página com reticências | Forma compacta abaixo de 420 px (`COMPACT_WIDTH`) |
 
 Para layouts próprios, use o widget `responsive` do Iced, que entrega o tamanho disponível a uma closure.

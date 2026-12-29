@@ -32,6 +32,7 @@ pub use async_list::{
 pub use list::{ListCollection, ListGroup};
 pub use selection::{SelectionController, SelectionMode, SelectionOptions};
 pub use text_folding::{FoldedText, fold_text, fold_text_with_offsets};
+pub(crate) use text_folding::{is_combining_mark, is_space};
 pub use tree::{TreeCollection, TreeEntry, TreeNode};
 
 use std::error::Error;

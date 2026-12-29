@@ -64,8 +64,10 @@ O Iced não move o foco para dentro de overlays, então os menus mantêm o foco 
 O `oito2_ui_iced::shortcuts` funciona sem interface de usuário:
 
 - `KeyChord` é um pressionamento de tecla com modificadores; `Shortcut` é um chord ou uma sequência de chords, lida de um texto como `Mod+K` ou `G H`. `Mod` significa Command nos sistemas da Apple e Control nos demais.
-- `KeyChord::from_keyboard_event` e `KeyChord::matches_event` os ligam aos eventos de teclado do Iced.
-- `Command` e `CommandRegistry` registram ações com atalhos opcionais, buscam sem acentos e detectam conflitos (`conflicts`); `find_by_chord` devolve o comando de um chord; `SequenceMatcher` trata sequências com um tempo limite.
+- `KeyChord::from_keyboard_event` e `KeyChord::matches_event` os ligam aos eventos de teclado do Iced. A posição da tecla também conta, então um atalho numa tecla de pontuação funciona em layouts em que a tecla produz outro caractere.
+- `Command` e `CommandRegistry` registram ações com um ou mais atalhos (`with_alternate_shortcuts`), buscam sem acentos e detectam conflitos (`conflicts`); `find_by_chord` devolve o comando de um chord; `SequenceMatcher` trata sequências com um tempo limite e os escopos de uma janela.
+- Um comando desativado deixa o seu atalho para o próximo comando que o tem, no mesmo escopo ou num externo. Uma tecla mantida pressionada roda o comando uma vez só.
+- Enquanto um campo de texto tem o foco, só rodam os atalhos que não digitam nada: os que têm uma tecla de função, Command, ou Control sem Alt.
 - `widget::command_palette` é a interface de usuário sobre um registro.
 
 O showcase assina `keyboard::listen()`, transforma cada evento em um chord e roda o comando correspondente (Ctrl+K abre a paleta, Ctrl+, as configurações).

@@ -24,7 +24,7 @@ use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
 use super::key::{KeyChord, OperatingSystem, Shortcut};
-use crate::collections::fold_text;
+use crate::collections::{fold_text, is_space};
 
 /// An action the user can run by a keyboard shortcut or from a command
 /// palette.
@@ -39,6 +39,8 @@ pub struct Command<M> {
     pub action: M,
     /// The keyboard shortcut, if any.
     pub shortcut: Option<Shortcut>,
+    /// More shortcuts that also run the command.
+    pub alternate_shortcuts: Vec<Shortcut>,
     /// A longer explanation shown in a command palette.
     pub description: Option<String>,
     /// The palette group, such as "Navigation" or "View".
@@ -59,6 +61,7 @@ impl<M> Command<M> {
             label: label.into(),
             action,
             shortcut: None,
+            alternate_shortcuts: Vec::new(),
             description: None,
             group: None,
             keywords: Vec::new(),
@@ -71,6 +74,22 @@ impl<M> Command<M> {
     pub fn with_shortcut(mut self, shortcut: Shortcut) -> Self {
         self.shortcut = Some(shortcut);
         self
+    }
+
+    /// Returns the command with more `shortcuts` that also run it.
+    #[must_use]
+    pub fn with_alternate_shortcuts(
+        mut self,
+        shortcuts: impl IntoIterator<Item = Shortcut>,
+    ) -> Self {
+        self.alternate_shortcuts = shortcuts.into_iter().collect();
+        self
+    }
+
+    /// Every shortcut of the command: the main one, if any, then the
+    /// alternate ones.
+    pub fn shortcuts(&self) -> impl Iterator<Item = &Shortcut> {
+        self.shortcut.iter().chain(&self.alternate_shortcuts)
     }
 
     /// Returns the command with a `description`.
@@ -102,9 +121,9 @@ impl<M> Command<M> {
     }
 }
 
-/// Returns the pairs of `commands` whose shortcuts clash on `os`: the same
-/// shortcut, or one that is a prefix of another (the longer one could never
-/// run). Commands without a shortcut never clash.
+/// Returns the pairs of `commands` with shortcuts that clash on `os`: the
+/// same shortcut, or one that is a prefix of another (the longer one could
+/// never run). Commands without a shortcut never clash.
 #[must_use]
 pub fn conflicts<M>(
     commands: &[Command<M>],
@@ -113,9 +132,13 @@ pub fn conflicts<M>(
     let mut result = Vec::new();
     for (i, first) in commands.iter().enumerate() {
         for second in &commands[i + 1..] {
-            if let (Some(a), Some(b)) = (&first.shortcut, &second.shortcut)
-                && (a.starts_with(b, os) || b.starts_with(a, os))
-            {
+            let clash = first.shortcuts().any(|a| {
+                second
+                    .shortcuts()
+                    .any(|b| a.starts_with(b, os) || b.starts_with(a, os))
+            });
+
+            if clash {
                 result.push((first, second));
             }
         }
@@ -190,7 +213,7 @@ impl<M> CommandRegistry<M> {
         self.commands.iter().filter(|c| c.enabled).collect()
     }
 
-    /// Returns the first enabled command whose shortcut is `shortcut` on
+    /// Returns the first enabled command with the shortcut `shortcut` on
     /// `os`.
     #[must_use]
     pub fn find_by_shortcut(
@@ -199,15 +222,11 @@ impl<M> CommandRegistry<M> {
         os: OperatingSystem,
     ) -> Option<&Command<M>> {
         self.commands.iter().find(|command| {
-            command.enabled
-                && command
-                    .shortcut
-                    .as_ref()
-                    .is_some_and(|own| own.matches(shortcut, os))
+            command.enabled && command.shortcuts().any(|own| own.matches(shortcut, os))
         })
     }
 
-    /// Returns the enabled command whose shortcut is the single chord
+    /// Returns the first enabled command with a shortcut of the single chord
     /// `chord` on `os`.
     #[must_use]
     pub fn find_by_chord(&self, chord: &KeyChord, os: OperatingSystem) -> Option<&Command<M>> {
@@ -221,57 +240,73 @@ impl<M> CommandRegistry<M> {
         conflicts(&self.commands, os)
     }
 
-    /// Returns the enabled commands matching `query`, best first.
-    ///
-    /// The query is folded (case and accents ignored) and split at spaces;
-    /// every word must appear in the label, keywords, group or description.
-    /// Commands whose label starts with the whole query come first, then
-    /// those whose label contains it, then the rest; commands of equal rank
-    /// keep their registration order. An empty query returns every enabled
-    /// command.
+    /// Returns the enabled commands that `query` finds, best first, as the
+    /// command palette lists them; see [`matching_commands`].
     #[must_use]
     pub fn search(&self, query: &str) -> Vec<&Command<M>> {
-        let folded = fold_text(query.trim());
-        let words: Vec<&str> = folded.split_whitespace().collect();
-        let mut ranked: Vec<(u8, &Command<M>)> = Vec::new();
-        for command in self.commands.iter().filter(|c| c.enabled) {
-            let label = fold_text(&command.label);
-            let mut extra = command.keywords.join(" ");
-            for text in [&command.group, &command.description].into_iter().flatten() {
-                extra.push(' ');
-                extra.push_str(text);
-            }
-            let extra = fold_text(&extra);
-            if !words
-                .iter()
-                .all(|word| label.contains(word) || extra.contains(word))
-            {
-                continue;
-            }
-            let rank = if folded.is_empty() || label.starts_with(&folded) {
-                0
-            } else if label.contains(&folded) {
-                1
-            } else {
-                2
-            };
-            ranked.push((rank, command));
-        }
-        ranked.sort_by_key(|(rank, _)| *rank);
-        ranked.into_iter().map(|(_, command)| command).collect()
+        let commands: Vec<&Command<M>> = self.commands.iter().collect();
+
+        matching_commands(&commands, query)
     }
 }
 
+/// Returns the enabled `commands` that contain every word of `query` in
+/// their label, description, group or keywords, ignoring case and accents,
+/// best match first.
+///
+/// Commands whose label starts with the first word come first, then those
+/// whose label contains every word, then the rest; commands of equal rank
+/// keep their order. An empty query returns every enabled command.
+pub fn matching_commands<'c, M>(commands: &[&'c Command<M>], query: &str) -> Vec<&'c Command<M>> {
+    let folded = fold_text(query);
+    let words: Vec<&str> = folded
+        .split(is_space)
+        .filter(|word| !word.is_empty())
+        .collect();
+    let mut ranked: Vec<(u8, &'c Command<M>)> = Vec::new();
+
+    for command in commands.iter().copied().filter(|c| c.enabled) {
+        let label = fold_text(&command.label);
+        let others: Vec<String> = [&command.description, &command.group]
+            .into_iter()
+            .flatten()
+            .chain(&command.keywords)
+            .map(|text| fold_text(text))
+            .collect();
+        let found = |word: &&str| label.contains(*word) || others.iter().any(|t| t.contains(*word));
+
+        if !words.iter().all(found) {
+            continue;
+        }
+
+        let rank = match words.first() {
+            Some(first) if !label.starts_with(first) => {
+                if words.iter().all(|word| label.contains(word)) {
+                    1
+                } else {
+                    2
+                }
+            }
+            _ => 0,
+        };
+
+        ranked.push((rank, command));
+    }
+
+    ranked.sort_by_key(|(rank, _)| *rank);
+    ranked.into_iter().map(|(_, command)| command).collect()
+}
+
 /// Returns the enabled commands available across `scopes`, innermost scope
-/// first. A command of an inner scope replaces the commands of the same id
-/// of the scopes after it.
+/// first. A command of an inner scope, even a disabled one, replaces the
+/// commands of the same id of the scopes after it.
 #[must_use]
 pub fn available_in<'a, M>(scopes: &[&'a CommandRegistry<M>]) -> Vec<&'a Command<M>> {
     let mut result = Vec::new();
     let mut ids: HashSet<&str> = HashSet::new();
     for scope in scopes {
         for command in &scope.commands {
-            if command.enabled && ids.insert(command.id.as_str()) {
+            if ids.insert(command.id.as_str()) && command.enabled {
                 result.push(command);
             }
         }
@@ -345,8 +380,10 @@ impl SequenceMatcher {
 
     /// Matches the press of `chord` at time `now` against `scopes`,
     /// innermost first. `typing` tells that a text input has focus: then
-    /// only shortcuts that start with a Control, Alt, Command or primary
-    /// chord can run, so plain keys keep typing.
+    /// only shortcuts whose first chord types no text can run (see
+    /// [`KeyChord::runs_while_typing`]). `repeat` tells that the press
+    /// repeats a key held down, which never matches and leaves a sequence in
+    /// progress as it is.
     ///
     /// Commands that are disabled, have no shortcut, or whose id appears in
     /// an inner scope (even disabled there) are not candidates. A full match
@@ -360,8 +397,13 @@ impl SequenceMatcher {
         chord: &KeyChord,
         os: OperatingSystem,
         typing: bool,
+        repeat: bool,
         now: Instant,
     ) -> KeyMatch<'a, M> {
+        if repeat {
+            return KeyMatch::NoMatch;
+        }
+
         if let Some(last) = self.last_press
             && now.saturating_duration_since(last) > self.timeout
         {
@@ -394,13 +436,16 @@ impl SequenceMatcher {
         let mut candidates: Vec<(&'a Command<M>, &'a Shortcut)> = Vec::new();
         for scope in scopes {
             for command in &scope.commands {
-                if let Some(shortcut) = &command.shortcut
-                    && command.enabled
-                    && !overridden.contains(command.id.as_str())
-                    && (!typing || shortcut.chords()[0].has_command_modifier())
-                {
-                    candidates.push((command, shortcut));
+                if !command.enabled || overridden.contains(command.id.as_str()) {
+                    continue;
                 }
+
+                candidates.extend(
+                    command
+                        .shortcuts()
+                        .filter(|shortcut| !typing || shortcut.chords()[0].runs_while_typing(os))
+                        .map(|shortcut| (command, shortcut)),
+                );
             }
             overridden.extend(scope.commands.iter().map(|c| c.id.as_str()));
         }
@@ -458,7 +503,7 @@ mod tests {
         typing: bool,
         now: Instant,
     ) -> Option<&'a str> {
-        match matcher.press(scopes, &chord(text), Linux, typing, now) {
+        match matcher.press(scopes, &chord(text), Linux, typing, false, now) {
             KeyMatch::Run(command) => Some(command.action),
             KeyMatch::Pending | KeyMatch::NoMatch => None,
         }
@@ -484,11 +529,11 @@ mod tests {
         let ctrl_k = chord("Ctrl+K");
         let cmd_k = chord("Cmd+K");
         assert!(matches!(
-            matcher.press(&[&registry], &ctrl_k, Macos, false, now),
+            matcher.press(&[&registry], &ctrl_k, Macos, false, false, now),
             KeyMatch::NoMatch
         ));
         assert!(matches!(
-            matcher.press(&[&registry], &cmd_k, Macos, false, now),
+            matcher.press(&[&registry], &cmd_k, Macos, false, false, now),
             KeyMatch::Run(_)
         ));
     }
@@ -499,7 +544,7 @@ mod tests {
         let mut matcher = SequenceMatcher::default();
         let now = Instant::now();
         assert!(matches!(
-            matcher.press(&[&registry], &chord("G"), Linux, false, now),
+            matcher.press(&[&registry], &chord("G"), Linux, false, false, now),
             KeyMatch::Pending
         ));
         assert_eq!(matcher.pending().len(), 1);
@@ -516,7 +561,7 @@ mod tests {
         let registry = registry();
         let mut matcher = SequenceMatcher::default();
         let now = Instant::now();
-        matcher.press(&[&registry], &chord("G"), Linux, false, now);
+        matcher.press(&[&registry], &chord("G"), Linux, false, false, now);
         let later = now + Duration::from_secs(2);
         assert_eq!(run(&mut matcher, &[&registry], "H", false, later), None);
         assert!(matcher.pending().is_empty());
@@ -527,9 +572,9 @@ mod tests {
         let registry = registry();
         let mut matcher = SequenceMatcher::default();
         let now = Instant::now();
-        matcher.press(&[&registry], &chord("G"), Linux, false, now);
+        matcher.press(&[&registry], &chord("G"), Linux, false, false, now);
         assert!(matches!(
-            matcher.press(&[&registry], &chord("G"), Linux, false, now),
+            matcher.press(&[&registry], &chord("G"), Linux, false, false, now),
             KeyMatch::Pending
         ));
         assert_eq!(
@@ -548,7 +593,7 @@ mod tests {
         let mut matcher = SequenceMatcher::default();
         let now = Instant::now();
         assert!(matches!(
-            matcher.press(&[&registry], &chord("G"), Linux, true, now),
+            matcher.press(&[&registry], &chord("G"), Linux, true, false, now),
             KeyMatch::NoMatch
         ));
         assert_eq!(run(&mut matcher, &[&registry], "H", true, now), None);
@@ -578,6 +623,61 @@ mod tests {
             run(&mut matcher, &[&outer], "Ctrl+Shift+S", false, now),
             Some("save")
         );
+    }
+
+    #[test]
+    fn every_shortcut_of_a_command_runs_it() {
+        let mut registry = CommandRegistry::new();
+        registry
+            .register(command("help", "F1").with_alternate_shortcuts([shortcut("Mod+Shift+/")]));
+        registry.register(command("find", "Ctrl+Shift+/"));
+        let mut matcher = SequenceMatcher::default();
+        let now = Instant::now();
+        for text in ["F1", "Ctrl+Shift+/"] {
+            assert_eq!(
+                run(&mut matcher, &[&registry], text, false, now),
+                Some("help"),
+                "{text}"
+            );
+        }
+        assert_eq!(registry.conflicts(Linux).len(), 1);
+        assert_eq!(
+            registry
+                .find_by_shortcut(&shortcut("Ctrl+Shift+/"), Linux)
+                .map(|c| c.action),
+            Some("help")
+        );
+    }
+
+    #[test]
+    fn a_repeated_press_neither_runs_nor_breaks_a_sequence() {
+        let registry = registry();
+        let mut matcher = SequenceMatcher::default();
+        let now = Instant::now();
+        matcher.press(&[&registry], &chord("G"), Linux, false, false, now);
+        for text in ["G", "Ctrl+K"] {
+            assert!(matches!(
+                matcher.press(&[&registry], &chord(text), Linux, false, true, now),
+                KeyMatch::NoMatch
+            ));
+        }
+        assert_eq!(
+            run(&mut matcher, &[&registry], "H", false, now),
+            Some("home")
+        );
+    }
+
+    #[test]
+    fn a_disabled_inner_command_hides_the_outer_one_from_the_available_ones() {
+        let mut outer = CommandRegistry::new();
+        outer.register(Command::new("save", "Save all", 1));
+        outer.register(Command::new("quit", "Quit", 2));
+        let mut inner = CommandRegistry::new();
+        inner.register(Command::new("save", "Save file", 3).with_enabled(false));
+        let available = available_in(&[&inner, &outer]);
+        let labels: Vec<_> = available.iter().map(|c| c.label.as_str()).collect();
+        assert_eq!(labels, ["Quit"]);
+        assert!(matching_commands(&available, "save").is_empty());
     }
 
     #[test]

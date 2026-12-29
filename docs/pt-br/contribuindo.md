@@ -106,7 +106,7 @@ Os vetores em `crates/*/tests/vectors/` são cópias da pasta `conformance/` de 
 tools/sync-conformance.sh <path to oito2_ui> <tag>
 ```
 
-O `tests/all/conformance.rs` de cada crate lista as suas suítes e os casos ainda pendentes. Quando uma mudança faz um caso pendente passar, o teste falha até o caso sair da lista. Veja [Conformidade e geradores](architecture/parity-and-generators.md).
+O `tests/all/conformance.rs` de cada crate lista as suítes com a função que responde a cada uma, e todos os casos precisam passar. Veja [Conformidade e geradores](architecture/parity-and-generators.md).
 
 ## Ícones Lucide
 

@@ -66,6 +66,7 @@ use iced::{
 use super::list_tile::row_style;
 use super::min_size::{Minimum, min_size};
 use super::toggles::{Checkbox, Radio, Switch, Toggle};
+use super::touch_target::touch_target;
 use super::{focusable, styled_text, tooltip};
 use crate::appearance;
 use crate::theme::{DISABLED_CONTENT_OPACITY, button, contrast};
@@ -639,7 +640,7 @@ fn alpha_blend(top: Color, bottom: Color) -> Color {
 impl<'a, Message: Clone + 'a> From<ColorDisk<'a, Message>> for Element<'a, Message> {
     fn from(disk: ColorDisk<'a, Message>) -> Self {
         let label = disk.label.clone();
-        let content = Element::new(Disk {
+        let content: Element<'a, Message> = Element::new(Disk {
             color: disk.color,
             selected: disk.selected,
             on_press: disk.on_press,
@@ -647,7 +648,7 @@ impl<'a, Message: Clone + 'a> From<ColorDisk<'a, Message>> for Element<'a, Messa
             id: disk.id,
         });
 
-        tooltip(content, label).into()
+        tooltip(touch_target(content), label).into()
     }
 }
 

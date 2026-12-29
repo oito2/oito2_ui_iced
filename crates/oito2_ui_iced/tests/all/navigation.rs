@@ -239,6 +239,30 @@ fn narrow_touch_layouts_use_a_bottom_bar() {
 }
 
 #[test]
+fn the_bottom_bar_moves_the_rail_ends_to_a_title_bar() {
+    density::set(InputDensity::Touch);
+
+    let view = navigation_page::navigation_page(items(), 0, text("Page 0"))
+        .leading(text("Menu"))
+        .trailing(text("Account"))
+        .on_select(Message::Go);
+    let mut ui = Simulator::with_size(
+        support::settings(),
+        (400.0, 500.0),
+        Element::<Message>::from(view),
+    );
+    let menu = ui.find("Menu").expect("leading").bounds();
+    let account = ui.find("Account").expect("trailing").bounds();
+    let page = ui.find("Page 0").expect("page").bounds();
+
+    assert!(menu.x < 10.0 && menu.y + menu.height <= 48.0, "{menu:?}");
+    assert!(account.x + account.width > 390.0, "{account:?}");
+    assert_eq!(page.y, 48.0);
+
+    density::set(InputDensity::Pointer);
+}
+
+#[test]
 fn the_rail_shows_a_selected_destination_far_below() {
     let items: Vec<NavigationItem<'static>> = (0..40)
         .map(|index| navigation_rail::item(lucide::STAR, format!("Item {index}")))

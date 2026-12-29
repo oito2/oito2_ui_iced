@@ -80,6 +80,18 @@ impl InfoType {
         InfoType::Important,
     ];
 
+    /// How urgent this kind is, from 0 (a success) to 4 (a danger).
+    #[must_use]
+    pub const fn severity(self) -> u8 {
+        match self {
+            InfoType::Success => 0,
+            InfoType::Information => 1,
+            InfoType::Important => 2,
+            InfoType::Warning => 3,
+            InfoType::Danger => 4,
+        }
+    }
+
     /// The icon that represents this kind.
     #[cfg(feature = "svg")]
     pub fn icon(self) -> Icon {

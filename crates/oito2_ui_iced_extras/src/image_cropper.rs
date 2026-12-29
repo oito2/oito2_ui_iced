@@ -81,7 +81,7 @@
 use std::f32::consts::FRAC_PI_2;
 use std::io::Cursor;
 use std::rc::Rc;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use iced::advanced::graphics::geometry::{self, Fill, Frame, Path, Stroke, fill};
 use iced::advanced::image::{self as image_core, Renderer as _};
@@ -155,7 +155,8 @@ const ZOOM_SLIDER_WIDTH: f32 = 140.0;
 pub struct Source {
     pixels: Arc<image::RgbaImage>,
     handle: Handle,
-    mirrored: Handle,
+    /// The mirrored picture, made when it is first drawn.
+    mirrored: Arc<OnceLock<Handle>>,
 }
 
 impl Source {
@@ -176,15 +177,24 @@ impl Source {
             _ => image,
         };
         let pixels = image.into_rgba8();
-        let mirrored = image::imageops::flip_horizontal(&pixels);
         let handle = Handle::from_rgba(pixels.width(), pixels.height(), pixels.as_raw().clone());
-        let mirrored = Handle::from_rgba(mirrored.width(), mirrored.height(), mirrored.into_raw());
 
         Self {
             pixels: Arc::new(pixels),
             handle,
-            mirrored,
+            mirrored: Arc::default(),
         }
+    }
+
+    /// The handle of the mirrored picture.
+    fn mirrored(&self) -> Handle {
+        self.mirrored
+            .get_or_init(|| {
+                let mirrored = image::imageops::flip_horizontal(&*self.pixels);
+
+                Handle::from_rgba(mirrored.width(), mirrored.height(), mirrored.into_raw())
+            })
+            .clone()
     }
 
     /// Decodes a PNG or JPEG picture from `bytes`, turned as its Exif
@@ -192,7 +202,8 @@ impl Source {
     ///
     /// # Errors
     ///
-    /// Fails when the bytes are not a picture in a supported format.
+    /// Fails when the bytes are not a picture in a supported format, or
+    /// decoding it takes more than 512 MiB.
     pub fn decode(bytes: &[u8]) -> Result<Self, image::ImageError> {
         let mut decoder = image::ImageReader::new(Cursor::new(bytes))
             .with_guessed_format()?
@@ -686,7 +697,7 @@ fn draw_picture(
 ) {
     let (placement, turn) = crop.placement(bounds);
     let handle = if crop.flipped {
-        source.mirrored.clone()
+        source.mirrored()
     } else {
         source.handle.clone()
     };

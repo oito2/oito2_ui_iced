@@ -55,14 +55,16 @@
 //! }
 //! ```
 
+use std::cell::RefCell;
 use std::fmt::Write as _;
 use std::rc::Rc;
 
-use iced::advanced::graphics::geometry::{self, Frame, LineCap, Path, Stroke};
+use iced::advanced::graphics::geometry::{self, Frame, LineCap, Path, Renderer as _, Stroke};
 use iced::advanced::layout::{self, Layout};
 use iced::advanced::widget::{Tree, Widget, tree};
 use iced::advanced::{Clipboard, Shell, renderer};
 use iced::time::Instant;
+use iced::widget::canvas::Cache;
 use iced::widget::{Space, container, opaque, row, stack, text};
 use iced::{
     Border, Color, Element as IcedElement, Event as IcedEvent, Length, Padding, Point, Rectangle,
@@ -85,6 +87,10 @@ pub const DEFAULT_MIN_WIDTH: f32 = 1.2;
 
 /// The default thickest stroke.
 pub const DEFAULT_MAX_WIDTH: f32 = 3.6;
+
+/// The largest side, in pixels, of the images that [`Signature::to_image`]
+/// and [`Signature::to_png`] make.
+pub const MAX_EXPORT_SIDE: u32 = 8192;
 
 /// The least distance, in logical pixels, a pointer moves before the
 /// stroke gets a new point.
@@ -282,9 +288,16 @@ impl Signature {
     ///
     /// Segments are round-capped lines whose width is the mean of the
     /// widths of their ends, and a single-point stroke is a dot; where
-    /// they overlap the ink does not get darker.
+    /// they overlap the ink does not get darker. An image of more than
+    /// [`MAX_EXPORT_SIDE`] pixels on a side is scaled down to it.
     pub fn to_image(&self, color: Color, pixel_ratio: f32) -> image::RgbaImage {
         let ratio = if pixel_ratio > 0.0 { pixel_ratio } else { 1.0 };
+        let side = self.size.width.max(self.size.height) * ratio;
+        let ratio = if side > MAX_EXPORT_SIDE as f32 {
+            ratio * (MAX_EXPORT_SIDE as f32 / side)
+        } else {
+            ratio
+        };
         let width = pixels(self.size.width * ratio);
         let height = pixels(self.size.height * ratio);
         let mut coverage = vec![0.0_f32; width as usize * height as usize];
@@ -328,7 +341,7 @@ impl Signature {
 /// The pixel count of a side of `length` physical pixels: at least one.
 fn pixels(length: f32) -> u32 {
     if length.is_finite() && length > 1.0 {
-        length.ceil() as u32
+        (length.ceil() as u32).min(MAX_EXPORT_SIDE)
     } else {
         1
     }
@@ -612,11 +625,26 @@ enum Pointer {
 }
 
 /// The tree state of the drawing layer: the stroke being drawn.
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Default)]
 struct State {
+    drawing: Drawing,
+    finished: Finished,
+}
+
+/// The stroke being drawn.
+#[derive(Debug, Clone, Copy, Default)]
+struct Drawing {
     pointer: Option<Pointer>,
     last: Option<(Point, Instant)>,
     width: f32,
+}
+
+/// The geometry of every stroke but the last, kept while they and their
+/// color stay the same.
+#[derive(Default)]
+struct Finished {
+    cache: Cache,
+    drawn: RefCell<Option<(Vec<Vec<StrokePoint>>, Color)>>,
 }
 
 /// The drawing layer of a [`SignaturePad`]: paints the strokes and turns
@@ -633,7 +661,7 @@ impl<Message> Ink<'_, Message> {
     /// Starts a stroke at `position` of the layer with `bounds`.
     fn begin(
         &self,
-        state: &mut State,
+        state: &mut Drawing,
         shell: &mut Shell<'_, Message>,
         bounds: Rectangle,
         position: Point,
@@ -659,7 +687,7 @@ impl<Message> Ink<'_, Message> {
     /// logical pixel away from the last point.
     fn extend(
         &self,
-        state: &mut State,
+        state: &mut Drawing,
         shell: &mut Shell<'_, Message>,
         bounds: Rectangle,
         position: Point,
@@ -726,11 +754,11 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Ink<'_, Message> {
         shell: &mut Shell<'_, Message>,
         _viewport: &Rectangle,
     ) {
-        let state = tree.state.downcast_mut::<State>();
+        let state = &mut tree.state.downcast_mut::<State>().drawing;
         let bounds = layout.bounds();
 
         if self.on_event.is_none() {
-            *state = State::default();
+            *state = Drawing::default();
             return;
         }
 
@@ -765,12 +793,12 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Ink<'_, Message> {
             IcedEvent::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left))
                 if state.pointer == Some(Pointer::Mouse) =>
             {
-                *state = State::default();
+                *state = Drawing::default();
             }
             IcedEvent::Touch(
                 touch::Event::FingerLifted { id, .. } | touch::Event::FingerLost { id, .. },
             ) if state.pointer == Some(Pointer::Finger(*id)) => {
-                *state = State::default();
+                *state = Drawing::default();
             }
             _ => {}
         }
@@ -778,7 +806,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Ink<'_, Message> {
 
     fn draw(
         &self,
-        _tree: &Tree,
+        tree: &Tree,
         renderer: &mut iced::Renderer,
         theme: &Theme,
         _style: &renderer::Style,
@@ -788,35 +816,38 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Ink<'_, Message> {
     ) {
         use iced::advanced::Renderer as _;
 
-        if self.strokes.is_empty() {
+        let Some((last, before)) = self.strokes.split_last() else {
             return;
-        }
+        };
 
         let bounds = layout.bounds();
         let ink = self.color.unwrap_or(theme.roles().on_surface);
-        let mut frame = Frame::new(renderer, bounds.size());
+        let finished = &tree.state.downcast_ref::<State>().finished;
 
-        for stroke in self.strokes {
-            if let [point] = stroke.as_slice() {
-                frame.fill(&Path::circle(point.position, point.width / 2.0), ink);
-                continue;
-            }
-
-            for pair in stroke.windows(2) {
-                let (a, b) = (pair[0], pair[1]);
-
-                frame.stroke(
-                    &Path::line(a.position, b.position),
-                    Stroke::default()
-                        .with_color(ink)
-                        .with_width((a.width + b.width) / 2.0)
-                        .with_line_cap(LineCap::Round),
-                );
-            }
+        if finished
+            .drawn
+            .borrow()
+            .as_ref()
+            .is_none_or(|(strokes, color)| strokes != before || *color != ink)
+        {
+            finished.cache.clear();
+            finished.drawn.replace(Some((before.to_vec(), ink)));
         }
 
+        let kept = finished.cache.draw(renderer, bounds.size(), |frame| {
+            for stroke in before {
+                draw_stroke(frame, stroke, ink);
+            }
+        });
+        let mut frame = Frame::new(renderer, bounds.size());
+        draw_stroke(&mut frame, last, ink);
+        let current = frame.into_geometry();
+
         renderer.with_layer(bounds, |renderer| {
-            draw_frame(renderer, frame, bounds.position());
+            renderer.with_translation(bounds.position() - Point::ORIGIN, |renderer| {
+                renderer.draw_geometry(kept);
+                renderer.draw_geometry(current);
+            });
         });
     }
 
@@ -836,16 +867,28 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Ink<'_, Message> {
     }
 }
 
-/// Draws the geometry of `frame` with its origin at `origin`.
-fn draw_frame<Renderer>(renderer: &mut Renderer, frame: Frame<Renderer>, origin: Point)
+/// Draws `stroke` in `ink`: a dot for a single point, or round-capped lines
+/// as wide as the mean of the widths of their ends.
+fn draw_stroke<Renderer>(frame: &mut Frame<Renderer>, stroke: &[StrokePoint], ink: Color)
 where
     Renderer: geometry::Renderer,
 {
-    let geometry = frame.into_geometry();
+    if let [point] = stroke {
+        frame.fill(&Path::circle(point.position, point.width / 2.0), ink);
+        return;
+    }
 
-    renderer.with_translation(origin - Point::ORIGIN, |renderer| {
-        renderer.draw_geometry(geometry);
-    });
+    for pair in stroke.windows(2) {
+        let (a, b) = (pair[0], pair[1]);
+
+        frame.stroke(
+            &Path::line(a.position, b.position),
+            Stroke::default()
+                .with_color(ink)
+                .with_width((a.width + b.width) / 2.0)
+                .with_line_cap(LineCap::Round),
+        );
+    }
 }
 
 #[cfg(test)]

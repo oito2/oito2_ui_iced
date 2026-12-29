@@ -196,14 +196,13 @@ impl<T> TreeCollection<T> {
                 } else {
                     format!("{parent}{separator}{part}")
                 };
-                let siblings = children.entry(parent.clone()).or_default();
-                if !siblings.contains(&value) {
-                    siblings.push(value.clone());
+                if !children.contains_key(&value) {
+                    children.entry(parent).or_default().push(value.clone());
+                    children.insert(value.clone(), Vec::new());
                 }
                 if i == parts.len() - 1 {
                     leaves.insert(value.clone());
                 }
-                children.entry(value.clone()).or_default();
                 parent = value;
             }
         }
@@ -334,6 +333,27 @@ impl<T> TreeCollection<T> {
         self.walk(Some(expanded))
     }
 
+    /// The nodes of [`visible`](Self::visible), each with its depth.
+    pub(crate) fn visible_nodes(&self, expanded: &HashSet<String>) -> Vec<(&TreeNode<T>, usize)> {
+        fn go<'a, T>(
+            nodes: &'a [TreeNode<T>],
+            depth: usize,
+            expanded: &HashSet<String>,
+            result: &mut Vec<(&'a TreeNode<T>, usize)>,
+        ) {
+            for node in nodes {
+                result.push((node, depth));
+                if !node.kids().is_empty() && expanded.contains(&node.value) {
+                    go(node.kids(), depth + 1, expanded, result);
+                }
+            }
+        }
+
+        let mut result = Vec::new();
+        go(&self.roots, 0, expanded, &mut result);
+        result
+    }
+
     /// Returns the nodes in depth-first order, descending only into the
     /// branches in `expanded`, or into every branch when it is `None`.
     fn walk(&self, expanded: Option<&HashSet<String>>) -> Vec<TreeEntry<'_, T>> {
@@ -432,17 +452,17 @@ impl<T> TreeCollection<T> {
     /// Returns the value of the first enabled visible node found by moving
     /// `step` positions at a time from `value`.
     fn step(&self, value: &str, expanded: &HashSet<String>, step: isize) -> Option<&str> {
-        let list = self.visible(expanded);
+        let list = self.visible_nodes(expanded);
         let mut index = list
             .iter()
-            .position(|entry| entry.node.value == value)?
+            .position(|(node, _)| node.value == value)?
             .cast_signed();
         let length = list.len().cast_signed();
         index += step;
         while index >= 0 && index < length {
-            let entry = &list[index.cast_unsigned()];
-            if !entry.node.disabled {
-                return Some(entry.node.value.as_str());
+            let (node, _) = list[index.cast_unsigned()];
+            if !node.disabled {
+                return Some(node.value.as_str());
             }
             index += step;
         }

@@ -172,12 +172,12 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             .spacing(spacing::SM)
             .align_x(Alignment::Center),
             &ctx.l10n,
+            state.open,
             &commands,
             &state.query,
             Message::Query,
             Message::Close,
-        )
-        .open(state.open),
+        ),
         // #endregion
     );
 

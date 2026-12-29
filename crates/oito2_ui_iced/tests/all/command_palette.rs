@@ -83,12 +83,12 @@ fn view(open: bool, query: &str) -> Element<'static, Message> {
         command_palette::command_palette(
             content,
             &Localizations::en(),
+            open,
             &refs,
             query,
             Message::Query,
             Message::Close,
         )
-        .open(open)
         .os(OperatingSystem::Linux),
     )
     .into()
@@ -280,12 +280,12 @@ fn long_view() -> Element<'static, Message> {
     command_palette::command_palette(
         text("Behind"),
         &Localizations::en(),
+        true,
         &refs,
         "",
         Message::Query,
         Message::Close,
     )
-    .open(true)
     .into()
 }
 
@@ -341,17 +341,15 @@ fn a_modifier_released_in_the_palette_does_not_stay_pressed_behind_it() {
         |(open, text)| {
             let field = text_input("", text).id("behind").on_input(Message::Query);
 
-            oito2_ui_iced::focus::navigation(
-                command_palette::command_palette(
-                    column![field].padding(10),
-                    &Localizations::en(),
-                    &[],
-                    "",
-                    Message::Query,
-                    Message::Close,
-                )
-                .open(*open),
-            )
+            oito2_ui_iced::focus::navigation(command_palette::command_palette(
+                column![field].padding(10),
+                &Localizations::en(),
+                *open,
+                &[],
+                "",
+                Message::Query,
+                Message::Close,
+            ))
             .into()
         },
         |state, message| match message {

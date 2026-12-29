@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Undoing or clearing a signature while a stroke is drawn no longer adds the rest of it to an earlier stroke.
 - `Signature::to_svg` with another size scales the strokes to fit it.
 - Down moves the focus into a panel of `navigation_menu` that the pointer opened.
+- The images of `Signature::to_image` and `to_png` have at most `MAX_EXPORT_SIDE` (8192) pixels on a side, so a saved signature with an enormous size no longer exhausts the memory.
+- A signature pad draws only the current stroke again while signing.
+- The text of a QR code is no longer kept in memory after the code leaves the screen.
+- `image_cropper::Source` makes the mirrored picture only when it is first shown.
 
 ### Added
 

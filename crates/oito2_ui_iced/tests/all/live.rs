@@ -55,6 +55,8 @@ pub struct Live<S, M: 'static> {
     pub clipboard: Memory,
     /// The input method asked for by the last event.
     pub input_method: InputMethod,
+    /// The frame that the last event asked for.
+    pub redraw: window::RedrawRequest,
     view: fn(&S) -> Element<'static, M>,
     update: fn(&mut S, &M),
     ui: Option<UserInterface<'static, M, Theme, iced::Renderer>>,
@@ -85,6 +87,7 @@ impl<S, M> Live<S, M> {
             messages: Vec::new(),
             clipboard: Memory::default(),
             input_method: InputMethod::Disabled,
+            redraw: window::RedrawRequest::Wait,
             view,
             update,
             ui: None,
@@ -122,8 +125,14 @@ impl<S, M> Live<S, M> {
                 &mut self.clipboard,
                 &mut messages,
             );
-            if let State::Updated { input_method, .. } = &state {
+            if let State::Updated {
+                input_method,
+                redraw_request,
+                ..
+            } = &state
+            {
                 self.input_method = input_method.clone();
+                self.redraw = *redraw_request;
             }
 
             let stale = !messages.is_empty() || matches!(state, State::Outdated);

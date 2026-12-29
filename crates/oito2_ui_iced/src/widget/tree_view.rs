@@ -919,12 +919,9 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
 
             if query.is_empty() {
                 collection
-                    .visible(self.state.expanded())
+                    .visible_nodes(self.state.expanded())
                     .into_iter()
-                    .map(|entry| Entry {
-                        node: entry.node,
-                        depth: entry.depth,
-                    })
+                    .map(|(node, depth)| Entry { node, depth })
                     .collect()
             } else {
                 filtered(collection.roots(), &fold_text(query))

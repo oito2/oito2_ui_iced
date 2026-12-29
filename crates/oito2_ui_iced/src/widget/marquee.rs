@@ -675,7 +675,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
             state.pressed = None;
         }
 
-        let running = self.running(state, extents);
+        let running = self.running(state, extents) && bounds.intersects(viewport);
 
         if let Event::Window(window::Event::RedrawRequested(now)) = event {
             if running {

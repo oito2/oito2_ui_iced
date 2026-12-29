@@ -718,12 +718,12 @@ impl Showcase {
             command_palette::command_palette(
                 dialog::host(sheet::host(window, sheet), dialog),
                 &localizations,
+                self.palette_open,
                 &commands,
                 &self.palette_query,
                 Message::PaletteQuery,
                 Message::ClosePalette,
-            )
-            .open(self.palette_open),
+            ),
             &self.toasts,
             &localizations,
             Message::Toast,

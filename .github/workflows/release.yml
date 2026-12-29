@@ -2,10 +2,13 @@ name: Release
 
 # Runs on a vX.Y.Z tag, or vX.Y.Z-alpha.N for a pre-release:
 #   1. checks that the workspace version equals the tag, that the tagged commit
-#      is on main and that the changelog has a section for the version;
-#   2. publishes, in dependency order, the crates whose version is not on
-#      crates.io yet, through trusted publishing (OIDC);
-#   3. creates a draft GitHub Release with the changelog section of the version,
+#      is on main with its CI passed and that the changelog has a section for
+#      the version;
+#   2. packages the crates and builds each package, without any credential;
+#   3. publishes, in dependency order, the crates whose version is not on
+#      crates.io yet, through trusted publishing (OIDC), without building
+#      them: no code of a dependency runs beside the token;
+#   4. creates a draft GitHub Release with the changelog section of the version,
 #      marked as a pre-release when the version is one.
 #
 # Trusted publishing only works for crates that already exist on crates.io, so
@@ -34,6 +37,9 @@ jobs:
     name: Check the version
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,6 +49,17 @@ jobs:
         run: |
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
             echo "The commit of $GITHUB_REF_NAME is not on main" >&2
+            exit 1
+          fi
+      - name: CI passed on the tagged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          result=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml \
+            --commit "$GITHUB_SHA" --event push --limit 1 \
+            --json conclusion --jq '.[0].conclusion')
+          if [ "$result" != success ]; then
+            echo "CI of $GITHUB_SHA: ${result:-not finished}" >&2
             exit 1
           fi
       - name: Workspace version equals the tag
@@ -59,15 +76,11 @@ jobs:
             exit 1
           fi
 
-  publish:
-    name: Publish to crates.io
+  package:
+    name: Build the packages
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    environment: release
-    permissions:
-      contents: read
-      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -76,6 +89,25 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-dev libglib2.0-dev
+      - name: Package and build every crate
+        run: |
+          cargo package --locked \
+            -p oito2_ui_iced -p oito2_ui_iced_settings -p oito2_ui_iced_themes \
+            -p oito2_ui_iced_syntax -p oito2_ui_iced_extras -p oito2_ui_iced_files
+
+  publish:
+    name: Publish to crates.io
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Lists, in dependency order, the crates whose version is not on
       # crates.io. Only "could not find" means "not published yet"; any other
       # error (network, registry) fails the job. Runs outside the workspace so
@@ -110,7 +142,7 @@ jobs:
           CRATES: ${{ steps.missing.outputs.crates }}
         run: |
           for crate in $CRATES; do
-            cargo publish -p "$crate" --locked
+            cargo publish -p "$crate" --locked --no-verify
           done
 
   release:

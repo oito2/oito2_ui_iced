@@ -65,7 +65,9 @@
 //! ```
 
 use std::borrow::Cow;
+use std::cell::RefCell;
 use std::collections::HashSet;
+use std::rc::Rc;
 
 use iced::advanced::layout::{self, Layout};
 use iced::advanced::text::{self, Paragraph as _, Renderer as _};
@@ -153,6 +155,7 @@ where
         label: None,
         placeholder: String::new(),
         suggest: None,
+        options: RefCell::new(None),
         style: TagsFieldStyle::Filled,
         clearable: false,
         localizations: Localizations::en(),
@@ -173,6 +176,8 @@ pub struct TagsField<'a, Message> {
     label: Option<Cow<'a, str>>,
     placeholder: String,
     suggest: Option<Suggest<'a>>,
+    /// The last text the suggestions were asked for, with them.
+    options: RefCell<Option<(String, Rc<[String]>)>>,
     style: TagsFieldStyle,
     clearable: bool,
     localizations: Localizations,
@@ -309,10 +314,11 @@ impl<'a, Message> TagsField<'a, Message> {
         self.max_tags.is_some_and(|max| tags.len() >= max)
     }
 
-    /// Whether `tag` can be appended to `tags` under the rules of the field.
-    fn accepts(&self, tag: &str, tags: &[String]) -> bool {
+    /// Whether `tag` can be appended to `tags`, whose texts are `taken`,
+    /// under the rules of the field.
+    fn accepts(&self, tag: &str, tags: &[String], taken: &HashSet<String>) -> bool {
         !tag.is_empty()
-            && (self.allow_duplicates || !tags.iter().any(|existing| existing == tag))
+            && (self.allow_duplicates || !taken.contains(tag))
             && !self.full(tags)
             && self
                 .validator
@@ -321,16 +327,24 @@ impl<'a, Message> TagsField<'a, Message> {
     }
 
     /// The suggestions for `text`: none while the text is blank.
-    fn options(&self, text: &str) -> Vec<String> {
+    fn options(&self, text: &str) -> Rc<[String]> {
         let query = text.trim();
+        let Some(suggest) = self.suggest.as_ref().filter(|_| !query.is_empty()) else {
+            return Rc::default();
+        };
+        let mut last = self.options.borrow_mut();
 
-        match &self.suggest {
-            Some(suggest) if !query.is_empty() => {
-                let exclude: HashSet<String> = self.tags.iter().cloned().collect();
-                suggest(query, &exclude)
-            }
-            _ => Vec::new(),
+        if let Some((asked, options)) = last.as_ref()
+            && asked == query
+        {
+            return Rc::clone(options);
         }
+
+        let exclude: HashSet<String> = self.tags.iter().cloned().collect();
+        let options: Rc<[String]> = suggest(query, &exclude).into();
+        *last = Some((query.to_owned(), Rc::clone(&options)));
+
+        options
     }
 }
 
@@ -518,6 +532,7 @@ impl<Message> TagsField<'_, Message> {
         shell: &mut Shell<'_, Message>,
     ) -> Vec<String> {
         let mut tags = state.base(&self.tags).to_vec();
+        let mut taken: HashSet<String> = tags.iter().cloned().collect();
         let before = tags.len();
         let mut refused = Vec::new();
 
@@ -526,7 +541,8 @@ impl<Message> TagsField<'_, Message> {
 
             if !self.enabled() {
                 refused.push(tag.to_owned());
-            } else if self.accepts(tag, &tags) {
+            } else if self.accepts(tag, &tags, &taken) {
+                taken.insert(tag.to_owned());
                 tags.push(tag.to_owned());
             } else if !tag.is_empty() {
                 refused.push(tag.to_owned());
@@ -737,8 +753,12 @@ fn view<'a, Message: 'a>(field: &TagsField<'a, Message>, key: &Key) -> Element<'
     }
 
     let input: Element<'a, Inner> = if field.suggest.is_some() {
-        let options = field.options(&key.text);
-        let panel = super::autocomplete::options(&options, &key.text, key.highlight, Inner::Pick);
+        let panel: Element<'a, Inner> = if key.open {
+            let options = field.options(&key.text);
+            super::autocomplete::options(&options, &key.text, key.highlight, Inner::Pick)
+        } else {
+            iced::widget::Space::new().into()
+        };
 
         crate::overlay::anchored(input, panel)
             .menu()
@@ -1737,6 +1757,8 @@ struct ChipState {
     focused: bool,
     /// Whether the left button or a finger was pressed on the "x".
     pressed: bool,
+    /// Whether the pointer was over the "x" at the last event.
+    hovered: bool,
 }
 
 impl Focusable for ChipState {
@@ -1948,9 +1970,8 @@ impl Widget<Inner, Theme, iced::Renderer> for Chip<'_> {
             _ => {}
         }
 
-        if let Event::Mouse(mouse::Event::CursorMoved { .. }) = event
-            && self.enabled
-        {
+        if state.hovered != over_remove {
+            state.hovered = over_remove;
             shell.request_redraw();
         }
     }
@@ -2121,18 +2142,22 @@ mod tests {
             .validator(|tag| tag != "bad");
         let tags = vec!["dart".to_owned()];
 
-        assert!(field.accepts("go", &tags));
-        assert!(!field.accepts("", &tags));
-        assert!(!field.accepts("dart", &tags), "repeats are refused");
-        assert!(!field.accepts("bad", &tags), "the validator refuses");
+        let accepts = |field: &TagsField<'_, ()>, tag: &str, tags: &[String]| {
+            field.accepts(tag, tags, &tags.iter().cloned().collect())
+        };
+
+        assert!(accepts(&field, "go", &tags));
+        assert!(!accepts(&field, "", &tags));
+        assert!(!accepts(&field, "dart", &tags), "repeats are refused");
+        assert!(!accepts(&field, "bad", &tags), "the validator refuses");
         assert!(
-            !field.accepts("go", &["a".to_owned(), "b".to_owned()]),
+            !accepts(&field, "go", &["a".to_owned(), "b".to_owned()]),
             "full"
         );
-        assert!(
-            tags_field::<(), &str>(&[])
-                .allow_duplicates(true)
-                .accepts("dart", &tags)
-        );
+        assert!(accepts(
+            &tags_field::<(), &str>(&[]).allow_duplicates(true),
+            "dart",
+            &tags
+        ));
     }
 }

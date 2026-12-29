@@ -46,12 +46,11 @@
 //! ```
 
 use std::cell::RefCell;
-use std::collections::VecDeque;
 use std::fmt;
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 
 use iced::advanced::layout::{self, Layout};
-use iced::advanced::widget::{Tree, Widget};
+use iced::advanced::widget::{Tree, Widget, tree};
 use iced::advanced::{Renderer as _, renderer};
 use iced::alignment::{Horizontal, Vertical};
 use iced::widget::qr_code::{Catalog, Style};
@@ -78,9 +77,6 @@ pub const CENTER_IMAGE_FRACTION: f32 = 0.22;
 
 /// The largest share of the module area's width a center image may clear.
 pub const MAX_CENTER_IMAGE_FRACTION: f32 = 0.3;
-
-/// How many encoded grids are kept for reuse.
-const CACHE_SIZE: usize = 32;
 
 /// The ECI designator of UTF-8.
 const UTF8_ECI: u32 = 26;
@@ -423,32 +419,40 @@ fn penalty(dark: &[bool], count: usize) -> f64 {
     f64::from(points) + ratio * 10.0
 }
 
-/// An encoded grid by text and level; `None` marks a text that doesn't
-/// fit.
-type CacheEntry = ((String, ErrorLevel), Option<Rc<Modules>>);
-
-thread_local! {
-    /// The last encoded grids, the oldest first.
-    static CACHE: RefCell<VecDeque<CacheEntry>> =
-        const { RefCell::new(VecDeque::new()) };
+/// An encoded grid with the text and the level it was encoded from.
+struct Encoded {
+    data: String,
+    level: ErrorLevel,
+    modules: Modules,
 }
 
-/// The encoded grid of `data` at `level`, from the cache when it was
-/// encoded before, or `None` when it doesn't fit.
-fn cached(data: &str, level: ErrorLevel) -> Option<Rc<Modules>> {
-    CACHE.with_borrow_mut(|cache| {
-        if let Some((_, modules)) = cache
+thread_local! {
+    /// The grids that a code on the screen holds.
+    static SHOWN: RefCell<Vec<Weak<Encoded>>> = const { RefCell::new(Vec::new()) };
+}
+
+/// The encoded grid of `data` at `level`, the one a code on the screen shows
+/// when there is one, or `None` when it doesn't fit. Nothing keeps a grid or
+/// its text once no code shows it.
+fn encoded(data: &str, level: ErrorLevel) -> Option<Rc<Encoded>> {
+    SHOWN.with_borrow_mut(|shown| {
+        shown.retain(|grid| grid.strong_count() > 0);
+
+        if let Some(grid) = shown
             .iter()
-            .find(|((text, l), _)| *l == level && text == data)
+            .filter_map(Weak::upgrade)
+            .find(|grid| grid.level == level && grid.data == data)
         {
-            return modules.clone();
+            return Some(grid);
         }
-        if cache.len() >= CACHE_SIZE {
-            cache.pop_front();
-        }
-        let modules = modules(data, level).ok().map(Rc::new);
-        cache.push_back(((data.to_owned(), level), modules.clone()));
-        modules
+
+        let grid = Rc::new(Encoded {
+            data: data.to_owned(),
+            level,
+            modules: modules(data, level).ok()?,
+        });
+        shown.push(Rc::downgrade(&grid));
+        Some(grid)
     })
 }
 
@@ -581,7 +585,7 @@ impl<'a, Message: 'a> QrCode<'a, Message> {
         };
         let size = self.size;
 
-        let Some(modules) = cached(&self.data, level) else {
+        let Some(grid) = encoded(&self.data, level) else {
             return self.error.unwrap_or_else(|| {
                 container(
                     styled_text(self.localizations.qr_too_long(), typography::BODY_MEDIUM)
@@ -595,10 +599,10 @@ impl<'a, Message: 'a> QrCode<'a, Message> {
             });
         };
 
-        let count = modules.count();
+        let count = grid.modules.count();
         let fraction = self.center_image_fraction;
         let code = Grid {
-            modules,
+            grid,
             size,
             color: self.color,
             background: self.background,
@@ -648,7 +652,7 @@ fn module_extent(size: f32, count: usize) -> f32 {
 
 /// Paints the modules inside the quiet zone.
 struct Grid<'a> {
-    modules: Rc<Modules>,
+    grid: Rc<Encoded>,
     size: f32,
     color: Option<Color>,
     background: Option<Color>,
@@ -659,6 +663,19 @@ struct Grid<'a> {
 }
 
 impl<Message> Widget<Message, Theme, iced::Renderer> for Grid<'_> {
+    fn tag(&self) -> tree::Tag {
+        tree::Tag::of::<Rc<Encoded>>()
+    }
+
+    // Holds the grid between views, so the next one finds it.
+    fn state(&self) -> tree::State {
+        tree::State::new(Rc::clone(&self.grid))
+    }
+
+    fn diff(&self, tree: &mut Tree) {
+        *tree.state.downcast_mut::<Rc<Encoded>>() = Rc::clone(&self.grid);
+    }
+
     fn size(&self) -> Size<Length> {
         Size::new(Length::Fixed(self.size), Length::Fixed(self.size))
     }
@@ -686,7 +703,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Grid<'_> {
         let style = theme.style(&self.class);
         let color = self.color.unwrap_or(style.cell);
         let background = self.background.unwrap_or(style.background);
-        let count = self.modules.count();
+        let count = self.grid.modules.count();
         let unit = bounds.width / (count + QUIET_ZONE * 2) as f32;
 
         renderer.fill_quad(
@@ -705,7 +722,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Grid<'_> {
             height: side,
         };
 
-        for (row, cells) in self.modules.rows().enumerate() {
+        for (row, cells) in self.grid.modules.rows().enumerate() {
             for (column, _) in cells.iter().enumerate().filter(|(_, dark)| **dark) {
                 let cell = Rectangle {
                     x: bounds.x + (column + QUIET_ZONE) as f32 * unit,
@@ -775,10 +792,15 @@ mod tests {
     }
 
     #[test]
-    fn the_cache_reuses_grids() {
-        let first = cached("oito2", ErrorLevel::Medium);
-        let second = cached("oito2", ErrorLevel::Medium);
-        assert!(matches!((first, second), (Some(a), Some(b)) if Rc::ptr_eq(&a, &b)));
-        assert!(cached(&"x".repeat(8000), ErrorLevel::Medium).is_none());
+    fn a_grid_is_shared_while_it_shows_and_then_dropped() {
+        let first = encoded("oito2", ErrorLevel::Medium).expect("it fits");
+        let second = encoded("oito2", ErrorLevel::Medium).expect("it fits");
+        assert!(Rc::ptr_eq(&first, &second));
+
+        let shown = Rc::downgrade(&first);
+        drop((first, second));
+        assert!(shown.upgrade().is_none());
+        assert!(encoded(&"x".repeat(8000), ErrorLevel::Medium).is_none());
+        SHOWN.with_borrow(|shown| assert!(shown.is_empty()));
     }
 }

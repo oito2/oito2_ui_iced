@@ -28,7 +28,7 @@ use iced::advanced::widget::operation::scrollable::{AbsoluteOffset, Scrollable};
 use iced::advanced::widget::operation::{self, Operation, Outcome};
 use iced::keyboard::key::Named;
 use iced::widget::{Space, column, container, row, scrollable, text};
-use iced::{Event, Length, Point, Rectangle, Size, Vector, mouse};
+use iced::{Event, Length, Rectangle, Size, Vector, mouse};
 use iced_test::Selector;
 use iced_test::runtime::user_interface::{Cache, UserInterface};
 use iced_test::{selector, simulator};
@@ -151,14 +151,14 @@ impl Harness {
                 y: Some(offset),
             },
         ));
-        self.moved();
+        self.drawn();
     }
 
-    /// Moves the pointer, an event the tracker measures on.
-    fn moved(&mut self) {
-        self.send([Event::Mouse(mouse::Event::CursorMoved {
-            position: Point::ORIGIN,
-        })]);
+    /// Draws a frame, on which the tracker measures.
+    fn drawn(&mut self) {
+        self.send([Event::Window(iced::window::Event::RedrawRequested(
+            iced::time::Instant::now(),
+        ))]);
     }
 
     /// The scroll offset of the document.
@@ -276,7 +276,7 @@ fn app() -> Harness {
 fn follows_the_scroll_and_scrolls_to_a_section() {
     let mut ui = app();
 
-    ui.moved();
+    ui.drawn();
     assert_eq!(ui.model.section, 0);
 
     ui.scroll(650.0);
@@ -290,7 +290,7 @@ fn follows_the_scroll_and_scrolls_to_a_section() {
         Id::new("document"),
         target,
     ));
-    ui.moved();
+    ui.drawn();
     assert_eq!(ui.offset(), 1200.0);
     assert_eq!(ui.model.section, 2);
 

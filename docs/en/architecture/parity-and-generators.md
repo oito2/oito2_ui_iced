@@ -66,6 +66,6 @@ The showcase shows an API reference at the end of the component pages, generated
 |---|---|---|
 | `ci.yml` | Push to `main`, pull requests, manual | **checks**: `cargo fmt`, `cargo clippy` (`-D warnings`), `cargo doc` (`-D warnings`), `cargo deny`, `oito2_ui_iced_gen_docs --check`; **test**: the workspace tests with `ICED_TEST_BACKEND=tiny-skia` on Ubuntu, Windows and macOS (Windows and macOS don't fail the workflow), uploading failing snapshots; **msrv**: `cargo +1.97 check` |
 | `conformance.yml` | Push to `main`, pull requests, every Monday, manual | The vectors equal the OITO2 UI release that `source.json` names; weekly and on demand, also the newest release |
-| `release.yml` | Push of a `v*` tag | Checks that the tag is the workspace version and is on `main`, publishes to crates.io the crates whose version is not there yet, and drafts the GitHub release |
+| `release.yml` | Push of a `v*` tag | Checks that the tag is the workspace version and is on `main` with its CI passed, builds the packages, publishes to crates.io the crates whose version is not there yet, and drafts the GitHub release |
 
 Actions are pinned by commit SHA, permissions are read-only except where the release needs more, and every job has a timeout. See the [release process](../../../CONTRIBUTING.md#release-process).

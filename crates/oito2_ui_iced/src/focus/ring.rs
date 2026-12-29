@@ -186,7 +186,9 @@ where
 
         if matches!(
             event,
-            Event::Mouse(_) | Event::Touch(_) | Event::Keyboard(_)
+            Event::Keyboard(_)
+                | Event::Mouse(mouse::Event::ButtonPressed(_) | mouse::Event::ButtonReleased(_))
+                | Event::Touch(_)
         ) {
             let before = tree.state.downcast_ref::<State>().has_focus;
             self.refresh(tree, layout, renderer);

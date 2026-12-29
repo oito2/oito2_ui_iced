@@ -48,12 +48,12 @@
 //! command_palette::command_palette(
 //!     iced::widget::text("Content"),
 //!     &Localizations::en(),
+//!     open,
 //!     &commands,
 //!     query,
 //!     Message::Query,
 //!     Message::Close,
 //! )
-//! .open(open)
 //! .into()
 //! # }
 //! ```
@@ -215,12 +215,13 @@ mod palette {
     /// the enabled `commands` that match `query`, in the language of
     /// `localizations`. The search field publishes `on_query` with the new
     /// text; the palette publishes `on_close` when it closes, followed by
-    /// the action of the command it runs. It shows only while
-    /// [`CommandPalette::open`] is true. The wrapper fills the available
+    /// the action of the command it runs. It shows, and searches the
+    /// commands, only while `open` is true. The wrapper fills the available
     /// space.
     pub fn command_palette<'a, Message: Clone + 'a>(
         content: impl Into<Element<'a, Message>>,
         localizations: &Localizations,
+        open: bool,
         commands: &[&Command<Message>],
         query: &str,
         on_query: impl Fn(String) -> Message + 'a,
@@ -229,26 +230,23 @@ mod palette {
         CommandPalette {
             content: content.into(),
             localizations: *localizations,
-            entries: matching_commands(commands, query)
-                .into_iter()
-                .map(Entry::new)
-                .collect(),
+            entries: if open {
+                matching_commands(commands, query)
+                    .into_iter()
+                    .map(Entry::new)
+                    .collect()
+            } else {
+                Vec::new()
+            },
             query: query.to_owned(),
             on_query: Rc::new(on_query),
             on_close,
-            open: false,
+            open,
             os: OperatingSystem::current(),
         }
     }
 
     impl<Message> CommandPalette<'_, Message> {
-        /// Shows the palette when `open` (closed by default).
-        #[must_use]
-        pub fn open(mut self, open: bool) -> Self {
-            self.open = open;
-            self
-        }
-
         /// Sets the system whose notation the shortcut labels use (the
         /// current one by default).
         #[must_use]

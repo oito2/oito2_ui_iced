@@ -52,6 +52,7 @@ mod groups;
 mod highlighted_text;
 mod hover_card;
 mod icons;
+mod idle;
 mod json_tree_view;
 mod l10n;
 mod layers;

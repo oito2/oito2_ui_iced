@@ -47,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `AsyncListController::set_sort` returns no request when the sort is the current one, and after a cancelled reload there is no further page until the next `reload`.
 - `KeyChord::new` lower-cases a character key, as `KeyChord::character` does.
 - In a tree view, a name being edited is kept while its row is out of view; scrolling no longer ends it, and F2 brings the row into view.
+- `command_palette` takes whether it is open as its third argument, in place of `CommandPalette::open`, and searches the commands only while open.
 
 ### Fixed
 
@@ -114,6 +115,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A press on the part of a draggable cut off by its container goes to what shows there.
 - The status dot of an avatar partly scrolled out of view stays inside the scrollable.
 - A timer or an automatic carousel with a very long time no longer ends the application.
+- Animated icons that repeat, indeterminate progress indicators and marquees no longer keep the window drawing while they are scrolled out of view.
+- Closed autocomplete and tags fields no longer build their options, and moving the pointer over a tags field neither searches the suggestions nor draws the window again.
+- Pasting a long list into a tags field, and `TreeCollection::from_paths` with many files in a folder, take time in proportion to their length.
+- Moving the pointer no longer measures the document of a table of contents or searches focus rings for the focus.
 
 ### Added
 

@@ -402,9 +402,10 @@ fn matches_whole(tokens: &[Token], path: &[u16], ignore_case: bool) -> bool {
     // Whether the tokens so far match the path up to each position.
     let mut reached = vec![false; path.len() + 1];
     reached[0] = true;
+    let mut next = vec![false; path.len() + 1];
 
     for token in tokens {
-        let mut next = vec![false; path.len() + 1];
+        next.fill(false);
 
         match token {
             Token::Run => {
@@ -433,7 +434,7 @@ fn matches_whole(tokens: &[Token], path: &[u16], ignore_case: bool) -> bool {
             }
         }
 
-        reached = next;
+        std::mem::swap(&mut reached, &mut next);
     }
 
     reached[path.len()]

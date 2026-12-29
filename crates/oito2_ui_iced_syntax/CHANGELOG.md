@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The scrollbar of `code_block` ends before the rounded corners.
+- A view with more than 32 code blocks no longer highlights all of them each time it is built: the cache keeps up to 2 MiB of code.
+- Editing plain text in a text editor with `Highlighter` starts again from the changed line.
 
 ### Added
 

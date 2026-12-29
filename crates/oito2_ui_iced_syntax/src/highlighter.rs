@@ -162,19 +162,22 @@ pub fn highlight(code: &str, language: &str) -> Vec<Run> {
     runs
 }
 
+/// How many bytes of code [`highlight_cached`] keeps, past the last text.
+const CACHE_BYTES: usize = 2 * 1024 * 1024;
+
 /// How many highlighted texts [`highlight_cached`] keeps.
-const CACHE_SIZE: usize = 32;
+const CACHE_SIZE: usize = 1024;
 
 /// One highlighted text of the cache: its language, its code and its runs.
 type Entry = (String, String, Arc<[Run]>);
 
 /// The recently highlighted texts, the most recent last.
-static CACHE: LazyLock<Mutex<VecDeque<Entry>>> =
-    LazyLock::new(|| Mutex::new(VecDeque::with_capacity(CACHE_SIZE)));
+static CACHE: LazyLock<Mutex<VecDeque<Entry>>> = LazyLock::new(|| Mutex::new(VecDeque::new()));
 
 /// The runs of `code` highlighted as `language`, like [`highlight`], from
-/// a cache of the last 32 texts highlighted by any caller, so a view that
-/// is built again with the same code tokenizes it only once. The same text
+/// a cache of the last texts highlighted by any caller, up to 2 MiB of code
+/// in 1024 texts, so a view that is built again with the same code tokenizes
+/// it only once. The same text
 /// and language give the same shared runs while they stay in the cache.
 pub fn highlight_cached(code: &str, language: &str) -> Arc<[Run]> {
     if let Ok(mut cache) = CACHE.lock()
@@ -191,11 +194,13 @@ pub fn highlight_cached(code: &str, language: &str) -> Arc<[Run]> {
     let runs: Arc<[Run]> = highlight(code, language).into();
 
     if let Ok(mut cache) = CACHE.lock() {
-        if cache.len() >= CACHE_SIZE {
-            cache.pop_front();
-        }
-
         cache.push_back((language.to_owned(), code.to_owned(), Arc::clone(&runs)));
+
+        let mut bytes: usize = cache.iter().map(|(_, code, _)| code.len()).sum();
+
+        while cache.len() > CACHE_SIZE || (bytes > CACHE_BYTES && cache.len() > 1) {
+            bytes -= cache.pop_front().map_or(0, |(_, code, _)| code.len());
+        }
     }
 
     runs
@@ -278,6 +283,12 @@ impl highlighter::Highlighter for Highlighter {
     }
 
     fn change_line(&mut self, line: usize) {
+        // Lines of plain text don't depend on the ones before.
+        if self.syntax.is_none() {
+            self.current_line = self.current_line.min(line);
+            return;
+        }
+
         let line = line.min(self.starts.len().saturating_sub(1));
         self.starts.truncate(line + 1);
         self.current_line = self.current_line.min(line);
@@ -414,5 +425,28 @@ mod tests {
             .map(|(r, _)| r)
             .collect();
         assert_eq!(ranges.last().map(|r| r.end), Some("let x = 1;".len()));
+    }
+
+    #[test]
+    fn a_page_of_many_texts_stays_in_the_cache() {
+        let texts: Vec<String> = (0..60).map(|index| format!("let v = {index};")).collect();
+        let first: Vec<_> = texts.iter().map(|t| highlight_cached(t, "rust")).collect();
+        let second: Vec<_> = texts.iter().map(|t| highlight_cached(t, "rust")).collect();
+
+        for (a, b) in first.iter().zip(&second) {
+            assert!(std::sync::Arc::ptr_eq(a, b));
+        }
+    }
+
+    #[test]
+    fn an_edit_of_plain_text_starts_at_its_line() {
+        let mut highlighter = Highlighter::new(&Settings::new("plaintext"));
+        for _ in 0..10 {
+            let _ = highlighter.highlight_line("text");
+        }
+
+        highlighter.change_line(7);
+
+        assert_eq!(highlighter.current_line(), 7);
     }
 }

@@ -3481,7 +3481,7 @@ pub static ITEMS: &[Item] = &[
         name: "animated",
         kind: Kind::Module,
         signature: "pub mod animated",
-        docs: "Animated icons drawn on a 24-unit grid.\n\n[`icon`] draws one of the animated icons, such as [`OK`] or [`COMPASS`],\nin the stroke style of the Lucide icons: 2-unit round strokes on a\n24-unit grid scaled to the icon size. The `filled` variants cut their\ninner mark out of the fill, so the background shows through it.\n\nThe [`Mode`] sets how the icon plays: [`Mode::Once`] when it first shows\nand again whenever its [`Data`] or mode changes, [`Mode::Repeat`] over\nand over, and [`Mode::Still`] not at all. [`AnimatedIcon::animated`] set\nto false shows the final frame, for reduced motion. The icon requests\nredraws only while it plays.\n\nA custom icon is a [`Data`] made of a [`Painter`], which draws a frame\non a [`Canvas`] in grid units, and the length of one play.\n\n```no_run\nuse oito2_ui_iced::icon::animated::{self, Mode};\n\nanimated::icon(animated::OK).into();\nanimated::icon(animated::COMPASS)\n    .size(40.0)\n    .mode(Mode::Repeat)\n    .into()\n```",
+        docs: "Animated icons drawn on a 24-unit grid.\n\n[`icon`] draws one of the animated icons, such as [`OK`] or [`COMPASS`],\nin the stroke style of the Lucide icons: 2-unit round strokes on a\n24-unit grid scaled to the icon size. The `filled` variants cut their\ninner mark out of the fill, so the background shows through it.\n\nThe [`Mode`] sets how the icon plays: [`Mode::Once`] when it first shows\nand again whenever its [`Data`] or mode changes, [`Mode::Repeat`] over\nand over, and [`Mode::Still`] not at all. [`AnimatedIcon::animated`] set\nto false shows the final frame, for reduced motion. The icon requests\nredraws only while it plays in view.\n\nA custom icon is a [`Data`] made of a [`Painter`], which draws a frame\non a [`Canvas`] in grid units, and the length of one play.\n\n```no_run\nuse oito2_ui_iced::icon::animated::{self, Mode};\n\nanimated::icon(animated::OK).into();\nanimated::icon(animated::COMPASS)\n    .size(40.0)\n    .mode(Mode::Repeat)\n    .into()\n```",
         members: &[],
     },
     Item {
@@ -10371,7 +10371,7 @@ pub static ITEMS: &[Item] = &[
         name: "command_palette",
         kind: Kind::Module,
         signature: "pub mod command_palette",
-        docs: "Command palettes: a modal search field above the [commands] of the\napplication, each with its shortcut.\n\n[`command_palette`] wraps the root of the view. While open, it dims the\nview behind a scrim, which receives no input, and shows a panel with a\nsearch field and the commands that match the query (see\n[`matching_commands`]). The focus stays in the panel: Tab cycles through\nit. The arrow keys move the highlight while the focus stays in the field;\nEnter or a click publishes the close message and then the action of the\ncommand; Escape on an empty field, Escape outside the field and a click\non the scrim publish the close message.\n\nThe application keeps whether the palette is open and its query, and\nopens it with a shortcut through\n[`SequenceMatcher`](crate::shortcuts::SequenceMatcher).\n\n```no_run\nuse oito2_ui_iced::l10n::Localizations;\nuse oito2_ui_iced::shortcuts::Command;\nuse oito2_ui_iced::widget::command_palette;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Query(String),\n    Close,\n    NewFile,\n}\n\nlet commands = [Command::new(\"file.new\", \"New file\", Message::NewFile)];\nlet commands: Vec<&Command<Message>> = commands.iter().collect();\n\ncommand_palette::command_palette(\n    iced::widget::text(\"Content\"),\n    &Localizations::en(),\n    &commands,\n    query,\n    Message::Query,\n    Message::Close,\n)\n.open(open)\n.into()\n```\n\n[commands]: crate::shortcuts::Command",
+        docs: "Command palettes: a modal search field above the [commands] of the\napplication, each with its shortcut.\n\n[`command_palette`] wraps the root of the view. While open, it dims the\nview behind a scrim, which receives no input, and shows a panel with a\nsearch field and the commands that match the query (see\n[`matching_commands`]). The focus stays in the panel: Tab cycles through\nit. The arrow keys move the highlight while the focus stays in the field;\nEnter or a click publishes the close message and then the action of the\ncommand; Escape on an empty field, Escape outside the field and a click\non the scrim publish the close message.\n\nThe application keeps whether the palette is open and its query, and\nopens it with a shortcut through\n[`SequenceMatcher`](crate::shortcuts::SequenceMatcher).\n\n```no_run\nuse oito2_ui_iced::l10n::Localizations;\nuse oito2_ui_iced::shortcuts::Command;\nuse oito2_ui_iced::widget::command_palette;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Query(String),\n    Close,\n    NewFile,\n}\n\nlet commands = [Command::new(\"file.new\", \"New file\", Message::NewFile)];\nlet commands: Vec<&Command<Message>> = commands.iter().collect();\n\ncommand_palette::command_palette(\n    iced::widget::text(\"Content\"),\n    &Localizations::en(),\n    open,\n    &commands,\n    query,\n    Message::Query,\n    Message::Close,\n)\n.into()\n```\n\n[commands]: crate::shortcuts::Command",
         members: &[],
     },
     Item {
@@ -10381,12 +10381,6 @@ pub static ITEMS: &[Item] = &[
         signature: "pub struct CommandPalette<'a, Message> { .. }",
         docs: "A command palette over the view. See [`command_palette`].",
         members: &[
-            Member {
-                name: "open",
-                kind: Kind::Method,
-                signature: "pub fn open(self, open: bool) -> Self",
-                summary: "Shows the palette when `open` (closed by default).",
-            },
             Member {
                 name: "os",
                 kind: Kind::Method,
@@ -10415,8 +10409,8 @@ pub static ITEMS: &[Item] = &[
         path: "oito2_ui_iced::widget::command_palette::command_palette",
         name: "command_palette",
         kind: Kind::Function,
-        signature: "pub fn command_palette<'a, Message: Clone + 'a>(\n    content: impl Into<Element<'a, Message>>,\n    localizations: &Localizations,\n    commands: &[&Command<Message>],\n    query: &str,\n    on_query: impl Fn(String) -> Message + 'a,\n    on_close: Message,\n) -> CommandPalette<'a, Message>",
-        docs: "Wraps `content`, usually the whole view, with a command palette over\nthe enabled `commands` that match `query`, in the language of\n`localizations`. The search field publishes `on_query` with the new\ntext; the palette publishes `on_close` when it closes, followed by\nthe action of the command it runs. It shows only while\n[`CommandPalette::open`] is true. The wrapper fills the available\nspace.",
+        signature: "pub fn command_palette<'a, Message: Clone + 'a>(\n    content: impl Into<Element<'a, Message>>,\n    localizations: &Localizations,\n    open: bool,\n    commands: &[&Command<Message>],\n    query: &str,\n    on_query: impl Fn(String) -> Message + 'a,\n    on_close: Message,\n) -> CommandPalette<'a, Message>",
+        docs: "Wraps `content`, usually the whole view, with a command palette over\nthe enabled `commands` that match `query`, in the language of\n`localizations`. The search field publishes `on_query` with the new\ntext; the palette publishes `on_close` when it closes, followed by\nthe action of the command it runs. It shows, and searches the\ncommands, only while `open` is true. The wrapper fills the available\nspace.",
         members: &[],
     },
     Item {
@@ -21236,6 +21230,14 @@ pub static ITEMS: &[Item] = &[
         ],
     },
     Item {
+        path: "oito2_ui_iced_extras::signature_pad::MAX_EXPORT_SIDE",
+        name: "MAX_EXPORT_SIDE",
+        kind: Kind::Constant,
+        signature: "pub const MAX_EXPORT_SIDE: u32 = 8192;",
+        docs: "The largest side, in pixels, of the images that [`Signature::to_image`]\nand [`Signature::to_png`] make.",
+        members: &[],
+    },
+    Item {
         path: "oito2_ui_iced_extras::signature_pad::Signature",
         name: "Signature",
         kind: Kind::Struct,
@@ -22583,7 +22585,7 @@ pub static ITEMS: &[Item] = &[
         name: "highlight_cached",
         kind: Kind::Function,
         signature: "pub fn highlight_cached(code: &str, language: &str) -> Arc<[Run]>",
-        docs: "The runs of `code` highlighted as `language`, like [`highlight`], from\na cache of the last 32 texts highlighted by any caller, so a view that\nis built again with the same code tokenizes it only once. The same text\nand language give the same shared runs while they stay in the cache.",
+        docs: "The runs of `code` highlighted as `language`, like [`highlight`], from\na cache of the last texts highlighted by any caller, up to 2 MiB of code\nin 1024 texts, so a view that is built again with the same code tokenizes\nit only once. The same text\nand language give the same shared runs while they stay in the cache.",
         members: &[],
     },
     Item {

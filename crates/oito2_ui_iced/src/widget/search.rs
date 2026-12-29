@@ -731,6 +731,8 @@ pub(crate) mod host {
         handler: Handler<'a, S, Message, Own>,
         reconciler: Option<Reconciler<'a, S>>,
         fresh: bool,
+        /// The composition the last diff compared, for the state it saw.
+        prepared: RefCell<Option<Element<'a, Msg<Message, Own>>>>,
     }
 
     impl<'a, S: Default + 'static, Message: 'a, Own: 'static> Host<'a, S, Message, Own> {
@@ -746,6 +748,7 @@ pub(crate) mod host {
                 handler: Box::new(handler),
                 reconciler: None,
                 fresh: true,
+                prepared: RefCell::new(None),
             }
         }
 
@@ -760,6 +763,7 @@ pub(crate) mod host {
                 handler: Box::new(handler),
                 reconciler: None,
                 fresh: true,
+                prepared: RefCell::new(None),
             }
         }
 
@@ -983,6 +987,7 @@ pub(crate) mod host {
                 Some(view) => {
                     let current = view(&tree.state.downcast_ref::<State<S, Own>>().user);
                     tree.diff_children(std::slice::from_ref(&current));
+                    self.prepared.replace(Some(current));
                 }
                 None => tree.diff_children(std::slice::from_ref(&self.content)),
             }
@@ -1011,7 +1016,8 @@ pub(crate) mod host {
             };
 
             let fresh = std::mem::take(&mut self.fresh);
-            let mut rebuild = fresh;
+            let prepared = self.prepared.take();
+            let mut rebuild = false;
 
             if let Some(reconciler) = &self.reconciler {
                 let situation = Situation {
@@ -1019,14 +1025,18 @@ pub(crate) mod host {
                     fresh,
                 };
                 let outcome = reconciler(&mut state.user, situation);
-                rebuild |= outcome.rebuild;
+                rebuild = outcome.rebuild;
 
                 if let Some(target) = outcome.focus {
                     state.pending = Some((target, false));
                 }
             }
 
-            if rebuild && let Some(view) = &self.view {
+            if !rebuild && let Some(prepared) = prepared {
+                self.content = prepared;
+            } else if (rebuild || fresh)
+                && let Some(view) = &self.view
+            {
                 self.content = view(&state.user);
                 child.diff(self.content.as_widget());
             }

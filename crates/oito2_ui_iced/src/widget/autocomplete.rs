@@ -318,7 +318,11 @@ where
                     input = input.trailing(chevrons());
                 }
 
-                let panel = options(&labels, &field.value, key.highlight, Inner::Pick);
+                let panel: Element<'_, _> = if key.open {
+                    options(&labels, &field.value, key.highlight, Inner::Pick)
+                } else {
+                    iced::widget::Space::new().into()
+                };
 
                 let anchored = crate::overlay::anchored(input, panel)
                     .menu()

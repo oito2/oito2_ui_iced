@@ -24,7 +24,7 @@
 //! and again whenever its [`Data`] or mode changes, [`Mode::Repeat`] over
 //! and over, and [`Mode::Still`] not at all. [`AnimatedIcon::animated`] set
 //! to false shows the final frame, for reduced motion. The icon requests
-//! redraws only while it plays.
+//! redraws only while it plays in view.
 //!
 //! A custom icon is a [`Data`] made of a [`Painter`], which draws a frame
 //! on a [`Canvas`] in grid units, and the length of one play.
@@ -373,13 +373,19 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for AnimatedIcon {
         &mut self,
         tree: &mut Tree,
         event: &Event,
-        _layout: Layout<'_>,
+        layout: Layout<'_>,
         _cursor: mouse::Cursor,
         _renderer: &iced::Renderer,
         _clipboard: &mut dyn Clipboard,
         shell: &mut Shell<'_, Message>,
-        _viewport: &Rectangle,
+        viewport: &Rectangle,
     ) {
+        // An icon out of view goes on once a scroll brings it back, which
+        // draws a frame.
+        if self.mode == Mode::Repeat && layout.bounds().intersection(viewport).is_none() {
+            return;
+        }
+
         let state = tree.state.downcast_mut::<State>();
 
         if !self.moving() || state.done {

@@ -465,3 +465,70 @@ fn an_svg_of_another_size_scales_the_strokes() {
 
     assert!(svg.contains("width=\"200.0\" height=\"90.0\" viewBox=\"0 0 400.0 180.0\""));
 }
+
+#[test]
+fn a_huge_signature_exports_a_bounded_image() {
+    let mut signature = Signature::new();
+    signature.apply(signature_pad::Event::Begin {
+        point: StrokePoint::new(Point::new(50_000.0, 50.0), 200.0),
+        size: Size::new(100_000.0, 100.0),
+    });
+
+    let image = signature.to_image(Color::BLACK, 1.0);
+
+    assert_eq!(image.dimensions(), (signature_pad::MAX_EXPORT_SIDE, 9));
+    assert!(image.get_pixel(4096, 4).0[3] > 0, "the strokes are scaled");
+}
+
+#[test]
+fn the_strokes_drawn_follow_an_undo() {
+    let mut signature = Signature::new();
+    for y in [40.0, 90.0, 140.0] {
+        signature.add_stroke([
+            StrokePoint::new(Point::new(50.0, y), 6.0),
+            StrokePoint::new(Point::new(350.0, y), 6.0),
+        ]);
+    }
+    let mut undone = signature.clone();
+    undone.undo();
+    let full = pixels_after(&[&signature]);
+
+    assert_eq!(
+        pixels_after(&[&signature, &undone]),
+        pixels_after(&[&undone])
+    );
+    assert_eq!(pixels_after(&[&undone, &signature]), full);
+    assert_ne!(pixels_after(&[&undone]), full);
+}
+
+/// What the pad draws after showing each of `signatures` in turn.
+fn pixels_after(signatures: &[&Signature]) -> Vec<u8> {
+    use iced::advanced::renderer::{Headless, Style};
+    use iced_test::runtime::user_interface::{Cache, UserInterface};
+
+    let settings = support::settings();
+    let mut renderer =
+        iced_test::futures::futures::executor::block_on(<iced::Renderer as Headless>::new(
+            settings.default_font,
+            settings.default_text_size,
+            Some("tiny-skia"),
+        ))
+        .expect("the software renderer");
+    let theme = Theme::light();
+    let mut cache = Cache::new();
+
+    for signature in signatures {
+        let mut ui = UserInterface::build(pad(signature), WINDOW.into(), cache, &mut renderer);
+        ui.draw(
+            &mut renderer,
+            &theme,
+            &Style {
+                text_color: Color::BLACK,
+            },
+            mouse::Cursor::Unavailable,
+        );
+        cache = ui.into_cache();
+    }
+
+    renderer.screenshot(Size::new(400, 180), 1.0, Color::WHITE)
+}

@@ -328,14 +328,16 @@ where
         &mut self,
         tree: &mut Tree,
         event: &Event,
-        _layout: Layout<'_>,
+        layout: Layout<'_>,
         _cursor: mouse::Cursor,
         _renderer: &Renderer,
         _clipboard: &mut dyn Clipboard,
         shell: &mut Shell<'_, Message>,
-        _viewport: &Rectangle,
+        viewport: &Rectangle,
     ) {
-        if self.value.is_none() && self.animated {
+        // One out of view goes on once a scroll, which draws a frame, brings
+        // it back.
+        if self.value.is_none() && self.animated && layout.bounds().intersects(viewport) {
             tree.state.downcast_mut::<Clock>().tick(event, shell);
         }
     }
@@ -490,14 +492,16 @@ where
         &mut self,
         tree: &mut Tree,
         event: &Event,
-        _layout: Layout<'_>,
+        layout: Layout<'_>,
         _cursor: mouse::Cursor,
         _renderer: &Renderer,
         _clipboard: &mut dyn Clipboard,
         shell: &mut Shell<'_, Message>,
-        _viewport: &Rectangle,
+        viewport: &Rectangle,
     ) {
-        if self.value.is_none() && self.animated {
+        // One out of view goes on once a scroll, which draws a frame, brings
+        // it back.
+        if self.value.is_none() && self.animated && layout.bounds().intersects(viewport) {
             tree.state.downcast_mut::<Clock>().tick(event, shell);
         }
     }

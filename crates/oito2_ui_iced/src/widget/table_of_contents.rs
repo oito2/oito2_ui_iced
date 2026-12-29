@@ -519,7 +519,13 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Tracker<'_, Message> {
             viewport,
         );
 
-        let Some(on_change) = &self.on_change else {
+        // Whatever scrolls the content also draws a frame.
+        let Some(on_change) = self.on_change.as_ref().filter(|_| {
+            matches!(
+                event,
+                Event::Window(iced::window::Event::RedrawRequested(_))
+            )
+        }) else {
             return;
         };
 

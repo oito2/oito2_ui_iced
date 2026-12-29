@@ -216,3 +216,81 @@ fn the_top_shadow_fades_in_after_scrolling() {
 
     assert!(after.r < before.r, "{after:?} {before:?}");
 }
+
+/// The shades down the middle of a column of opaque rows in a scroll view
+/// 200 tall: at its bottom edge and at its center.
+fn shades(view: fn(&()) -> Element<'static, ()>, x: f32) -> ([u8; 3], [u8; 3]) {
+    let mut live = crate::live::Live::new((300.0, 200.0), (), view, |(), ()| {});
+    live.settle();
+    let pixel = live.screenshot(&Theme::light());
+
+    (pixel(Point::new(x, 199.0)), pixel(Point::new(x, 100.0)))
+}
+
+/// A white row, `height` tall.
+fn opaque_row(height: f32) -> Element<'static, ()> {
+    container(Space::new().height(height))
+        .width(Length::Fill)
+        .style(|_| container::Style {
+            background: Some(iced::Color::WHITE.into()),
+            ..container::Style::default()
+        })
+        .into()
+}
+
+#[test]
+fn the_shadow_covers_opaque_content() {
+    let (edge, center) = shades(
+        |()| {
+            scroll_area::scroll_area(opaque_row(1000.0))
+                .undershoot(true)
+                .into()
+        },
+        100.0,
+    );
+
+    assert_eq!(center, [255; 3]);
+    assert!(edge[0] < 250, "{edge:?}");
+}
+
+#[test]
+fn the_master_list_marks_its_hidden_items() {
+    let (edge, center) = shades(
+        |()| {
+            oito2_ui_iced::widget::master_detail::master_detail(
+                30,
+                None,
+                |_, _, _| opaque_row(60.0),
+                |_, _| Space::new().into(),
+            )
+            .tile_spacing(0.0)
+            .into()
+        },
+        100.0,
+    );
+
+    assert_eq!(center, [255; 3]);
+    assert!(edge[0] < 250, "{edge:?}");
+}
+
+#[cfg(feature = "svg")]
+#[test]
+fn the_rail_marks_its_hidden_destinations() {
+    use oito2_ui_iced::icon::lucide;
+    use oito2_ui_iced::widget::navigation_rail::{item, navigation_rail};
+
+    let rail = |count: usize| -> [u8; 3] {
+        let view: fn(&usize) -> Element<'static, ()> = |count| {
+            navigation_rail((0..*count).map(|_| item(lucide::HOUSE, "Home")), None)
+                .padding(0.0)
+                .on_select(|_| ())
+                .into()
+        };
+        let mut live = crate::live::Live::new((300.0, 200.0), count, view, |_, ()| {});
+        live.settle();
+
+        live.screenshot(&Theme::light())(Point::new(2.0, 199.0))
+    };
+
+    assert!(rail(20)[0] < rail(1)[0]);
+}

@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A `navigation_menu` wider than its space scrolls, by the wheel, by touch and to the focused or selected item, instead of cutting off its last items.
 - The toolbar of `image_cropper` is centered.
 - A change in the number of items of a `navigation_menu` cancels the panel that was about to open or close.
 

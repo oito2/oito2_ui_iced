@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- A `draggable` stays inside its bounds; `Draggable::bounded(false)` lets it move past them.
 - The crate is now `oito2_ui_iced` (it was `oito2_iced`), at version `0.9.0-alpha.1`: the minor version follows the OITO2 UI specification.
 - `foundation` re-exports `oito2_ui_core` 0.9.0-alpha.1 in place of `oito2_foundation`; `density::Density` is now `density::InputDensity`, and `Platform::density` is `Platform::input_density`.
 - The design tokens come from the `oito2_ui` crate 0.9.0. `tokens::sizes` is now `tokens::size`, and the radii are `tokens::radius::ROUND_XS` to `ROUND_FULL` with their `SLIGHTLY_ROUND_*` and `SQUARE_*` levels.
@@ -46,6 +47,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The shadows of `scroll_area` cover rows with a background; the list of `master_detail` and the navigation rails show them too.
+- Choosing AM or PM in a `date_time_entry` without a date changes the time in the field.
 - `Format` rounds the decimal digits of numbers and byte sizes, not their binary approximation.
 - `avatar::initials` and searches handle letters, marks and spaces outside the basic alphabets.
 - The date range of a narrow date picker stays on one line.
@@ -84,6 +87,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `direction` for right-to-left text on `tab_bar`, `vertical_tab_bar`, `vertical_tabs`, `toggle_group`, `segment_group`, `choice_chip_bar`, `slider`, `range_slider` and `tags_field`, and `Toasts::with_direction`.
+- `scroll_area::edge_shadow` draws the shadow of a scroll view for widgets that scroll their own content.
 - `OptionButton::in_title_bar`: an option button as tall as the items of a title bar.
 - `widget::island` and `page_header`, `widget::sidebar`, `widget::menu_bar`, `widget::status_bar` and `widget::command_search`: the parts of a window in the frame and islands layout, with the container classes `Frame` and `Island`.
 - `menu::submenu` and `Item::shortcut`: menus inside menus, and the keys of a command at the end of its item.

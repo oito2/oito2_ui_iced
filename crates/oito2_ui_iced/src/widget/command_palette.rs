@@ -69,7 +69,6 @@ use iced::advanced::{Clipboard, Shell, overlay, renderer};
 use iced::keyboard::{self, key};
 use iced::{Event, Length, Rectangle, Size, Vector, mouse};
 
-use crate::focus::operations::{focus_first, focus_last, has_focus};
 use crate::{Element, Theme};
 
 pub use crate::shortcuts::matching_commands;
@@ -114,31 +113,17 @@ fn arrow_step(event: &Event) -> Option<isize> {
     }
 }
 
-/// Returns whether `event` is a press of `named`, and whether Shift is
-/// held.
-fn pressed(event: &Event, named: key::Named) -> Option<bool> {
-    match event {
-        Event::Keyboard(keyboard::Event::KeyPressed {
-            key: keyboard::Key::Named(key),
-            modifiers,
-            ..
-        }) if *key == named => Some(modifiers.shift()),
-        _ => None,
-    }
-}
-
 #[cfg(feature = "svg")]
 mod palette {
     use std::rc::Rc;
+    use std::time::Duration;
 
     use iced::advanced::widget::Id;
     use iced::widget::text::{self, LineHeight};
-    use iced::widget::{Column, Row, Space, Stack, container, mouse_area, opaque, scrollable};
+    use iced::widget::{Column, Row, container, scrollable};
     use iced::{Alignment, Background, Border, Length, Padding};
 
-    use super::{
-        MAX_HEIGHT, MAX_WIDTH, Modal, Reveal, arrow_step, matching_commands, step_highlight,
-    };
+    use super::{MAX_HEIGHT, MAX_WIDTH, Reveal, arrow_step, matching_commands, step_highlight};
     use crate::appearance;
     use crate::density::{self, InputDensity};
     use crate::l10n::Localizations;
@@ -147,6 +132,7 @@ mod palette {
     use crate::theme::text::Class as TextClass;
     use crate::tokens::typography::TextStyle;
     use crate::tokens::{spacing, typography};
+    use crate::widget::dialog::layer::{Layer, Placement, Surface};
     use crate::widget::highlighted_text::highlighted_text;
     use crate::widget::list_tile::row_style;
     use crate::widget::search::host::{Effects, Host, Msg, Reconcile, Signal, Target};
@@ -504,7 +490,7 @@ mod palette {
     impl<'a, Message: Clone + 'a> From<CommandPalette<'a, Message>> for Element<'a, Message> {
         fn from(palette: CommandPalette<'a, Message>) -> Self {
             if !palette.open {
-                return Element::new(Modal::new(palette.content, None, None));
+                return Layer::new(palette.content, None).into();
             }
 
             let entries = Rc::new(palette.entries);
@@ -575,412 +561,22 @@ mod palette {
                 }
             });
 
-            let scrim = mouse_area(
-                container(Space::new())
-                    .width(Length::Fill)
-                    .height(Length::Fill)
-                    .style(|theme: &Theme| container::Style {
-                        background: Some(Background::Color(
-                            theme.roles().scrim.scale_alpha(SCRIM_OPACITY),
-                        )),
-                        ..container::Style::default()
-                    }),
-            )
-            .on_press(on_close.clone());
-
-            let positioned = container(
-                Column::new()
-                    .push(Space::new().height(Length::FillPortion(1)))
-                    .push(opaque(Element::new(host)))
-                    .push(Space::new().height(Length::FillPortion(4)))
-                    .align_x(Alignment::Center)
-                    .width(Length::Fill)
-                    .height(Length::Fill),
-            )
-            .padding(INSET)
-            .width(Length::Fill)
-            .height(Length::Fill);
-
-            let layer = Stack::new()
-                .push(scrim)
-                .push(positioned)
-                .width(Length::Fill)
-                .height(Length::Fill);
-
-            Element::new(Modal::new(
+            Layer::new(
                 palette.content,
-                Some(layer.into()),
-                Some(on_close),
-            ))
-        }
-    }
-}
-
-/// A root wrapper that, while it has a layer, draws the layer over the
-/// content and hands it every event: the content receives no input, Tab
-/// and Shift+Tab cycle the focus inside the layer, and an Escape the layer
-/// does not handle publishes the escape message.
-struct Modal<'a, Message> {
-    content: Element<'a, Message>,
-    layer: Option<Element<'a, Message>>,
-    on_escape: Option<Message>,
-}
-
-impl<'a, Message> Modal<'a, Message> {
-    #[cfg_attr(not(feature = "svg"), allow(dead_code))]
-    fn new(
-        content: Element<'a, Message>,
-        layer: Option<Element<'a, Message>>,
-        on_escape: Option<Message>,
-    ) -> Self {
-        Self {
-            content,
-            layer,
-            on_escape,
-        }
-    }
-
-    /// The elements of the wrapper, content first.
-    fn elements(&self) -> Vec<&Element<'a, Message>> {
-        std::iter::once(&self.content).chain(&self.layer).collect()
-    }
-}
-
-/// Whether the modal showed its layer at the last layout.
-#[derive(Debug, Default)]
-struct ModalState {
-    open: bool,
-}
-
-impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Modal<'_, Message> {
-    fn tag(&self) -> tree::Tag {
-        tree::Tag::of::<ModalState>()
-    }
-
-    fn state(&self) -> tree::State {
-        tree::State::new(ModalState::default())
-    }
-
-    fn children(&self) -> Vec<Tree> {
-        self.elements().into_iter().map(Tree::new).collect()
-    }
-
-    fn diff(&self, tree: &mut Tree) {
-        let elements: Vec<&Element<'_, Message>> = self.elements();
-        tree.diff_children(&elements);
-    }
-
-    fn size(&self) -> Size<Length> {
-        Size::new(Length::Fill, Length::Fill)
-    }
-
-    fn layout(
-        &mut self,
-        tree: &mut Tree,
-        renderer: &iced::Renderer,
-        limits: &layout::Limits,
-    ) -> layout::Node {
-        let Tree {
-            state, children, ..
-        } = tree;
-        let state = state.downcast_mut::<ModalState>();
-        let mut trees = children.iter_mut();
-        let Some(content_tree) = trees.next() else {
-            return layout::Node::new(Size::ZERO);
-        };
-
-        let content = self
-            .content
-            .as_widget_mut()
-            .layout(content_tree, renderer, limits);
-        let size = limits.resolve(Length::Fill, Length::Fill, content.size());
-        let open = self.layer.is_some();
-
-        if open && !state.open {
-            let _ = crate::focus::run(
-                &mut self.content,
-                content_tree,
-                Layout::new(&content),
-                renderer,
-                operation::focusable::unfocus::<()>(),
-            );
-        }
-
-        state.open = open;
-
-        let mut nodes = vec![content];
-
-        if let (Some(layer), Some(layer_tree)) = (self.layer.as_mut(), trees.next()) {
-            nodes.push(layer.as_widget_mut().layout(
-                layer_tree,
-                renderer,
-                &layout::Limits::new(Size::ZERO, size),
-            ));
-        }
-
-        layout::Node::with_children(size, nodes)
-    }
-
-    fn operate(
-        &mut self,
-        tree: &mut Tree,
-        layout: Layout<'_>,
-        renderer: &iced::Renderer,
-        operation: &mut dyn Operation,
-    ) {
-        let mut layouts = layout.children();
-        let content_layout = layouts.next();
-        let layer_layout = layouts.next();
-
-        operation.container(None, layout.bounds());
-        operation.traverse(&mut |operation| match (&mut self.layer, layer_layout) {
-            (Some(layer), Some(layer_layout)) => {
-                if let Some(layer_tree) = tree.children.get_mut(1) {
-                    layer
-                        .as_widget_mut()
-                        .operate(layer_tree, layer_layout, renderer, operation);
-                }
-            }
-            _ => {
-                if let (Some(content_layout), Some(content_tree)) =
-                    (content_layout, tree.children.first_mut())
-                {
-                    self.content.as_widget_mut().operate(
-                        content_tree,
-                        content_layout,
-                        renderer,
-                        operation,
-                    );
-                }
-            }
-        });
-    }
-
-    fn update(
-        &mut self,
-        tree: &mut Tree,
-        event: &Event,
-        layout: Layout<'_>,
-        cursor: mouse::Cursor,
-        renderer: &iced::Renderer,
-        clipboard: &mut dyn Clipboard,
-        shell: &mut Shell<'_, Message>,
-        viewport: &Rectangle,
-    ) {
-        let mut layouts = layout.children();
-        let content_layout = layouts.next();
-
-        // Behind the layer the content still receives the window events,
-        // such as redraws, without the cursor, so it keeps its look, and
-        // the changes of the modifier keys, so none stays pressed.
-        if self.layer.is_some()
-            && crate::focus::passes_modal(event)
-            && let (Some(content_layout), Some(content_tree)) =
-                (content_layout, tree.children.first_mut())
-        {
-            self.content.as_widget_mut().update(
-                content_tree,
-                event,
-                content_layout,
-                mouse::Cursor::Unavailable,
-                renderer,
-                clipboard,
-                shell,
-                viewport,
-            );
-        }
-
-        let (Some(layer), Some(layer_layout), Some(layer_tree)) = (
-            self.layer.as_mut(),
-            layouts.next(),
-            tree.children.get_mut(1),
-        ) else {
-            if let (Some(content_layout), Some(content_tree)) =
-                (content_layout, tree.children.first_mut())
-            {
-                self.content.as_widget_mut().update(
-                    content_tree,
-                    event,
-                    content_layout,
-                    cursor,
-                    renderer,
-                    clipboard,
-                    shell,
-                    viewport,
-                );
-            }
-            return;
-        };
-
-        layer.as_widget_mut().update(
-            layer_tree,
-            event,
-            layer_layout,
-            cursor,
-            renderer,
-            clipboard,
-            shell,
-            viewport,
-        );
-
-        if shell.is_event_captured() {
-            return;
-        }
-
-        if let Some(backward) = pressed(event, key::Named::Tab) {
-            let moved = if backward {
-                crate::focus::run(
-                    layer,
-                    layer_tree,
-                    layer_layout,
-                    renderer,
-                    operation::focusable::focus_previous::<()>(),
-                );
-                crate::focus::run(layer, layer_tree, layer_layout, renderer, has_focus())
-            } else {
-                crate::focus::run(
-                    layer,
-                    layer_tree,
-                    layer_layout,
-                    renderer,
-                    operation::focusable::focus_next::<()>(),
-                );
-                crate::focus::run(layer, layer_tree, layer_layout, renderer, has_focus())
-            };
-
-            if moved != Some(true) {
-                if backward {
-                    crate::focus::run(
-                        layer,
-                        layer_tree,
-                        layer_layout,
-                        renderer,
-                        focus_last::<()>(),
-                    );
-                } else {
-                    crate::focus::run(
-                        layer,
-                        layer_tree,
-                        layer_layout,
-                        renderer,
-                        focus_first::<()>(),
-                    );
-                }
-            }
-
-            shell.capture_event();
-            shell.request_redraw();
-        } else if pressed(event, key::Named::Escape).is_some()
-            && let Some(message) = &self.on_escape
-        {
-            shell.publish(message.clone());
-            shell.capture_event();
-        }
-    }
-
-    fn draw(
-        &self,
-        tree: &Tree,
-        renderer: &mut iced::Renderer,
-        theme: &Theme,
-        style: &renderer::Style,
-        layout: Layout<'_>,
-        cursor: mouse::Cursor,
-        viewport: &Rectangle,
-    ) {
-        use iced::advanced::Renderer as _;
-
-        let mut layouts = layout.children();
-        let open = self.layer.is_some();
-
-        if let (Some(content_layout), Some(content_tree)) = (layouts.next(), tree.children.first())
-        {
-            let content_cursor = if open {
-                mouse::Cursor::Unavailable
-            } else {
-                cursor
-            };
-
-            self.content.as_widget().draw(
-                content_tree,
-                renderer,
-                theme,
-                style,
-                content_layout,
-                content_cursor,
-                viewport,
-            );
-        }
-
-        if let (Some(layer), Some(layer_layout), Some(layer_tree)) =
-            (&self.layer, layouts.next(), tree.children.get(1))
-        {
-            renderer.with_layer(*viewport, |renderer| {
-                layer.as_widget().draw(
-                    layer_tree,
-                    renderer,
-                    theme,
-                    style,
-                    layer_layout,
-                    cursor,
-                    viewport,
-                );
-            });
-        }
-    }
-
-    fn mouse_interaction(
-        &self,
-        tree: &Tree,
-        layout: Layout<'_>,
-        cursor: mouse::Cursor,
-        viewport: &Rectangle,
-        renderer: &iced::Renderer,
-    ) -> mouse::Interaction {
-        let mut layouts = layout.children();
-        let content_layout = layouts.next();
-
-        match (&self.layer, layouts.next(), tree.children.get(1)) {
-            (Some(layer), Some(layer_layout), Some(layer_tree)) => layer
-                .as_widget()
-                .mouse_interaction(layer_tree, layer_layout, cursor, viewport, renderer),
-            _ => match (content_layout, tree.children.first()) {
-                (Some(content_layout), Some(content_tree)) => self
-                    .content
-                    .as_widget()
-                    .mouse_interaction(content_tree, content_layout, cursor, viewport, renderer),
-                _ => mouse::Interaction::default(),
-            },
-        }
-    }
-
-    fn overlay<'b>(
-        &'b mut self,
-        tree: &'b mut Tree,
-        layout: Layout<'b>,
-        renderer: &iced::Renderer,
-        viewport: &Rectangle,
-        translation: Vector,
-    ) -> Option<overlay::Element<'b, Message, Theme, iced::Renderer>> {
-        let mut layouts = layout.children();
-        let content_layout = layouts.next()?;
-        let (content_tree, rest) = tree.children.split_first_mut()?;
-
-        match (&mut self.layer, layouts.next(), rest.first_mut()) {
-            (Some(layer), Some(layer_layout), Some(layer_tree)) => layer.as_widget_mut().overlay(
-                layer_tree,
-                layer_layout,
-                renderer,
-                viewport,
-                translation,
-            ),
-            _ => self.content.as_widget_mut().overlay(
-                content_tree,
-                content_layout,
-                renderer,
-                viewport,
-                translation,
-            ),
+                Some(Surface {
+                    content: Element::new(host),
+                    placement: Placement::Upper { inset: INSET },
+                    modal: true,
+                    scrim: SCRIM_OPACITY,
+                    on_dismiss: Some(on_close),
+                    dismissible: true,
+                    draggable: false,
+                    snaps: None,
+                    entrance: Duration::ZERO,
+                    settle: Duration::ZERO,
+                }),
+            )
+            .into()
         }
     }
 }

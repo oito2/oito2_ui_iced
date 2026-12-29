@@ -80,6 +80,7 @@ use iced::{
     Alignment, Border, Color, Event, Length, Padding, Pixels, Point, Rectangle, Size, Vector, mouse,
 };
 
+use super::helpers::ReadingDirection;
 use super::styled_text;
 use super::touch_target::{is_touch, touch_target};
 use crate::appearance;
@@ -154,6 +155,7 @@ where
         style: TagsFieldStyle::Filled,
         clearable: false,
         localizations: Localizations::en(),
+        direction: ReadingDirection::LeftToRight,
         id: None,
         width: Length::Fill,
     }
@@ -173,6 +175,7 @@ pub struct TagsField<'a, Message> {
     style: TagsFieldStyle,
     clearable: bool,
     localizations: Localizations,
+    direction: ReadingDirection,
     id: Option<Id>,
     width: Length,
 }
@@ -272,6 +275,14 @@ impl<'a, Message> TagsField<'a, Message> {
         self
     }
 
+    /// Sets the reading direction (left to right by default): right to left, the
+    /// tags and the input run from the right and the buttons are at the left.
+    #[must_use]
+    pub fn direction(mut self, direction: ReadingDirection) -> Self {
+        self.direction = direction;
+        self
+    }
+
     /// Sets the widget [`Id`] of the text input, used to focus it with
     /// [`iced::widget::operation::focus`] and to find it in tests.
     #[must_use]
@@ -356,6 +367,11 @@ impl<'a, Message: 'a> From<TagsField<'a, Message>> for Element<'a, Message> {
         let label = field.label.clone();
         let trailing = trailing(&field);
         let width = field.width;
+        let align = if field.direction.is_rtl() {
+            Alignment::End
+        } else {
+            Alignment::Start
+        };
 
         let control = Element::new(Field {
             field,
@@ -368,6 +384,7 @@ impl<'a, Message: 'a> From<TagsField<'a, Message>> for Element<'a, Message> {
             Some(label) => Column::new()
                 .spacing(appearance::spacing().xs)
                 .width(width)
+                .align_x(align)
                 .push(styled_text(label, typography::BODY_MEDIUM).class(TextClass::Variant))
                 .push(control)
                 .into(),
@@ -706,6 +723,10 @@ fn view<'a, Message: 'a>(field: &TagsField<'a, Message>, key: &Key) -> Element<'
         .width(Length::Fixed(key.width))
         .class(InputClass::Custom(Box::new(bare_input)));
 
+    if field.direction.is_rtl() {
+        input = input.align_x(Alignment::End);
+    }
+
     if enabled {
         input = input.on_input(Inner::Input).on_submit(Inner::Submit);
     }
@@ -723,6 +744,7 @@ fn view<'a, Message: 'a>(field: &TagsField<'a, Message>, key: &Key) -> Element<'
             .padding(Padding::new(OUTLINE_WIDTH))
             .max_width(OPTIONS_WIDTH)
             .max_height(OPTIONS_MAX_HEIGHT)
+            .direction(field.direction)
             .open(key.open)
             .into()
     } else {
@@ -771,6 +793,7 @@ fn chip<'a, Message>(
         remove: remove_button(enabled, field.localizations.remove_item(tag)),
         index,
         style: field.style,
+        direction: field.direction,
         enabled,
     }))
     .into()
@@ -1064,7 +1087,7 @@ impl<'a, Message: 'a> Field<'a, Message> {
 
         let content_height = content.size().height;
         let total = (content_height + 2.0 * vertical).max(height);
-        let content = content.move_to(Point::new(
+        let content = self.field.direction.mirror(content).move_to(Point::new(
             appearance::spacing().sm,
             (total - content_height) / 2.0,
         ));
@@ -1080,7 +1103,10 @@ impl<'a, Message: 'a> Field<'a, Message> {
             (total - trailing_size.height) / 2.0,
         ));
 
-        layout::Node::with_children(Size::new(width, total), vec![content, trailing])
+        self.field.direction.mirror(layout::Node::with_children(
+            Size::new(width, total),
+            vec![content, trailing],
+        ))
     }
 
     /// The width of the input for the typed text, or the placeholder while
@@ -1301,6 +1327,7 @@ impl<'a, Message: 'a> Widget<Message, Theme, iced::Renderer> for Field<'a, Messa
             let count = self.field.options(&state.text).len();
             let open = self.field.open(state);
             let tags = self.field.tags.len();
+            let (back, _) = self.field.direction.arrows();
 
             match named {
                 key::Named::ArrowDown | key::Named::ArrowUp if open => {
@@ -1322,8 +1349,11 @@ impl<'a, Message: 'a> Widget<Message, Theme, iced::Renderer> for Field<'a, Messa
                 key::Named::Tab if open => {
                     state.hidden = true;
                 }
-                key::Named::Backspace | key::Named::ArrowLeft
-                    if state.text.is_empty() && tags > 0 && modifiers.is_empty() =>
+                named
+                    if (*named == key::Named::Backspace || *named == back)
+                        && state.text.is_empty()
+                        && tags > 0
+                        && modifiers.is_empty() =>
                 {
                     effects.focus = Some(Focus::Chip(tags - 1));
                     handled = true;
@@ -1687,6 +1717,7 @@ struct Chip<'a> {
     remove: Option<Element<'a, Inner>>,
     index: usize,
     style: TagsFieldStyle,
+    direction: ReadingDirection,
     enabled: bool,
 }
 
@@ -1790,7 +1821,10 @@ impl Widget<Inner, Theme, iced::Renderer> for Chip<'_> {
             )));
         }
 
-        layout::Node::with_children(Size::new(width, height), children)
+        self.direction.mirror(layout::Node::with_children(
+            Size::new(width, height),
+            children,
+        ))
     }
 
     fn operate(
@@ -1881,10 +1915,11 @@ impl Widget<Inner, Theme, iced::Renderer> for Chip<'_> {
                 modifiers,
                 ..
             }) if state.focused && self.enabled && modifiers.is_empty() => {
+                let (back, forward) = self.direction.arrows();
                 let inner = match named {
                     key::Named::Backspace | key::Named::Delete => Some(Inner::Remove(self.index)),
-                    key::Named::ArrowLeft => Some(Inner::Back(self.index)),
-                    key::Named::ArrowRight => Some(Inner::Forward(self.index)),
+                    named if *named == back => Some(Inner::Back(self.index)),
+                    named if *named == forward => Some(Inner::Forward(self.index)),
                     _ => None,
                 };
 

@@ -321,6 +321,7 @@ pub(crate) fn rail_strip<'a, Message: 'a>(
     strip.spacing = 2.0 * padding;
     strip.padding = Padding::from([padding, appearance::spacing().sm]);
     strip.main = Length::Fill;
+    strip.undershoot = true;
     strip
 }
 

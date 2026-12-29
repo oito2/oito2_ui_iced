@@ -14,7 +14,7 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 //! A root layer that shows one surface above the application view:
-//! centered, against a side edge or against the bottom edge, over a scrim
+//! centered, in the upper part, against a side edge or against the bottom edge, over a scrim
 //! while modal.
 //!
 //! A modal surface keeps the input: the view below receives only window
@@ -80,6 +80,13 @@ pub(crate) enum Placement {
         /// Smallest width.
         min_width: f32,
     },
+    /// In the upper part of the window, `inset` away from its edges and
+    /// centered across, with a fifth of the free height above it.
+    #[cfg_attr(not(feature = "svg"), allow(dead_code))]
+    Upper {
+        /// Space kept free at the window edges.
+        inset: Padding,
+    },
     /// Against the left or right edge, as tall as the window and `width`
     /// wide, leaving at least `margin` of the window uncovered.
     Side {
@@ -105,7 +112,7 @@ impl Placement {
     /// The edge the surface rests against, if any.
     fn edge(&self) -> Option<Edge> {
         match self {
-            Placement::Center { .. } => None,
+            Placement::Center { .. } | Placement::Upper { .. } => None,
             Placement::Side { edge, .. } => Some(*edge),
             Placement::Bottom { .. } => Some(Edge::Bottom),
         }
@@ -497,6 +504,13 @@ where
 
                 layout::Limits::new(Size::new(width, 0.0), Size::new(width, area.height))
             }
+            Placement::Upper { inset } => layout::Limits::new(
+                Size::ZERO,
+                Size::new(
+                    (window.width - inset.x()).max(0.0),
+                    (window.height - inset.y()).max(0.0),
+                ),
+            ),
             Placement::Side { width, margin, .. } => {
                 let size = Size::new(width.min(window.width - margin).max(0.0), window.height);
 
@@ -557,6 +571,10 @@ where
             Placement::Center { inset, .. } => Point::new(
                 inset.left + ((window.width - inset.x() - panel.width) / 2.0).max(0.0),
                 inset.top + ((window.height - inset.y() - panel.height) / 2.0).max(0.0),
+            ),
+            Placement::Upper { inset } => Point::new(
+                inset.left + ((window.width - inset.x() - panel.width) / 2.0).max(0.0),
+                inset.top + ((window.height - inset.y() - panel.height) / 5.0).max(0.0),
             ),
             Placement::Side {
                 edge: Edge::Left, ..

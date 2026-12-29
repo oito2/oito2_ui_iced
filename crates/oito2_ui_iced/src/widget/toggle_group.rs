@@ -67,6 +67,7 @@ use iced::{
     mouse, window,
 };
 
+use super::helpers::ReadingDirection;
 use super::min_size::{Minimum, min_size};
 use super::touch_target::touch_target;
 use super::{styled_text, tooltip};
@@ -149,6 +150,7 @@ pub struct ToggleGroup<'a, T, Message> {
     multiple: bool,
     deselectable: bool,
     vertical: bool,
+    direction: ReadingDirection,
 }
 
 /// A toggle group of `items` with the items of the `selected` values on.
@@ -167,6 +169,7 @@ where
         multiple: false,
         deselectable: true,
         vertical: false,
+        direction: ReadingDirection::LeftToRight,
     }
 }
 
@@ -198,6 +201,14 @@ impl<'a, T, Message> ToggleGroup<'a, T, Message> {
     #[must_use]
     pub fn deselectable(mut self, deselectable: bool) -> Self {
         self.deselectable = deselectable;
+        self
+    }
+
+    /// Sets the reading direction (left to right by default): right to left, the
+    /// first item is at the right.
+    #[must_use]
+    pub fn direction(mut self, direction: ReadingDirection) -> Self {
+        self.direction = direction;
         self
     }
 
@@ -370,6 +381,7 @@ where
             enabled,
             messages,
             vertical,
+            direction: group.direction,
             spacing: 1.0,
             stop: None,
             select_on_move: false,
@@ -423,6 +435,8 @@ pub(crate) struct Roving<'a, Message> {
     pub(crate) messages: Vec<Option<Message>>,
     /// Whether the items run down instead of across.
     pub(crate) vertical: bool,
+    /// The way the items of a row run.
+    pub(crate) direction: ReadingDirection,
     /// The space between items.
     pub(crate) spacing: f32,
     /// The item that takes the focus when the group gains it; when set, the
@@ -570,7 +584,7 @@ where
         limits: &layout::Limits,
     ) -> layout::Node {
         if !self.vertical {
-            return flex::resolve(
+            let node = flex::resolve(
                 flex::Axis::Horizontal,
                 renderer,
                 limits,
@@ -582,6 +596,8 @@ where
                 &mut self.items,
                 &mut tree.children,
             );
+
+            return self.direction.mirror(node);
         }
 
         // A column measures its items at their natural width first, then
@@ -745,7 +761,7 @@ where
         let (back, forward) = if self.vertical {
             (key::Named::ArrowUp, key::Named::ArrowDown)
         } else {
-            (key::Named::ArrowLeft, key::Named::ArrowRight)
+            self.direction.arrows()
         };
 
         let target = match *named {

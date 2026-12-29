@@ -119,4 +119,4 @@ For layouts of your own, use Iced's `responsive` widget, which gives the availab
 
 ## Right-to-left
 
-Widgets that point somewhere (sheets, splitters, menus, popovers, calendars, carousels, ratings, progress indicators and more) take `.direction(ReadingDirection::RightToLeft)` to mirror; see [Localization](./localization.md#reading-direction).
+Widgets that point somewhere (sheets, splitters, menus, popovers, calendars, carousels, tabs, segment and toggle groups, chip bars, sliders, tags fields, ratings, progress indicators and more) take `.direction(ReadingDirection::RightToLeft)` to mirror; see [Localization](./localization.md#reading-direction).

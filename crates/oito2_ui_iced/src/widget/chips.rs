@@ -61,15 +61,16 @@ use iced::advanced::{Clipboard, Shell, overlay, renderer};
 use iced::border::Radius;
 use iced::gradient::Linear;
 use iced::widget::button::{Catalog as _, Status, Style};
-use iced::widget::scrollable::{Direction, Scrollbar};
+use iced::widget::scrollable::{Anchor, Direction, Scrollbar};
 use iced::widget::text::{IntoFragment, Wrapping};
-use iced::widget::{Button, container, row, scrollable};
+use iced::widget::{Button, Row, container, scrollable};
 use iced::{
     Alignment, Background, Border, Color, Element as IcedElement, Event, Gradient, Length, Padding,
     Point, Rectangle, Size, Vector, keyboard, mouse, window,
 };
 
 use super::focusable::{control_bounds, is_focused};
+use super::helpers::{ReadingDirection, Side};
 use super::min_size::{Minimum, min_size};
 use super::{focusable, styled_text, touch_target};
 use crate::appearance;
@@ -118,6 +119,7 @@ pub struct ChoiceChipBar<'a, Message> {
     previous_label: Cow<'a, str>,
     next_label: Cow<'a, str>,
     show_checkmark: bool,
+    direction: ReadingDirection,
 }
 
 /// A bar with one chip per label; the chip at index `i` is selected when
@@ -145,6 +147,7 @@ where
         previous_label: Cow::Borrowed(localizations.scroll_back()),
         next_label: Cow::Borrowed(localizations.scroll_forward()),
         show_checkmark: true,
+        direction: ReadingDirection::LeftToRight,
     }
 }
 
@@ -211,6 +214,14 @@ impl<'a, Message> ChoiceChipBar<'a, Message> {
         self
     }
 
+    /// Sets the reading direction (left to right by default): right to left, the
+    /// first chip is at the right.
+    #[must_use]
+    pub fn direction(mut self, direction: ReadingDirection) -> Self {
+        self.direction = direction;
+        self
+    }
+
     /// Sets whether a selected chip shows a check mark (true by default);
     /// without it only the fill marks the selection.
     #[must_use]
@@ -268,6 +279,7 @@ fn segment<'a, Message: Clone + 'a>(
     selected: bool,
     show_checkmark: bool,
     corners: Rc<Cell<Radius>>,
+    direction: ReadingDirection,
     message: Option<Message>,
 ) -> Element<'a, Message> {
     let enabled = message.is_some();
@@ -275,10 +287,12 @@ fn segment<'a, Message: Clone + 'a>(
     let padding = appearance::spacing().md;
 
     let content: Element<'a, Message> = if selected && show_checkmark {
-        row![CheckMark { enabled }, label]
-            .spacing(appearance::spacing().xs)
-            .align_y(Alignment::Center)
-            .into()
+        Row::with_children(
+            direction.arrange([IcedElement::new(CheckMark { enabled }), label.into()]),
+        )
+        .spacing(appearance::spacing().xs)
+        .align_y(Alignment::Center)
+        .into()
     } else {
         label.into()
     };
@@ -314,6 +328,7 @@ struct Segments<'a, Message> {
     wrap: bool,
     spacing: f32,
     enabled: bool,
+    direction: ReadingDirection,
 }
 
 /// The index range of the segments of each row, from the last layout.
@@ -398,13 +413,14 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Segments<'_, Message> {
             for k in row.clone() {
                 let start = if k == row.start { radius } else { 0.0 };
                 let end = if k + 1 == row.end { radius } else { 0.0 };
+                let [left, right] = self.direction.arrange([start, end]);
 
                 self.corners[k].set(
                     Radius::default()
-                        .top_left(start)
-                        .bottom_left(start)
-                        .top_right(end)
-                        .bottom_right(end),
+                        .top_left(left)
+                        .bottom_left(left)
+                        .top_right(right)
+                        .bottom_right(right),
                 );
                 nodes[k].move_to_mut(Point::new(x, y));
                 x += widths[k];
@@ -415,7 +431,10 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Segments<'_, Message> {
 
         tree.state.downcast_mut::<SegmentRows>().0 = rows;
 
-        layout::Node::with_children(limits.resolve(Length::Shrink, Length::Shrink, size), nodes)
+        self.direction.mirror(layout::Node::with_children(
+            limits.resolve(Length::Shrink, Length::Shrink, size),
+            nodes,
+        ))
     }
 
     fn operate(
@@ -493,7 +512,9 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Segments<'_, Message> {
             else {
                 continue;
             };
-            let (first, last) = (control_bounds(*first), control_bounds(*last));
+            let [first, last] = self
+                .direction
+                .arrange([control_bounds(*first), control_bounds(*last)]);
             let outline = Rectangle {
                 width: last.x + last.width - first.x,
                 ..first
@@ -511,8 +532,15 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Segments<'_, Message> {
                 TRANSPARENT,
             );
 
-            // The outline covers the two ends of each divider.
-            for segment in &segments[row.start + 1..row.end] {
+            // The outline covers the two ends of each divider, which is at
+            // the left of every segment but the leftmost one.
+            let inner = if self.direction.is_rtl() {
+                row.start..row.end - 1
+            } else {
+                row.start + 1..row.end
+            };
+
+            for segment in &segments[inner] {
                 renderer.fill_quad(
                     renderer::Quad {
                         bounds: Rectangle {
@@ -588,6 +616,7 @@ where
                     selected,
                     bar.show_checkmark,
                     corners.clone(),
+                    bar.direction,
                     message,
                 )
             })
@@ -598,6 +627,7 @@ where
             wrap: bar.style == BarStyle::Wrap,
             spacing: bar.spacing,
             enabled,
+            direction: bar.direction,
         });
 
         match bar.style {
@@ -607,33 +637,39 @@ where
                     container(segments)
                         .padding([size::FOCUS_BORDER_WIDTH, size::FOCUS_BORDER_WIDTH]),
                 )
-                .direction(Direction::Horizontal(Scrollbar::hidden()))
+                .direction(Direction::Horizontal(Scrollbar::hidden().anchor(
+                    if bar.direction.is_rtl() {
+                        Anchor::End
+                    } else {
+                        Anchor::Start
+                    },
+                )))
                 .width(Length::Fill);
 
                 IcedElement::new(Scroller {
                     children: vec![
                         content.into(),
-                        arrow(false, bar.previous_label),
-                        arrow(true, bar.next_label),
+                        arrow(bar.direction.chevron(false), bar.previous_label),
+                        arrow(bar.direction.chevron(true), bar.next_label),
                     ],
                     step: bar.scroll_step,
                     arrows: cfg!(feature = "svg"),
+                    direction: bar.direction,
                 })
             }
         }
     }
 }
 
-/// The content of an arrow button: a chevron toward the start or the end
-/// of the row, with its tooltip.
+/// The content of an arrow button: a chevron toward `side`, with its
+/// tooltip.
 #[cfg(feature = "svg")]
-fn arrow<'a, Message: 'a>(forward: bool, label: Cow<'a, str>) -> Element<'a, Message> {
+fn arrow<'a, Message: 'a>(side: Side, label: Cow<'a, str>) -> Element<'a, Message> {
     use crate::icon::{icon, lucide};
 
-    let chevron = if forward {
-        lucide::CHEVRON_RIGHT
-    } else {
-        lucide::CHEVRON_LEFT
+    let chevron = match side {
+        Side::Left => lucide::CHEVRON_LEFT,
+        Side::Right => lucide::CHEVRON_RIGHT,
     };
 
     super::tooltip(
@@ -645,7 +681,7 @@ fn arrow<'a, Message: 'a>(forward: bool, label: Cow<'a, str>) -> Element<'a, Mes
 
 /// Without icons, the arrow buttons are left out.
 #[cfg(not(feature = "svg"))]
-fn arrow<'a, Message: 'a>(_forward: bool, _label: Cow<'a, str>) -> Element<'a, Message> {
+fn arrow<'a, Message: 'a>(_side: Side, _label: Cow<'a, str>) -> Element<'a, Message> {
     iced::widget::Space::new().into()
 }
 
@@ -730,6 +766,8 @@ struct Scroller<'a, Message> {
     children: Vec<Element<'a, Message>>,
     step: f32,
     arrows: bool,
+    /// The way the row runs; its scroll offset counts from its start.
+    direction: ReadingDirection,
 }
 
 /// The scroll state of a [`Scroller`], read back from its scrollable.
@@ -955,10 +993,10 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Scroller<'_, Message> {
         let forward_node = middle(forward_node, width - arrow);
         let content_node = middle(content_node, start);
 
-        layout::Node::with_children(
+        self.direction.mirror(layout::Node::with_children(
             Size::new(width, height),
             vec![content_node, back_node, forward_node],
-        )
+        ))
     }
 
     fn operate(
@@ -1083,6 +1121,11 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Scroller<'_, Message> {
 
                 if let Some(focused) = found.focused {
                     let delta = reveal_delta(found.viewport, found.translation.x, focused);
+                    let delta = if self.direction.is_rtl() {
+                        -delta
+                    } else {
+                        delta
+                    };
 
                     if delta != 0.0
                         && let Some(after) = self.scroll(tree, layout, renderer, delta)
@@ -1094,7 +1137,12 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Scroller<'_, Message> {
         }
 
         let state = tree.state.downcast_mut::<ScrollerState>();
-        let offset = found.translation.x;
+        let hidden = (found.content.width - found.viewport.width).max(0.0);
+        let offset = if self.direction.is_rtl() {
+            hidden - found.translation.x
+        } else {
+            found.translation.x
+        };
         let scrolled = (offset - state.offset).abs() > 0.01;
         state.offset = offset;
 
@@ -1146,7 +1194,11 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Scroller<'_, Message> {
         let bounds = content_layout.bounds();
         let shadow = theme.roles().shadow;
 
-        for (visible, at_start) in [(state.can_go_back, true), (state.can_go_forward, false)] {
+        let [at_left, at_right] = self
+            .direction
+            .arrange([state.can_go_back, state.can_go_forward]);
+
+        for (visible, at_start) in [(at_left, true), (at_right, false)] {
             if !visible {
                 continue;
             }

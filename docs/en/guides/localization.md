@@ -63,7 +63,7 @@ The date and time entries, the calendar and the date picker use them; "today" al
 
 ## Reading direction
 
-Text in right-to-left scripts is shaped by Iced's text stack. Layout mirroring is explicit: widgets with a direction take `.direction(ReadingDirection::RightToLeft)` (from `oito2_ui_iced::widget::helpers`), which flips chevrons, arrows, sides and keyboard arrows. `overlay::Placement::Start` and `End` follow the same direction.
+Text in right-to-left scripts is shaped by Iced's text stack. Layout mirroring is explicit: widgets with a direction take `.direction(ReadingDirection::RightToLeft)` (from `oito2_ui_iced::widget::helpers`), which flips chevrons, arrows, sides and keyboard arrows. `overlay::Placement::Start` and `End` follow the same direction. Toasts take it from their queue, with `Toasts::with_direction`.
 
 ```rust
 use oito2_ui_iced::widget::helpers::ReadingDirection;

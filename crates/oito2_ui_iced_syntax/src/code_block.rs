@@ -86,6 +86,9 @@ pub const LINE_HEIGHT: f32 = typography::CODE_LINE_HEIGHT / typography::FONT_SIZ
 /// highlighting.
 pub const MAX_HIGHLIGHT_LENGTH: usize = 20_000;
 
+/// The width of the outline of a block.
+const OUTLINE_WIDTH: f32 = 1.0;
+
 type Renderer = iced::Renderer;
 
 /// A code block showing `code`, with the localized tooltips of its copy
@@ -272,11 +275,22 @@ impl<'a, Message: Clone + 'a> From<CodeBlock<'a, Message>> for Element<'a, Messa
             items.reverse();
         }
 
+        // The scrollbar ends before the rounded corners of the block.
+        let inset = scrollbar_inset(appearance::shape().m);
+        let padding = Padding {
+            left: (block.padding.left - inset).max(0.0),
+            right: (block.padding.right - inset).max(0.0),
+            ..block.padding
+        };
+
         let content = scroll_area::scroll_area(Row::with_children(items).align_y(Alignment::Start))
             .direction(Direction::Horizontal)
-            .padding(block.padding)
+            .padding(padding)
             .width(block.width)
             .height(Length::Shrink);
+        let content = container(content)
+            .padding(Padding::ZERO.horizontal(inset))
+            .width(block.width);
 
         let mut stack = Stack::new().push(content);
 
@@ -306,13 +320,27 @@ impl<'a, Message: Clone + 'a> From<CodeBlock<'a, Message>> for Element<'a, Messa
                     background: Some(roles.surface_container.into()),
                     border: Border::default()
                         .color(roles.outline_variant)
-                        .width(1.0)
+                        .width(OUTLINE_WIDTH)
                         .rounded(appearance::shape().m),
                     ..container::Style::default()
                 }
             })
             .into()
     }
+}
+
+/// How far a scrollbar at the bottom of a block with corners of `radius`
+/// starts from its sides to stay inside its outline.
+fn scrollbar_inset(radius: f32) -> f32 {
+    let end = scroll_area::SCROLLER_WIDTH / 2.0;
+    let reach = radius - OUTLINE_WIDTH - end;
+    let rise = radius - scroll_area::SCROLLBAR_WIDTH / 2.0;
+
+    if rise <= 0.0 {
+        return OUTLINE_WIDTH;
+    }
+
+    radius - end - (reach * reach - rise * rise).max(0.0).sqrt()
 }
 
 /// Whether `code` has more than `length` UTF-16 code units.
@@ -469,6 +497,26 @@ impl<Message> Widget<Message, Theme, Renderer> for Code<'_> {
                     *viewport,
                 );
             });
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_scrollbar_stays_inside_the_rounded_corners() {
+        for radius in [4.0, 6.0, 8.0, 12.0, 20.0, 28.0] {
+            let end = scroll_area::SCROLLER_WIDTH / 2.0;
+            let x = scrollbar_inset(radius) + end;
+            let y = scroll_area::SCROLLBAR_WIDTH / 2.0;
+
+            if x < radius && y < radius {
+                let reach = (radius - x).hypot(radius - y) + end;
+
+                assert!(reach <= radius - OUTLINE_WIDTH + 0.01, "{radius}");
+            }
         }
     }
 }

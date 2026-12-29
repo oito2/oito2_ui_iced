@@ -541,3 +541,114 @@ fn a_new_number_of_items_cancels_a_pending_hover() {
 
     assert!(ui.messages.is_empty(), "{:?}", ui.messages);
 }
+
+/// The menu in a window too narrow for its items.
+fn narrow(direction: ReadingDirection) -> Harness {
+    let mut app = App::new();
+    app.selected = None;
+    app.direction = direction;
+    let mut ui = Harness::new(app);
+    ui.size = Size::new(260.0, 400.0);
+    ui.redraw(Duration::ZERO);
+    ui
+}
+
+/// Whether `label` shows fully inside the narrow menu.
+fn fits(ui: &mut Harness, label: &'static str) -> bool {
+    let bounds = ui.bounds(label);
+
+    bounds.x >= 20.0 && bounds.x + bounds.width <= 240.0
+}
+
+fn finger(event: fn(iced::touch::Finger, Point) -> iced::touch::Event, position: Point) -> Event {
+    Event::Touch(event(iced::touch::Finger(1), position))
+}
+
+#[test]
+fn a_menu_wider_than_its_space_scrolls_with_the_wheel() {
+    for direction in [ReadingDirection::LeftToRight, ReadingDirection::RightToLeft] {
+        let mut ui = narrow(direction);
+        assert!(fits(&mut ui, "Products"), "{direction:?}");
+        assert!(!fits(&mut ui, "Soon"), "{direction:?}");
+
+        let center = Point::new(130.0, ui.bounds("Products").center_y());
+        ui.move_to(center);
+        ui.send([Event::Mouse(mouse::Event::WheelScrolled {
+            delta: mouse::ScrollDelta::Pixels { x: 0.0, y: -900.0 },
+        })]);
+        assert!(fits(&mut ui, "Soon"), "{direction:?}");
+        assert!(!fits(&mut ui, "Products"), "{direction:?}");
+    }
+}
+
+#[test]
+fn the_focused_item_scrolls_into_view() {
+    let mut ui = narrow(ReadingDirection::LeftToRight);
+    assert!(!fits(&mut ui, "Blog"));
+
+    ui.key(Named::Tab);
+    ui.key(Named::Tab);
+    ui.key(Named::Tab);
+    ui.redraw(Duration::from_millis(10));
+    assert!(ui.focus_is_on("Blog"));
+    assert!(fits(&mut ui, "Blog"));
+}
+
+#[test]
+fn a_newly_selected_item_scrolls_into_view() {
+    let mut ui = narrow(ReadingDirection::LeftToRight);
+
+    ui.app.selected = Some(2);
+    ui.redraw(Duration::from_millis(10));
+    assert!(fits(&mut ui, "Blog"));
+}
+
+#[test]
+fn a_finger_scrolls_the_menu_without_pressing_an_item() {
+    use iced::touch::Event as Touch;
+
+    let mut ui = narrow(ReadingDirection::LeftToRight);
+    let start = ui.bounds("Products").center();
+    let end = Point::new(start.x - 150.0, start.y);
+
+    ui.cursor = mouse::Cursor::Available(start);
+    ui.send([finger(
+        |id, position| Touch::FingerPressed { id, position },
+        start,
+    )]);
+    ui.cursor = mouse::Cursor::Available(end);
+    ui.send([finger(
+        |id, position| Touch::FingerMoved { id, position },
+        end,
+    )]);
+    ui.send([finger(
+        |id, position| Touch::FingerLifted { id, position },
+        end,
+    )]);
+
+    assert!(!fits(&mut ui, "Products"));
+    assert!(ui.messages.is_empty(), "{:?}", ui.messages);
+
+    // A tap still presses the item under it.
+    let blog = ui.bounds("Blog").center();
+    ui.cursor = mouse::Cursor::Available(blog);
+    ui.send([finger(
+        |id, position| Touch::FingerPressed { id, position },
+        blog,
+    )]);
+    ui.send([finger(
+        |id, position| Touch::FingerLifted { id, position },
+        blog,
+    )]);
+    assert_eq!(ui.messages, [Message::Blog]);
+}
+
+#[test]
+fn navigation_menu_narrow_light() {
+    let mut app = App::new();
+    app.selected = Some(1);
+    let mut ui = simulator::Simulator::with_size(support::settings(), (260.0, 80.0), app.view());
+    let snapshot = ui.snapshot(&Theme::light()).expect("snapshot");
+
+    support::golden!(&snapshot, "navigation_menu_narrow_light");
+}

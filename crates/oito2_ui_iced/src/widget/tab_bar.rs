@@ -59,13 +59,14 @@ use iced::advanced::widget::{Tree, Widget, tree};
 use iced::advanced::{Clipboard, Shell, overlay, renderer};
 use iced::keyboard::{self, key};
 use iced::widget::text::{IntoFragment, Wrapping};
-use iced::widget::{container, row};
+use iced::widget::{Row, container};
 use iced::{
     Border, Color, Event, Length, Padding, Point, Rectangle, Size, Vector, mouse, touch, window,
 };
 
-use super::helpers::TOUCH_SLOP;
+use super::helpers::{ReadingDirection, TOUCH_SLOP};
 use super::min_size::{Minimum, min_size};
+use super::scroll_area::{Axis, Edges, Shade, Shadows, UNDERSHOOT_EXTENT};
 use super::styled_text;
 use crate::animation::standard;
 use crate::appearance;
@@ -143,15 +144,21 @@ enum Placement {
 
 /// The content of `tab`: the icon and the label in a slot as tall as a
 /// control, with the medium horizontal padding.
-fn tab_content<'a, Message: 'a>(tab: Tab<'a>, placement: Placement) -> Element<'a, Message> {
+fn tab_content<'a, Message: 'a>(
+    tab: Tab<'a>,
+    placement: Placement,
+    direction: ReadingDirection,
+) -> Element<'a, Message> {
     let label = styled_text(tab.label, typography::LABEL_LARGE).wrapping(Wrapping::None);
 
     #[cfg(feature = "svg")]
     let content: Element<'a, Message> = match tab.icon {
-        Some(glyph) => row![icon(glyph).size(size::ICON_SIZE), label]
-            .spacing(appearance::spacing().sm)
-            .align_y(Alignment::Center)
-            .into(),
+        Some(glyph) => Row::with_children(
+            direction.arrange([icon(glyph).size(size::ICON_SIZE).into(), label.into()]),
+        )
+        .spacing(appearance::spacing().sm)
+        .align_y(Alignment::Center)
+        .into(),
         None => label.into(),
     };
     #[cfg(not(feature = "svg"))]
@@ -170,6 +177,7 @@ fn tab_content<'a, Message: 'a>(tab: Tab<'a>, placement: Placement) -> Element<'
     match placement {
         Placement::Natural => slot.into(),
         Placement::Centered => slot.center_x(Length::Fill).into(),
+        Placement::Start if direction.is_rtl() => slot.align_right(Length::Fill).into(),
         Placement::Start => slot.align_left(Length::Fill).into(),
     }
 }
@@ -246,6 +254,7 @@ pub struct TabBar<'a, Message> {
     on_select: Option<Box<dyn Fn(usize) -> Message + 'a>>,
     scrollable: bool,
     style: TabBarStyle,
+    direction: ReadingDirection,
 }
 
 /// A row of `tabs` with the tab at `selected` selected. Without
@@ -260,6 +269,7 @@ pub fn tab_bar<'a, Message>(
         on_select: None,
         scrollable: false,
         style: TabBarStyle::Pill,
+        direction: ReadingDirection::LeftToRight,
     }
 }
 
@@ -282,6 +292,14 @@ impl<'a, Message> TabBar<'a, Message> {
     #[must_use]
     pub fn on_select_maybe(mut self, on_select: Option<impl Fn(usize) -> Message + 'a>) -> Self {
         self.on_select = on_select.map(|f| Box::new(f) as Box<dyn Fn(usize) -> Message + 'a>);
+        self
+    }
+
+    /// Sets the reading direction (left to right by default): right to left, the
+    /// first tab is at the right and the icons follow their labels.
+    #[must_use]
+    pub fn direction(mut self, direction: ReadingDirection) -> Self {
+        self.direction = direction;
         self
     }
 
@@ -317,7 +335,7 @@ where
         let mut strip = Strip::new(
             bar.tabs
                 .into_iter()
-                .map(|tab| tab_content(tab, placement))
+                .map(|tab| tab_content(tab, placement, bar.direction))
                 .collect(),
             tab_look(bar.style, spacing::XXS),
         );
@@ -326,6 +344,7 @@ where
         strip.fill = !scrollable;
         strip.main = Length::Fill;
         strip.select_on_move = true;
+        strip.direction = bar.direction;
 
         container(strip).padding(spacing::XS).into()
     }
@@ -337,6 +356,7 @@ pub struct VerticalTabBar<'a, Message> {
     selected: usize,
     on_select: Option<Box<dyn Fn(usize) -> Message + 'a>>,
     style: TabBarStyle,
+    direction: ReadingDirection,
 }
 
 /// A column of `tabs` with the tab at `selected` selected, for side
@@ -352,6 +372,7 @@ pub fn vertical_tab_bar<'a, Message>(
         selected,
         on_select: None,
         style: TabBarStyle::Pill,
+        direction: ReadingDirection::LeftToRight,
     }
 }
 
@@ -378,6 +399,14 @@ impl<'a, Message> VerticalTabBar<'a, Message> {
         self
     }
 
+    /// Sets the reading direction (left to right by default): right to left, the
+    /// tabs line up at the right and the icons follow their labels.
+    #[must_use]
+    pub fn direction(mut self, direction: ReadingDirection) -> Self {
+        self.direction = direction;
+        self
+    }
+
     /// The tab column as a strip, `main` tall with `padding` around it.
     fn strip(self, main: Length, padding: f32) -> Strip<'a, Message>
     where
@@ -386,7 +415,7 @@ impl<'a, Message> VerticalTabBar<'a, Message> {
         let mut strip = Strip::new(
             self.tabs
                 .into_iter()
-                .map(|tab| tab_content(tab, Placement::Start))
+                .map(|tab| tab_content(tab, Placement::Start, self.direction))
                 .collect(),
             tab_look(self.style, 0.0),
         );
@@ -457,6 +486,14 @@ impl<'a, Message> VerticalTabs<'a, Message> {
         self
     }
 
+    /// Sets the reading direction (left to right by default): right to left, the
+    /// tab column is at the right.
+    #[must_use]
+    pub fn direction(mut self, direction: ReadingDirection) -> Self {
+        self.bar = self.bar.direction(direction);
+        self
+    }
+
     /// Sets the width of the tab column.
     #[must_use]
     pub fn tab_bar_width(mut self, width: f32) -> Self {
@@ -470,18 +507,18 @@ where
     Message: Clone + 'a,
 {
     fn from(tabs: VerticalTabs<'a, Message>) -> Self {
+        let direction = tabs.bar.direction;
         let bar = container(tabs.bar.strip(Length::Fill, spacing::XS))
             .width(tabs.width)
             .height(Length::Fill);
 
-        row![
-            bar,
-            container(tabs.content)
-                .width(Length::Fill)
-                .height(Length::Fill)
-        ]
-        .height(Length::Fill)
-        .into()
+        let content = container(tabs.content)
+            .width(Length::Fill)
+            .height(Length::Fill);
+
+        Row::with_children(direction.arrange([bar.into(), content.into()]))
+            .height(Length::Fill)
+            .into()
     }
 }
 
@@ -541,6 +578,11 @@ pub(crate) struct Strip<'a, Message> {
     pub(crate) main: Length,
     /// Whether moving the focus with the keyboard also selects.
     pub(crate) select_on_move: bool,
+    /// The way the items of a row run; its scroll offset counts from its
+    /// start.
+    pub(crate) direction: ReadingDirection,
+    /// Whether a soft shadow marks the edges of a column that hide items.
+    pub(crate) undershoot: bool,
     /// The colors and shapes.
     pub(crate) look: Look,
 }
@@ -558,6 +600,8 @@ impl<'a, Message> Strip<'a, Message> {
             fill: false,
             main: Length::Shrink,
             select_on_move: false,
+            direction: ReadingDirection::LeftToRight,
+            undershoot: false,
             look,
         }
     }
@@ -584,7 +628,7 @@ struct Pan {
 }
 
 /// The focus, scroll and marker state of a [`Strip`].
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Default)]
 struct State {
     focused: bool,
     /// The item the focus moved to since the strip gained the focus.
@@ -601,6 +645,7 @@ struct State {
     /// An item to scroll into view at the next layout.
     reveal: Option<usize>,
     marker: Option<Marker>,
+    shadows: Shadows,
 }
 
 impl operation::Focusable for State {
@@ -772,10 +817,26 @@ impl<Message> Strip<'_, Message> {
         }
     }
 
-    /// The coordinate of `position` along the strip.
+    /// Whether the items run from right to left.
+    fn is_mirrored(&self) -> bool {
+        !self.vertical && self.direction.is_rtl()
+    }
+
+    /// The edges of the strip that hide items.
+    fn edges(state: &State) -> Edges {
+        Edges {
+            before: state.offset > 0.5,
+            after: state.max_offset - state.offset > 0.5,
+        }
+    }
+
+    /// The coordinate of `position` along the strip, growing toward its
+    /// end.
     fn along(&self, position: Point) -> f32 {
         if self.vertical {
             position.y
+        } else if self.is_mirrored() {
+            -position.x
         } else {
             position.x
         }
@@ -905,6 +966,7 @@ where
         }
         state.offset = state.offset.clamp(0.0, max_offset);
         state.max_offset = max_offset;
+        let _ = state.shadows.record(Self::edges(state), Instant::now());
         let offset = state.offset;
 
         for (node, start) in nodes.iter_mut().zip(&starts) {
@@ -913,6 +975,8 @@ where
             let across = pad_cross.0 + (cross - item_cross) / 2.0;
             let point = if self.vertical {
                 Point::new(across, along)
+            } else if self.is_mirrored() {
+                Point::new(viewport - along - node.size().width, across)
             } else {
                 Point::new(along, across)
             };
@@ -994,6 +1058,13 @@ where
 
         let state = tree.state.downcast_mut::<State>();
 
+        if self.undershoot {
+            let edges = Self::edges(state);
+            state
+                .shadows
+                .follow(edges, event, !appearance::reduce_motion(), shell);
+        }
+
         match event {
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left))
             | Event::Touch(touch::Event::FingerPressed { .. }) => {
@@ -1071,7 +1142,13 @@ where
                     mouse::ScrollDelta::Lines { x, y } => (x * WHEEL_LINE, y * WHEEL_LINE),
                     mouse::ScrollDelta::Pixels { x, y } => (x, y),
                 };
-                let amount = if self.vertical || x == 0.0 { y } else { x };
+                let amount = if self.vertical || x == 0.0 {
+                    y
+                } else if self.is_mirrored() {
+                    -x
+                } else {
+                    x
+                };
                 let before = state.offset;
                 state.offset = (state.offset - amount).max(0.0);
 
@@ -1110,7 +1187,7 @@ where
                 let (back, forward) = if self.vertical {
                     (key::Named::ArrowUp, key::Named::ArrowDown)
                 } else {
-                    (key::Named::ArrowLeft, key::Named::ArrowRight)
+                    self.direction.arrows()
                 };
                 let count = self.items.len();
 
@@ -1238,6 +1315,22 @@ where
                 );
             }
         });
+
+        if self.undershoot {
+            state.shadows.draw(
+                renderer,
+                theme,
+                Shade {
+                    axis: Axis::Vertical,
+                    start: true,
+                    end: true,
+                    extent: UNDERSHOOT_EXTENT,
+                    animated: !appearance::reduce_motion(),
+                },
+                bounds,
+                &visible,
+            );
+        }
 
         if let Some(ring) = focused
             .and_then(|index| self.target(layout, index))

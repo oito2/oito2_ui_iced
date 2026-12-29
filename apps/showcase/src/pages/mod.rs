@@ -132,6 +132,7 @@ pub mod watermark;
 use iced::Element;
 
 use oito2_ui_iced::Theme;
+use oito2_ui_iced::date::Date;
 
 use crate::doc::{self, Context};
 
@@ -144,4 +145,19 @@ fn document<'a, Message: Clone + 'a>(
     document: &'static str,
 ) -> Element<'a, Message, Theme> {
     doc::page(title, description, doc::markdown(ctx, document))
+}
+
+/// Today's date in UTC, or 2026-01-01 when the clock is before 1970.
+fn today() -> Date {
+    let days = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_secs() / 86_400)
+        .unwrap_or_default();
+
+    i64::try_from(days)
+        .ok()
+        .filter(|days| *days > 0)
+        .and_then(Date::from_unix_days)
+        .or_else(|| Date::new(2026, 1, 1))
+        .unwrap_or(Date::MIN)
 }

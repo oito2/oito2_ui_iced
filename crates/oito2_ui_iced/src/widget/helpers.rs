@@ -19,6 +19,7 @@
 use std::time::{Duration, Instant};
 
 use iced::advanced::Shell;
+use iced::advanced::layout::Node;
 use iced::keyboard::key::Named;
 use iced::{Event, Point, touch, window};
 
@@ -189,6 +190,44 @@ impl ReadingDirection {
             ReadingDirection::LeftToRight => (Named::ArrowLeft, Named::ArrowRight),
             ReadingDirection::RightToLeft => (Named::ArrowRight, Named::ArrowLeft),
         }
+    }
+
+    /// Whether the text reads right to left.
+    pub(crate) fn is_rtl(self) -> bool {
+        self == ReadingDirection::RightToLeft
+    }
+
+    /// `children`, given from the start to the end of a row, in the order
+    /// they stand from left to right.
+    pub(crate) fn arrange<T, const N: usize>(self, mut children: [T; N]) -> [T; N] {
+        if self.is_rtl() {
+            children.reverse();
+        }
+
+        children
+    }
+
+    /// `node` with its children, laid out from left to right, mirrored
+    /// across its width in right-to-left text.
+    pub(crate) fn mirror(self, node: Node) -> Node {
+        if !self.is_rtl() {
+            return node;
+        }
+
+        let size = node.size();
+        let children = node
+            .children()
+            .iter()
+            .map(|child| {
+                let bounds = child.bounds();
+
+                child
+                    .clone()
+                    .move_to(Point::new(size.width - bounds.x - bounds.width, bounds.y))
+            })
+            .collect();
+
+        Node::with_children(size, children)
     }
 }
 

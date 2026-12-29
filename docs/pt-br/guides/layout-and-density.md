@@ -119,4 +119,4 @@ Para layouts próprios, use o widget `responsive` do Iced, que entrega o tamanho
 
 ## Direita para a esquerda
 
-Widgets que apontam para algum lado (sheets, splitters, menus, popovers, calendários, carrosséis, avaliações, indicadores de progresso e outros) aceitam `.direction(ReadingDirection::RightToLeft)` para se espelhar; veja [Localização](./localization.md#direção-de-leitura).
+Widgets que apontam para algum lado (sheets, splitters, menus, popovers, calendários, carrosséis, abas, grupos de segmentos e de alternância, barras de chips, sliders, campos de tags, avaliações, indicadores de progresso e outros) aceitam `.direction(ReadingDirection::RightToLeft)` para se espelhar; veja [Localização](./localization.md#direção-de-leitura).

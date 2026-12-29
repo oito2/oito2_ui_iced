@@ -425,6 +425,8 @@ mod parsed {
         Submit(Part),
         /// A field lost the focus.
         Blur(Part),
+        /// A time was picked in the popover.
+        PickTime(Time),
         /// Nothing to do.
         Nothing,
     }
@@ -578,6 +580,15 @@ mod parsed {
                         Part::Time => state.time.input(&self.time, text),
                     }
 
+                    self.report(state, effects);
+                    effects.rebuild();
+                }
+                Signal::Own(EntryEvent::PickTime(time)) => {
+                    if !self.enabled() {
+                        return;
+                    }
+
+                    state.time.set(&self.time, time);
                     self.report(state, effects);
                     effects.rebuild();
                 }
@@ -779,33 +790,11 @@ mod parsed {
             let (hour, minute) = (current.hour(), current.minute());
             let pm = hour >= 12;
 
-            // `remember` keeps the picked time for the next layout, so the
-            // text shows it even when no new value is published; only the
-            // number entries, which call their closure on a change alone,
-            // remember it.
-            let pick = {
-                let spec = Rc::clone(self);
-                let snapshot = state.clone();
-
-                move |time: Option<Time>, remember: bool| -> Msg<Message, EntryEvent> {
-                    let Some(time) = time else {
-                        return Msg::Own(EntryEvent::Nothing);
-                    };
-                    let mut next = snapshot.clone();
-                    next.time.set(&spec.time, time);
-
-                    if remember {
-                        snapshot.time.picked.set(Some(time));
-                    }
-
-                    spec.value_message(&next)
-                        .map_or(Msg::Own(EntryEvent::Nothing), Msg::App)
-                }
+            let pick = |time: Option<Time>| -> Msg<Message, EntryEvent> {
+                Msg::Own(time.map_or(EntryEvent::Nothing, EntryEvent::PickTime))
             };
-            let pick = Rc::new(pick);
 
             let hour_entry = {
-                let pick = Rc::clone(&pick);
                 let (shown, min, max) = if twelve {
                     (
                         f64::from(match hour % 12 {
@@ -830,17 +819,15 @@ mod parsed {
                             value
                         };
 
-                        pick(Time::new(hour, minute), true)
+                        pick(Time::new(hour, minute))
                     })
             };
 
             let minute_entry = {
-                let pick = Rc::clone(&pick);
-
                 number_entry::number_entry(&rules.localizations, f64::from(minute))
                     .range(0.0, 59.0)
                     .width(number_width())
-                    .on_change(move |value| pick(Time::new(hour, value as u32), true))
+                    .on_change(move |value| pick(Time::new(hour, value as u32)))
             };
 
             let mut row = Row::new()
@@ -852,7 +839,6 @@ mod parsed {
 
             if twelve {
                 let strings = rules.localizations;
-                let pick = Rc::clone(&pick);
 
                 row = row.push(
                     container(
@@ -866,7 +852,7 @@ mod parsed {
                         .on_change(move |to_pm| {
                             let hour = hour % 12 + if to_pm { 12 } else { 0 };
 
-                            pick(Time::new(hour, minute), false)
+                            pick(Time::new(hour, minute))
                         }),
                     )
                     .padding(Padding::ZERO.left(appearance::spacing().sm)),

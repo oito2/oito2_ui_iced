@@ -46,11 +46,12 @@
 //! ```
 
 #[cfg(feature = "svg")]
-use iced::widget::row;
+use iced::widget::Row;
 use iced::widget::text::IntoFragment;
 use iced::widget::{Button, button, container};
 use iced::{Background, Border, Length, Padding};
 
+use super::helpers::ReadingDirection;
 use super::min_size::{Minimum, min_size};
 use super::styled_text;
 use super::toggle_group::{DISABLED_ITEM_OPACITY, ITEM_TEXT, Roving, item_height, track};
@@ -107,6 +108,7 @@ pub struct SegmentGroup<'a, T, Message> {
     selected: Option<T>,
     on_change: Option<Box<dyn Fn(T) -> Message + 'a>>,
     vertical: bool,
+    direction: ReadingDirection,
 }
 
 /// A segment group of `segments` with the segment of `selected` selected.
@@ -120,6 +122,7 @@ pub fn segment_group<'a, T, Message>(
         selected,
         on_change: None,
         vertical: false,
+        direction: ReadingDirection::LeftToRight,
     }
 }
 
@@ -136,6 +139,14 @@ impl<'a, T, Message> SegmentGroup<'a, T, Message> {
     #[must_use]
     pub fn on_change_maybe(mut self, on_change: Option<impl Fn(T) -> Message + 'a>) -> Self {
         self.on_change = on_change.map(|f| Box::new(f) as Box<dyn Fn(T) -> Message + 'a>);
+        self
+    }
+
+    /// Sets the reading direction (left to right by default): right to left, the
+    /// first segment is at the right and the icons follow their labels.
+    #[must_use]
+    pub fn direction(mut self, direction: ReadingDirection) -> Self {
+        self.direction = direction;
         self
     }
 
@@ -199,10 +210,14 @@ where
 
             #[cfg(feature = "svg")]
             let content: Element<'a, Message> = match segment.icon {
-                Some(leading) => row![icon(leading), segment.label]
-                    .spacing(appearance::spacing().sm)
-                    .align_y(iced::Alignment::Center)
-                    .into(),
+                Some(leading) => Row::with_children(
+                    group
+                        .direction
+                        .arrange([icon(leading).into(), segment.label]),
+                )
+                .spacing(appearance::spacing().sm)
+                .align_y(iced::Alignment::Center)
+                .into(),
                 None => segment.label,
             };
             #[cfg(not(feature = "svg"))]
@@ -214,7 +229,13 @@ where
                 item_height(vertical),
             );
             let content: Element<'a, Message> = if vertical {
-                container(content).align_left(Length::Fill).into()
+                let content = container(content);
+
+                if group.direction.is_rtl() {
+                    content.align_right(Length::Fill).into()
+                } else {
+                    content.align_left(Length::Fill).into()
+                }
             } else {
                 content.into()
             };
@@ -242,6 +263,7 @@ where
             enabled,
             messages,
             vertical,
+            direction: group.direction,
             spacing: 0.0,
             stop: selected_index,
             select_on_move: true,

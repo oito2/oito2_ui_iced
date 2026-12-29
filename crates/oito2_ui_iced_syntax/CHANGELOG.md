@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `code_block` text is 12 pixels with 18-pixel lines, from the design tokens.
 - `code_block` shows code of more than 20,000 characters without syntax colors (`MAX_HIGHLIGHT_LENGTH`, or `CodeBlock::max_highlight_length`), and the code no longer runs under the copy button.
 
+### Fixed
+
+- The scrollbar of `code_block` ends before the rounded corners.
+
 ### Added
 
 - `code_block`: code with the syntax colors of the theme, line numbers, a copy button, horizontal scrolling and right-to-left support; recolors on theme changes without highlighting again.

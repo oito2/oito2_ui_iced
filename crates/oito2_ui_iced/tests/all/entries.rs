@@ -959,3 +959,42 @@ fn a_text_segment_fits_wide_letters() {
 
     assert!(letters > digits, "{letters} {digits}");
 }
+
+#[test]
+fn the_afternoon_picked_before_a_date_stays_in_the_text() {
+    type State = (Option<(Date, Time)>, Option<entries::Part>);
+
+    let mut ui: crate::live::Live<State, Message> = crate::live::Live::new(
+        (520.0, 400.0),
+        (None, Some(entries::Part::Time)),
+        |(value, open)| {
+            oito2_ui_iced::focus::navigation(
+                iced::widget::container(
+                    entries::date_time_entry(day(2025, 6, 10), *value)
+                        .open(*open)
+                        .on_change(Message::DateTime)
+                        .on_open_change(Message::OpenPart)
+                        .date_id("date")
+                        .time_id("time"),
+                )
+                .padding(20),
+            )
+            .into()
+        },
+        |(value, open), message| match message {
+            Message::DateTime(next) => *value = *next,
+            Message::OpenPart(part) => *open = *part,
+            _ => {}
+        },
+    );
+
+    let afternoon = ui.find("PM").expect("the choice").center();
+    ui.click(afternoon);
+    assert_eq!(ui.state.0, None, "there is no date yet");
+
+    ui.key(Named::Escape);
+    let date = ui.find(selector::id("date")).expect("the date").center();
+    ui.click(date);
+    ui.typewrite("6/12/2025");
+    assert_eq!(ui.state.0, Some((day(2025, 6, 12), time(12, 0))));
+}

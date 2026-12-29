@@ -326,9 +326,11 @@ impl<Message> Undershoot<'_, Message> {
 
 /// Which edges of a scroll view have content beyond them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-struct Edges {
-    before: bool,
-    after: bool,
+pub(crate) struct Edges {
+    /// Whether content is hidden before the start edge.
+    pub(crate) before: bool,
+    /// Whether content is hidden after the end edge.
+    pub(crate) after: bool,
 }
 
 /// The edges along `axis` of a scroll view of bounds `viewport` showing
@@ -345,19 +347,45 @@ fn edges(axis: Axis, viewport: Rectangle, content: Rectangle, translation: Vecto
     }
 }
 
-/// The tree state of an [`Undershoot`].
-#[derive(Debug)]
-struct State {
+/// What the shadows at the edges of a scroll view look like.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct Shade {
+    /// The axis the view scrolls along.
+    pub(crate) axis: Axis,
+    /// Whether the shadow at the start edge shows.
+    pub(crate) start: bool,
+    /// Whether the shadow at the end edge shows.
+    pub(crate) end: bool,
+    /// The depth of the shadows.
+    pub(crate) extent: f32,
+    /// Whether the shadows fade.
+    pub(crate) animated: bool,
+}
+
+/// The fading shadows at the edges of a scroll view.
+#[derive(Debug, Clone)]
+pub(crate) struct Shadows {
     edges: Option<Edges>,
     before: Animation<bool>,
     after: Animation<bool>,
     now: Option<Instant>,
 }
 
-impl State {
+impl Default for Shadows {
+    fn default() -> Self {
+        Self {
+            edges: None,
+            before: fade(false),
+            after: fade(false),
+            now: None,
+        }
+    }
+}
+
+impl Shadows {
     /// Records `edges`: the first time without fading, afterwards fading
     /// from `at`. Returns whether they changed.
-    fn record(&mut self, edges: Edges, at: Instant) -> bool {
+    pub(crate) fn record(&mut self, edges: Edges, at: Instant) -> bool {
         match self.edges {
             None => {
                 self.before = fade(edges.before);
@@ -378,6 +406,121 @@ impl State {
     fn is_animating(&self, at: Instant) -> bool {
         self.before.is_animating(at) || self.after.is_animating(at)
     }
+
+    /// Follows `edges` at `event`, asking for the frames of the fade.
+    pub(crate) fn follow<Message>(
+        &mut self,
+        edges: Edges,
+        event: &Event,
+        animated: bool,
+        shell: &mut Shell<'_, Message>,
+    ) {
+        let redraw_at = match event {
+            Event::Window(window::Event::RedrawRequested(now)) => Some(*now),
+            _ => None,
+        };
+
+        if let Some(now) = redraw_at {
+            self.now = Some(now);
+        }
+
+        let at = redraw_at.unwrap_or_else(Instant::now);
+
+        if self.record(edges, at) {
+            self.now = Some(at);
+            shell.request_redraw();
+        }
+
+        if let Some(now) = redraw_at
+            && animated
+            && self.is_animating(now)
+        {
+            shell.request_redraw();
+        }
+    }
+
+    /// Draws the shadows over the scroll view of `bounds`, inside
+    /// `viewport`.
+    pub(crate) fn draw(
+        &self,
+        renderer: &mut iced::Renderer,
+        theme: &Theme,
+        shade: Shade,
+        bounds: Rectangle,
+        viewport: &Rectangle,
+    ) {
+        let opacity = |animation: &Animation<bool>| match self.now {
+            Some(now) if shade.animated => animation.interpolate(0.0, 1.0, now),
+            _ => f32::from(u8::from(animation.value())),
+        };
+
+        for (shown, at_start, opacity) in [
+            (shade.start, true, opacity(&self.before)),
+            (shade.end, false, opacity(&self.after)),
+        ] {
+            if shown && opacity > 0.0 {
+                let (quad, angle) = shadow_bounds(shade.axis, bounds, shade.extent, at_start);
+
+                draw_shadow(renderer, theme, quad, angle, at_start, opacity, viewport);
+            }
+        }
+    }
+}
+
+/// Draws the shadow that marks more content beyond the start or end edge
+/// along `axis` of a scroll view of `bounds`, [`UNDERSHOOT_EXTENT`] deep,
+/// over what is already drawn and inside `viewport`. For widgets that
+/// scroll their own content; [`undershoot`] does it for a scroll view.
+pub fn edge_shadow(
+    renderer: &mut iced::Renderer,
+    theme: &Theme,
+    axis: Axis,
+    bounds: Rectangle,
+    at_start: bool,
+    viewport: &Rectangle,
+) {
+    let (quad, angle) = shadow_bounds(axis, bounds, UNDERSHOOT_EXTENT, at_start);
+
+    draw_shadow(renderer, theme, quad, angle, at_start, 1.0, viewport);
+}
+
+/// Fills `quad` with the shadow gradient along `angle` at `opacity`, in a
+/// layer of its own so that it covers the content of the scroll view.
+fn draw_shadow(
+    renderer: &mut iced::Renderer,
+    theme: &Theme,
+    quad: Rectangle,
+    angle: f32,
+    at_start: bool,
+    opacity: f32,
+    viewport: &Rectangle,
+) {
+    use iced::advanced::Renderer as _;
+
+    let Some(clip) = quad.intersection(viewport) else {
+        return;
+    };
+    let edge = theme
+        .roles()
+        .shadow
+        .scale_alpha(UNDERSHOOT_OPACITY * opacity);
+    let (first, last) = if at_start {
+        (edge, Color::TRANSPARENT)
+    } else {
+        (Color::TRANSPARENT, edge)
+    };
+
+    renderer.with_layer(clip, |renderer| {
+        renderer.fill_quad(
+            renderer::Quad {
+                bounds: quad,
+                ..renderer::Quad::default()
+            },
+            Background::Gradient(Gradient::Linear(
+                Linear::new(angle).add_stop(0.0, first).add_stop(1.0, last),
+            )),
+        );
+    });
 }
 
 /// An undershoot fade resting at `visible`.
@@ -472,16 +615,11 @@ impl<Message> Undershoot<'_, Message> {
 
 impl<Message> Widget<Message, Theme, iced::Renderer> for Undershoot<'_, Message> {
     fn tag(&self) -> tree::Tag {
-        tree::Tag::of::<State>()
+        tree::Tag::of::<Shadows>()
     }
 
     fn state(&self) -> tree::State {
-        tree::State::new(State {
-            edges: None,
-            before: fade(false),
-            after: fade(false),
-            now: None,
-        })
+        tree::State::new(Shadows::default())
     }
 
     fn children(&self) -> Vec<Tree> {
@@ -514,8 +652,8 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Undershoot<'_, Message>
         if let Some((_, edges)) =
             self.probe(&mut tree.children[0], Layout::new(&node), renderer, None)
         {
-            let state = tree.state.downcast_mut::<State>();
-            let _ = state.record(edges, Instant::now());
+            let shadows = tree.state.downcast_mut::<Shadows>();
+            let _ = shadows.record(edges, Instant::now());
         }
 
         layout::Node::with_children(node.size(), vec![node])
@@ -569,11 +707,6 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Undershoot<'_, Message>
             viewport,
         );
 
-        let redraw_at = match event {
-            Event::Window(window::Event::RedrawRequested(now)) => Some(*now),
-            _ => None,
-        };
-
         let Some((translation, mut edges)) =
             self.probe(&mut tree.children[0], content_layout, renderer, None)
         else {
@@ -597,25 +730,9 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Undershoot<'_, Message>
             shell.request_redraw();
         }
 
-        let state = tree.state.downcast_mut::<State>();
-
-        if let Some(now) = redraw_at {
-            state.now = Some(now);
-        }
-
-        let at = redraw_at.unwrap_or_else(Instant::now);
-
-        if state.record(edges, at) {
-            state.now = Some(at);
-            shell.request_redraw();
-        }
-
-        if let Some(now) = redraw_at
-            && self.animated
-            && state.is_animating(now)
-        {
-            shell.request_redraw();
-        }
+        tree.state
+            .downcast_mut::<Shadows>()
+            .follow(edges, event, self.animated, shell);
     }
 
     fn draw(
@@ -628,8 +745,6 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Undershoot<'_, Message>
         cursor: mouse::Cursor,
         viewport: &Rectangle,
     ) {
-        use iced::advanced::Renderer as _;
-
         let Some(content_layout) = layout.children().next() else {
             return;
         };
@@ -644,41 +759,19 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Undershoot<'_, Message>
             viewport,
         );
 
-        let state = tree.state.downcast_ref::<State>();
-        let opacity = |animation: &Animation<bool>| match state.now {
-            Some(now) if self.animated => animation.interpolate(0.0, 1.0, now),
-            _ => f32::from(u8::from(animation.value())),
-        };
-
-        let bounds = layout.bounds();
-        let shadow = theme.roles().shadow;
-
-        for (shown, at_start, opacity) in [
-            (self.start, true, opacity(&state.before)),
-            (self.end, false, opacity(&state.after)),
-        ] {
-            if !shown || opacity <= 0.0 {
-                continue;
-            }
-
-            let (quad, angle) = shadow_bounds(self.axis, bounds, self.extent, at_start);
-            let edge = shadow.scale_alpha(UNDERSHOOT_OPACITY * opacity);
-            let (first, last) = if at_start {
-                (edge, Color::TRANSPARENT)
-            } else {
-                (Color::TRANSPARENT, edge)
-            };
-
-            renderer.fill_quad(
-                renderer::Quad {
-                    bounds: quad,
-                    ..renderer::Quad::default()
-                },
-                Background::Gradient(Gradient::Linear(
-                    Linear::new(angle).add_stop(0.0, first).add_stop(1.0, last),
-                )),
-            );
-        }
+        tree.state.downcast_ref::<Shadows>().draw(
+            renderer,
+            theme,
+            Shade {
+                axis: self.axis,
+                start: self.start,
+                end: self.end,
+                extent: self.extent,
+                animated: self.animated,
+            },
+            layout.bounds(),
+            viewport,
+        );
     }
 
     fn mouse_interaction(
@@ -833,12 +926,7 @@ mod tests {
 
     #[test]
     fn a_first_record_does_not_fade() {
-        let mut state = State {
-            edges: None,
-            before: fade(false),
-            after: fade(false),
-            now: None,
-        };
+        let mut state = Shadows::default();
         let now = Instant::now();
 
         assert!(state.record(

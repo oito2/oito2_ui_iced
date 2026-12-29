@@ -63,7 +63,7 @@ As entradas de data e hora, o calendário e o seletor de datas os usam; o "hoje"
 
 ## Direção de leitura
 
-Texto em escritas da direita para a esquerda é moldado pela pilha de texto do Iced. O espelhamento do layout é explícito: widgets com direção aceitam `.direction(ReadingDirection::RightToLeft)` (de `oito2_ui_iced::widget::helpers`), que inverte chevrons, setas, lados e as setas do teclado. `overlay::Placement::Start` e `End` seguem a mesma direção.
+Texto em escritas da direita para a esquerda é moldado pela pilha de texto do Iced. O espelhamento do layout é explícito: widgets com direção aceitam `.direction(ReadingDirection::RightToLeft)` (de `oito2_ui_iced::widget::helpers`), que inverte chevrons, setas, lados e as setas do teclado. `overlay::Placement::Start` e `End` seguem a mesma direção. Os toasts a recebem da fila, com `Toasts::with_direction`.
 
 ```rust
 use oito2_ui_iced::widget::helpers::ReadingDirection;

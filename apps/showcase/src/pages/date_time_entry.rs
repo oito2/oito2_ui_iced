@@ -49,7 +49,7 @@ pub struct State {
 impl Default for State {
     fn default() -> Self {
         Self {
-            today: today(),
+            today: super::today(),
             first: Date::new(2000, 1, 1).unwrap_or(Date::MIN),
             last: Date::new(2100, 12, 31).unwrap_or(Date::MAX),
             date: None,
@@ -63,21 +63,6 @@ impl Default for State {
             error: None,
         }
     }
-}
-
-/// Today's date in UTC, or 2026-01-01 when the clock is before 1970.
-fn today() -> Date {
-    let days = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|elapsed| elapsed.as_secs() / 86_400)
-        .unwrap_or_default();
-
-    i64::try_from(days)
-        .ok()
-        .filter(|days| *days > 0)
-        .and_then(Date::from_unix_days)
-        .or_else(|| Date::new(2026, 1, 1))
-        .unwrap_or(Date::MIN)
 }
 
 /// A message of the page.

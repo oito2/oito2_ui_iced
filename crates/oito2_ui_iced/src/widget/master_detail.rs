@@ -67,6 +67,7 @@ use iced::{Alignment, Color, Length, Padding};
 use super::helpers::ReadingDirection;
 use super::list_tile::{ListTile, list_tile};
 use super::paned_view::{self, clamp_pane_size, paned_view};
+use super::scroll_area::undershoot;
 use crate::appearance;
 use crate::density;
 use crate::l10n::Localizations;
@@ -306,13 +307,15 @@ impl<'a, Message: Clone + 'a> MasterDetail<'a, Message> {
             let tiles =
                 (0..self.length).map(|index| (self.tile)(index, Some(index) == selected, width));
 
-            scrollable(
-                Column::with_children(tiles)
-                    .spacing(self.tile_spacing)
-                    .padding(self.list_padding)
-                    .width(Length::Fill),
+            undershoot(
+                scrollable(
+                    Column::with_children(tiles)
+                        .spacing(self.tile_spacing)
+                        .padding(self.list_padding)
+                        .width(Length::Fill),
+                )
+                .height(Length::Fill),
             )
-            .height(Length::Fill)
             .into()
         });
 

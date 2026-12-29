@@ -83,12 +83,13 @@ use iced::advanced::widget::{Id, Tree, Widget, tree};
 use iced::advanced::{Clipboard, Shell, renderer};
 use iced::keyboard::{self, key};
 use iced::widget::text::IntoFragment;
-use iced::widget::{Space, column, container, row};
+use iced::widget::{Row, Space, column, container};
 use iced::{
     Alignment, Border, Color, Element as IcedElement, Event, Length, Padding, Pixels, Point,
     Rectangle, Shadow, Size, Vector, mouse, touch,
 };
 
+use super::helpers::ReadingDirection;
 use super::styled_text;
 use super::toggle_group::ITEM_TEXT;
 use super::touch_target::touch_target;
@@ -166,6 +167,7 @@ pub struct Slider<'a, Message> {
     marks: Vec<Mark<'a>>,
     vertical: bool,
     length: f32,
+    direction: ReadingDirection,
     id: Option<Id>,
 }
 
@@ -186,6 +188,7 @@ pub fn slider<'a, Message>(value: f32) -> Slider<'a, Message> {
         marks: Vec::new(),
         vertical: false,
         length: VERTICAL_LENGTH,
+        direction: ReadingDirection::LeftToRight,
         id: None,
     }
 }
@@ -285,6 +288,14 @@ impl<'a, Message> Slider<'a, Message> {
         self
     }
 
+    /// Sets the reading direction (left to right by default): right to left, a
+    /// horizontal slider starts at the right.
+    #[must_use]
+    pub fn direction(mut self, direction: ReadingDirection) -> Self {
+        self.direction = direction;
+        self
+    }
+
     /// Sets the widget [`Id`] of the track, used to focus it
     /// programmatically and to find it in tests.
     #[must_use]
@@ -310,6 +321,7 @@ pub struct RangeSlider<'a, Message> {
     marks: Vec<Mark<'a>>,
     vertical: bool,
     length: f32,
+    direction: ReadingDirection,
     id: Option<Id>,
     end_id: Option<Id>,
 }
@@ -337,6 +349,7 @@ pub fn range_slider<'a, Message>(start: f32, end: f32) -> RangeSlider<'a, Messag
         marks: Vec::new(),
         vertical: false,
         length: VERTICAL_LENGTH,
+        direction: ReadingDirection::LeftToRight,
         id: None,
         end_id: None,
     }
@@ -434,6 +447,14 @@ impl<'a, Message> RangeSlider<'a, Message> {
     #[must_use]
     pub fn length(mut self, length: f32) -> Self {
         self.length = length;
+        self
+    }
+
+    /// Sets the reading direction (left to right by default): right to left, a
+    /// horizontal slider starts at the right.
+    #[must_use]
+    pub fn direction(mut self, direction: ReadingDirection) -> Self {
+        self.direction = direction;
         self
     }
 
@@ -538,7 +559,7 @@ where
             on_change_start: slider.on_change_start,
             on_change_end: slider.on_change_end,
             indicator,
-            vertical: slider.vertical,
+            run: Run::new(slider.vertical, slider.direction),
             length: slider.length,
             id: slider.id,
         }))
@@ -554,6 +575,7 @@ where
                 label: slider.label,
                 value_text,
                 vertical: slider.vertical,
+                direction: slider.direction,
                 length: slider.length,
             },
         )
@@ -588,7 +610,7 @@ where
             on_change_start: slider.on_change_start,
             on_change_end: slider.on_change_end,
             indicators,
-            vertical: slider.vertical,
+            run: Run::new(slider.vertical, slider.direction),
             length: slider.length,
             ids: [slider.id, slider.end_id],
         }))
@@ -604,6 +626,7 @@ where
                 label: slider.label,
                 value_text,
                 vertical: slider.vertical,
+                direction: slider.direction,
                 length: slider.length,
             },
         )
@@ -625,6 +648,7 @@ struct Parts<'a> {
     label: Option<Cow<'a, str>>,
     value_text: Option<String>,
     vertical: bool,
+    direction: ReadingDirection,
     length: f32,
 }
 
@@ -642,12 +666,14 @@ fn assemble<'a, Message: 'a>(
             parts.reached,
             parts.min,
             parts.max,
-            parts.vertical,
+            Run::new(parts.vertical, parts.direction),
             parts.length,
         ));
 
         if parts.vertical {
-            row![track, marks].spacing(appearance::spacing().xs).into()
+            Row::with_children(parts.direction.arrange([track, marks]))
+                .spacing(appearance::spacing().xs)
+                .into()
         } else {
             column![track, marks]
                 .spacing(appearance::spacing().xs)
@@ -659,24 +685,37 @@ fn assemble<'a, Message: 'a>(
         return body;
     }
 
-    let mut header = row![]
-        .spacing(appearance::spacing().sm)
-        .align_y(Alignment::Center);
-
-    if let Some(label) = parts.label {
+    let label: Option<Element<'a, Message>> = parts.label.map(|label| {
         let label = styled_text(label, ITEM_TEXT);
-        header = if parts.vertical {
-            header.push(label)
+
+        if parts.vertical {
+            label.into()
+        } else if parts.direction.is_rtl() {
+            label.width(Length::Fill).align_x(Alignment::End).into()
         } else {
-            header.push(label.width(Length::Fill))
-        };
-    }
+            label.width(Length::Fill).into()
+        }
+    });
+    let value = parts
+        .value_text
+        .map(|value| styled_text(value, ITEM_TEXT).into());
+    let header = Row::with_children(
+        parts
+            .direction
+            .arrange([label, value])
+            .into_iter()
+            .flatten(),
+    )
+    .spacing(appearance::spacing().sm)
+    .align_y(Alignment::Center);
 
-    if let Some(value) = parts.value_text {
-        header = header.push(styled_text(value, ITEM_TEXT));
-    }
-
-    let content = column![header, body].spacing(appearance::spacing().xs);
+    let content = column![header, body]
+        .spacing(appearance::spacing().xs)
+        .align_x(if parts.direction.is_rtl() {
+            Alignment::End
+        } else {
+            Alignment::Start
+        });
 
     if parts.vertical {
         content.into()
@@ -698,7 +737,7 @@ struct Track<'a, Message> {
     on_change_start: Option<Box<dyn Fn(f32) -> Message + 'a>>,
     on_change_end: Option<Box<dyn Fn(f32) -> Message + 'a>>,
     indicator: Option<String>,
-    vertical: bool,
+    run: Run,
     length: f32,
     id: Option<Id>,
 }
@@ -738,7 +777,7 @@ impl<Message> Track<'_, Message> {
 
     /// The position along the range of the point `position` on the track.
     fn locate(&self, bounds: Rectangle, position: Point) -> f32 {
-        discretize(locate(bounds, self.vertical, position), self.divisions)
+        discretize(locate(bounds, self.run, position), self.divisions)
     }
 
     /// Publishes a change to `value`, between the start and end messages
@@ -758,23 +797,54 @@ impl<Message> Track<'_, Message> {
     }
 }
 
+/// The way the values of a slider grow.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Run {
+    /// Toward the right.
+    Right,
+    /// Toward the left.
+    Left,
+    /// Upward.
+    Up,
+}
+
+impl Run {
+    /// The run of a slider in text of `direction`; a `vertical` one always
+    /// grows upward.
+    fn new(vertical: bool, direction: ReadingDirection) -> Self {
+        if vertical {
+            Run::Up
+        } else if direction.is_rtl() {
+            Run::Left
+        } else {
+            Run::Right
+        }
+    }
+
+    fn is_vertical(self) -> bool {
+        self == Run::Up
+    }
+}
+
 /// The position along the range, from 0 to 1, of the point `position` on a
 /// track with `bounds`.
-fn locate(bounds: Rectangle, vertical: bool, position: Point) -> f32 {
-    let t = if vertical {
+fn locate(bounds: Rectangle, run: Run, position: Point) -> f32 {
+    let t = if run.is_vertical() {
         let extent = bounds.height - 2.0 * THUMB_RADIUS;
         (bounds.y + bounds.height - THUMB_RADIUS - position.y) / extent
     } else {
         let extent = bounds.width - 2.0 * THUMB_RADIUS;
-        (position.x - bounds.x - THUMB_RADIUS) / extent
+        let t = (position.x - bounds.x - THUMB_RADIUS) / extent;
+
+        if run == Run::Left { 1.0 - t } else { t }
     };
 
     t.clamp(0.0, 1.0)
 }
 
 /// The center of the thumb at the position `t` on a track with `bounds`.
-fn thumb_center(bounds: Rectangle, vertical: bool, t: f32) -> Point {
-    if vertical {
+fn thumb_center(bounds: Rectangle, run: Run, t: f32) -> Point {
+    if run.is_vertical() {
         let extent = bounds.height - 2.0 * THUMB_RADIUS;
         Point::new(
             bounds.center_x(),
@@ -782,19 +852,30 @@ fn thumb_center(bounds: Rectangle, vertical: bool, t: f32) -> Point {
         )
     } else {
         let extent = bounds.width - 2.0 * THUMB_RADIUS;
+        let t = if run == Run::Left { 1.0 - t } else { t };
+
         Point::new(bounds.x + THUMB_RADIUS + extent * t, bounds.center_y())
     }
 }
 
-/// The key that changes the value, if `key` is one.
-fn step_of(key: &keyboard::Key) -> Option<Step> {
+/// The change the key `key` makes to a slider that grows along `run`, if
+/// any.
+fn step_of(key: &keyboard::Key, run: Run) -> Option<Step> {
     let keyboard::Key::Named(named) = key else {
         return None;
     };
 
+    let (back, forward) = if run == Run::Left {
+        (key::Named::ArrowRight, key::Named::ArrowLeft)
+    } else {
+        (key::Named::ArrowLeft, key::Named::ArrowRight)
+    };
+
     Some(match named {
-        key::Named::ArrowUp | key::Named::ArrowRight => Step::Increase,
-        key::Named::ArrowDown | key::Named::ArrowLeft => Step::Decrease,
+        key::Named::ArrowUp => Step::Increase,
+        key::Named::ArrowDown => Step::Decrease,
+        named if *named == forward => Step::Increase,
+        named if *named == back => Step::Decrease,
         key::Named::PageUp => Step::PageUp,
         key::Named::PageDown => Step::PageDown,
         key::Named::Home => Step::Home,
@@ -922,7 +1003,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Track<'_, Message> {
     }
 
     fn size(&self) -> Size<Length> {
-        if self.vertical {
+        if self.run.is_vertical() {
             Size::new(
                 Length::Fixed(2.0 * THUMB_RADIUS),
                 Length::Fixed(self.length),
@@ -1030,7 +1111,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Track<'_, Message> {
             Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. })
                 if state.focused && !shell.is_event_captured() && modifiers.is_empty() =>
             {
-                if let Some(step) = step_of(key) {
+                if let Some(step) = step_of(key, self.run) {
                     let t = fraction(self.value, self.min, self.max);
                     let value = self.value_at(stepped(t, self.divisions, step));
 
@@ -1062,14 +1143,21 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Track<'_, Message> {
         let (active, inactive, ring) = track_colors(theme, enabled);
 
         let t = fraction(self.value, self.min, self.max);
-        let center = thumb_center(bounds, self.vertical, t);
-        let start = thumb_center(bounds, self.vertical, 0.0);
-        let end = thumb_center(bounds, self.vertical, 1.0);
+        let center = thumb_center(bounds, self.run, t);
+        let start = thumb_center(bounds, self.run, 0.0);
+        let end = thumb_center(bounds, self.run, 1.0);
 
-        draw_bar(renderer, self.vertical, center, end, TRACK_HEIGHT, inactive);
         draw_bar(
             renderer,
-            self.vertical,
+            self.run.is_vertical(),
+            center,
+            end,
+            TRACK_HEIGHT,
+            inactive,
+        );
+        draw_bar(
+            renderer,
+            self.run.is_vertical(),
             start,
             center,
             TRACK_HEIGHT + ACTIVE_TRACK_EXTRA,
@@ -1120,7 +1208,7 @@ struct RangeTrack<'a, Message> {
     on_change_start: Option<Box<dyn Fn(f32, f32) -> Message + 'a>>,
     on_change_end: Option<Box<dyn Fn(f32, f32) -> Message + 'a>>,
     indicators: Option<[String; 2]>,
-    vertical: bool,
+    run: Run,
     length: f32,
     ids: [Option<Id>; 2],
 }
@@ -1200,7 +1288,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for RangeTrack<'_, Message>
     }
 
     fn size(&self) -> Size<Length> {
-        if self.vertical {
+        if self.run.is_vertical() {
             Size::new(
                 Length::Fixed(2.0 * THUMB_RADIUS),
                 Length::Fixed(self.length),
@@ -1236,8 +1324,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for RangeTrack<'_, Message>
             // two focus stops have distinct bounds.
             let bounds = layout.bounds();
             let [start_bounds, end_bounds] = self.values.map(|value| {
-                let center =
-                    thumb_center(bounds, self.vertical, fraction(value, self.min, self.max));
+                let center = thumb_center(bounds, self.run, fraction(value, self.min, self.max));
                 Rectangle::new(
                     Point::new(center.x - THUMB_RADIUS, center.y - THUMB_RADIUS),
                     Size::new(2.0 * THUMB_RADIUS, 2.0 * THUMB_RADIUS),
@@ -1279,7 +1366,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for RangeTrack<'_, Message>
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left))
             | Event::Touch(touch::Event::FingerPressed { .. }) => {
                 if let Some(position) = cursor.position_over(bounds) {
-                    let t = locate(bounds, self.vertical, position);
+                    let t = locate(bounds, self.run, position);
                     let index = self.nearest(t);
                     let range = self.moved(self.values, index, self.value_at(t));
 
@@ -1308,7 +1395,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for RangeTrack<'_, Message>
             | Event::Touch(touch::Event::FingerMoved { .. }) => {
                 if let Some(index) = dragged {
                     if let Some(position) = cursor.land().position() {
-                        let t = locate(bounds, self.vertical, position);
+                        let t = locate(bounds, self.run, position);
                         let range = self.moved(state.range, index, self.value_at(t));
 
                         if range != state.range {
@@ -1342,7 +1429,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for RangeTrack<'_, Message>
                     return;
                 };
 
-                if let Some(step) = step_of(key) {
+                if let Some(step) = step_of(key, self.run) {
                     let t = fraction(self.values[index], self.min, self.max);
                     let value = self.value_at(stepped(t, self.divisions, step));
                     let range = self.moved(self.values, index, value);
@@ -1376,13 +1463,13 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for RangeTrack<'_, Message>
 
         let centers = self
             .values
-            .map(|value| thumb_center(bounds, self.vertical, fraction(value, self.min, self.max)));
-        let start = thumb_center(bounds, self.vertical, 0.0);
-        let end = thumb_center(bounds, self.vertical, 1.0);
+            .map(|value| thumb_center(bounds, self.run, fraction(value, self.min, self.max)));
+        let start = thumb_center(bounds, self.run, 0.0);
+        let end = thumb_center(bounds, self.run, 1.0);
 
         draw_bar(
             renderer,
-            self.vertical,
+            self.run.is_vertical(),
             start,
             centers[0],
             TRACK_HEIGHT,
@@ -1390,7 +1477,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for RangeTrack<'_, Message>
         );
         draw_bar(
             renderer,
-            self.vertical,
+            self.run.is_vertical(),
             centers[1],
             end,
             TRACK_HEIGHT,
@@ -1398,7 +1485,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for RangeTrack<'_, Message>
         );
         draw_bar(
             renderer,
-            self.vertical,
+            self.run.is_vertical(),
             centers[0],
             centers[1],
             TRACK_HEIGHT + ACTIVE_TRACK_EXTRA,
@@ -1407,7 +1494,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for RangeTrack<'_, Message>
 
         let hovered = cursor
             .position_over(bounds)
-            .map(|position| self.nearest(locate(bounds, self.vertical, position)));
+            .map(|position| self.nearest(locate(bounds, self.run, position)));
         let dragged = state
             .thumbs
             .iter()
@@ -1538,7 +1625,7 @@ struct Marks<'a, Message> {
     reached: (f32, f32),
     min: f32,
     max: f32,
-    vertical: bool,
+    run: Run,
     length: f32,
     labeled: bool,
 }
@@ -1549,7 +1636,7 @@ impl<'a, Message: 'a> Marks<'a, Message> {
         reached: (f32, f32),
         min: f32,
         max: f32,
-        vertical: bool,
+        run: Run,
         length: f32,
     ) -> Self {
         let labeled = marks.iter().any(|mark| mark.label.is_some());
@@ -1570,19 +1657,23 @@ impl<'a, Message: 'a> Marks<'a, Message> {
             reached,
             min,
             max,
-            vertical,
+            run,
             length,
             labeled,
         }
     }
 
-    /// The position of the mark at `index` along the track, from the start
+    /// The position of the mark at `index` along the track, from the left
     /// of a horizontal slider or the top of a vertical one.
     fn along(&self, index: usize, extent: f32) -> f32 {
         let t = fraction(self.values[index], self.min, self.max);
         let along = THUMB_RADIUS + (extent - 2.0 * THUMB_RADIUS) * t;
 
-        if self.vertical { extent - along } else { along }
+        if self.run == Run::Right {
+            along
+        } else {
+            extent - along
+        }
     }
 }
 
@@ -1617,7 +1708,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Marks<'_, Message> {
     }
 
     fn size(&self) -> Size<Length> {
-        if self.vertical {
+        if self.run.is_vertical() {
             Size::new(Length::Shrink, Length::Fixed(self.length))
         } else {
             Size::new(Length::Fill, Length::Shrink)
@@ -1638,7 +1729,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Marks<'_, Message> {
             .map(|(label, tree)| label.as_widget_mut().layout(tree, renderer, &loose))
             .collect();
 
-        if self.vertical {
+        if self.run.is_vertical() {
             let height = self.length;
             let widest = nodes
                 .iter()
@@ -1708,7 +1799,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Marks<'_, Message> {
                 roles.outline_variant
             };
 
-            let dot = if self.vertical {
+            let dot = if self.run.is_vertical() {
                 let y = bounds.y + self.along(index, bounds.height);
                 Rectangle::new(
                     Point::new(bounds.x, y - MARK_SIZE / 2.0),

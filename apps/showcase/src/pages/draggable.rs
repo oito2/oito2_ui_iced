@@ -161,9 +161,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::code(ctx, "use oito2_ui_iced::widget::draggable::draggable;"),
             doc::note(
-                "The position is not limited to the parent: the content can be moved past \
-                 its edges, where it is clipped. Clamp the position in `update` to keep it \
-                 inside. Outside its content the draggable lets the pointer through to the \
+                "Moves stop at the edges of the parent. With `bounded(false)` the content can \
+                 be moved past them, where it is clipped. Outside its content the draggable lets the pointer through to the \
                  layers below.",
             ),
             doc::heading("Examples"),

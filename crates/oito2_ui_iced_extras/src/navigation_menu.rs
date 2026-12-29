@@ -34,8 +34,9 @@
 //! focus returns to the trigger when it closes with the focus inside.
 //! Without [`NavigationMenu::on_event`] the triggers are disabled.
 //!
-//! The items keep their natural width in one row; in narrow layouts place
-//! the menu in a horizontal scrollable.
+//! The items keep their natural width in one row. A row wider than the space
+//! it has scrolls, by the mouse wheel, by touch and to the focused or newly
+//! selected item, with a soft shadow at the edges that hide items.
 //!
 //! ```no_run
 //! use oito2_ui_iced_extras::navigation_menu::{self, Event, MenuState};
@@ -76,14 +77,15 @@ use iced::widget::row;
 use iced::widget::text::{Fragment, IntoFragment};
 use iced::{
     Alignment, Border, Element as IcedElement, Event as IcedEvent, Length, Point, Rectangle, Size,
-    Vector, mouse, window,
+    Vector, mouse, touch, window,
 };
 use oito2_ui_iced::animation::{Animation, STANDARD, standard};
 use oito2_ui_iced::appearance;
 use oito2_ui_iced::theme::button::Class;
-use oito2_ui_iced::tokens::{motion, typography};
+use oito2_ui_iced::tokens::{motion, size, typography};
 use oito2_ui_iced::widget::button;
 use oito2_ui_iced::widget::helpers::ReadingDirection;
+use oito2_ui_iced::widget::scroll_area::{Axis, edge_shadow};
 use oito2_ui_iced::widget::{Minimum, min_size, popover, styled_text};
 use oito2_ui_iced::{Element, Theme};
 
@@ -105,6 +107,12 @@ pub const CHEVRON_DURATION: Duration = motion::DURATION_NORMAL;
 
 /// The thickness of the line under the selected item.
 pub const LINE_HEIGHT: f32 = 2.0;
+
+/// The distance one line of a mouse wheel scrolls.
+const WHEEL_LINE: f32 = 60.0;
+
+/// How far a finger moves before it scrolls the row.
+const TOUCH_SLOP: f32 = 18.0;
 
 /// The size of a trigger's chevron.
 const CHEVRON_SIZE: f32 = 16.0;
@@ -424,10 +432,31 @@ struct State {
     /// Whether the pointer is over an open panel, written by the overlay.
     over_panel: bool,
     timer: Option<Timer>,
-    /// The line under the selected item, relative to the menu.
+    /// The line under the selected item, relative to the unscrolled row.
     line: Option<Rectangle>,
     slide: Option<Slide>,
     now: Option<Instant>,
+    /// How far the row is scrolled from its start.
+    offset: f32,
+    /// How far the row can scroll.
+    max_offset: f32,
+    /// The selection the row last scrolled into view.
+    revealed: Option<Option<usize>>,
+    /// The focused item the row last scrolled into view.
+    focused: Option<usize>,
+    /// An item to scroll into view at the next layout.
+    reveal: Option<usize>,
+    pan: Option<Pan>,
+}
+
+/// A finger on the row, which scrolls it past [`TOUCH_SLOP`].
+#[derive(Debug, Clone, Copy)]
+struct Pan {
+    /// Where the finger went down.
+    origin: f32,
+    /// The offset of the row at that moment.
+    offset: f32,
+    panning: bool,
 }
 
 impl State {
@@ -556,12 +585,112 @@ impl<Message> Menu<'_, Message> {
         }
     }
 
+    /// The distance from the unscrolled row to the scrolled one.
+    fn shift(&self, state: &State) -> Vector {
+        Vector::new(
+            match self.direction {
+                ReadingDirection::LeftToRight => -state.offset,
+                ReadingDirection::RightToLeft => state.offset - state.max_offset,
+            },
+            0.0,
+        )
+    }
+
+    /// `distance` to the right as a distance toward the end of the row.
+    fn forward(&self, distance: f32) -> f32 {
+        match self.direction {
+            ReadingDirection::LeftToRight => distance,
+            ReadingDirection::RightToLeft => -distance,
+        }
+    }
+
+    /// The item that has the focus.
+    fn focused(
+        &mut self,
+        trees: &mut [Tree],
+        layout: Layout<'_>,
+        renderer: &iced::Renderer,
+    ) -> Option<usize> {
+        self.children
+            .iter_mut()
+            .zip(trees)
+            .zip(layout.children())
+            .position(|((child, tree), layout)| has_focus(child, tree, layout, renderer))
+    }
+
+    /// Follows a finger on a row that does not fit. Returns the event the
+    /// items get instead of a move that starts scrolling, and whether the
+    /// row takes the event; the caller captures it once the items saw it.
+    fn pan(
+        &self,
+        state: &mut State,
+        event: &IcedEvent,
+        bounds: Rectangle,
+        shell: &mut Shell<'_, Message>,
+    ) -> (Option<IcedEvent>, bool) {
+        match event {
+            IcedEvent::Touch(touch::Event::FingerPressed { position, .. }) => {
+                state.pan = (state.max_offset > 0.0 && bounds.contains(*position)).then_some(Pan {
+                    origin: position.x,
+                    offset: state.offset,
+                    panning: false,
+                });
+                (None, false)
+            }
+            IcedEvent::Touch(touch::Event::FingerMoved { id, position }) => {
+                let Some(mut pan) = state.pan else {
+                    return (None, false);
+                };
+                let moved = position.x - pan.origin;
+                let starts = !pan.panning && moved.abs() > TOUCH_SLOP;
+                pan.panning |= starts;
+                state.pan = Some(pan);
+
+                if pan.panning {
+                    state.offset = (pan.offset - self.forward(moved)).clamp(0.0, state.max_offset);
+                    shell.invalidate_layout();
+                    shell.request_redraw();
+                }
+
+                let lost = starts.then_some(IcedEvent::Touch(touch::Event::FingerLost {
+                    id: *id,
+                    position: *position,
+                }));
+
+                (lost, pan.panning)
+            }
+            IcedEvent::Touch(
+                touch::Event::FingerLifted { .. } | touch::Event::FingerLost { .. },
+            ) => (None, state.pan.take().is_some_and(|pan| pan.panning)),
+            _ => (None, false),
+        }
+    }
+
+    /// Scrolls a row that does not fit by a mouse wheel over it.
+    fn wheel(&self, state: &mut State, event: &IcedEvent, shell: &mut Shell<'_, Message>) {
+        let IcedEvent::Mouse(mouse::Event::WheelScrolled { delta }) = event else {
+            return;
+        };
+        let (x, y) = match *delta {
+            mouse::ScrollDelta::Lines { x, y } => (x * WHEEL_LINE, y * WHEEL_LINE),
+            mouse::ScrollDelta::Pixels { x, y } => (x, y),
+        };
+        let amount = if x == 0.0 { y } else { self.forward(x) };
+
+        state.offset = (state.offset - amount).clamp(0.0, state.max_offset);
+        shell.invalidate_layout();
+        shell.request_redraw();
+        shell.capture_event();
+    }
+
     /// The panel trigger under `cursor`.
     fn hovered_trigger(&self, layout: Layout<'_>, cursor: mouse::Cursor) -> Option<usize> {
         layout
             .children()
             .zip(&self.triggers)
-            .position(|(child, &trigger)| trigger && cursor.is_over(child.bounds()))
+            .position(|(child, &trigger)| {
+                trigger && cursor.is_over(layout.bounds()) && cursor.is_over(child.bounds())
+            })
     }
 }
 
@@ -581,7 +710,10 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer> for Menu<'a
     fn diff(&self, tree: &mut Tree) {
         // A pending change is of an item of the previous row.
         if tree.children.len() != self.children.len() {
-            tree.state.downcast_mut::<State>().timer = None;
+            let state = tree.state.downcast_mut::<State>();
+            state.timer = None;
+            state.focused = None;
+            state.reveal = None;
         }
 
         tree.diff_children(&self.children);
@@ -629,6 +761,27 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer> for Menu<'a
         }
 
         let state = tree.state.downcast_mut::<State>();
+        let viewport = width.min(limits.max().width);
+        state.max_offset = width - viewport;
+
+        if state.revealed != Some(self.selected) {
+            state.revealed = Some(self.selected);
+            state.reveal = state.reveal.or(self.selected);
+        }
+
+        if let Some(item) = state.reveal.take().and_then(|index| nodes.get(index)) {
+            let bounds = item.bounds();
+            let start = match self.direction {
+                ReadingDirection::LeftToRight => bounds.x,
+                ReadingDirection::RightToLeft => width - bounds.x - bounds.width,
+            };
+
+            // The start of an item wider than the row wins over its end.
+            state.offset = state.offset.max(start + bounds.width - viewport).min(start);
+        }
+
+        state.offset = state.offset.clamp(0.0, state.max_offset);
+
         let target = self
             .selected
             .and_then(|index| nodes.get(index))
@@ -653,8 +806,15 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer> for Menu<'a
             state.line = target;
         }
 
+        let shift = self.shift(state);
+
+        for node in &mut nodes {
+            let position = node.bounds().position();
+            node.move_to_mut(position + shift);
+        }
+
         layout::Node::with_children(
-            limits.resolve(Length::Shrink, Length::Shrink, Size::new(width, height)),
+            limits.resolve(Length::Shrink, Length::Shrink, Size::new(viewport, height)),
             nodes,
         )
     }
@@ -691,6 +851,22 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer> for Menu<'a
         shell: &mut Shell<'_, Message>,
         viewport: &Rectangle,
     ) {
+        let bounds = layout.bounds();
+        let (lost, panned) = self.pan(tree.state.downcast_mut::<State>(), event, bounds, shell);
+
+        if panned && lost.is_none() {
+            shell.capture_event();
+            return;
+        }
+
+        let scrolls = tree.state.downcast_ref::<State>().max_offset > 0.0;
+        // An item cut off at the edge does not take the pointer there.
+        let item_cursor = if scrolls && !cursor.is_over(bounds) {
+            mouse::Cursor::Unavailable
+        } else {
+            cursor
+        };
+
         for ((child, child_tree), child_layout) in self
             .children
             .iter_mut()
@@ -699,14 +875,19 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer> for Menu<'a
         {
             child.as_widget_mut().update(
                 child_tree,
-                event,
+                lost.as_ref().unwrap_or(event),
                 child_layout,
-                cursor,
+                item_cursor,
                 renderer,
                 clipboard,
                 shell,
                 viewport,
             );
+        }
+
+        if panned {
+            shell.capture_event();
+            return;
         }
 
         if let IcedEvent::Keyboard(keyboard::Event::KeyPressed {
@@ -733,7 +914,23 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer> for Menu<'a
             }
         }
 
+        if scrolls && matches!(event, IcedEvent::Window(_) | IcedEvent::Keyboard(_)) {
+            let focused = self.focused(&mut tree.children, layout, renderer);
+            let state = tree.state.downcast_mut::<State>();
+
+            if focused != state.focused {
+                state.focused = focused;
+                state.reveal = focused;
+                shell.invalidate_layout();
+                shell.request_redraw();
+            }
+        }
+
         let state = tree.state.downcast_mut::<State>();
+
+        if scrolls && !shell.is_event_captured() && cursor.is_over(bounds) {
+            self.wheel(state, event, shell);
+        }
 
         match event {
             IcedEvent::Mouse(mouse::Event::CursorMoved { .. } | mouse::Event::CursorLeft) => {
@@ -776,44 +973,86 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer> for Menu<'a
         cursor: mouse::Cursor,
         viewport: &Rectangle,
     ) {
-        for ((child, child_tree), child_layout) in self
-            .children
-            .iter()
-            .zip(&tree.children)
-            .zip(layout.children())
-        {
-            child.as_widget().draw(
-                child_tree,
-                renderer,
-                theme,
-                style,
-                child_layout,
-                cursor,
-                viewport,
-            );
-        }
-
         let state = tree.state.downcast_ref::<State>();
-        let line = if self.animated {
-            state.shown_line()
+        let bounds = layout.bounds();
+        let scrolls = state.max_offset > 0.0;
+        // The clip of a row that scrolls leaves room for the focus rings.
+        let clip = if scrolls {
+            bounds
+                .expand(size::FOCUS_BORDER_WIDTH)
+                .intersection(viewport)
         } else {
-            state.line
+            Some(*viewport)
+        };
+        let Some(clip) = clip else {
+            return;
+        };
+        let item_cursor = if scrolls && !cursor.is_over(bounds) {
+            mouse::Cursor::Unavailable
+        } else {
+            cursor
         };
 
-        if let Some(line) = line {
-            let origin = layout.position();
-            renderer.fill_quad(
-                renderer::Quad {
-                    bounds: Rectangle {
-                        x: origin.x + line.x,
-                        y: origin.y + line.y,
-                        ..line
+        let row = |renderer: &mut iced::Renderer| {
+            for ((child, child_tree), child_layout) in self
+                .children
+                .iter()
+                .zip(&tree.children)
+                .zip(layout.children())
+            {
+                child.as_widget().draw(
+                    child_tree,
+                    renderer,
+                    theme,
+                    style,
+                    child_layout,
+                    item_cursor,
+                    &clip,
+                );
+            }
+
+            let line = if self.animated {
+                state.shown_line()
+            } else {
+                state.line
+            };
+
+            if let Some(line) = line {
+                renderer.fill_quad(
+                    renderer::Quad {
+                        bounds: line + (bounds.position() - Point::ORIGIN) + self.shift(state),
+                        border: Border::default().rounded(LINE_HEIGHT / 2.0),
+                        ..renderer::Quad::default()
                     },
-                    border: Border::default().rounded(LINE_HEIGHT / 2.0),
-                    ..renderer::Quad::default()
-                },
-                theme.roles().semantic.primary_text,
-            );
+                    theme.roles().semantic.primary_text,
+                );
+            }
+        };
+
+        if !scrolls {
+            row(renderer);
+            return;
+        }
+
+        renderer.with_layer(clip, row);
+
+        let hidden = [state.offset > 0.5, state.max_offset - state.offset > 0.5];
+        let [left, right] = match self.direction {
+            ReadingDirection::LeftToRight => hidden,
+            ReadingDirection::RightToLeft => [hidden[1], hidden[0]],
+        };
+
+        for (shown, at_start) in [(left, true), (right, false)] {
+            if shown {
+                edge_shadow(
+                    renderer,
+                    theme,
+                    Axis::Horizontal,
+                    bounds,
+                    at_start,
+                    viewport,
+                );
+            }
         }
     }
 
@@ -825,6 +1064,10 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer> for Menu<'a
         viewport: &Rectangle,
         renderer: &iced::Renderer,
     ) -> mouse::Interaction {
+        if tree.state.downcast_ref::<State>().max_offset > 0.0 && !cursor.is_over(layout.bounds()) {
+            return mouse::Interaction::default();
+        }
+
         self.children
             .iter()
             .zip(&tree.children)

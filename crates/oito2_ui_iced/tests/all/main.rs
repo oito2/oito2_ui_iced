@@ -36,6 +36,7 @@ mod copy;
 mod date;
 mod diagonal_clip;
 mod dialog;
+mod direction;
 mod draggable;
 mod editable_label;
 mod entries;

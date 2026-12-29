@@ -85,6 +85,7 @@ use iced::{
     Color, Event as IcedEvent, Length, Padding, Point, Rectangle, Size, Vector, mouse, window,
 };
 
+use super::helpers::ReadingDirection;
 use super::{button, progress, styled_text};
 use crate::animation::standard;
 use crate::appearance;
@@ -177,11 +178,17 @@ impl Placement {
     }
 
     /// The horizontal position of a toast `width` wide in `area`.
-    fn x(self, area: Rectangle, width: f32) -> f32 {
-        match self {
+    fn x(self, area: Rectangle, width: f32, direction: ReadingDirection) -> f32 {
+        let left = match self {
             Placement::TopStart | Placement::BottomStart => area.x,
             Placement::Top | Placement::Bottom => area.center_x() - width / 2.0,
             Placement::TopEnd | Placement::BottomEnd => area.x + area.width - width,
+        };
+
+        if direction.is_rtl() {
+            2.0 * area.x + area.width - width - left
+        } else {
+            left
         }
     }
 }
@@ -306,6 +313,7 @@ pub struct Toasts<Message> {
     entries: Vec<Entry<Message>>,
     next_id: u64,
     placement: Placement,
+    direction: ReadingDirection,
     max_visible: usize,
     max_width: f32,
 }
@@ -324,6 +332,7 @@ impl<Message> Toasts<Message> {
             entries: Vec::new(),
             next_id: 0,
             placement: Placement::default(),
+            direction: ReadingDirection::default(),
             max_visible: DEFAULT_MAX_VISIBLE,
             max_width: DEFAULT_MAX_WIDTH,
         }
@@ -333,6 +342,15 @@ impl<Message> Toasts<Message> {
     #[must_use]
     pub fn with_placement(mut self, placement: Placement) -> Self {
         self.placement = placement;
+        self
+    }
+
+    /// Returns the queue showing toasts for text of `direction`: right to
+    /// left, the start corners are at the right and the parts of a toast
+    /// run from right to left.
+    #[must_use]
+    pub fn with_direction(mut self, direction: ReadingDirection) -> Self {
+        self.direction = direction;
         self
     }
 
@@ -521,6 +539,7 @@ fn toast_view<'a, Message: Clone + 'a>(
     id: ToastId,
     toast: &Toast<Message>,
     localizations: &Localizations,
+    direction: ReadingDirection,
     on_event: &dyn Fn(Event) -> Message,
 ) -> Element<'a, Message> {
     let mut children: Vec<Element<'a, Message>> = Vec::new();
@@ -554,7 +573,13 @@ fn toast_view<'a, Message: Clone + 'a>(
 
     let flexible = children.len();
 
-    let mut texts = Column::new().push(styled_text(toast.title.clone(), TITLE));
+    let mut texts = Column::new()
+        .align_x(if direction.is_rtl() {
+            iced::Alignment::End
+        } else {
+            iced::Alignment::Start
+        })
+        .push(styled_text(toast.title.clone(), TITLE));
 
     if let Some(description) = &toast.description {
         texts = texts.push(
@@ -597,14 +622,17 @@ fn toast_view<'a, Message: Clone + 'a>(
         children,
         flexible,
         spacing: appearance::spacing().sm,
+        direction,
     };
+    let (start, end) = (appearance::spacing().lg, appearance::spacing().sm);
+    let [left, right] = direction.arrange([start, end]);
 
     container(Element::new(row))
         .padding(Padding {
             top: appearance::spacing().sm,
-            right: appearance::spacing().sm,
+            right,
             bottom: appearance::spacing().sm,
-            left: appearance::spacing().lg,
+            left,
         })
         .style(|theme: &Theme| {
             let roles = theme.roles();
@@ -675,7 +703,13 @@ pub fn toaster<'a, Message: Clone + 'a>(
             closing: entry.closing,
             timeout: entry.toast.timeout(),
             dismissible: entry.toast.dismissible,
-            element: toast_view(entry.id, &entry.toast, localizations, &on_event),
+            element: toast_view(
+                entry.id,
+                &entry.toast,
+                localizations,
+                toasts.direction,
+                &on_event,
+            ),
         })
         .collect();
 
@@ -683,6 +717,7 @@ pub fn toaster<'a, Message: Clone + 'a>(
         content: content.into(),
         items,
         placement: toasts.placement,
+        direction: toasts.direction,
         max_width: toasts.max_width,
         on_event: Box::new(on_event),
     }
@@ -694,6 +729,7 @@ pub struct Toaster<'a, Message> {
     content: Element<'a, Message>,
     items: Vec<Item<'a, Message>>,
     placement: Placement,
+    direction: ReadingDirection,
     max_width: f32,
     on_event: Box<dyn Fn(Event) -> Message + 'a>,
 }
@@ -1016,7 +1052,10 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer> for Toaster
                 Size::new(toast.width, height),
                 vec![node.move_to(Point::new(0.0, toast_y))],
             )
-            .move_to(Point::new(self.placement.x(area, toast.width), slot_y));
+            .move_to(Point::new(
+                self.placement.x(area, toast.width, self.direction),
+                slot_y,
+            ));
 
             nodes.push(slot);
         }
@@ -1356,6 +1395,8 @@ struct FitRow<'a, Message> {
     children: Vec<Element<'a, Message>>,
     flexible: usize,
     spacing: f32,
+    /// The way the children run.
+    direction: ReadingDirection,
 }
 
 impl<Message> Widget<Message, Theme, iced::Renderer> for FitRow<'_, Message> {
@@ -1414,10 +1455,10 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for FitRow<'_, Message> {
 
         let width = (x - self.spacing).max(0.0);
 
-        layout::Node::with_children(
+        self.direction.mirror(layout::Node::with_children(
             limits.resolve(Length::Shrink, Length::Shrink, Size::new(width, height)),
             nodes,
-        )
+        ))
     }
 
     fn operate(

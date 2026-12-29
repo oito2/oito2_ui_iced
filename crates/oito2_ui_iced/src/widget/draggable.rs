@@ -23,7 +23,8 @@
 //! through [`Draggable::on_move`], as does each arrow key press while the
 //! content has the keyboard focus (it moves by
 //! [`Draggable::keyboard_step`]). Without [`Draggable::on_move`] the content
-//! stays still and is skipped by Tab.
+//! stays still and is skipped by Tab. Moves stop at the edges of the
+//! draggable unless [`Draggable::bounded`] turns that off.
 //!
 //! Outside its content the draggable lets the pointer through to the
 //! layers below. [`Move`] and [`hint`] give the localized names of the
@@ -133,6 +134,7 @@ pub struct Draggable<'a, Message> {
     on_drag_start: Option<Message>,
     on_drag_end: Option<Message>,
     keyboard_step: f32,
+    bounded: bool,
     id: Option<Id>,
 }
 
@@ -150,6 +152,7 @@ pub fn draggable<'a, Message>(
         on_drag_start: None,
         on_drag_end: None,
         keyboard_step: KEYBOARD_STEP,
+        bounded: true,
         id: None,
     }
 }
@@ -193,6 +196,15 @@ impl<'a, Message> Draggable<'a, Message> {
         self
     }
 
+    /// Sets whether moves keep the content inside the bounds of the
+    /// draggable (true by default); otherwise it can be moved past them,
+    /// where it is clipped.
+    #[must_use]
+    pub fn bounded(mut self, bounded: bool) -> Self {
+        self.bounded = bounded;
+        self
+    }
+
     /// Sets the widget [`Id`], used to focus the content programmatically
     /// and to find it in tests.
     #[must_use]
@@ -209,6 +221,8 @@ struct Drag {
     origin: Point,
     /// The position of the content at the press.
     start: Point,
+    /// The position last published.
+    last: Point,
     dragging: bool,
     touch: bool,
 }
@@ -237,6 +251,21 @@ impl operation::Focusable for State {
 impl<Message: Clone> Draggable<'_, Message> {
     fn enabled(&self) -> bool {
         self.on_move.is_some()
+    }
+
+    /// `position` moved the least for content of size `content` to stay
+    /// inside `area`, when the draggable is bounded.
+    fn bound(&self, position: Point, content: Size, area: Size) -> Point {
+        if !self.bounded {
+            return position;
+        }
+
+        Point::new(
+            position.x.clamp(0.0, (area.width - content.width).max(0.0)),
+            position
+                .y
+                .clamp(0.0, (area.height - content.height).max(0.0)),
+        )
     }
 
     /// Publishes the end of a drag in progress and forgets the press.
@@ -369,6 +398,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Draggable<'_, Me
                         state.drag = Some(Drag {
                             origin,
                             start: self.position,
+                            last: self.position,
                             dragging: false,
                             touch,
                         });
@@ -407,7 +437,12 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Draggable<'_, Me
                     }
                 }
 
-                shell.publish(on_move(drag.start + delta));
+                let next = self.bound(drag.start + delta, content.size(), layout.bounds().size());
+
+                if next != drag.last {
+                    drag.last = next;
+                    shell.publish(on_move(next));
+                }
                 shell.capture_event();
             }
             Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left))
@@ -423,7 +458,15 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Draggable<'_, Me
                 if state.focused && !shell.is_event_captured() =>
             {
                 if let Some(step) = Move::of(key) {
-                    shell.publish(on_move(self.position + step.offset(self.keyboard_step)));
+                    let next = self.bound(
+                        self.position + step.offset(self.keyboard_step),
+                        content.size(),
+                        layout.bounds().size(),
+                    );
+
+                    if next != self.position {
+                        shell.publish(on_move(next));
+                    }
                     shell.capture_event();
                 }
             }

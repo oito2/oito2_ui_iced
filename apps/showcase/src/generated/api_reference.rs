@@ -10024,6 +10024,12 @@ pub static ITEMS: &[Item] = &[
                 summary: "Sets the tooltip of the forward arrow button.",
             },
             Member {
+                name: "direction",
+                kind: Kind::Method,
+                signature: "pub fn direction(self, direction: ReadingDirection) -> Self",
+                summary: "Sets the reading direction (left to right by default): right to left, the first chip is at the right.",
+            },
+            Member {
                 name: "show_checkmark",
                 kind: Kind::Method,
                 signature: "pub fn show_checkmark(self, show: bool) -> Self",
@@ -11421,7 +11427,7 @@ pub static ITEMS: &[Item] = &[
         name: "draggable",
         kind: Kind::Module,
         signature: "pub mod draggable",
-        docs: "Draggable: content the user moves with the pointer or, once focused,\nwith the arrow keys.\n\n[`draggable`] fills its parent, usually a layer of a\n[`stack`](iced::widget::stack()), and draws its content with the top-left\ncorner at `position`, clipped to its bounds. The position lives in the\napplication: a pointer drag publishes the new position at every move\nthrough [`Draggable::on_move`], as does each arrow key press while the\ncontent has the keyboard focus (it moves by\n[`Draggable::keyboard_step`]). Without [`Draggable::on_move`] the content\nstays still and is skipped by Tab.\n\nOutside its content the draggable lets the pointer through to the\nlayers below. [`Move`] and [`hint`] give the localized names of the\nmoves and the hint that the arrow keys move the content, for menus or\nhelp text that offer the same moves.\n\n```no_run\nuse iced::Point;\nuse iced::widget::{container, stack};\nuse oito2_ui_iced::widget::draggable;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Moved(Point),\n}\n\nstack![\n    container(\"Board\").width(400).height(300),\n    draggable::draggable(note, container(\"Note\").padding(8)).on_move(Message::Moved),\n]\n.into()\n```",
+        docs: "Draggable: content the user moves with the pointer or, once focused,\nwith the arrow keys.\n\n[`draggable`] fills its parent, usually a layer of a\n[`stack`](iced::widget::stack()), and draws its content with the top-left\ncorner at `position`, clipped to its bounds. The position lives in the\napplication: a pointer drag publishes the new position at every move\nthrough [`Draggable::on_move`], as does each arrow key press while the\ncontent has the keyboard focus (it moves by\n[`Draggable::keyboard_step`]). Without [`Draggable::on_move`] the content\nstays still and is skipped by Tab. Moves stop at the edges of the\ndraggable unless [`Draggable::bounded`] turns that off.\n\nOutside its content the draggable lets the pointer through to the\nlayers below. [`Move`] and [`hint`] give the localized names of the\nmoves and the hint that the arrow keys move the content, for menus or\nhelp text that offer the same moves.\n\n```no_run\nuse iced::Point;\nuse iced::widget::{container, stack};\nuse oito2_ui_iced::widget::draggable;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Moved(Point),\n}\n\nstack![\n    container(\"Board\").width(400).height(300),\n    draggable::draggable(note, container(\"Note\").padding(8)).on_move(Message::Moved),\n]\n.into()\n```",
         members: &[],
     },
     Item {
@@ -11460,6 +11466,12 @@ pub static ITEMS: &[Item] = &[
                 kind: Kind::Method,
                 signature: "pub fn keyboard_step(self, step: f32) -> Self",
                 summary: "Sets how far one arrow key press moves the content, in logical pixels ([`KEYBOARD_STEP`] by default).",
+            },
+            Member {
+                name: "bounded",
+                kind: Kind::Method,
+                signature: "pub fn bounded(self, bounded: bool) -> Self",
+                summary: "Sets whether moves keep the content inside the bounds of the draggable (true by default); otherwise it can be moved past them, where it is clipped.",
             },
             Member {
                 name: "id",
@@ -15997,6 +16009,14 @@ pub static ITEMS: &[Item] = &[
         ],
     },
     Item {
+        path: "oito2_ui_iced::widget::scroll_area::edge_shadow",
+        name: "edge_shadow",
+        kind: Kind::Function,
+        signature: "pub fn edge_shadow(\n    renderer: &mut iced::Renderer,\n    theme: &Theme,\n    axis: Axis,\n    bounds: Rectangle,\n    at_start: bool,\n    viewport: &Rectangle,\n)",
+        docs: "Draws the shadow that marks more content beyond the start or end edge\nalong `axis` of a scroll view of `bounds`, [`UNDERSHOOT_EXTENT`] deep,\nover what is already drawn and inside `viewport`. For widgets that\nscroll their own content; [`undershoot`] does it for a scroll view.",
+        members: &[],
+    },
+    Item {
         path: "oito2_ui_iced::widget::scroll_area::scroll_area",
         name: "scroll_area",
         kind: Kind::Function,
@@ -16195,6 +16215,12 @@ pub static ITEMS: &[Item] = &[
                 kind: Kind::Method,
                 signature: "pub fn on_change_maybe(self, on_change: Option<impl Fn(T) -> Message + 'a>) -> Self",
                 summary: "Sets the change function, or disables the group with `None`.",
+            },
+            Member {
+                name: "direction",
+                kind: Kind::Method,
+                signature: "pub fn direction(self, direction: ReadingDirection) -> Self",
+                summary: "Sets the reading direction (left to right by default): right to left, the first segment is at the right and the icons follow their labels.",
             },
             Member {
                 name: "vertical",
@@ -16776,6 +16802,12 @@ pub static ITEMS: &[Item] = &[
                 summary: "Sets the height of a vertical slider ([`VERTICAL_LENGTH`] by default).",
             },
             Member {
+                name: "direction",
+                kind: Kind::Method,
+                signature: "pub fn direction(self, direction: ReadingDirection) -> Self",
+                summary: "Sets the reading direction (left to right by default): right to left, a horizontal slider starts at the right.",
+            },
+            Member {
                 name: "id",
                 kind: Kind::Method,
                 signature: "pub fn id(self, id: impl Into<Id>) -> Self",
@@ -16867,6 +16899,12 @@ pub static ITEMS: &[Item] = &[
                 kind: Kind::Method,
                 signature: "pub fn length(self, length: f32) -> Self",
                 summary: "Sets the height of a vertical slider ([`VERTICAL_LENGTH`] by default).",
+            },
+            Member {
+                name: "direction",
+                kind: Kind::Method,
+                signature: "pub fn direction(self, direction: ReadingDirection) -> Self",
+                summary: "Sets the reading direction (left to right by default): right to left, a horizontal slider starts at the right.",
             },
             Member {
                 name: "id",
@@ -17676,6 +17714,12 @@ pub static ITEMS: &[Item] = &[
                 summary: "Sets the select function, or disables the bar with `None`.",
             },
             Member {
+                name: "direction",
+                kind: Kind::Method,
+                signature: "pub fn direction(self, direction: ReadingDirection) -> Self",
+                summary: "Sets the reading direction (left to right by default): right to left, the first tab is at the right and the icons follow their labels.",
+            },
+            Member {
                 name: "scrollable",
                 kind: Kind::Method,
                 signature: "pub fn scrollable(self, scrollable: bool) -> Self",
@@ -17743,6 +17787,12 @@ pub static ITEMS: &[Item] = &[
                 signature: "pub fn style(self, style: TabBarStyle) -> Self",
                 summary: "Sets the look of the selected tab marker.",
             },
+            Member {
+                name: "direction",
+                kind: Kind::Method,
+                signature: "pub fn direction(self, direction: ReadingDirection) -> Self",
+                summary: "Sets the reading direction (left to right by default): right to left, the tabs line up at the right and the icons follow their labels.",
+            },
         ],
     },
     Item {
@@ -17769,6 +17819,12 @@ pub static ITEMS: &[Item] = &[
                 kind: Kind::Method,
                 signature: "pub fn style(self, style: TabBarStyle) -> Self",
                 summary: "Sets the look of the selected tab marker.",
+            },
+            Member {
+                name: "direction",
+                kind: Kind::Method,
+                signature: "pub fn direction(self, direction: ReadingDirection) -> Self",
+                summary: "Sets the reading direction (left to right by default): right to left, the tab column is at the right.",
             },
             Member {
                 name: "tab_bar_width",
@@ -18045,6 +18101,12 @@ pub static ITEMS: &[Item] = &[
                 kind: Kind::Method,
                 signature: "pub fn localizations(self, localizations: &Localizations) -> Self",
                 summary: "Takes the tooltips of the \"x\" of the chips and of the clear button from `localizations` (English by default).",
+            },
+            Member {
+                name: "direction",
+                kind: Kind::Method,
+                signature: "pub fn direction(self, direction: ReadingDirection) -> Self",
+                summary: "Sets the reading direction (left to right by default): right to left, the tags and the input run from the right and the buttons are at the left.",
             },
             Member {
                 name: "id",
@@ -18617,6 +18679,12 @@ pub static ITEMS: &[Item] = &[
                 summary: "Returns the queue stacking its toasts at `placement`.",
             },
             Member {
+                name: "with_direction",
+                kind: Kind::Method,
+                signature: "pub fn with_direction(self, direction: ReadingDirection) -> Self",
+                summary: "Returns the queue showing toasts for text of `direction`: right to left, the start corners are at the right and the parts of a toast run from right to left.",
+            },
+            Member {
                 name: "with_max_visible",
                 kind: Kind::Method,
                 signature: "pub fn with_max_visible(self, max_visible: usize) -> Self",
@@ -18757,6 +18825,12 @@ pub static ITEMS: &[Item] = &[
                 kind: Kind::Method,
                 signature: "pub fn deselectable(self, deselectable: bool) -> Self",
                 summary: "Sets whether the only item that is on can be turned off, leaving none on (true by default); ignored when [`ToggleGroup::multiple`].",
+            },
+            Member {
+                name: "direction",
+                kind: Kind::Method,
+                signature: "pub fn direction(self, direction: ReadingDirection) -> Self",
+                summary: "Sets the reading direction (left to right by default): right to left, the first item is at the right.",
             },
             Member {
                 name: "vertical",
@@ -20673,7 +20747,7 @@ pub static ITEMS: &[Item] = &[
         name: "navigation_menu",
         kind: Kind::Module,
         signature: "pub mod navigation_menu",
-        docs: "A website-style header menu: links and triggers in a row, a line that\nslides under the selected item, and flyout panels below the triggers.\n\nAn [`item`] with [`Item::on_press`] is a link; one with [`Item::panel`]\nis a trigger that opens its panel, a\n[popover](mod@oito2_ui_iced::widget::popover) at most\n[`NavigationMenu::panel_max_width`] wide, below it; an item with neither\nis disabled. The selected item, which marks the current page,\ntakes the text-safe accent color and a line that slides under it.\n\nThe application keeps which panel is open in a [`MenuState`] and\napplies the [`Event`]s the menu publishes. A panel opens when its\ntrigger is pressed, or on hover after [`NavigationMenu::hover_delay`];\nwhile a panel is open, hovering another trigger switches to its panel at\nonce. The panel closes shortly after the pointer leaves both the trigger\nand the panel, on a press outside, on Escape or on a second press of its\ntrigger. Down on a focused trigger opens its panel; a panel opened by a\npress or Down moves the focus to its first focusable element, and the\nfocus returns to the trigger when it closes with the focus inside.\nWithout [`NavigationMenu::on_event`] the triggers are disabled.\n\nThe items keep their natural width in one row; in narrow layouts place\nthe menu in a horizontal scrollable.\n\n```no_run\nuse oito2_ui_iced_extras::navigation_menu::{self, Event, MenuState};\n\n#[derive(Debug, Clone)]\nenum Message {\n    Menu(Event),\n    Page(usize),\n}\n\nnavigation_menu::navigation_menu(\n    menu,\n    [\n        navigation_menu::item(\"Home\").on_press(Message::Page(0)),\n        navigation_menu::item(\"Docs\").panel(iced::widget::text(\"Getting started\")),\n        navigation_menu::item(\"Blog\").on_press(Message::Page(2)),\n    ],\n)\n.selected(Some(page))\n.on_event(Message::Menu)\n.into()\n```",
+        docs: "A website-style header menu: links and triggers in a row, a line that\nslides under the selected item, and flyout panels below the triggers.\n\nAn [`item`] with [`Item::on_press`] is a link; one with [`Item::panel`]\nis a trigger that opens its panel, a\n[popover](mod@oito2_ui_iced::widget::popover) at most\n[`NavigationMenu::panel_max_width`] wide, below it; an item with neither\nis disabled. The selected item, which marks the current page,\ntakes the text-safe accent color and a line that slides under it.\n\nThe application keeps which panel is open in a [`MenuState`] and\napplies the [`Event`]s the menu publishes. A panel opens when its\ntrigger is pressed, or on hover after [`NavigationMenu::hover_delay`];\nwhile a panel is open, hovering another trigger switches to its panel at\nonce. The panel closes shortly after the pointer leaves both the trigger\nand the panel, on a press outside, on Escape or on a second press of its\ntrigger. Down on a focused trigger opens its panel; a panel opened by a\npress or Down moves the focus to its first focusable element, and the\nfocus returns to the trigger when it closes with the focus inside.\nWithout [`NavigationMenu::on_event`] the triggers are disabled.\n\nThe items keep their natural width in one row. A row wider than the space\nit has scrolls, by the mouse wheel, by touch and to the focused or newly\nselected item, with a soft shadow at the edges that hide items.\n\n```no_run\nuse oito2_ui_iced_extras::navigation_menu::{self, Event, MenuState};\n\n#[derive(Debug, Clone)]\nenum Message {\n    Menu(Event),\n    Page(usize),\n}\n\nnavigation_menu::navigation_menu(\n    menu,\n    [\n        navigation_menu::item(\"Home\").on_press(Message::Page(0)),\n        navigation_menu::item(\"Docs\").panel(iced::widget::text(\"Getting started\")),\n        navigation_menu::item(\"Blog\").on_press(Message::Page(2)),\n    ],\n)\n.selected(Some(page))\n.on_event(Message::Menu)\n.into()\n```",
         members: &[],
     },
     Item {

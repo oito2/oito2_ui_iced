@@ -16,8 +16,7 @@
 //! The NavigationMenu page: links, flyout panels and the line under the
 //! current page.
 
-use iced::widget::scrollable::{Direction, Scrollbar};
-use iced::widget::{column, container, row, scrollable, text};
+use iced::widget::{column, container, row, text};
 use iced::{Element, Length, Task};
 
 use oito2_ui_iced::Theme;
@@ -119,32 +118,27 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
         &["preview", "links", "link-update"],
         column![
             border_container(
-                scrollable(
-                    // #region preview
-                    navigation_menu(
-                        &state.menu,
-                        [
-                            item("Home").on_press(Message::Page(0)),
-                            item("Components").panel(links(&[
-                                ("Inputs", "Fields, pickers and toggles"),
-                                ("Overlays", "Popovers, sheets and toasts"),
-                                ("Data", "Trees, lists and pagination"),
-                                ("Window", "Title bars and controls"),
-                            ])),
-                            item("Docs").panel(links(&[
-                                ("Getting started", "Install and theme"),
-                                ("Keyboard", "Focus and shortcuts"),
-                            ])),
-                            item("Blog").on_press(Message::Page(3)),
-                        ],
-                    )
-                    .selected(Some(state.selected))
-                    .on_event(Message::Menu),
-                    // #endregion
+                // #region preview
+                navigation_menu(
+                    &state.menu,
+                    [
+                        item("Home").on_press(Message::Page(0)),
+                        item("Components").panel(links(&[
+                            ("Inputs", "Fields, pickers and toggles"),
+                            ("Overlays", "Popovers, sheets and toasts"),
+                            ("Data", "Trees, lists and pagination"),
+                            ("Window", "Title bars and controls"),
+                        ])),
+                        item("Docs").panel(links(&[
+                            ("Getting started", "Install and theme"),
+                            ("Keyboard", "Focus and shortcuts"),
+                        ])),
+                        item("Blog").on_press(Message::Page(3)),
+                    ],
                 )
-                .direction(Direction::Horizontal(
-                    Scrollbar::new().width(0).scroller_width(0)
-                )),
+                .selected(Some(state.selected))
+                .on_event(Message::Menu),
+                // #endregion
             )
             .padding([spacing::SM, spacing::MD])
             .width(Length::Fill),
@@ -204,9 +198,9 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  `panel_max_width` pixels wide, 560 by default.",
             ),
             doc::note(
-                "The menu lays its items out in one row at their natural width, so in narrow \
-                 layouts place it in a horizontal `scrollable`, as here, or switch to a menu \
-                 button.",
+                "The menu lays its items out in one row at their natural width. In a narrower \
+                 space the row scrolls with the wheel or a finger, and to the item that takes \
+                 the focus or is selected; a shadow marks the edge with hidden items.",
             ),
             doc::heading("Examples"),
             doc::subheading("Links only"),

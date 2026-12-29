@@ -249,3 +249,50 @@ fn draggable_light_high_contrast_focused() {
 
     snapshot(&theme, "draggable_light_high_contrast_focused", true);
 }
+
+#[test]
+fn moves_stop_at_the_edges() {
+    let mut ui = sim(note(Point::new(20.0, 20.0)));
+
+    drag(
+        &mut ui,
+        Point::new(40.0, 40.0),
+        Point::new(-300.0, 500.0),
+        Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left)),
+    );
+
+    let messages = messages(ui);
+    assert_eq!(
+        messages[messages.len() - 2],
+        Message::Moved(Point::new(0.0, 160.0))
+    );
+    assert_eq!(
+        messages
+            .iter()
+            .filter(|message| **message == Message::Moved(Point::new(0.0, 160.0)))
+            .count(),
+        1,
+        "a position is published once"
+    );
+}
+
+#[test]
+fn a_key_at_the_edge_does_not_move_the_content() {
+    let mut ui = sim(note(Point::ORIGIN));
+    ui.tap_key(Named::Tab);
+    ui.tap_key(Named::Tab);
+    assert!(focused(&mut ui).is_some_and(|bounds| bounds.position() == Point::ORIGIN));
+    ui.tap_key(Named::ArrowLeft);
+    ui.tap_key(Named::ArrowUp);
+    assert_eq!(messages(ui), []);
+}
+
+#[test]
+fn an_unbounded_draggable_moves_past_the_edges() {
+    let mut ui = sim(note(Point::ORIGIN).bounded(false));
+    ui.tap_key(Named::Tab);
+    ui.tap_key(Named::Tab);
+    assert!(focused(&mut ui).is_some_and(|bounds| bounds.position() == Point::ORIGIN));
+    ui.tap_key(Named::ArrowLeft);
+    assert_eq!(messages(ui), [Message::Moved(Point::new(-8.0, 0.0))]);
+}

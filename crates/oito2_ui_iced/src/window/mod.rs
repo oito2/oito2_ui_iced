@@ -28,12 +28,18 @@
 //! window events.
 
 mod control;
+#[cfg(feature = "svg")]
+mod header_search;
 mod state;
 mod title_bar;
 
 pub use crate::foundation::{Decoration, DecorationMode};
 pub use control::{ControlType, Labels, WindowControl, controls, window_control};
+#[cfg(feature = "svg")]
+pub use header_search::{HeaderSearch, SEARCH_FIELD_WIDTH, header_search};
 pub use state::{Placement, WindowState};
+#[cfg(feature = "svg")]
+pub use title_bar::{BOTTOM_BAR_BREAKPOINT, TAB_WIDTH};
 pub use title_bar::{INACTIVE_OPACITY, TitleBar, header_bar, title_bar};
 
 use iced::widget::{Space, column, mouse_area, row, stack};

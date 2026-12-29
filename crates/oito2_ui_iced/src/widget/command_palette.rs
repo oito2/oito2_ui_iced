@@ -75,6 +75,8 @@ use crate::{Element, Theme};
 pub use crate::shortcuts::matching_commands;
 
 #[cfg(feature = "svg")]
+pub(crate) use self::palette::shortcut_label;
+#[cfg(feature = "svg")]
 pub use self::palette::{CommandPalette, command_palette};
 
 /// The largest width of the palette panel, in logical pixels.
@@ -271,7 +273,10 @@ mod palette {
 
     /// The label of `shortcut` on `os`: one key cap per chord on Apple
     /// systems, one per key elsewhere.
-    fn shortcut_label<'a, M: 'a>(shortcut: &Shortcut, os: OperatingSystem) -> Element<'a, M> {
+    pub(crate) fn shortcut_label<'a, M: 'a>(
+        shortcut: &Shortcut,
+        os: OperatingSystem,
+    ) -> Element<'a, M> {
         let apple = uses_command_key(os);
         let cap = |label: String| -> Element<'a, M> {
             container(min_size(

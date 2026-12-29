@@ -19,40 +19,13 @@
 use std::fmt;
 
 use oito2_ui_iced::Theme;
-use oito2_ui_iced::appearance::{Appearance as Preferences, Density, InputDensity, Roundness};
-use oito2_ui_iced::foundation::{DecorationMode, WindowButtonLayout, WindowControlStyle};
+use oito2_ui_iced::appearance::{Appearance as Preferences, InputDensity};
+use oito2_ui_iced::foundation::{WindowButtonLayout, WindowControlStyle};
 use oito2_ui_iced::l10n::Localizations;
+use oito2_ui_iced::preferences::AppearancePreferences;
 use oito2_ui_iced::theme::Brightness;
-use oito2_ui_iced::tokens::Accent;
-use oito2_ui_iced_settings::{ColorScheme, SystemSettings};
+use oito2_ui_iced_settings::SystemSettings;
 use oito2_ui_iced_themes::Preset;
-
-/// Light, dark or the system preference.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum Mode {
-    /// Follows the system.
-    #[default]
-    System,
-    /// Always light.
-    Light,
-    /// Always dark.
-    Dark,
-}
-
-impl Mode {
-    /// Every mode.
-    pub const ALL: [Mode; 3] = [Mode::System, Mode::Light, Mode::Dark];
-}
-
-impl fmt::Display for Mode {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(match self {
-            Mode::System => "System",
-            Mode::Light => "Light",
-            Mode::Dark => "Dark",
-        })
-    }
-}
 
 /// The color theme: the OITO2 base theme or a preset.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -73,37 +46,6 @@ impl fmt::Display for Family {
             None => f.write_str("OITO2"),
             Some(preset) => f.write_str(preset.label()),
         }
-    }
-}
-
-/// The contrast level: the system preference or a fixed one.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum ContrastChoice {
-    /// Follows the system high-contrast preference.
-    #[default]
-    System,
-    /// Standard contrast.
-    Standard,
-    /// High contrast.
-    High,
-}
-
-impl ContrastChoice {
-    /// Every choice.
-    pub const ALL: [ContrastChoice; 3] = [
-        ContrastChoice::System,
-        ContrastChoice::Standard,
-        ContrastChoice::High,
-    ];
-}
-
-impl fmt::Display for ContrastChoice {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(match self {
-            ContrastChoice::System => "System",
-            ContrastChoice::Standard => "Standard",
-            ContrastChoice::High => "High",
-        })
     }
 }
 
@@ -154,28 +96,6 @@ impl<T: Copy> Choice<T> {
         std::iter::once(Self(None))
             .chain(values.into_iter().map(|value| Self(Some(value))))
             .collect()
-    }
-}
-
-impl fmt::Display for Choice<Roundness> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(match self.0 {
-            None => "System",
-            Some(Roundness::Round) => "Round",
-            Some(Roundness::SlightlyRound) => "Slightly round",
-            Some(Roundness::Square) => "Square",
-        })
-    }
-}
-
-impl fmt::Display for Choice<Density> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(match self.0 {
-            None => "System",
-            Some(Density::Compact) => "Compact",
-            Some(Density::Standard) => "Standard",
-            Some(Density::Spacious) => "Spacious",
-        })
     }
 }
 
@@ -263,42 +183,13 @@ impl fmt::Display for Desktop {
     }
 }
 
-/// Who draws the title bar and the borders of the window.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct WindowDecoration(pub DecorationMode);
-
-impl WindowDecoration {
-    /// Every decoration mode.
-    pub fn all() -> Vec<Self> {
-        DecorationMode::ALL.into_iter().map(Self).collect()
-    }
-}
-
-impl fmt::Display for WindowDecoration {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(match self.0 {
-            DecorationMode::Auto => "Automatic",
-            DecorationMode::ClientSide => "App",
-            DecorationMode::ServerSide => "System",
-        })
-    }
-}
-
 /// Every appearance choice of the settings dialog.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Appearance {
-    /// Light, dark or system.
-    pub mode: Mode,
+    /// The choices of the appearance panel.
+    pub chosen: AppearancePreferences,
     /// The base theme or a preset.
     pub family: Family,
-    /// An accent that replaces the system one in the base theme.
-    pub accent: Option<Accent>,
-    /// The contrast level.
-    pub contrast: ContrastChoice,
-    /// The corner roundness.
-    pub roundness: Choice<Roundness>,
-    /// The spacing density.
-    pub density: Choice<Density>,
     /// Pointer or touch sizes.
     pub input: InputChoice,
     /// Whether the motion is reduced.
@@ -314,40 +205,30 @@ pub struct Appearance {
 impl Appearance {
     /// The theme of these choices under the system `settings`.
     pub fn theme(&self, settings: &SystemSettings) -> Theme {
-        let mut settings = settings.clone();
-
-        match self.mode {
-            Mode::System => {}
-            Mode::Light => settings.color_scheme = Some(ColorScheme::Light),
-            Mode::Dark => settings.color_scheme = Some(ColorScheme::Dark),
-        }
-
-        match self.contrast {
-            ContrastChoice::System => {}
-            ContrastChoice::Standard => settings.high_contrast = false,
-            ContrastChoice::High => settings.high_contrast = true,
-        }
-
         let theme = match self.family.0 {
-            Some(preset) => preset.theme(oito2_ui_iced_settings::contrast(&settings)),
-            None => oito2_ui_iced_settings::theme(
-                &settings,
-                self.accent.map(Accent::color),
+            Some(preset) => {
+                let settings = oito2_ui_iced_settings::with_preferences(settings, &self.chosen);
+                preset.theme(oito2_ui_iced_settings::contrast(&settings))
+            }
+            None => oito2_ui_iced_settings::theme_with_preferences(
+                settings,
+                &self.chosen,
                 Brightness::Light,
             ),
         };
 
-        theme.with_appearance(self.preferences(&settings))
+        theme.with_appearance(self.preferences(settings))
     }
 
     /// The appearance preferences of these choices under the system
     /// `settings`.
     pub fn preferences(&self, settings: &SystemSettings) -> Preferences {
-        let system = oito2_ui_iced_settings::appearance(settings);
+        let settings = oito2_ui_iced_settings::with_preferences(settings, &self.chosen);
+        let system = oito2_ui_iced_settings::appearance(&settings);
 
         Preferences {
-            roundness: self.roundness.0.unwrap_or(system.roundness),
-            density: self.density.0.unwrap_or(system.density),
+            roundness: system.roundness,
+            density: system.density,
             input_density: match self.input {
                 InputChoice::System => system.input_density,
                 InputChoice::Pointer => InputDensity::Pointer,

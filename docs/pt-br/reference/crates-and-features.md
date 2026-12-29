@@ -21,12 +21,13 @@ Caminho `crates/oito2_ui_iced`. O crate principal.
 | `focus` | `navigation`, `focusable`, `ring`, `edge_interceptor`, `operations` |
 | `overlay` | `anchored`, `place`, `Placement`, `Alignment`, `Side` |
 | `widget` | Todos os widgets do OITO2, um módulo por família; veja [Componentes](./components.md). `alert`, `breadcrumb`, `data_table`, `sparkline`, `usage_bar` e `week_schedule` têm por enquanto só as regras dos seus widgets; `touch_target` dá a um controle a sua área de toque |
-| `window` | `title_bar`, `header_bar`, `controls`, `window_control`, `resize_handles`, `Action`, `perform`, `perform_latest`, `WindowState`, `Labels` |
+| `window` | `title_bar`, `header_bar`, `header_search`, `controls`, `window_control`, `resize_handles`, `Action`, `perform`, `perform_latest`, `WindowState`, `Labels` |
 | `animation` | Curvas de easing e durações do Material sobre o `Animation` do Iced |
 | `collections` | `ListCollection`, `SelectionController`, `TreeCollection`, `AsyncListController`, `fold_text` |
 | `format` | `Format`: números e leitura de números digitados, tamanhos em bytes, números compactos, tempos relativos |
 | `shortcuts` | `KeyChord`, `Shortcut`, `Command`, `CommandRegistry`, `SequenceMatcher`, `matching_commands` |
 | `password` | `PasswordStrength`: a força de uma senha e as dicas para melhorá-la |
+| `preferences` | `AppearancePreferences` e `ThemeMode`: a aparência que o usuário escolheu, lida e gravada em JSON |
 | `l10n` | `Localizations` em inglês e português do Brasil |
 | `date` | `Date` e `Time` |
 | `foundation` | Reexport de `oito2_ui_core`: plataforma, ambiente desktop, estilo dos controles da janela e layout dos botões |
@@ -53,6 +54,8 @@ Caminho `crates/oito2_ui_iced_settings`. Depende de `oito2_ui_iced` e de `oito2_
 | `read()` | As `SystemSettings` atuais |
 | `subscription()` | As configurações logo de início e após cada mudança |
 | `theme(&settings, accent, fallback)` | O tema base que acompanha as configurações |
+| `theme_with_preferences(&settings, &preferences, fallback)` | O tema base com as escolhas de um `AppearancePreferences` |
+| `with_preferences(&settings, &preferences)` | As configurações com essas escolhas no lugar das do sistema |
 | `brightness`, `contrast`, `accent` | Cada regra isoladamente |
 | `SystemSettings`, `ColorScheme`, `Platform` | Reexports de `oito2_ui_platform` |
 

@@ -43,6 +43,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `widget::island` and `page_header`, `widget::sidebar`, `widget::menu_bar`, `widget::status_bar` and `widget::command_search`: the parts of a window in the frame and islands layout, with the container classes `Frame` and `Island`.
+- `menu::submenu` and `Item::shortcut`: menus inside menus, and the keys of a command at the end of its item.
+- `TitleBar::tabs`, `header_search`, `menu`, `frame` and `with_bottom_bar`, and `IconButton::in_title_bar` for the buttons of the app in a bar.
+- `preferences::AppearancePreferences`: the appearance the user chose, read from and written as JSON; `widget::preferences` has the appearance panel and the groups and rows of a settings page.
 - `window::DecorationMode`: the app or the system draws the title bar and the borders, by default as the other applications of the desktop. `WindowState::new` resolves it and `WindowState::set_decoration_mode` switches the open window.
 - `shortcuts::Command::with_alternate_shortcuts`: more than one shortcut for a command.
 - `password::PasswordStrength`: the strength of a password, with hints to improve it.

@@ -78,7 +78,7 @@ O `oito2_ui_iced_settings` lê o desktop por meio do `oito2_ui_platform`: cor de
 
 ## 8. O showcase
 
-O `apps/showcase` é um app Iced com uma página por componente, agrupadas como no showcase em Flutter (Visão geral, Guias, Componentes, Extras, Arquivos, Utilitários, Tema), um campo de busca, uma paleta de comandos (Ctrl+K) e um diálogo de configurações (Ctrl+,) para o tema, preset, contraste, densidade, idioma e desktop simulado.
+O `apps/showcase` é um app Iced com uma página por componente, agrupadas como no showcase em Flutter (Visão geral, Guias, Componentes, Extras, Arquivos, Utilitários, Tema), no layout de moldura e ilhas: uma barra lateral com campo de busca, uma barra de menus, uma paleta de comandos (Ctrl+K) e um diálogo de configurações (Ctrl+,) para a aparência, o preset, o idioma e o desktop simulado.
 
 ![O diálogo de configurações do showcase](../../img/showcase-settings.png)
 <!-- TODO: capturar o diálogo de configurações do showcase -->

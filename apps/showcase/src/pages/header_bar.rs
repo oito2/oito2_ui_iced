@@ -25,9 +25,8 @@ use oito2_ui_iced::tokens::spacing;
 use oito2_ui_iced::widget::button::icon_button;
 use oito2_ui_iced::widget::containers::border_container;
 use oito2_ui_iced::widget::menu;
-use oito2_ui_iced::widget::search::search_title_field;
 use oito2_ui_iced::widget::tab_bar::{TabBarStyle, tab, tab_bar};
-use oito2_ui_iced::window::{self, Labels, header_bar};
+use oito2_ui_iced::window::{self, Labels, header_bar, header_search};
 
 use crate::catalog::Shell;
 use crate::doc::{self, Context};
@@ -161,26 +160,24 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                 .title("Documents")
                 .start(
                     icon_button(lucide::ARROW_LEFT)
+                        .in_title_bar()
                         .tooltip("Back")
                         .on_press(Message::Action("Back")),
                 )
                 .end(
                     icon_button(lucide::FOLDER_PLUS)
+                        .in_title_bar()
                         .tooltip("New folder")
                         .on_press(Message::Action("New folder")),
                 )
-                .end(
-                    menu::anchor(
-                        icon_button(lucide::MENU)
-                            .tooltip("Main menu")
-                            .on_press(Message::MenuOpen(!state.menu_open)),
-                        [
-                            menu::item("Preferences").on_press(Message::Action("Preferences")),
-                            menu::item("About Documents").on_press(Message::Action("About")),
-                        ],
-                    )
-                    .open(state.menu_open)
-                    .on_close(Message::MenuOpen(false)),
+                .menu(
+                    l10n,
+                    [
+                        menu::item("Preferences").on_press(Message::Action("Preferences")),
+                        menu::item("About Documents").on_press(Message::Action("About")),
+                    ],
+                    state.menu_open,
+                    Message::MenuOpen,
                 )
                 .labels(Labels::new(l10n)),
             // #endregion
@@ -195,19 +192,16 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
         frame(
             // #region tabs
             header_bar(Message::Window)
-                .title_element(
-                    container(
-                        tab_bar(
-                            [
-                                tab("Albums").icon(lucide::HEADPHONES),
-                                tab("Artists").icon(lucide::USERS),
-                                tab("Playlists").icon(lucide::LIST_MUSIC),
-                            ],
-                            state.view,
-                        )
-                        .on_select(Message::View),
+                .tabs(
+                    tab_bar(
+                        [
+                            tab("Albums").icon(lucide::HEADPHONES),
+                            tab("Artists").icon(lucide::USERS),
+                            tab("Playlists").icon(lucide::LIST_MUSIC),
+                        ],
+                        state.view,
                     )
-                    .width(Length::Fixed(360.0)),
+                    .on_select(Message::View),
                 )
                 .labels(Labels::new(l10n)),
             // #endregion
@@ -223,13 +217,10 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
         frame(
             // #region subtle
             header_bar(Message::Window)
-                .title_element(
-                    container(
-                        tab_bar([tab("Inbox"), tab("Archive")], state.folder)
-                            .style(TabBarStyle::Subtle)
-                            .on_select(Message::Folder),
-                    )
-                    .width(Length::Fixed(240.0)),
+                .tabs(
+                    tab_bar([tab("Inbox"), tab("Archive")], state.folder)
+                        .style(TabBarStyle::Subtle)
+                        .on_select(Message::Folder),
                 )
                 .labels(Labels::new(l10n)),
             // #endregion
@@ -250,16 +241,11 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
         frame(
             // #region search
             header_bar(Message::Window)
-                .title_element(
-                    search_title_field(
-                        l10n,
-                        text("Fruits"),
-                        &state.query,
-                        state.searching,
-                        Message::Searching,
-                    )
-                    .placeholder("Search fruits")
-                    .on_input(Message::Query),
+                .title("Fruits")
+                .header_search(
+                    header_search(l10n, &state.query, state.searching, Message::Searching)
+                        .placeholder("Search fruits")
+                        .on_input(Message::Query),
                 )
                 .labels(Labels::new(l10n)),
             // #endregion
@@ -318,8 +304,9 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::heading("Examples"),
             doc::subheading("Tabs"),
             doc::prose(
-                "`title_element` with a `tab_bar` puts view switcher tabs in the middle in \
-                 place of the title, as in GNOME applications. The tabs stay centered.",
+                "`tabs` puts view switcher tabs in the middle in place of the title, as in \
+                 GNOME applications. Each tab is up to 120 pixels wide, and they stay \
+                 centered.",
             ),
             tabs,
             doc::subheading("Subtle tabs"),
@@ -330,17 +317,24 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             subtle,
             doc::subheading("Search"),
             doc::prose(
-                "`search_title_field` switches between the title and a search field, with a \
-                 toggle button at its start. Opening the search focuses the field; `Escape` \
-                 clears it and, on an empty field, closes the search, giving the focus back \
-                 to the toggle. The application keeps the open state and the text, so it can \
+                "`header_search` adds a search button after the end items and, while the \
+                 search is open, shows a field in place of the title. Opening the search \
+                 focuses the field; `Escape` clears it and, on an empty field, closes the \
+                 search, giving the focus back to the button. The application keeps the open state and the text, so it can \
                  also open the search from a shortcut such as `Ctrl+F`.",
             ),
             search,
             doc::prose(
-                "To keep a title and show a search field elsewhere, `search` places any \
-                 element, usually a `search_field`, in the middle in place of the title while \
-                 the application shows its search.",
+                "For another kind of search, `search` places any element in the middle in \
+                 place of the title, and `search_title_field` is a title that turns into a \
+                 search field.",
+            ),
+            doc::subheading("Frame and touch"),
+            doc::prose(
+                "`frame` draws the bar in the frame color and without its line, for a window \
+                 with islands. With touch sizes in a window narrower than 600 pixels, \
+                 `with_bottom_bar` moves the end items, the search and the menu to a second \
+                 bar, for the bottom of the window.",
             ),
             doc::heading("Keyboard"),
             doc::table(
@@ -369,6 +363,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                     "oito2_ui_iced::window::Action",
                     "oito2_ui_iced::window::perform_latest",
                     "oito2_ui_iced::window::Labels",
+                    "oito2_ui_iced::window::header_search",
+                    "oito2_ui_iced::window::HeaderSearch",
                     "oito2_ui_iced::widget::search::search_title_field",
                 ],
             ),

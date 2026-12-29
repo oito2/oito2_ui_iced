@@ -12,6 +12,7 @@ Todas as páginas de componentes do catálogo do showcase (`apps/showcase/src/ca
 |---|---|---|
 | AngleSlider | `widget::angle_slider` | `angle_slider`, `angle_text` |
 | AnimatedIcon | `icon::animated` | `icon`, `Mode`, `OK`, `HEART`, `STAR`, `COMPASS`, `NO_NETWORK`… |
+| AppearancePanel | `widget::preferences` | `appearance_panel`, `preferences_group`, `preferences_row`, `switch_row` |
 | Autocomplete | `widget::autocomplete` | `autocomplete` |
 | Avatar | `widget::avatar` | `avatar`, `group`, `Status`, `Shape` |
 | Banner | `widget::info` | `banner`, `banner_tile` |
@@ -26,6 +27,7 @@ Todas as páginas de componentes do catálogo do showcase (`apps/showcase/src/ca
 | CodeBlock | `oito2_ui_iced_syntax::code_block` | `code_block` |
 | ColorDisk | `widget::controls` | `color_disk` |
 | ColorPicker | `widget::color_picker` | `color_picker`, `color_picker_button`, `ColorFormat` |
+| CommandSearch | `widget::command_search` | `command_search` |
 | ContextMenuRegion | `widget::context_menu` | `context_menu` |
 | CopyButton | `widget::copy` | `copy_button`, `copy_field` |
 | DateTimeEntry | `widget::entries` | `date_entry`, `time_entry`, `date_time_entry` |
@@ -38,16 +40,18 @@ Todas as páginas de componentes do catálogo do showcase (`apps/showcase/src/ca
 | ExpansionPanel | `widget::expandable` | `expansion_panel`, `set_expanded` |
 | FloatingPanel | `widget::floating_panel` | `floating_panel`, `PanelState` |
 | FocusBorder | `focus` | `ring`, `focusable` |
-| HeaderBar | `window` | `header_bar` |
+| HeaderBar | `window` | `header_bar`, `header_search` |
 | HighlightedText | `widget::highlighted_text` | `highlighted_text`, `matches` |
 | HoverCard | `widget::hover_card` | `hover_card` |
 | IconButton | `widget::button` | `icon_button`, `back_button`, `close_button` |
 | InfoBox | `widget::info` | `info_box`, `info_badge`, `InfoType` |
+| Island | `widget::island` | `island`, `page_header` |
 | JsonTreeView | `widget::json_tree_view` | `json_tree_view`, `JsonValue` |
 | ListBox | `widget::list_box` | `list_box`, `SelectionChange` |
 | ListTile | `widget::list_tile` | `list_tile` |
 | Marquee | `widget::marquee` | `marquee`, `Axis` |
 | MasterDetailPage | `widget::master_detail` | `master_detail`, `master_tile`, `detail_page` |
+| MenuBar | `widget::menu_bar` | `menu_bar`, `menu` |
 | NavigationPage | `widget::navigation_page` | `navigation_page` |
 | NavigationRail | `widget::navigation_rail` | `navigation_rail`, `item`, `NavigationRailStyle` |
 | NumberEntry | `widget::number_entry` | `number_entry` |
@@ -59,7 +63,7 @@ Todas as páginas de componentes do catálogo do showcase (`apps/showcase/src/ca
 | PinEntry | `widget::pin_entry` | `pin_entry` |
 | PlaceholderIcon | `icon` | `placeholder` |
 | Popover | `widget::popover` | `popover` |
-| PopupMenuButton | `widget::menu` | `popup_menu_button`, `item`, `checked_item`, `multi_select_item`, `header`, `separator`, `anchor`, `select` |
+| PopupMenuButton | `widget::menu` | `popup_menu_button`, `item`, `checked_item`, `multi_select_item`, `header`, `separator`, `submenu`, `anchor`, `select` |
 | ProgressIndicator | `widget::progress` | `linear`, `linear_indeterminate`, `circular`, `circular_indeterminate` |
 | Radio | `widget::toggles` | `radio` |
 | RadioButton | `widget::controls` | `radio_button` |
@@ -72,9 +76,11 @@ Todas as páginas de componentes do catálogo do showcase (`apps/showcase/src/ca
 | SegmentedEntry | `widget::entries` | `segmented_entry`, `segment` |
 | SelectableContainer | `widget::selectable` | `selectable_container` |
 | Sheet | `widget::sheet` | `sheet`, `content`, `host` |
+| Sidebar | `widget::sidebar` | `sidebar`, `section`, `item`, `sidebar_toggle` |
 | Slider | `widget::slider` | `slider`, `range_slider`, `mark` |
 | SplitButton | `widget::split_button` | `split_button` |
 | Splitter | `widget::splitter` | `splitter`, `pane`, `State` |
+| StatusBar | `widget::status_bar` | `status_bar` |
 | Steps | `widget::steps` | `steps`, `step` |
 | Swap | `widget::swap` | `swap`, `SwapEffect` |
 | Switch | `widget::toggles` | `switch` |

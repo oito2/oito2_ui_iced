@@ -105,6 +105,19 @@ pub fn title_bar_height() -> f32 {
     size::TITLE_BAR_HEIGHT.max(typography::TITLE_MEDIUM.scaled_line_height() + TITLE_BAR_MARGIN)
 }
 
+/// The height of a control in a title bar: [`size::TITLE_BAR_ITEM_HEIGHT`]
+/// for a pointer, or more when a label at the text scale of the current
+/// thread needs it, and the control height for touch.
+#[cfg(feature = "svg")]
+pub(crate) fn title_bar_item_height() -> f32 {
+    match get() {
+        InputDensity::Pointer => {
+            size::TITLE_BAR_ITEM_HEIGHT.max(typography::LABEL_LARGE.scaled_line_height())
+        }
+        InputDensity::Touch => control_height(),
+    }
+}
+
 /// The space a title bar keeps around the line of its title, with its
 /// bottom line.
 const TITLE_BAR_MARGIN: f32 = 5.0;

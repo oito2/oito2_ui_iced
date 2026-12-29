@@ -168,6 +168,17 @@ macro_rules! catalog {
             }
         }
 
+        impl PageId {
+            /// The source of the page.
+            pub fn source(self) -> &'static str {
+                match self {
+                    $($(PageId::$variant => {
+                        include_str!(concat!("pages/", stringify!($module), ".rs"))
+                    })*)*
+                }
+            }
+        }
+
         /// The state of every page.
         #[derive(Debug, Default)]
         pub struct Pages {
@@ -221,6 +232,7 @@ catalog! {
     }
     Guides {
         styling => Styling, "Styling";
+        app_skeleton => AppSkeleton, "App Skeleton";
         composition => Composition, "Composition";
         component_state => ComponentState, "Component State";
         animations => Animations, "Animations";
@@ -230,6 +242,7 @@ catalog! {
     Components {
         angle_slider => AngleSlider, "AngleSlider";
         animated_icon => AnimatedIcon, "AnimatedIcon";
+        appearance_panel => AppearancePanel, "AppearancePanel";
         autocomplete => Autocomplete, "Autocomplete";
         avatar => Avatar, "Avatar";
         banner => Banner, "Banner";
@@ -244,6 +257,7 @@ catalog! {
         code_block => CodeBlock, "CodeBlock";
         color_disk => ColorDisk, "ColorDisk";
         color_picker => ColorPicker, "ColorPicker";
+        command_search => CommandSearch, "CommandSearch";
         context_menu_region => ContextMenuRegion, "ContextMenuRegion";
         copy_button => CopyButton, "CopyButton";
         date_time_entry => DateTimeEntry, "DateTimeEntry";
@@ -261,11 +275,13 @@ catalog! {
         hover_card => HoverCard, "HoverCard";
         icon_button => IconButton, "IconButton";
         info_box => InfoBox, "InfoBox";
+        island => Island, "Island";
         json_tree_view => JsonTreeView, "JsonTreeView";
         list_box => ListBox, "ListBox";
         list_tile => ListTile, "ListTile";
         marquee => Marquee, "Marquee";
         master_detail_page => MasterDetailPage, "MasterDetailPage";
+        menu_bar => MenuBar, "MenuBar";
         navigation_page => NavigationPage, "NavigationPage";
         navigation_rail => NavigationRail, "NavigationRail";
         number_entry => NumberEntry, "NumberEntry";
@@ -290,9 +306,11 @@ catalog! {
         segmented_entry => SegmentedEntry, "SegmentedEntry";
         selectable_container => SelectableContainer, "SelectableContainer";
         sheet => Sheet, "Sheet";
+        sidebar => Sidebar, "Sidebar";
         slider => Slider, "Slider";
         split_button => SplitButton, "SplitButton";
         splitter => Splitter, "Splitter";
+        status_bar => StatusBar, "StatusBar";
         steps => Steps, "Steps";
         swap => Swap, "Swap";
         switch => Switch, "Switch";

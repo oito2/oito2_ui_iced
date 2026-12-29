@@ -25,6 +25,7 @@ Os padrões que todos os componentes compartilham, a partir de `apps/showcase/as
 | Página | Identificador |
 |---|---|
 | Styling | `styling` |
+| App Skeleton | `app_skeleton` |
 | Composition | `composition` |
 | Component State | `component_state` |
 | Animations | `animations` |
@@ -33,7 +34,7 @@ Os padrões que todos os componentes compartilham, a partir de `apps/showcase/as
 
 ## Componentes, Extras e Arquivos
 
-84 páginas de componentes do `oito2_ui_iced`, quatro do `oito2_ui_iced_extras` e duas do `oito2_ui_iced_files`. [Componentes](./components.md) lista todas com seus módulos Rust.
+90 páginas de componentes do `oito2_ui_iced`, quatro do `oito2_ui_iced_extras` e duas do `oito2_ui_iced_files`. [Componentes](./components.md) lista todas com seus módulos Rust.
 
 ## Utilitários
 
@@ -55,7 +56,11 @@ Os padrões que todos os componentes compartilham, a partir de `apps/showcase/as
 
 | Recurso | Como abrir |
 |---|---|
-| Busca da barra lateral | O campo no topo da barra lateral filtra as páginas pelo título |
+| Busca da barra lateral | Ctrl+F (Command+F no macOS), ou o campo no topo da barra lateral, que filtra as páginas pelo título |
+| Menus | Pages, View e Help na barra de título; com menos de 600 pixels de espaço, um só botão de menu |
+| Gaveta | Em uma janela com menos de 620 pixels e com tamanhos de toque, o botão da barra de título abre a barra lateral como gaveta |
+| Estilo claro, escuro ou do sistema | Ctrl+Shift+L, ou o primeiro botão no fim da barra de título |
+| Código de uma página | O botão no fim do cabeçalho da página |
 | Paleta de comandos | Ctrl+K (Command+K no macOS) |
-| Diálogo de configurações | Ctrl+, (Command+, no macOS), ou o botão Settings da barra de cabeçalho: tema, tema de cores (preset), contraste, arredondamento, densidade, entrada, movimento, tamanho do texto, idioma e desktop simulado |
+| Diálogo de configurações | Ctrl+, (Command+, no macOS), o item Settings da barra lateral ou o menu Pages: o painel de aparência, tema de cores (preset), entrada, movimento, tamanho do texto, idioma e desktop simulado |
 | Renderizador por software | Inicie com `ICED_BACKEND=tiny-skia` |

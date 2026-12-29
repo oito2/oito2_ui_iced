@@ -20,6 +20,7 @@ iced = { workspace = true, features = ["advanced", "canvas", "x11", "wayland", "
 material-colors.workspace = true
 oito2_ui.workspace = true
 oito2_ui_core.workspace = true
+serde_json.workspace = true
 unicode-properties.workspace = true
 
 [features]
@@ -37,7 +38,6 @@ markdown = ["iced/markdown"]
 iced = { workspace = true, features = ["advanced", "x11", "wayland", "tiny-skia"] }
 iced_test.workspace = true
 oito2_ui_iced_test_utils.workspace = true
-serde_json.workspace = true
 
 [lints]
 workspace = true

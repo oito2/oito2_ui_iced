@@ -41,6 +41,9 @@ O app as transforma em tasks com `window::perform(id, action)`, ou `window::perf
 
 - `title` ou `title_element` no meio, substituído por `search` enquanto o app mostra um campo de busca;
 - itens `start` depois dos botões da janela do início e itens `end` antes dos do fim;
+- `menu`, `tabs` e `header_search`, da barra de cabeçalho, para o botão do menu principal, as abas de troca de visão e uma busca que substitui o título;
+- `frame` para a cor da moldura, sem a linha da borda inferior;
+- `with_bottom_bar(window_width)`, que leva os itens do fim, a busca e o menu para uma segunda barra com tamanhos de toque em uma janela com menos de 600 pixels;
 - `control_style(WindowControlStyle)` e `button_layout(WindowButtonLayout)` vindos das configurações do desktop (ou escolhidos pelo app);
 - `state(WindowState)` para o glifo de maximizar/restaurar e a aparência inativa;
 - `labels(Labels::new(&localizations))` para as tooltips dos botões;

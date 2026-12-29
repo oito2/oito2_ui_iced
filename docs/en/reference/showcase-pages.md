@@ -25,6 +25,7 @@ The patterns every component shares, from `apps/showcase/assets/docs/guides/`.
 | Page | Identifier |
 |---|---|
 | Styling | `styling` |
+| App Skeleton | `app_skeleton` |
 | Composition | `composition` |
 | Component State | `component_state` |
 | Animations | `animations` |
@@ -33,7 +34,7 @@ The patterns every component shares, from `apps/showcase/assets/docs/guides/`.
 
 ## Components, Extras and Files
 
-84 component pages for `oito2_ui_iced`, four for `oito2_ui_iced_extras` and two for `oito2_ui_iced_files`. [Components](./components.md) lists them all with their Rust modules.
+90 component pages for `oito2_ui_iced`, four for `oito2_ui_iced_extras` and two for `oito2_ui_iced_files`. [Components](./components.md) lists them all with their Rust modules.
 
 ## Utilities
 
@@ -55,7 +56,11 @@ The patterns every component shares, from `apps/showcase/assets/docs/guides/`.
 
 | Feature | How to open it |
 |---|---|
-| Search of the sidebar | The field at the top of the sidebar filters pages by title |
+| Search of the sidebar | Ctrl+F (Command+F on macOS), or the field at the top of the sidebar, which filters pages by title |
+| Menus | Pages, View and Help in the title bar; below 600 pixels of room, one menu button |
+| Drawer | In a window narrower than 620 pixels and with touch sizes, the toggle in the title bar opens the sidebar as a drawer |
+| Light, dark or system style | Ctrl+Shift+L, or the first button at the end of the title bar |
+| Source of a page | The button at the end of the page header |
 | Command palette | Ctrl+K (Command+K on macOS) |
-| Settings dialog | Ctrl+, (Command+, on macOS), or the Settings button of the header bar: theme, color theme (preset), contrast, roundness, density, input, motion, text size, language and simulated desktop |
+| Settings dialog | Ctrl+, (Command+, on macOS), the Settings entry of the sidebar or the Pages menu: the appearance panel, color theme (preset), input, motion, text size, language and simulated desktop |
 | Software renderer | Start with `ICED_BACKEND=tiny-skia` |

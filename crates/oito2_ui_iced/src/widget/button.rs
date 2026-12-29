@@ -333,6 +333,7 @@ pub fn icon_button<'a, Message>(icon: Icon) -> IconButton<'a, Message> {
         on_press: None,
         id: None,
         tooltip: None,
+        in_title_bar: false,
     }
 }
 
@@ -366,6 +367,7 @@ pub struct IconButton<'a, Message> {
     on_press: Option<Message>,
     id: Option<Id>,
     tooltip: Option<Cow<'a, str>>,
+    in_title_bar: bool,
 }
 
 #[cfg(feature = "svg")]
@@ -389,6 +391,14 @@ impl<'a, Message> IconButton<'a, Message> {
     #[must_use]
     pub fn selected(mut self, selected: bool) -> Self {
         self.selected = selected;
+        self
+    }
+
+    /// Makes the button as tall as the controls of a title bar, so it keeps
+    /// clear of the edges of the bar.
+    #[must_use]
+    pub fn in_title_bar(mut self) -> Self {
+        self.in_title_bar = true;
         self
     }
 
@@ -427,6 +437,11 @@ impl<'a, Message: Clone + 'a> From<IconButton<'a, Message>> for Element<'a, Mess
         } else {
             (button.icon, Class::Icon)
         };
+        let side = if button.in_title_bar {
+            Minimum::Fixed(crate::density::title_bar_item_height())
+        } else {
+            Minimum::Control(0.0)
+        };
 
         finish(
             icon(glyph).into(),
@@ -435,7 +450,7 @@ impl<'a, Message: Clone + 'a> From<IconButton<'a, Message>> for Element<'a, Mess
             button.id,
             Length::Shrink,
             Padding::ZERO,
-            (Minimum::Control(0.0), Minimum::Control(0.0)),
+            (side, side),
             appearance::shape().full,
             button.tooltip,
         )

@@ -15,17 +15,23 @@
 
 //! The title bar and the header bar of an undecorated window.
 
+use iced::advanced::layout;
 use iced::widget::text::{self, LineHeight, Wrapping};
 use iced::widget::{Row, Space, column, container, mouse_area};
-use iced::{Alignment, Length, Padding};
+use iced::{Alignment, Length, Padding, Point, Size};
 
 use super::control::{self, Labels};
+#[cfg(feature = "svg")]
+use super::header_search::{HeaderSearch, follow_focus};
 use super::{Action, WindowState};
 use crate::appearance;
 use crate::density;
 use crate::foundation::{WindowButtonLayout, WindowControlStyle};
 use crate::theme::container::Class as ContainerClass;
 use crate::tokens::{opacity, typography};
+use crate::widget::arrange::{arrange, hidden};
+#[cfg(feature = "svg")]
+use crate::widget::{menu, tab_bar::TabBar, touch_target::is_touch};
 use crate::{Element, Theme};
 
 /// Opacity of the title bar content while the window is not focused.
@@ -33,6 +39,15 @@ pub const INACTIVE_OPACITY: f32 = opacity::INACTIVE_WINDOW;
 
 /// Thickness of the line along the bottom edge of the title bar.
 const BORDER_WIDTH: f32 = 1.0;
+
+/// The width of each tab of [`TitleBar::tabs`].
+#[cfg(feature = "svg")]
+pub const TAB_WIDTH: f32 = 120.0;
+
+/// The width of a window below which [`TitleBar::with_bottom_bar`] moves
+/// items to the bottom bar.
+#[cfg(feature = "svg")]
+pub const BOTTOM_BAR_BREAKPOINT: f32 = 600.0;
 
 /// The middle of a title bar.
 enum Title<'a, Message> {
@@ -59,6 +74,13 @@ enum Title<'a, Message> {
 pub struct TitleBar<'a, Message> {
     title: Option<Title<'a, Message>>,
     search: Option<Element<'a, Message>>,
+    #[cfg(feature = "svg")]
+    header_search: Option<HeaderSearch<'a, Message>>,
+    #[cfg(feature = "svg")]
+    menu: Option<Element<'a, Message>>,
+    #[cfg(feature = "svg")]
+    search_below: bool,
+    frame: bool,
     start: Vec<Element<'a, Message>>,
     end: Vec<Element<'a, Message>>,
     style: WindowControlStyle,
@@ -106,6 +128,13 @@ impl<'a, Message> TitleBar<'a, Message> {
         Self {
             title: None,
             search: None,
+            #[cfg(feature = "svg")]
+            header_search: None,
+            #[cfg(feature = "svg")]
+            menu: None,
+            #[cfg(feature = "svg")]
+            search_below: false,
+            frame: false,
             start: Vec::new(),
             end: Vec::new(),
             style: WindowControlStyle::Gnome,
@@ -139,6 +168,69 @@ impl<'a, Message> TitleBar<'a, Message> {
     #[must_use]
     pub fn search(mut self, element: impl Into<Element<'a, Message>>) -> Self {
         self.search = Some(element.into());
+        self
+    }
+
+    /// Shows `bar` in the middle in place of a title, with each tab up to
+    /// [`TAB_WIDTH`] wide.
+    #[cfg(feature = "svg")]
+    #[must_use]
+    pub fn tabs(mut self, bar: TabBar<'a, Message>) -> Self
+    where
+        Message: Clone + 'a,
+    {
+        let width = bar.len() as f32 * TAB_WIDTH;
+        self.title = Some(Title::Element(container(bar).max_width(width).into()));
+        self
+    }
+
+    /// Adds the button of `search` after the end items; while the search is
+    /// open, its field takes the place of the title. With the touch density
+    /// the open search takes the whole bar, after a back button that closes
+    /// it.
+    #[cfg(feature = "svg")]
+    #[must_use]
+    pub fn header_search(mut self, search: HeaderSearch<'a, Message>) -> Self {
+        self.header_search = Some(search);
+        self
+    }
+
+    /// Adds, after every other end item, the button of the main menu of the
+    /// application, with the localized "Main menu" tooltip. The menu shows
+    /// `items` while `open`; `on_open` gets the state the button or the menu
+    /// asks for.
+    #[cfg(feature = "svg")]
+    #[must_use]
+    pub fn menu(
+        mut self,
+        localizations: &crate::l10n::Localizations,
+        items: impl IntoIterator<Item = menu::Item<'a, Message>>,
+        open: bool,
+        on_open: impl Fn(bool) -> Message + 'a,
+    ) -> Self
+    where
+        Message: Clone + 'a,
+    {
+        let button = crate::widget::button::icon_button(crate::icon::lucide::MENU)
+            .in_title_bar()
+            .selected(open)
+            .tooltip(localizations.main_menu())
+            .on_press(on_open(!open));
+
+        self.menu = Some(
+            menu::anchor(button, items)
+                .open(open)
+                .on_close(on_open(false))
+                .into(),
+        );
+        self
+    }
+
+    /// Draws the bar in the frame color and without the line under it, for
+    /// a window whose content sits on [islands](crate::widget::island).
+    #[must_use]
+    pub fn frame(mut self) -> Self {
+        self.frame = true;
         self
     }
 
@@ -223,14 +315,54 @@ impl<'a, Message> TitleBar<'a, Message> {
     }
 }
 
+#[cfg(feature = "svg")]
+impl<'a, Message: Clone + 'a> TitleBar<'a, Message> {
+    /// The bar and, with the touch density in a window narrower than
+    /// [`BOTTOM_BAR_BREAKPOINT`], a second bar for the bottom of the window
+    /// that takes the end items, the search button and the menu button.
+    pub fn with_bottom_bar(
+        mut self,
+        window_width: f32,
+    ) -> (Element<'a, Message>, Option<Element<'a, Message>>) {
+        if !is_touch() || window_width >= BOTTOM_BAR_BREAKPOINT {
+            return (self.into(), None);
+        }
+
+        let mut items = std::mem::take(&mut self.end);
+        items.extend(self.header_search.as_ref().map(HeaderSearch::button));
+        items.extend(self.menu.take());
+        self.search_below = true;
+
+        let bottom = (!items.is_empty()).then(|| {
+            let row = Row::with_children(
+                items
+                    .into_iter()
+                    .map(|item| container(item).center_x(Length::Fill).into()),
+            )
+            .align_y(Alignment::Center);
+
+            container(row)
+                .padding([0.0, appearance::spacing().sm])
+                .center_y(density::title_bar_height())
+                .class(ContainerClass::TitleBar)
+                .into()
+        });
+
+        (self.into(), bottom)
+    }
+}
+
 impl<'a, Message> From<TitleBar<'a, Message>> for Element<'a, Message>
 where
     Message: Clone + 'a,
 {
     fn from(bar: TitleBar<'a, Message>) -> Self {
+        #[cfg(feature = "svg")]
+        let (bar, searching) = with_search(bar);
         let TitleBar {
             title,
             search,
+            frame,
             start,
             end,
             style,
@@ -242,6 +374,7 @@ where
             height,
             radius,
             on_action,
+            ..
         } = bar;
 
         let layout = layout.unwrap_or_else(|| WindowButtonLayout::default_for(style));
@@ -302,34 +435,53 @@ where
         };
 
         let centered = center_title.unwrap_or(style != WindowControlStyle::Windows);
-        let content: Element<'a, Message> = match middle {
-            Some(middle) if centered => Row::new()
-                .push(container(leading).width(Length::Fill))
-                .push(container(middle).padding([0.0, appearance::spacing().lg]))
-                .push(
-                    container(trailing)
-                        .width(Length::Fill)
-                        .align_x(Alignment::End),
+        let gap = appearance::spacing().lg;
+        let has_middle = middle.is_some();
+        let content = arrange(
+            vec![
+                leading.into(),
+                middle.unwrap_or_else(|| Space::new().into()),
+                trailing.into(),
+            ],
+            Length::Fill,
+            move |slots, max| {
+                let trailing = slots.layout(2, max);
+                let end = max.width - trailing.size().width;
+                let mut leading = slots.layout(0, max);
+
+                if leading.size().width > end {
+                    leading = slots.layout(0, Size::new(end, max.height));
+                }
+
+                // The middle sits in the center of the bar, or as near to it
+                // as the items at the ends allow.
+                let start = leading.size().width;
+                let room = end - start - 2.0 * gap;
+                let middle = if has_middle && room > 0.0 {
+                    slots.layout(1, Size::new(room, max.height))
+                } else {
+                    hidden()
+                };
+                let width = middle.size().width;
+                let first = start + gap;
+                let x = if centered {
+                    ((max.width - width) / 2.0)
+                        .min(end - gap - width)
+                        .max(first)
+                } else {
+                    first
+                };
+                let place = |node: layout::Node, x: f32| {
+                    let y = (max.height - node.size().height) / 2.0;
+                    node.move_to(Point::new(x, y))
+                };
+
+                layout::Node::with_children(
+                    max,
+                    vec![place(leading, 0.0), place(middle, x), place(trailing, end)],
                 )
-                .align_y(Alignment::Center)
-                .into(),
-            Some(middle) => Row::new()
-                .push(leading)
-                .push(
-                    container(middle)
-                        .padding([0.0, appearance::spacing().lg])
-                        .width(Length::Fill),
-                )
-                .push(trailing)
-                .align_y(Alignment::Center)
-                .into(),
-            None => Row::new()
-                .push(leading)
-                .push(Space::new().width(Length::Fill))
-                .push(trailing)
-                .align_y(Alignment::Center)
-                .into(),
-        };
+            },
+        );
 
         let bar = column![
             container(content)
@@ -341,8 +493,8 @@ where
             // inside the rounded background.
             container(
                 container(Space::new().width(Length::Fill).height(BORDER_WIDTH)).style(
-                    |theme: &Theme| container::Style {
-                        background: Some(theme.roles().outline_variant.into()),
+                    move |theme: &Theme| container::Style {
+                        background: (!frame).then(|| theme.roles().outline_variant.into()),
                         ..container::Style::default()
                     }
                 )
@@ -357,7 +509,14 @@ where
         let area = mouse_area(
             container(bar)
                 .style(move |theme: &Theme| {
-                    let mut style = container::Catalog::style(theme, &ContainerClass::TitleBar);
+                    let mut style = container::Catalog::style(
+                        theme,
+                        if frame {
+                            &ContainerClass::Frame
+                        } else {
+                            &ContainerClass::TitleBar
+                        },
+                    );
                     style.border.radius = radius;
                     style
                 })
@@ -365,15 +524,61 @@ where
                 .height(height),
         );
 
-        if owns_window {
+        let bar: Self = if owns_window {
             area.on_press(on_action(Action::Drag))
                 .on_double_click(on_action(Action::ToggleMaximize))
                 .on_right_press(on_action(Action::ShowSystemMenu))
                 .into()
         } else {
             area.into()
-        }
+        };
+
+        #[cfg(feature = "svg")]
+        let bar = match searching {
+            Some(active) => follow_focus(bar, active),
+            None => bar,
+        };
+
+        bar
     }
+}
+
+/// Places the search and the menu of `bar` among its items, and returns
+/// whether the search is open, if there is one.
+#[cfg(feature = "svg")]
+fn with_search<'a, Message: Clone + 'a>(
+    mut bar: TitleBar<'a, Message>,
+) -> (TitleBar<'a, Message>, Option<bool>) {
+    let menu = bar.menu.take();
+    let Some(search) = bar.header_search.take() else {
+        bar.end.extend(menu);
+        return (bar, None);
+    };
+    let active = search.is_active();
+
+    if active && is_touch() {
+        // A bar with only the search: the field after the back button.
+        let back = crate::widget::button::back_button(
+            search.localizations(),
+            crate::widget::helpers::ReadingDirection::LeftToRight,
+        )
+        .on_press(search.close());
+        bar.start = vec![back.into()];
+        bar.end.clear();
+        bar.search = Some(search.field(true));
+        return (bar, Some(active));
+    }
+
+    if !bar.search_below {
+        bar.end.push(search.button());
+    }
+    bar.end.extend(menu);
+
+    if active {
+        bar.search = Some(search.field(false));
+    }
+
+    (bar, Some(active))
 }
 
 /// A one-line title in the title medium style, in the `on_surface` role

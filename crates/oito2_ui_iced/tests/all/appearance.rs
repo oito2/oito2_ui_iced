@@ -37,8 +37,8 @@ use oito2_ui_iced::tokens::{motion, typography};
 use oito2_ui_iced::widget::info::InfoType;
 use oito2_ui_iced::widget::{
     button, calendar, chips, containers, controls, dialog, expandable, info, list_tile,
-    navigation_rail, number_entry, pagination, pin_entry, progress, search, segment_group, slider,
-    steps, tab_bar, text_field, toggle_group, toggles,
+    navigation_rail, number_entry, pagination, pin_entry, progress, search, segment_group, sidebar,
+    slider, steps, tab_bar, text_field, toggle_group, toggles,
 };
 use oito2_ui_iced::window::header_bar;
 use oito2_ui_iced::{Element, Theme, density};
@@ -187,7 +187,7 @@ fn reduced_motion_drops_the_durations() {
 /// its second state.
 type Moving = (&'static str, fn(bool) -> Element<'static, ()>);
 
-const MOVING: [Moving; 8] = [
+const MOVING: [Moving; 9] = [
     ("checkbox", |on| {
         toggles::checkbox(on).on_change(|_| ()).into()
     }),
@@ -214,6 +214,12 @@ const MOVING: [Moving; 8] = [
     ("expandable", |on| {
         expandable::expandable("Details", "Content", on)
             .on_toggle(|_| ())
+            .into()
+    }),
+    ("sidebar", |on| {
+        sidebar::sidebar(&Localizations::en(), Some(0), |_| ())
+            .section(sidebar::section([sidebar::item(0, lucide::INBOX, "Inbox")]))
+            .collapsed(on)
             .into()
     }),
     ("linear progress", |_| {

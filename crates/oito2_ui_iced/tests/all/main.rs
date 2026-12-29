@@ -44,6 +44,7 @@ mod focus;
 mod focus_groups;
 mod focus_visibility;
 mod fonts;
+mod frame;
 mod groups;
 mod highlighted_text;
 mod hover_card;

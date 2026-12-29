@@ -31,6 +31,7 @@ fn theme(state: &App) -> Theme {
 | `Theme::base(brightness, color, Contrast)` | Any accent color, standard or high contrast |
 | `Preset::theme(Contrast)` | A named preset of `oito2_ui_iced_themes` |
 | `oito2_ui_iced_settings::theme(&settings, accent, fallback)` | The desktop accent, light or dark preference and contrast |
+| `oito2_ui_iced_settings::theme_with_preferences(&settings, &preferences, fallback)` | The desktop settings with the choices of the user in `AppearancePreferences` |
 | `Theme::from_palette`, `Theme::from_roles` | Your own color family or roles |
 
 ## Follow the desktop
@@ -94,7 +95,7 @@ Each native Iced widget picks a class of the OITO2 catalog with `.class(…)`; O
 | Catalog | Classes |
 |---|---|
 | `theme::button::Class` | `Filled`, `Tonal`, `Elevated`, `Outlined`, `Text`, `Danger`, `Chrome`, `Fab`, `Icon` |
-| `theme::container::Class` | `Transparent`, `Background`, `TitleBar`, `Sidebar`, `Mainbar`, `Card`, `Dialog`, `Popover`, `Menu`, `Tooltip`, `Inverse` |
+| `theme::container::Class` | `Transparent`, `Background`, `TitleBar`, `Sidebar`, `Mainbar`, `Frame`, `Island`, `Card`, `Dialog`, `Popover`, `Menu`, `Tooltip`, `Inverse` |
 | `theme::text::Class` | `Default`, `Variant`, `Primary`, `Error` |
 
 ```rust

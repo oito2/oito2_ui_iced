@@ -55,6 +55,7 @@ use iced::futures::channel::mpsc;
 use iced::futures::{SinkExt, Stream, StreamExt};
 use oito2_ui_iced::Theme;
 use oito2_ui_iced::appearance::Appearance;
+use oito2_ui_iced::preferences::{AppearancePreferences, ThemeMode};
 use oito2_ui_iced::theme::{Brightness, Contrast};
 use oito2_ui_iced::tokens::Accent;
 use oito2_ui_platform::RawSettings;
@@ -194,6 +195,48 @@ pub fn theme(
         .with_appearance(appearance(settings))
 }
 
+/// The settings with the choices of `preferences` in place of those of the
+/// system: the light or dark style, high contrast, which adds to that of
+/// the system, the corners and the spacing. The accent color stays only when
+/// the preferences follow it.
+pub fn with_preferences(
+    settings: &SystemSettings,
+    preferences: &AppearancePreferences,
+) -> SystemSettings {
+    let mut settings = settings.clone();
+
+    match preferences.theme_mode {
+        ThemeMode::System => {}
+        ThemeMode::Light => settings.color_scheme = Some(ColorScheme::Light),
+        ThemeMode::Dark => settings.color_scheme = Some(ColorScheme::Dark),
+    }
+
+    settings.high_contrast |= preferences.high_contrast;
+    settings.roundness = preferences.roundness.or(settings.roundness);
+    settings.density = preferences.density.or(settings.density);
+
+    if !preferences.follow_system_accent {
+        settings.accent_color = None;
+    }
+
+    settings
+}
+
+/// The base theme of an application whose user chose `preferences`, under
+/// the system `settings`. The accent is that of the preferences, unless they
+/// follow the system and it has one; `fallback` is the brightness when
+/// neither states any.
+pub fn theme_with_preferences(
+    settings: &SystemSettings,
+    preferences: &AppearancePreferences,
+    fallback: Brightness,
+) -> Theme {
+    let settings = with_preferences(settings, preferences);
+    let color = accent(&settings).unwrap_or_else(|| preferences.accent.color());
+
+    theme(&settings, Some(color), fallback)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -330,5 +373,55 @@ mod tests {
 
         assert_eq!(block_on(stream.collect::<Vec<_>>()), expected);
         assert_ne!(expected[0], expected[1]);
+    }
+
+    #[test]
+    fn preferences_come_before_the_system() {
+        let mut settings = SystemSettings::fallback(Platform::current(), None);
+        settings.color_scheme = Some(ColorScheme::Dark);
+        settings.accent_color = Some("#0FA358".to_owned());
+        settings.high_contrast = false;
+        let chosen = AppearancePreferences {
+            theme_mode: ThemeMode::Light,
+            accent: Accent::Pink,
+            roundness: Some(oito2_ui_iced::appearance::Roundness::Square),
+            ..AppearancePreferences::default()
+        };
+
+        let theme = theme_with_preferences(&settings, &chosen, Brightness::Dark);
+        assert_eq!(
+            theme.roles(),
+            Theme::base(Brightness::Light, Accent::Pink.color(), Contrast::Standard).roles()
+        );
+        assert_eq!(
+            theme.appearance().roundness,
+            oito2_ui_iced::appearance::Roundness::Square
+        );
+
+        let followed = AppearancePreferences {
+            theme_mode: ThemeMode::System,
+            follow_system_accent: true,
+            high_contrast: true,
+            ..chosen
+        };
+        assert_eq!(
+            theme_with_preferences(&settings, &followed, Brightness::Light).roles(),
+            Theme::base(Brightness::Dark, Accent::Green.color(), Contrast::High).roles()
+        );
+
+        settings.accent_color = None;
+        settings.high_contrast = true;
+        let theme = theme_with_preferences(
+            &settings,
+            &AppearancePreferences {
+                high_contrast: false,
+                ..followed
+            },
+            Brightness::Light,
+        );
+        assert_eq!(
+            theme.roles(),
+            Theme::base(Brightness::Dark, Accent::Pink.color(), Contrast::High).roles()
+        );
     }
 }

@@ -24,7 +24,7 @@
 //!   scale; [`font`] the embedded Inter fonts.
 //! - [`icon`] holds every Lucide icon and the freedesktop.org icon names;
 //!   [`appearance`] the roundness, density, motion and text scale the
-//!   widgets follow, and [`density`] their pointer or touch sizes.
+//!   widgets follow, [`preferences`] the choices a user saves, and [`density`] their pointer or touch sizes.
 //! - [`focus`] gives keyboard focus to any element, moves it with Tab, the
 //!   arrow keys and custom operations, and draws the focus ring.
 //! - [`overlay`] holds the anchored panel behind popovers, menus and
@@ -51,6 +51,7 @@ pub mod icon;
 pub mod l10n;
 pub mod overlay;
 pub mod password;
+pub mod preferences;
 pub mod shortcuts;
 mod text;
 pub mod theme;

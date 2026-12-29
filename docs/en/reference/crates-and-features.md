@@ -21,12 +21,13 @@ Path `crates/oito2_ui_iced`. The core crate.
 | `focus` | `navigation`, `focusable`, `ring`, `edge_interceptor`, `operations` |
 | `overlay` | `anchored`, `place`, `Placement`, `Alignment`, `Side` |
 | `widget` | Every OITO2 widget, one module per family; see [Components](./components.md). `alert`, `breadcrumb`, `data_table`, `sparkline`, `usage_bar` and `week_schedule` have only the rules of their widgets so far; `touch_target` gives a control its touch area |
-| `window` | `title_bar`, `header_bar`, `controls`, `window_control`, `resize_handles`, `Action`, `perform`, `perform_latest`, `WindowState`, `Labels` |
+| `window` | `title_bar`, `header_bar`, `header_search`, `controls`, `window_control`, `resize_handles`, `Action`, `perform`, `perform_latest`, `WindowState`, `Labels` |
 | `animation` | Material easing curves and durations over Iced's `Animation` |
 | `collections` | `ListCollection`, `SelectionController`, `TreeCollection`, `AsyncListController`, `fold_text` |
 | `format` | `Format`: numbers and reading of typed numbers, byte sizes, compact numbers, relative times |
 | `shortcuts` | `KeyChord`, `Shortcut`, `Command`, `CommandRegistry`, `SequenceMatcher`, `matching_commands` |
 | `password` | `PasswordStrength`: the strength of a password and the hints to improve it |
+| `preferences` | `AppearancePreferences` and `ThemeMode`: the appearance the user chose, read from and written as JSON |
 | `l10n` | `Localizations` in English and Brazilian Portuguese |
 | `date` | `Date` and `Time` |
 | `foundation` | Re-export of `oito2_ui_core`: platform, desktop environment, window control style and button layout |
@@ -53,6 +54,8 @@ Path `crates/oito2_ui_iced_settings`. Depends on `oito2_ui_iced` and `oito2_ui_p
 | `read()` | The current `SystemSettings` |
 | `subscription()` | The settings at once and after every change |
 | `theme(&settings, accent, fallback)` | The base theme that follows the settings |
+| `theme_with_preferences(&settings, &preferences, fallback)` | The base theme with the choices of an `AppearancePreferences` |
+| `with_preferences(&settings, &preferences)` | The settings with those choices in place of the system's |
 | `brightness`, `contrast`, `accent` | Each rule alone |
 | `SystemSettings`, `ColorScheme`, `Platform` | Re-exports of `oito2_ui_platform` |
 

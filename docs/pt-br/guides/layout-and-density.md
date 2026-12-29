@@ -66,10 +66,32 @@ As superfícies da janela vêm das cores de chrome do tema, por meio das classes
 |---|---|
 | Barra lateral | `container::Class::Sidebar` |
 | Área da barra de ferramentas principal | `container::Class::Mainbar` |
+| Moldura da janela, em volta das ilhas | `container::Class::Frame` |
+| Conteúdo sobre a moldura | `island::island`, ou `container::Class::Island` |
 | Cartões e grupos | `container::Class::Card`, ou `containers::border_container` |
 | Barra de título | desenhada por `window::title_bar` e `window::header_bar` |
 
 `widget::containers` também tem `section` (um título sobre conteúdo agrupado), `tile` e `tile_list` (linhas de uma página de configurações) e `watermark`.
+
+## Moldura e ilhas
+
+Um aplicativo neste layout tem cinco zonas: a barra de título, a barra lateral e a barra de status na cor da moldura, e o conteúdo e um painel de contexto opcional em ilhas.
+
+```rust
+use iced::widget::{column, container, row};
+use oito2_ui_iced::theme::container::Class;
+use oito2_ui_iced::widget::island::island;
+use oito2_ui_iced::widget::status_bar::status_bar;
+
+let window = container(column![
+    header_bar.frame(),
+    row![sidebar, container(island(page)).padding(spacing::SM)].height(Length::Fill),
+    status_bar().start("Synced"),
+])
+.class(Class::Frame);
+```
+
+A barra lateral recolhe para 56 px com `collapsed(true)`. Em uma janela estreita, mostre-a em um `sheet` no lado do início. A página App Skeleton do showcase tem o exemplo completo.
 
 ## Rolagem
 
@@ -84,6 +106,8 @@ Vários widgets mudam de layout conforme a própria largura:
 | `master_detail` | Lista e detalhe lado a lado, com um divisor redimensionável (a partir de 620 px, `DEFAULT_BREAKPOINT`) | Lista, depois detalhe com um botão de voltar |
 | `navigation_page` | Trilho de navegação com rótulos ou estendido ao lado do conteúdo | Abaixo de 600 px (`COMPACT_BREAKPOINT`): um trilho compacto, ou, com toque e dois ou mais destinos, uma barra de navegação inferior, com as pontas do trilho numa barra de título acima da página |
 | `pagination` | Números de página com reticências | Forma compacta abaixo de 420 px (`COMPACT_WIDTH`) |
+| `menu_bar` | Um botão por menu | Com menos de 600 px de espaço, ou com toque: um só botão, com cada menu como submenu |
+| `command_search` | Ícone, dica e teclas, com até 420 px | Com menos de 160 px, ou com toque: só o ícone |
 
 Para layouts próprios, use o widget `responsive` do Iced, que entrega o tamanho disponível a uma closure.
 

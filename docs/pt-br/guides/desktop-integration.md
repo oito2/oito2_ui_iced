@@ -76,6 +76,10 @@ e use as configurações em três lugares:
 
 O chrome então fica como o GNOME no GNOME, o Breeze no KDE Plasma, o Xfwm no Xfce, o COSMIC no COSMIC, e segue o lado e a ordem dos botões configurados em cada desktop.
 
+## As escolhas do usuário
+
+`preferences::AppearancePreferences` guarda o que o usuário pode escolher acima das configurações do desktop: claro ou escuro, alto contraste, o destaque, os cantos, o espaçamento e quem decora a janela. Edite-as com `widget::preferences::appearance_panel`, monte o tema com `oito2_ui_iced_settings::theme_with_preferences` e salve-as com `to_json` e `from_json`; o app escolhe o arquivo. Quando `decoration` mudar, retorne também a task de `set_decoration_mode`.
+
 ## Atalhos de teclado
 
 O Iced informa as teclas pressionadas via `iced::keyboard::listen()`. Transforme-as em combinações e procure-as num `CommandRegistry`, como o showcase faz para Ctrl+K e Ctrl+,:

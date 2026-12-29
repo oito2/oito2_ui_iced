@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `theme_with_preferences` and `with_preferences`: the theme and the settings with the choices of an `AppearancePreferences` in place of the system's.
 - `read` returns the current desktop settings: accent color, light or dark preference, high contrast, window control style and button layout.
 - `subscription` yields the settings at once and again after every change, on Linux, Windows and macOS.
 - `theme` builds the OITO2 base theme that follows the settings, with an optional accent of the app and a fallback brightness, with the appearance preferences of the system.

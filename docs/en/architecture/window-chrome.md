@@ -41,6 +41,9 @@ The app turns them into tasks with `window::perform(id, action)`, or `window::pe
 
 - `title` or `title_element` in the middle, replaced by `search` while the app shows a search field;
 - `start` items after the leading window buttons and `end` items before the trailing ones;
+- `menu`, `tabs` and `header_search`, of the header bar, for the main menu button, view switcher tabs and a search that replaces the title;
+- `frame` for the color of the frame, without the line at the bottom;
+- `with_bottom_bar(window_width)`, which moves the end items, the search and the menu to a second bar with touch sizes in a window narrower than 600 pixels;
 - `control_style(WindowControlStyle)` and `button_layout(WindowButtonLayout)` from the desktop settings (or chosen by the app);
 - `state(WindowState)` for the maximize/restore glyph and the inactive look;
 - `labels(Labels::new(&localizations))` for the button tooltips;

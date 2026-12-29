@@ -13,14 +13,17 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! Showcase of the OITO2 design system for Iced: an undecorated window with
-//! the window chrome of the desktop (or of a simulated one), a theme that
-//! follows the desktop settings while the app runs, and a settings dialog
-//! for the theme, preset, contrast, roundness, density, input, motion, text
-//! size, language and desktop. The
-//! sidebar lists every page of the catalog by group, filtered by a search
-//! field; each page documents a component with examples, their source and
-//! the API reference.
+//! Showcase of the OITO2 design system for Iced, in the frame and islands
+//! layout: a bar with the sidebar toggle, the Pages, View and Help menus,
+//! the command search and the appearance actions; the sidebar with every
+//! page of the catalog by group, filtered by a search field; and the chosen
+//! page on an island. Each page documents a component with examples, their
+//! source and the API reference.
+//!
+//! The theme follows the desktop settings while the app runs, and the
+//! settings dialog changes the appearance, the input, the motion, the text
+//! size, the language and the desktop whose window chrome is drawn. In a
+//! narrow window and with touch sizes the sidebar opens as a drawer.
 //!
 //! Set `ICED_BACKEND=tiny-skia` to force the software renderer.
 
@@ -30,29 +33,66 @@ mod catalog;
 mod doc;
 mod pages;
 
-use iced::widget::{Column, button, column, container, pick_list, row, scrollable, text};
-use iced::{Element, Length, Subscription, Task, keyboard, window};
+use iced::advanced::widget::operate;
+use iced::advanced::widget::operation::focusable;
+use iced::widget::{column, container, pick_list, responsive, row, scrollable, space, text};
+use iced::{Element, Length, Padding, Size, Subscription, Task, keyboard, window};
 
-use appearance::{
-    Appearance, Choice, ContrastChoice, Desktop, Family, InputChoice, Language, Mode,
-    WindowDecoration,
-};
+use appearance::{Appearance, Choice, Desktop, Family, InputChoice, Language};
 use catalog::{Action, Group, PageId, Pages, Shell};
-use oito2_ui_iced::appearance::{Density, Roundness};
+use oito2_ui_iced::appearance::InputDensity;
+use oito2_ui_iced::icon::{Icon, lucide};
+use oito2_ui_iced::preferences::{AppearancePreferences, ThemeMode};
 use oito2_ui_iced::shortcuts::{Command, CommandRegistry, KeyChord, OperatingSystem, Shortcut};
-use oito2_ui_iced::theme::button::Class as ButtonClass;
 use oito2_ui_iced::theme::container::Class as ContainerClass;
 use oito2_ui_iced::theme::text::Class as TextClass;
-use oito2_ui_iced::tokens::{Accent, spacing, typography};
+use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::widget::button::icon_button;
 use oito2_ui_iced::widget::helpers::ReadingDirection;
 use oito2_ui_iced::widget::info::InfoType;
-use oito2_ui_iced::widget::{command_palette, dialog, focusable, sheet, toast};
+use oito2_ui_iced::widget::menu_bar::{MenuBar, menu, menu_bar};
+use oito2_ui_iced::widget::sidebar::{self, Sidebar};
+use oito2_ui_iced::widget::{
+    command_palette, command_search, dialog, island, menu, preferences, search, sheet, toast,
+};
 use oito2_ui_iced::window::{DecorationMode, Labels, Placement, WindowState};
 use oito2_ui_iced::{Theme, focus, font};
 use oito2_ui_iced_settings::SystemSettings;
 
-/// The width of the sidebar.
-const SIDEBAR_WIDTH: f32 = 220.0;
+/// The window width from which the sidebar sits beside the page; narrower
+/// windows open it as a drawer.
+const DRAWER_BREAKPOINT: f32 = 620.0;
+
+/// The width of the sidebar in the drawer.
+const DRAWER_WIDTH: f32 = 280.0;
+
+/// The largest height of the content of the settings and source dialogs.
+const DIALOG_HEIGHT: f32 = 480.0;
+
+/// The id of the page search of the sidebar.
+const SEARCH: &str = "page-search";
+
+/// An entry of the sidebar.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Entry {
+    /// A page of the catalog.
+    Page(PageId),
+    /// The settings dialog.
+    Settings,
+}
+
+/// The icon of the pages of `group`.
+fn group_icon(group: Group) -> Icon {
+    match group {
+        Group::Overview => lucide::HOUSE,
+        Group::Guides => lucide::BOOK_OPEN,
+        Group::Components => lucide::COMPONENT,
+        Group::Extras => lucide::PUZZLE,
+        Group::Files => lucide::FILE,
+        Group::Utilities => lucide::WRENCH,
+        Group::Theme => lucide::PALETTE,
+    }
+}
 
 fn main() -> iced::Result {
     let application = iced::application(Showcase::new, Showcase::update, Showcase::view)
@@ -66,8 +106,8 @@ fn main() -> iced::Result {
         .fold(application, |application, bytes| application.font(bytes))
         .default_font(font::INTER)
         .window(window::Settings {
-            size: iced::Size::new(1100.0, 760.0),
-            min_size: Some(iced::Size::new(480.0, 360.0)),
+            size: Size::new(1100.0, 760.0),
+            min_size: Some(Size::new(720.0, 480.0)),
             decorations: WindowState::new(DecorationMode::Auto).system_decorated,
             platform_specific: platform_specific(),
             ..window::Settings::default()
@@ -97,6 +137,11 @@ struct Showcase {
     window: WindowState,
     window_id: Option<window::Id>,
     settings_open: bool,
+    source_open: bool,
+    schemes_open: bool,
+    menu: Option<usize>,
+    collapsed: bool,
+    drawer: bool,
     page: PageId,
     pages: Pages,
     search: String,
@@ -117,19 +162,23 @@ enum Message {
     System(SystemSettings),
     OpenSettings,
     CloseSettings,
-    Mode(Mode),
+    Preferences(AppearancePreferences),
+    CycleMode,
+    ToggleContrast,
+    ToggleSidebar,
+    Drawer(bool),
+    FocusSearch(bool),
+    Menu(Option<usize>),
+    Schemes(bool),
+    Source(bool),
     Family(Family),
-    NextAccent,
-    Contrast(ContrastChoice),
-    Roundness(Choice<Roundness>),
-    Density(Choice<Density>),
     Input(InputChoice),
     ReduceMotion(Choice<bool>),
     TextScale(Choice<f32>),
     Language(Language),
     Desktop(Desktop),
-    Decoration(WindowDecoration),
     Navigate(PageId),
+    Select(Entry),
     Search(String),
     Page(catalog::Message),
     Key(keyboard::Event),
@@ -143,46 +192,81 @@ enum Message {
     ClosePalette,
 }
 
-/// The commands of the showcase: the command palette, the settings and a
-/// command per page.
+/// The commands of the showcase: the command palette, the page search, the
+/// settings, the appearance, the source of the page and a command per page.
 fn commands() -> CommandRegistry<Message> {
     let mut registry = CommandRegistry::new();
-    let shortcut = |text: &str| Shortcut::parse(text).ok();
-    let mut add = |command: Command<Message>, keys: Option<Shortcut>| {
-        let command = match keys {
-            Some(keys) => command.with_shortcut(keys),
-            None => command,
-        };
-        registry.register(command);
+    let mut add = |id: &str, label: &str, group: &str, keys: &str, message: Message| {
+        let command = Command::new(id, label, message).with_group(group);
+        registry.register(match Shortcut::parse(keys) {
+            Ok(keys) => command.with_shortcut(keys),
+            Err(_) => command,
+        });
     };
 
     add(
-        Command::new("palette", "Command palette", Message::OpenPalette)
-            .with_group("Window")
-            .with_description("Search the commands"),
-        shortcut("Mod+K"),
+        "palette",
+        "Show all commands",
+        "Window",
+        "Mod+K",
+        Message::OpenPalette,
     );
     add(
-        Command::new("settings", "Settings", Message::OpenSettings)
-            .with_group("Window")
-            .with_description(
-                "Theme, contrast, shape, spacing, motion, text size, language and desktop",
-            ),
-        shortcut("Mod+,"),
+        "search",
+        "Search pages",
+        "Window",
+        "Mod+F",
+        Message::FocusSearch(false),
     );
     add(
-        Command::new("accent", "Next accent", Message::NextAccent).with_group("Theme"),
-        None,
+        "settings",
+        "Open settings",
+        "Window",
+        "Mod+,",
+        Message::OpenSettings,
+    );
+    add(
+        "theme",
+        "Switch light, dark or system style",
+        "Appearance",
+        "Mod+Shift+L",
+        Message::CycleMode,
+    );
+    add(
+        "contrast",
+        "Toggle high contrast",
+        "Appearance",
+        "",
+        Message::ToggleContrast,
+    );
+    add(
+        "compact",
+        "Toggle compact mode",
+        "Appearance",
+        "",
+        Message::ToggleSidebar,
+    );
+    add(
+        "source",
+        "View the source of this page",
+        "Window",
+        "",
+        Message::Source(true),
+    );
+    add(
+        "home",
+        "Go to the first page",
+        "Pages",
+        "",
+        Message::Navigate(PageId::default()),
     );
     for page in PageId::ALL {
         add(
-            Command::new(
-                format!("page-{}", page.slug()),
-                format!("Go to {page}"),
-                Message::Navigate(*page),
-            )
-            .with_group(page.group().title()),
-            None,
+            &format!("page-{}", page.slug()),
+            &format!("Go to {page}"),
+            page.group().title(),
+            "",
+            Message::Navigate(*page),
         );
     }
 
@@ -201,6 +285,11 @@ impl Showcase {
             window: WindowState::new(DecorationMode::Auto),
             window_id: None,
             settings_open: false,
+            source_open: false,
+            schemes_open: false,
+            menu: None,
+            collapsed: false,
+            drawer: false,
             page: PageId::default(),
             pages,
             search: String::new(),
@@ -242,35 +331,50 @@ impl Showcase {
             }
             Message::OpenSettings => self.settings_open = true,
             Message::CloseSettings => self.settings_open = false,
-            Message::Mode(mode) => self.appearance.mode = mode,
-            Message::Family(family) => self.appearance.family = family,
-            Message::NextAccent => {
-                let next = match self.appearance.accent {
-                    None => 0,
-                    Some(accent) => {
-                        Accent::ALL
-                            .iter()
-                            .position(|candidate| *candidate == accent)
-                            .unwrap_or_default()
-                            + 1
-                    }
-                };
-                self.appearance.accent = Accent::ALL.get(next).copied();
+            Message::Preferences(chosen) => {
+                self.appearance.chosen = chosen;
+                if chosen.decoration != self.window.decoration_mode
+                    && let Some(id) = self.window_id
+                {
+                    return self.window.set_decoration_mode(id, chosen.decoration);
+                }
             }
-            Message::Contrast(contrast) => self.appearance.contrast = contrast,
-            Message::Roundness(roundness) => self.appearance.roundness = roundness,
-            Message::Density(density) => self.appearance.density = density,
+            Message::CycleMode => {
+                let mode = &mut self.appearance.chosen.theme_mode;
+                *mode = match mode {
+                    ThemeMode::System => ThemeMode::Light,
+                    ThemeMode::Light => ThemeMode::Dark,
+                    ThemeMode::Dark => ThemeMode::System,
+                };
+            }
+            Message::ToggleContrast => self.appearance.chosen.high_contrast ^= true,
+            Message::ToggleSidebar => self.collapsed ^= true,
+            Message::Drawer(open) => self.drawer = open,
+            Message::FocusSearch(drawer) => {
+                self.collapsed = false;
+                self.drawer = drawer;
+                return operate(focusable::focus(iced::widget::Id::new(SEARCH)));
+            }
+            Message::Menu(open) => self.menu = open,
+            Message::Schemes(open) => self.schemes_open = open,
+            Message::Source(open) => self.source_open = open,
+            Message::Family(family) => self.appearance.family = family,
             Message::Input(input) => self.appearance.input = input,
             Message::ReduceMotion(reduce) => self.appearance.reduce_motion = reduce,
             Message::TextScale(scale) => self.appearance.text_scale = scale,
             Message::Language(language) => self.appearance.language = language,
             Message::Desktop(desktop) => self.appearance.desktop = desktop,
-            Message::Decoration(WindowDecoration(mode)) => {
-                if let Some(id) = self.window_id {
-                    return self.window.set_decoration_mode(id, mode);
-                }
+            Message::Navigate(page) => {
+                self.page = page;
+                self.drawer = false;
             }
-            Message::Navigate(page) => self.page = page,
+            Message::Select(Entry::Page(page)) => {
+                return self.update(Message::Navigate(page));
+            }
+            Message::Select(Entry::Settings) => {
+                self.drawer = false;
+                self.settings_open = true;
+            }
             Message::Search(search) => self.search = search,
             Message::Page(message) => {
                 let mut shell = Shell::default();
@@ -363,93 +467,236 @@ impl Showcase {
             .filter(move |page| query.is_empty() || page.title().to_lowercase().contains(&query))
     }
 
-    /// The sidebar: the search field and the matching pages by group.
-    fn sidebar(&self, ctx: &doc::Context) -> Element<'_, Message, Theme> {
-        let mut list = Column::new().spacing(spacing::XS).padding(spacing::SM);
+    /// The sidebar: the page search, the matching pages by group and the
+    /// settings at the foot.
+    fn sidebar(&self, ctx: &doc::Context) -> Sidebar<'_, Entry, Message> {
+        let mut sidebar =
+            sidebar::sidebar(&ctx.l10n, Some(Entry::Page(self.page)), Message::Select)
+                .header(
+                    search::search_field(&ctx.l10n, &self.search)
+                        .id(SEARCH)
+                        .on_input(Message::Search),
+                )
+                .collapsed_header(
+                    container(
+                        icon_button(lucide::SEARCH)
+                            .tooltip("Search pages")
+                            .on_press(Message::FocusSearch(false)),
+                    )
+                    .center_x(Length::Fill),
+                )
+                .footer(sidebar::section([sidebar::item(
+                    Entry::Settings,
+                    lucide::SETTINGS,
+                    "Settings",
+                )]));
 
         for group in Group::ALL {
-            let pages: Vec<PageId> = self
+            let mut pages = self
                 .matching_pages()
                 .filter(|page| page.group() == group)
-                .collect();
-            if pages.is_empty() {
-                continue;
-            }
+                .peekable();
 
-            list = list.push(
-                container(
-                    oito2_ui_iced::widget::styled_text(group.title(), typography::LABEL_MEDIUM)
-                        .class(TextClass::Variant),
-                )
-                .padding([spacing::SM, spacing::MD]),
-            );
-            for page in pages {
-                list = list.push(
-                    oito2_ui_iced::widget::list_tile::list_tile()
-                        .title(page.title())
-                        .selected(page == self.page)
-                        .on_press(Message::Navigate(page)),
+            if pages.peek().is_some() {
+                sidebar = sidebar.section(
+                    sidebar::section(pages.map(|page| {
+                        sidebar::item(Entry::Page(page), group_icon(group), page.title())
+                    }))
+                    .title(group.title()),
                 );
             }
         }
 
-        let search = container(
-            oito2_ui_iced::widget::search::search_field(&ctx.l10n, &self.search)
-                .on_input(Message::Search)
-                .on_clear(Message::Search(String::new())),
-        )
-        .padding(spacing::SM);
+        sidebar
+    }
 
-        container(column![search, scrollable(list).height(Length::Fill)])
-            .class(ContainerClass::Sidebar)
-            .width(Length::Fixed(SIDEBAR_WIDTH))
-            .height(Length::Fill)
-            .into()
+    /// The menus of the bar, whose items run commands of the showcase.
+    fn menus(&self, ctx: &doc::Context) -> MenuBar<'_, Message> {
+        let item = |id: &str, icon: Icon| {
+            let command = self.commands.get(id);
+            let label = command.map(|command| command.label.clone());
+            let keys = command
+                .and_then(|command| command.shortcut.as_ref())
+                .map(|keys| keys.label(OperatingSystem::current()));
+            let mut item = menu::item(label.unwrap_or_default()).icon(icon);
+
+            if let Some(keys) = keys {
+                item = item.shortcut(keys);
+            }
+            if let Some(command) = command {
+                item = item.on_press(command.action.clone());
+            }
+            item
+        };
+
+        menu_bar(&ctx.l10n, self.menu, Message::Menu)
+            .menu(menu(
+                "Pages",
+                [
+                    item("search", lucide::SEARCH),
+                    item("home", lucide::HOUSE),
+                    menu::separator(),
+                    item("settings", lucide::SETTINGS),
+                ],
+            ))
+            .menu(menu(
+                "View",
+                [
+                    item("theme", lucide::SUN_MOON),
+                    item("contrast", lucide::CONTRAST),
+                    item("compact", lucide::PANEL_LEFT),
+                    menu::separator(),
+                    item("source", lucide::FILE_CODE),
+                ],
+            ))
+            .menu(menu(
+                "Help",
+                [
+                    item("palette", lucide::COMMAND),
+                    item("page-about", lucide::INFO),
+                ],
+            ))
+    }
+
+    /// The bar of the window: the sidebar toggle, which opens the drawer
+    /// when `narrow`, the menus, the command search and the appearance
+    /// actions.
+    fn bar(&self, ctx: &doc::Context, narrow: bool) -> Element<'_, Message, Theme> {
+        let (style, layout) = self.appearance.chrome(&self.settings);
+        let chosen = self.appearance.chosen;
+        let (glyph, mode) = match chosen.theme_mode {
+            ThemeMode::System => (lucide::SUN_MOON, "System style"),
+            ThemeMode::Light => (lucide::SUN, "Light style"),
+            ThemeMode::Dark => (lucide::MOON, "Dark style"),
+        };
+        let toggle = if narrow {
+            Message::Drawer(true)
+        } else {
+            Message::ToggleSidebar
+        };
+        let schemes = Family::all().into_iter().map(|family| {
+            menu::checked_item(self.appearance.family == family, family.to_string())
+                .on_press(Message::Family(family))
+        });
+
+        let mut bar = oito2_ui_iced::window::header_bar(Message::Window)
+            .frame()
+            .start(sidebar::sidebar_toggle(&ctx.l10n, narrow || self.collapsed).on_press(toggle))
+            .start(self.menus(ctx))
+            .title_element(
+                command_search::command_search(&ctx.l10n).on_press(Message::OpenPalette),
+            );
+
+        // The presets have a brightness of their own.
+        if self.appearance.family.0.is_none() {
+            bar = bar.end(
+                icon_button(glyph)
+                    .in_title_bar()
+                    .tooltip(mode)
+                    .on_press(Message::CycleMode),
+            );
+        }
+
+        bar.end(
+            menu::anchor(
+                icon_button(lucide::PALETTE)
+                    .in_title_bar()
+                    .tooltip("Color scheme")
+                    .on_press(Message::Schemes(!self.schemes_open)),
+                schemes,
+            )
+            .open(self.schemes_open)
+            .on_close(Message::Schemes(false)),
+        )
+        .end(
+            icon_button(lucide::CONTRAST)
+                .in_title_bar()
+                .selected(chosen.high_contrast)
+                .tooltip("High contrast")
+                .on_press(Message::ToggleContrast),
+        )
+        .control_style(style)
+        .button_layout(layout)
+        .state(self.window)
+        .labels(Labels::new(&ctx.l10n))
+        .into()
+    }
+
+    /// The island with the current page under its header.
+    fn page(&self, ctx: &doc::Context) -> Element<'_, Message, Theme> {
+        let header = island::page_header(self.page.title())
+            .subtitle(self.page.group().title())
+            .action(
+                icon_button(lucide::FILE_CODE)
+                    .tooltip("View source")
+                    .on_press(Message::Source(true)),
+            );
+        let page = self.pages.view(self.page, ctx).map(Message::Page);
+
+        island::island(column![
+            container(header).padding(Padding {
+                top: spacing::MD,
+                right: spacing::MD,
+                bottom: 0.0,
+                left: spacing::LG,
+            }),
+            scrollable(container(page).padding(spacing::PAGE).width(Length::Fill))
+                .height(Length::Fill)
+                .width(Length::Fill),
+        ])
+        .into()
+    }
+
+    /// The frame of a window of `size`: the bar, and the sidebar beside the
+    /// page or in a drawer.
+    fn frame(&self, size: Size) -> Element<'_, Message, Theme> {
+        let ctx = self.context();
+        let input = self.appearance.preferences(&self.settings).input_density;
+        let narrow = input == InputDensity::Touch || size.width < DRAWER_BREAKPOINT;
+
+        let sidebar = (!narrow).then(|| self.sidebar(&ctx).collapsed(self.collapsed));
+        let body = row![
+            sidebar.map(Element::from),
+            container(self.page(&ctx)).padding(Padding {
+                top: 0.0,
+                right: spacing::SM,
+                bottom: spacing::SM,
+                left: if narrow { spacing::SM } else { 0.0 },
+            }),
+        ];
+        let frame = container(column![self.bar(&ctx, narrow), body])
+            .class(ContainerClass::Frame)
+            .width(Length::Fill)
+            .height(Length::Fill);
+
+        let drawer = (narrow && self.drawer).then(|| {
+            sheet::sheet(self.sidebar(&ctx).width(DRAWER_WIDTH))
+                .side(sheet::Side::Start)
+                .size(DRAWER_WIDTH)
+                .on_dismiss(Message::Drawer(false))
+        });
+
+        sheet::host(frame, drawer)
     }
 
     fn view(&self) -> Element<'_, Message, Theme> {
         oito2_ui_iced::appearance::set(self.appearance.preferences(&self.settings));
 
-        let ctx = self.context();
-        let localizations = ctx.l10n;
-        let (style, layout) = self.appearance.chrome(&self.settings);
-
-        let header = oito2_ui_iced::window::header_bar(Message::Window)
-            .title("OITO2 UI for Iced")
-            .start(
-                focusable(
-                    button("Settings")
-                        .class(ButtonClass::Chrome)
-                        .on_press(Message::OpenSettings),
-                )
-                .on_activate(Message::OpenSettings),
-            )
-            .control_style(style)
-            .button_layout(layout)
-            .state(self.window)
-            .labels(Labels::new(&localizations));
-
-        let page = self.pages.view(self.page, &ctx).map(Message::Page);
-
-        let body = row![
-            self.sidebar(&ctx),
-            scrollable(container(page).padding(spacing::PAGE).width(Length::Fill))
-                .height(Length::Fill)
-                .width(Length::Fill),
-        ];
-
-        let window =
-            oito2_ui_iced::widget::tour::host(column![header, body], &self.pages.tour.tour)
-                .on_event(|event| {
-                    Message::Page(catalog::Message::Tour(pages::tour::Message::Event(event)))
-                })
-                .localizations(&localizations);
+        let localizations = self.context().l10n;
+        let window = oito2_ui_iced::widget::tour::host(
+            responsive(|size| self.frame(size)),
+            &self.pages.tour.tour,
+        )
+        .on_event(|event| Message::Page(catalog::Message::Tour(pages::tour::Message::Event(event))))
+        .localizations(&localizations);
 
         let sheet = self
             .sheet
             .map(|bottom| self.example_sheet(bottom, &localizations));
         let dialog = if self.settings_open {
             Some(self.settings_dialog())
+        } else if self.source_open {
+            Some(self.source_dialog())
         } else {
             self.dialog_open.then(|| {
                 dialog::dialog(
@@ -489,6 +736,17 @@ impl Showcase {
         )
     }
 
+    /// The dialog with the source of the current page.
+    fn source_dialog(&self) -> dialog::Dialog<'_, Message> {
+        let code = doc::code(&self.context(), self.page.source());
+
+        dialog::dialog(container(scrollable(code).width(Length::Fill)).max_height(DIALOG_HEIGHT))
+            .title(self.page.title())
+            .max_width(860.0)
+            .action(oito2_ui_iced::widget::button::filled("Close").on_press(Message::Source(false)))
+            .on_dismiss(Message::Source(false))
+    }
+
     /// The example sheet: at the bottom with two snap points when `bottom`,
     /// at the end otherwise.
     fn example_sheet(
@@ -517,105 +775,61 @@ impl Showcase {
         }
     }
 
-    /// The settings dialog.
+    /// The settings dialog: the appearance panel, and the choices of the
+    /// showcase that simulate another system.
     fn settings_dialog(&self) -> dialog::Dialog<'_, Message> {
         let appearance = &self.appearance;
-
-        let field = |label: &'static str, control: Element<'static, Message, Theme>| {
-            row![
-                text(label)
-                    .size(typography::BODY_LARGE.scaled_size())
-                    .width(Length::Fixed(140.0))
-                    .class(TextClass::Variant),
-                control
-            ]
-            .spacing(spacing::MD)
-            .align_y(iced::Alignment::Center)
-        };
-
-        let fields = column![
-            field(
-                "Theme",
-                pick_list(Mode::ALL, Some(appearance.mode), Message::Mode).into()
-            ),
-            field(
+        let system = preferences::preferences_group()
+            .title("System")
+            .row(preferences::preferences_row(
                 "Color theme",
-                pick_list(Family::all(), Some(appearance.family), Message::Family).into()
-            ),
-            field(
-                "Contrast",
-                pick_list(
-                    ContrastChoice::ALL,
-                    Some(appearance.contrast),
-                    Message::Contrast
-                )
-                .into()
-            ),
-            field(
-                "Roundness",
-                pick_list(
-                    Choice::all(Roundness::ALL),
-                    Some(appearance.roundness),
-                    Message::Roundness
-                )
-                .into()
-            ),
-            field(
-                "Density",
-                pick_list(
-                    Choice::all(Density::ALL),
-                    Some(appearance.density),
-                    Message::Density
-                )
-                .into()
-            ),
-            field(
+                pick_list(Family::all(), Some(appearance.family), Message::Family),
+            ))
+            .row(preferences::preferences_row(
                 "Input",
-                pick_list(InputChoice::ALL, Some(appearance.input), Message::Input).into()
-            ),
-            field(
+                pick_list(InputChoice::ALL, Some(appearance.input), Message::Input),
+            ))
+            .row(preferences::preferences_row(
                 "Motion",
                 pick_list(
                     Choice::all([false, true]),
                     Some(appearance.reduce_motion),
-                    Message::ReduceMotion
-                )
-                .into()
-            ),
-            field(
+                    Message::ReduceMotion,
+                ),
+            ))
+            .row(preferences::preferences_row(
                 "Text size",
                 pick_list(
                     Choice::all([1.0, 1.25, 1.5, 2.0]),
                     Some(appearance.text_scale),
-                    Message::TextScale
-                )
-                .into()
-            ),
-            field(
+                    Message::TextScale,
+                ),
+            ))
+            .row(preferences::preferences_row(
                 "Language",
-                pick_list(Language::ALL, Some(appearance.language), Message::Language).into()
-            ),
-            field(
+                pick_list(Language::ALL, Some(appearance.language), Message::Language),
+            ))
+            .row(preferences::preferences_row(
                 "Desktop",
-                pick_list(Desktop::all(), Some(appearance.desktop), Message::Desktop).into()
-            ),
-            field(
-                "Decoration",
-                pick_list(
-                    WindowDecoration::all(),
-                    Some(WindowDecoration(self.window.decoration_mode)),
-                    Message::Decoration
-                )
-                .into()
-            ),
-        ]
-        .spacing(spacing::MD)
-        .width(440);
+                pick_list(Desktop::all(), Some(appearance.desktop), Message::Desktop),
+            ));
+        let panel = preferences::appearance_panel(
+            &self.context().l10n,
+            appearance.chosen,
+            Message::Preferences,
+        )
+        .decoration(true)
+        .section(system);
 
-        dialog::dialog(fields)
-            .title("Settings")
-            .action(oito2_ui_iced::widget::button::filled("Close").on_press(Message::CloseSettings))
-            .on_dismiss(Message::CloseSettings)
+        // The content keeps clear of the scroll bar.
+        dialog::dialog(
+            container(scrollable(row![panel, space().width(spacing::LG)]))
+                .max_height(DIALOG_HEIGHT)
+                .width(Length::Fixed(520.0)),
+        )
+        .title("Settings")
+        .action(oito2_ui_iced::widget::button::filled("Close").on_press(Message::CloseSettings))
+        .on_dismiss(Message::CloseSettings)
     }
 }
 
@@ -624,6 +838,7 @@ mod tests {
     use super::*;
     use iced_test::simulator::Simulator;
     use oito2_ui_iced::foundation::{DesktopEnvironment, OperatingSystem, WindowControlStyle};
+    use oito2_ui_iced::tokens::Accent;
     use oito2_ui_iced_settings::Platform;
     use oito2_ui_iced_themes::Preset;
 
@@ -670,7 +885,7 @@ mod tests {
         run(&mut app, messages);
 
         let mut ui = Simulator::with_settings(settings(), app.view());
-        assert!(ui.find("Color theme").is_ok());
+        assert!(ui.find("Accent color").is_ok());
         assert!(ui.find("Desktop").is_ok());
     }
 
@@ -683,7 +898,10 @@ mod tests {
             (DecorationMode::ServerSide, true),
             (DecorationMode::ClientSide, false),
         ] {
-            let _ = app.update(Message::Decoration(WindowDecoration(mode)));
+            let _ = app.update(Message::Preferences(AppearancePreferences {
+                decoration: mode,
+                ..app.appearance.chosen
+            }));
 
             assert_eq!(app.window.decoration_mode, mode);
             assert_eq!(app.window.system_decorated, system);
@@ -703,7 +921,7 @@ mod tests {
             &mut app,
             [
                 Message::Family(Family(Some(Preset::CatppuccinMocha))),
-                Message::Contrast(ContrastChoice::High),
+                Message::ToggleContrast,
                 Message::Desktop(Desktop(Some(WindowControlStyle::Macos))),
                 Message::Language(Language::Portuguese),
             ],
@@ -727,14 +945,17 @@ mod tests {
 
     #[test]
     fn the_appearance_choices_reach_the_widgets() {
-        use oito2_ui_iced::appearance;
+        use oito2_ui_iced::appearance::{self, Density, Roundness};
 
         let mut app = showcase();
         run(
             &mut app,
             [
-                Message::Roundness(Choice(Some(Roundness::Square))),
-                Message::Density(Choice(Some(Density::Compact))),
+                Message::Preferences(AppearancePreferences {
+                    roundness: Some(Roundness::Square),
+                    density: Some(Density::Compact),
+                    ..AppearancePreferences::default()
+                }),
                 Message::ReduceMotion(Choice(Some(true))),
                 Message::TextScale(Choice(Some(1.5))),
             ],
@@ -758,7 +979,16 @@ mod tests {
         dark.color_scheme = Some(oito2_ui_iced_settings::ColorScheme::Dark);
         dark.accent_color = Some("#0FA358".to_owned());
 
-        run(&mut app, [Message::System(dark)]);
+        run(
+            &mut app,
+            [
+                Message::System(dark),
+                Message::Preferences(AppearancePreferences {
+                    follow_system_accent: true,
+                    ..AppearancePreferences::default()
+                }),
+            ],
+        );
 
         assert_eq!(
             app.theme().roles(),
@@ -921,10 +1151,10 @@ mod tests {
             let mut app = on_page(page);
 
             for (mode, language, size) in [
-                (Mode::Light, Language::English, (1280.0, 800.0)),
-                (Mode::Dark, Language::Portuguese, (560.0, 720.0)),
+                (ThemeMode::Light, Language::English, (1280.0, 800.0)),
+                (ThemeMode::Dark, Language::Portuguese, (560.0, 720.0)),
             ] {
-                run(&mut app, [Message::Mode(mode), Message::Language(language)]);
+                run(&mut app, [with_mode(mode), Message::Language(language)]);
 
                 let theme = app.theme();
                 let mut ui = Simulator::with_size(settings(), size, app.view());
@@ -1034,22 +1264,154 @@ mod tests {
         }
     }
 
+    /// The bounds and the hand cursor of the controls of the frame around
+    /// the page.
+    #[test]
+    fn the_frame_is_reached_with_tab_and_shows_the_hand_cursor() {
+        for (size, collapsed) in [((1100.0, 3200.0), false), ((720.0, 3200.0), true)] {
+            let mut app = showcase();
+            if collapsed {
+                run(&mut app, [Message::ToggleSidebar]);
+            }
+            let mut ui = Simulator::with_size(settings(), size, app.view());
+            let expected = focusables(&mut ui);
+
+            let mut reached = Vec::new();
+            for _ in 0..expected.len() {
+                ui.tap_key(keyboard::key::Named::Tab);
+                if let Ok(target) = ui.find(iced_test::selector::is_focused()) {
+                    reached.push(target.bounds());
+                }
+            }
+            reached.dedup();
+            assert_eq!(reached.len(), expected.len(), "{size:?}");
+
+            for (bounds, text_input, visible) in expected {
+                if text_input || !visible {
+                    continue;
+                }
+                let interaction =
+                    oito2_ui_iced_test_utils::mouse_interaction(app.view(), size, bounds.center());
+                assert_eq!(
+                    interaction,
+                    iced::mouse::Interaction::Pointer,
+                    "{size:?} {bounds:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_sidebar_collapses_and_becomes_a_drawer() {
+        let mut app = showcase();
+        run(&mut app, [Message::ToggleSidebar]);
+        let mut ui = Simulator::with_size(settings(), (1100.0, 700.0), app.view());
+        assert!(ui.find("Settings").is_err());
+        drop(ui);
+
+        let mut app = showcase();
+        let narrow = (560.0, 700.0);
+        let mut ui = Simulator::with_size(settings(), narrow, app.view());
+        assert!(ui.find("Settings").is_err());
+        drop(ui);
+
+        run(&mut app, [Message::Drawer(true)]);
+        let messages: Vec<Message> = {
+            let mut ui = Simulator::with_size(settings(), narrow, app.view());
+            ui.click("Settings").expect("the drawer is open");
+            ui.into_messages().collect()
+        };
+        run(&mut app, messages);
+        assert!(app.settings_open);
+        assert!(!app.drawer);
+    }
+
+    #[test]
+    fn the_menus_run_the_commands() {
+        let mut app = showcase();
+        run(&mut app, [Message::Menu(Some(1))]);
+        let messages: Vec<Message> = {
+            let mut ui = Simulator::with_size(settings(), (1100.0, 700.0), app.view());
+            ui.click("Toggle high contrast").expect("item");
+            ui.into_messages().collect()
+        };
+        run(&mut app, messages);
+
+        assert!(app.appearance.chosen.high_contrast);
+        assert_eq!(app.menu, None);
+    }
+
+    #[test]
+    fn the_source_of_a_page_opens_in_a_dialog() {
+        let mut app = on_page(PageId::Island);
+        assert!(app.page.source().contains("The Island page"));
+        run(&mut app, [Message::Source(true)]);
+
+        let mut ui = Simulator::with_size(settings(), (1100.0, 700.0), app.view());
+        assert!(ui.find("Close").is_ok());
+        ui.tap_key(keyboard::key::Named::Escape);
+        let messages: Vec<Message> = ui.into_messages().collect();
+        run(&mut app, messages);
+        assert!(!app.source_open);
+    }
+
+    /// The message that chooses `mode` and nothing else.
+    fn with_mode(mode: ThemeMode) -> Message {
+        Message::Preferences(AppearancePreferences {
+            theme_mode: mode,
+            ..AppearancePreferences::default()
+        })
+    }
+
+    /// Compares the application at `size` with the golden `name`.
+    fn golden(app: &Showcase, size: (f32, f32), name: &str) {
+        let theme = app.theme();
+        let mut ui = Simulator::with_size(settings(), size, app.view());
+        let snapshot = ui.snapshot(&theme).expect("snapshot");
+
+        oito2_ui_iced_test_utils::golden!(&snapshot, name);
+    }
+
     #[test]
     fn showcase_golden() {
         let mut app = showcase();
         run(&mut app, [Message::OpenSettings]);
 
         for (mode, name) in [
-            (Mode::Light, "showcase_settings_light"),
-            (Mode::Dark, "showcase_settings_dark"),
+            (ThemeMode::Light, "showcase_settings_light"),
+            (ThemeMode::Dark, "showcase_settings_dark"),
         ] {
-            run(&mut app, [Message::Mode(mode)]);
-
-            let theme = app.theme();
-            let mut ui = Simulator::with_size(settings(), (960.0, 680.0), app.view());
-            let snapshot = ui.snapshot(&theme).expect("snapshot");
-
-            oito2_ui_iced_test_utils::golden!(&snapshot, name);
+            run(&mut app, [with_mode(mode)]);
+            golden(&app, (960.0, 680.0), name);
         }
+    }
+
+    #[test]
+    fn frame_goldens() {
+        let mut app = showcase();
+        let wide = (1280.0, 760.0);
+
+        for (mode, name) in [
+            (ThemeMode::Light, "showcase_light"),
+            (ThemeMode::Dark, "showcase_dark"),
+        ] {
+            run(&mut app, [with_mode(mode)]);
+            golden(&app, wide, name);
+        }
+
+        run(
+            &mut app,
+            [with_mode(ThemeMode::Light), Message::ToggleContrast],
+        );
+        golden(&app, wide, "showcase_high_contrast");
+
+        run(&mut app, [with_mode(ThemeMode::Light)]);
+        golden(&app, (720.0, 480.0), "showcase_720");
+
+        run(&mut app, [Message::Drawer(true)]);
+        golden(&app, (560.0, 480.0), "showcase_drawer");
+
+        run(&mut app, [Message::Navigate(PageId::AppSkeleton)]);
+        golden(&app, (1100.0, 760.0), "showcase_app_skeleton");
     }
 }

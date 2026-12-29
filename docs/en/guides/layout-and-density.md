@@ -66,10 +66,32 @@ The window surfaces come from the theme's chrome colors, through container class
 |---|---|
 | Sidebar | `container::Class::Sidebar` |
 | Main toolbar area | `container::Class::Mainbar` |
+| Window frame, around the islands | `container::Class::Frame` |
+| Content over the frame | `island::island`, or `container::Class::Island` |
 | Cards and groups | `container::Class::Card`, or `containers::border_container` |
 | Title bar | drawn by `window::title_bar` and `window::header_bar` |
 
 `widget::containers` also has `section` (a headline over grouped content), `tile` and `tile_list` (rows of a settings page) and `watermark`.
+
+## Frame and islands
+
+An application in this layout has five zones: the title bar, the sidebar and the status bar in the frame color, and the content and an optional context panel on islands.
+
+```rust
+use iced::widget::{column, container, row};
+use oito2_ui_iced::theme::container::Class;
+use oito2_ui_iced::widget::island::island;
+use oito2_ui_iced::widget::status_bar::status_bar;
+
+let window = container(column![
+    header_bar.frame(),
+    row![sidebar, container(island(page)).padding(spacing::SM)].height(Length::Fill),
+    status_bar().start("Synced"),
+])
+.class(Class::Frame);
+```
+
+The sidebar collapses to 56 px with `collapsed(true)`. In a narrow window, show it in a `sheet` at the start side instead. The App Skeleton page of the showcase has the whole example.
 
 ## Scrolling
 
@@ -84,6 +106,8 @@ Several widgets switch layout by their own width:
 | `master_detail` | List and detail side by side, with a resizable divider (from 620 px, `DEFAULT_BREAKPOINT`) | List, then detail with a back button |
 | `navigation_page` | Labelled or extended navigation rail beside the content | Below 600 px (`COMPACT_BREAKPOINT`): a compact rail, or, with touch and two or more destinations, a bottom navigation bar, with the ends of the rail in a title bar above the page |
 | `pagination` | Page numbers with ellipses | Compact form below 420 px (`COMPACT_WIDTH`) |
+| `menu_bar` | One button per menu | Below 600 px of room, or with touch: one button with every menu as a submenu |
+| `command_search` | Icon, hint and keys, up to 420 px | Below 160 px, or with touch: only the icon |
 
 For layouts of your own, use Iced's `responsive` widget, which gives the available size to a closure.
 

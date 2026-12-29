@@ -32,6 +32,12 @@ pub enum Class<'a> {
     Sidebar,
     /// Main bar: the pane beside a sidebar.
     Mainbar,
+    /// The window frame around the islands: the title bar, the sidebar and
+    /// the status bar of an application.
+    Frame,
+    /// A content panel over the frame, with the small radius and an outline
+    /// that shows only at high contrast.
+    Island,
     /// Card on the page background: surface with an outline.
     Card,
     /// Dialogs, sheets and drawers.
@@ -76,6 +82,14 @@ impl Catalog for Theme {
             Class::TitleBar => filled(roles.chrome.title_bar, roles.on_surface),
             Class::Sidebar => filled(roles.chrome.sidebar, roles.on_surface),
             Class::Mainbar => filled(roles.chrome.mainbar, roles.on_surface),
+            Class::Frame => filled(roles.chrome.frame, roles.on_surface),
+            Class::Island => Style {
+                border: Border::default()
+                    .color(roles.chrome.island_outline)
+                    .width(1.0)
+                    .rounded(self.shape().s),
+                ..filled(roles.chrome.island, roles.on_surface)
+            },
             Class::Card => Style {
                 border: outlined(self.shape().m),
                 ..filled(roles.surface, roles.on_surface)

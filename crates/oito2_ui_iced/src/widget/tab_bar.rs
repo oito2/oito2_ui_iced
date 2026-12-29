@@ -263,6 +263,12 @@ pub fn tab_bar<'a, Message>(
 }
 
 impl<'a, Message> TabBar<'a, Message> {
+    /// The number of tabs.
+    #[cfg(feature = "svg")]
+    pub(crate) fn len(&self) -> usize {
+        self.tabs.len()
+    }
+
     /// Sets the function that turns the index of a chosen tab into a
     /// message.
     #[must_use]

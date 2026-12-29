@@ -76,6 +76,10 @@ and use the settings in three places:
 
 The chrome then looks like GNOME on GNOME, Breeze on KDE Plasma, Xfwm on Xfce, COSMIC on COSMIC, and follows the button side and order each desktop is set to.
 
+## The choices of the user
+
+`preferences::AppearancePreferences` holds what the user may choose over the desktop settings: light or dark, high contrast, the accent, the corners, the spacing and who decorates the window. Edit it with `widget::preferences::appearance_panel`, build the theme with `oito2_ui_iced_settings::theme_with_preferences`, and save it with `to_json` and `from_json`; the app chooses the file. When `decoration` changes, also return the task of `set_decoration_mode`.
+
 ## Keyboard shortcuts
 
 Iced reports key presses through `iced::keyboard::listen()`. Turn them into chords and look them up in a `CommandRegistry`, as the showcase does for Ctrl+K and Ctrl+,:

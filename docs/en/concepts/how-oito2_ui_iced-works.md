@@ -78,7 +78,7 @@ A `DecorationMode` decides whether the app or the system draws the title bar and
 
 ## 8. The showcase
 
-`apps/showcase` is an Iced app with one page per component, grouped like the Flutter showcase (Overview, Guides, Components, Extras, Files, Utilities, Theme), a search field, a command palette (Ctrl+K) and a settings dialog (Ctrl+,) for the theme, preset, contrast, density, language and simulated desktop.
+`apps/showcase` is an Iced app with one page per component, grouped like the Flutter showcase (Overview, Guides, Components, Extras, Files, Utilities, Theme), in the frame and islands layout: a sidebar with a search field, a menu bar, a command palette (Ctrl+K) and a settings dialog (Ctrl+,) for the appearance, preset, language and simulated desktop.
 
 ![The showcase settings dialog](../../img/showcase-settings.png)
 <!-- TODO: capture the showcase settings dialog -->

@@ -18,8 +18,10 @@
 //! A menu is a list of [`Item`]s on the menu surface, anchored below an
 //! element: plain items ([`item`]), items with a check mark for single
 //! choices ([`checked_item`]), items with a check box for multiple choices
-//! ([`multi_select_item`]), group headers ([`header`]) and separators
-//! ([`separator`]). [`anchor`] opens a menu below any element,
+//! ([`multi_select_item`]), items that open another menu beside them
+//! ([`submenu`]), group headers ([`header`]) and separators
+//! ([`separator`]). [`Item::shortcut`] shows the keys of a command at the
+//! end of its item. [`anchor`] opens a menu below any element,
 //! [`popup_menu_button`] below a button that looks like a field, and
 //! [`select`] lists the values of a [`ListCollection`] with a check mark on
 //! the selected one.
@@ -30,6 +32,10 @@
 //! moving the pointer over an item highlights it. Activating a plain or
 //! checked item publishes its message and closes the menu; a multi-select
 //! item keeps it open. Escape, a click outside and Tab close the menu.
+//!
+//! A submenu opens when the pointer is over its item, on a click, and with
+//! Enter, Space or the arrow that points to it, which also highlights its
+//! first item; the opposite arrow and Escape close it.
 //!
 //! The open state lives in the application: the menu shows while it is
 //! rendered open and publishes the close message to be rendered closed.
@@ -110,6 +116,7 @@ fn label_gap() -> f32 {
 }
 
 /// What an [`Item`] shows before its label.
+#[derive(Clone)]
 enum Leading {
     /// Nothing.
     None,
@@ -123,12 +130,19 @@ enum Leading {
 }
 
 /// The kind of an [`Item`].
-enum Kind<'a> {
+#[derive(Clone)]
+enum Kind<'a, Message> {
     /// An item that can be activated.
     Action {
         label: Fragment<'a>,
         leading: Leading,
         closes: bool,
+    },
+    /// An item that opens a menu beside it.
+    Submenu {
+        label: Fragment<'a>,
+        leading: Leading,
+        items: Vec<Item<'a, Message>>,
     },
     /// A group name.
     Header(Fragment<'a>),
@@ -137,11 +151,13 @@ enum Kind<'a> {
 }
 
 /// An entry of a menu. Built by [`item`], [`checked_item`],
-/// [`multi_select_item`], [`header`] and [`separator`].
+/// [`multi_select_item`], [`submenu`], [`header`] and [`separator`].
+#[derive(Clone)]
 pub struct Item<'a, Message> {
-    kind: Kind<'a>,
+    kind: Kind<'a, Message>,
     checked: bool,
     on_press: Option<Message>,
+    shortcut: Option<Fragment<'a>>,
 }
 
 /// A plain item with `label`; it closes the menu when activated.
@@ -154,6 +170,7 @@ pub fn item<'a, Message>(label: impl IntoFragment<'a>) -> Item<'a, Message> {
         },
         checked: false,
         on_press: None,
+        shortcut: None,
     }
 }
 
@@ -168,6 +185,7 @@ pub fn checked_item<'a, Message>(checked: bool, label: impl IntoFragment<'a>) ->
         },
         checked,
         on_press: None,
+        shortcut: None,
     }
 }
 
@@ -186,6 +204,25 @@ pub fn multi_select_item<'a, Message>(
         },
         checked,
         on_press: None,
+        shortcut: None,
+    }
+}
+
+/// An item with `label` and a chevron that opens a menu of `items` beside
+/// it; disabled when there are none.
+pub fn submenu<'a, Message>(
+    label: impl IntoFragment<'a>,
+    items: impl IntoIterator<Item = Item<'a, Message>>,
+) -> Item<'a, Message> {
+    Item {
+        kind: Kind::Submenu {
+            label: label.into_fragment(),
+            leading: Leading::None,
+            items: items.into_iter().collect(),
+        },
+        checked: false,
+        on_press: None,
+        shortcut: None,
     }
 }
 
@@ -196,6 +233,7 @@ pub fn header<'a, Message>(label: impl IntoFragment<'a>) -> Item<'a, Message> {
         kind: Kind::Header(label.into_fragment()),
         checked: false,
         on_press: None,
+        shortcut: None,
     }
 }
 
@@ -205,6 +243,7 @@ pub fn separator<'a, Message>() -> Item<'a, Message> {
         kind: Kind::Separator,
         checked: false,
         on_press: None,
+        shortcut: None,
     }
 }
 
@@ -232,12 +271,21 @@ impl<'a, Message> Item<'a, Message> {
         self
     }
 
-    /// Shows `icon` before the label of a plain item, in the variant text
-    /// color.
+    /// Shows `keys`, such as "Ctrl+S", at the end of the item, in the
+    /// variant text color. The keys are only shown: a command registry or
+    /// the application runs them.
+    #[must_use]
+    pub fn shortcut(mut self, keys: impl IntoFragment<'a>) -> Self {
+        self.shortcut = Some(keys.into_fragment());
+        self
+    }
+
+    /// Shows `icon` before the label of a plain item or of a submenu, in
+    /// the variant text color.
     #[cfg(feature = "svg")]
     #[must_use]
     pub fn icon(mut self, icon: Icon) -> Self {
-        if let Kind::Action { leading, .. } = &mut self.kind {
+        if let Kind::Action { leading, .. } | Kind::Submenu { leading, .. } = &mut self.kind {
             *leading = Leading::Icon(icon);
         }
         self
@@ -253,6 +301,10 @@ pub(crate) enum Shape {
     ChevronDown,
     /// A chevron pointing up.
     ChevronUp,
+    /// A chevron pointing left.
+    ChevronLeft,
+    /// A chevron pointing right.
+    ChevronRight,
     /// Nothing: the room of a mark.
     Blank,
 }
@@ -314,6 +366,8 @@ where
             Shape::Check => &[(20.0, 6.0), (9.0, 17.0), (4.0, 12.0)],
             Shape::ChevronDown => &[(6.0, 9.0), (12.0, 15.0), (18.0, 9.0)],
             Shape::ChevronUp => &[(6.0, 15.0), (12.0, 9.0), (18.0, 15.0)],
+            Shape::ChevronLeft => &[(15.0, 6.0), (9.0, 12.0), (15.0, 18.0)],
+            Shape::ChevronRight => &[(9.0, 6.0), (15.0, 12.0), (9.0, 18.0)],
             Shape::Blank => return,
         };
 
@@ -369,8 +423,17 @@ enum Entry<Message> {
     Action {
         leading: Option<usize>,
         label: usize,
+        shortcut: Option<usize>,
         on_press: Option<Message>,
         closes: bool,
+    },
+    /// An item that opens the submenu at `submenu`.
+    Submenu {
+        leading: Option<usize>,
+        label: usize,
+        chevron: usize,
+        submenu: usize,
+        enabled: bool,
     },
     /// A group name.
     Header { label: usize },
@@ -379,13 +442,33 @@ enum Entry<Message> {
 }
 
 impl<Message> Entry<Message> {
+    /// The leading, label and trailing elements of an item.
+    fn parts(&self) -> (Option<usize>, Option<usize>, Option<usize>) {
+        match self {
+            Entry::Action {
+                leading,
+                label,
+                shortcut,
+                ..
+            } => (*leading, Some(*label), *shortcut),
+            Entry::Submenu {
+                leading,
+                label,
+                chevron,
+                ..
+            } => (*leading, Some(*label), Some(*chevron)),
+            Entry::Header { label } => (None, Some(*label), None),
+            Entry::Separator => (None, None, None),
+        }
+    }
+
     fn is_enabled(&self) -> bool {
         matches!(
             self,
             Entry::Action {
                 on_press: Some(_),
                 ..
-            }
+            } | Entry::Submenu { enabled: true, .. }
         )
     }
 }
@@ -438,6 +521,7 @@ struct State {
     highlight: Option<usize>,
     hovered: Option<usize>,
     pressed: Option<usize>,
+    submenu: Option<usize>,
     was_open: bool,
     rows: Vec<Rectangle>,
 }
@@ -450,6 +534,7 @@ impl State {
             self.highlight = None;
             self.hovered = None;
             self.pressed = None;
+            self.submenu = None;
             self.was_open = false;
         } else if !self.was_open {
             self.was_open = true;
@@ -463,9 +548,25 @@ impl State {
     }
 }
 
+/// The panel of a submenu, anchored to the row of its item.
+struct Submenu<'a, Message> {
+    panel: Anchored<'a, Message>,
+    first: Option<usize>,
+}
+
+/// The state of the first menu list in `tree`.
+fn list_state(tree: &mut Tree) -> Option<&mut State> {
+    if tree.tag == tree::Tag::of::<State>() {
+        return Some(tree.state.downcast_mut::<State>());
+    }
+
+    tree.children.iter_mut().find_map(list_state)
+}
+
 /// The items of an open menu. See the [module documentation](self).
 pub(crate) struct List<'a, Message> {
     elements: Vec<Element<'a, Message>>,
+    submenus: Vec<Submenu<'a, Message>>,
     entries: Vec<Entry<Message>>,
     open: bool,
     on_close: Option<Message>,
@@ -483,13 +584,33 @@ impl<'a, Message: Clone + 'a> List<'a, Message> {
         direction: ReadingDirection,
     ) -> Self {
         let mut elements: Vec<Element<'a, Message>> = Vec::new();
+        let mut submenus = Vec::new();
         let mut entries = Vec::new();
+
+        // The leading mark or icon of an item.
+        let mark = |leading: Leading, checked: bool, on_press: &Option<Message>| match leading {
+            Leading::None => None,
+            Leading::Check(checked) => {
+                Some(Mark::new(if checked { Shape::Check } else { Shape::Blank }).into())
+            }
+            Leading::Checkbox => {
+                let checkbox = match on_press.clone() {
+                    Some(message) => toggles::checkbox(checked).on_change(move |_| message.clone()),
+                    None => toggles::checkbox(checked),
+                };
+
+                Some(checkbox.into_toggle().passive().into())
+            }
+            #[cfg(feature = "svg")]
+            Leading::Icon(glyph) => Some(icon(glyph).into()),
+        };
 
         for item in items {
             let Item {
                 kind,
                 checked,
                 on_press,
+                shortcut,
             } = item;
 
             match kind {
@@ -498,38 +619,61 @@ impl<'a, Message: Clone + 'a> List<'a, Message> {
                     leading,
                     closes,
                 } => {
-                    let leading: Option<Element<'a, Message>> = match leading {
-                        Leading::None => None,
-                        Leading::Check(checked) => Some(
-                            Mark::new(if checked { Shape::Check } else { Shape::Blank }).into(),
-                        ),
-                        Leading::Checkbox => {
-                            let message = on_press.clone();
-                            let checkbox = match message {
-                                Some(message) => {
-                                    toggles::checkbox(checked).on_change(move |_| message.clone())
-                                }
-                                None => toggles::checkbox(checked),
-                            };
-
-                            Some(checkbox.into_toggle().passive().into())
-                        }
-                        #[cfg(feature = "svg")]
-                        Leading::Icon(glyph) => Some(icon(glyph).into()),
-                    };
-
+                    let leading: Option<Element<'a, Message>> = mark(leading, checked, &on_press);
                     let leading = leading.map(|element| {
                         elements.push(element);
                         elements.len() - 1
                     });
 
                     elements.push(styled_text(label, typography::BODY_MEDIUM).into());
+                    let label = elements.len() - 1;
+
+                    let shortcut = shortcut.map(|keys| {
+                        elements.push(styled_text(keys, typography::BODY_SMALL).into());
+                        elements.len() - 1
+                    });
 
                     entries.push(Entry::Action {
                         leading,
-                        label: elements.len() - 1,
+                        label,
+                        shortcut,
                         on_press,
                         closes,
+                    });
+                }
+                Kind::Submenu {
+                    label,
+                    leading,
+                    items,
+                } => {
+                    let leading: Option<Element<'a, Message>> = mark(leading, false, &None);
+                    let leading = leading.map(|element| {
+                        elements.push(element);
+                        elements.len() - 1
+                    });
+
+                    elements.push(styled_text(label, typography::BODY_MEDIUM).into());
+                    elements.push(
+                        Mark::new(match direction {
+                            ReadingDirection::LeftToRight => Shape::ChevronRight,
+                            ReadingDirection::RightToLeft => Shape::ChevronLeft,
+                        })
+                        .into(),
+                    );
+
+                    let list = List::new(items, open, on_close.clone(), direction);
+                    let first = first(&list.enabled());
+                    let panel =
+                        anchored_menu(Space::new(), list.into_panel(), false, None, direction)
+                            .placement(anchored::Placement::End);
+
+                    submenus.push(Submenu { panel, first });
+                    entries.push(Entry::Submenu {
+                        leading,
+                        label: elements.len() - 2,
+                        chevron: elements.len() - 1,
+                        submenu: submenus.len() - 1,
+                        enabled: first.is_some(),
                     });
                 }
                 Kind::Header(label) => {
@@ -544,6 +688,7 @@ impl<'a, Message: Clone + 'a> List<'a, Message> {
 
         Self {
             elements,
+            submenus,
             entries,
             open,
             on_close,
@@ -568,6 +713,52 @@ impl<'a, Message: Clone + 'a> List<'a, Message> {
 impl<Message> List<'_, Message> {
     fn enabled(&self) -> Vec<bool> {
         self.entries.iter().map(Entry::is_enabled).collect()
+    }
+
+    /// Opens the submenu of the entry at `index`, with its first item
+    /// highlighted when `highlight`, or closes the open one with `None`.
+    fn show_submenu(
+        &self,
+        tree: &mut Tree,
+        index: Option<usize>,
+        highlight: bool,
+        shell: &mut Shell<'_, Message>,
+    ) {
+        let state = tree.state.downcast_mut::<State>();
+
+        if state.submenu == index && !highlight {
+            return;
+        }
+
+        state.submenu = index;
+
+        if let Some(Entry::Submenu { submenu, .. }) =
+            index.and_then(|index| self.entries.get(index))
+            && let Some(list) = tree
+                .children
+                .get_mut(self.elements.len() + submenu)
+                .and_then(list_state)
+        {
+            list.highlight = self
+                .submenus
+                .get(*submenu)
+                .and_then(|submenu| submenu.first)
+                .filter(|_| highlight);
+            list.hovered = None;
+            list.pressed = None;
+            list.submenu = None;
+        }
+
+        shell.invalidate_layout();
+        shell.request_redraw();
+    }
+
+    /// Whether the entry at `index` opens a submenu.
+    fn opens_submenu(&self, index: usize) -> bool {
+        matches!(
+            self.entries.get(index),
+            Some(Entry::Submenu { enabled: true, .. })
+        )
     }
 
     fn focus_first_now(&self) -> bool {
@@ -607,6 +798,22 @@ impl<Message> List<'_, Message> {
     }
 }
 
+impl<Message: Clone> List<'_, Message> {
+    /// The elements of the entries followed by the panels of the submenus.
+    fn widgets(&self) -> Vec<&(dyn Widget<Message, Theme, iced::Renderer> + '_)> {
+        let panels = self.submenus.iter().map(|submenu| {
+            let panel: &(dyn Widget<Message, Theme, iced::Renderer> + '_) = &submenu.panel;
+            panel
+        });
+
+        self.elements
+            .iter()
+            .map(Element::as_widget)
+            .chain(panels)
+            .collect()
+    }
+}
+
 impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message> {
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<State>()
@@ -620,11 +827,11 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message
     }
 
     fn children(&self) -> Vec<Tree> {
-        self.elements.iter().map(Tree::new).collect()
+        self.widgets().into_iter().map(Tree::new).collect()
     }
 
     fn diff(&self, tree: &mut Tree) {
-        tree.diff_children(&self.elements);
+        tree.diff_children(&self.widgets());
 
         let enabled = self.enabled();
         let state = tree.state.downcast_mut::<State>();
@@ -656,35 +863,47 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message
 
         for entry in &self.entries {
             match entry {
-                Entry::Action { leading, label, .. } => {
-                    let leading_size = match leading {
-                        Some(index) => {
-                            let node = self.elements[*index].as_widget_mut().layout(
-                                &mut tree.children[*index],
-                                renderer,
-                                &content_limits,
-                            );
-                            let size = node.size();
-                            nodes.push(node);
-                            Some(size)
-                        }
-                        None => None,
+                Entry::Action { .. } | Entry::Submenu { .. } => {
+                    let (leading, label, trailing) = entry.parts();
+                    let mut size_of = |index: usize, limits: &layout::Limits| {
+                        let node = self.elements[index].as_widget_mut().layout(
+                            &mut tree.children[index],
+                            renderer,
+                            limits,
+                        );
+                        let size = node.size();
+                        (node, size)
                     };
-                    let reserved = leading_size.map_or(0.0, |size| size.width + gap);
-                    let node = self.elements[*label].as_widget_mut().layout(
-                        &mut tree.children[*label],
-                        renderer,
-                        &content_limits.shrink(Size::new(reserved, 0.0)),
-                    );
-                    let label_size = node.size();
-                    nodes.push(node);
 
-                    content_width = content_width.max(reserved + label_size.width);
-                    heights.push(
-                        control_height
-                            .max(label_size.height)
-                            .max(leading_size.map_or(0.0, |size| size.height)),
-                    );
+                    let leading = leading.map(|index| size_of(index, &content_limits));
+                    let trailing = trailing.map(|index| size_of(index, &content_limits));
+                    let before = leading.as_ref().map_or(0.0, |(_, size)| size.width + gap);
+                    let after = trailing
+                        .as_ref()
+                        .map_or(0.0, |(_, size)| size.width + appearance::spacing().lg);
+                    let label = label.map(|index| {
+                        size_of(
+                            index,
+                            &content_limits.shrink(Size::new(before + after, 0.0)),
+                        )
+                    });
+
+                    let mut width = before + after;
+                    let mut height = control_height;
+
+                    for (_, size) in [&label, &leading, &trailing].into_iter().flatten() {
+                        height = height.max(size.height);
+                    }
+                    if let Some((_, size)) = &label {
+                        width += size.width;
+                    }
+                    // The nodes keep the order of the elements.
+                    for (node, _) in [leading, label, trailing].into_iter().flatten() {
+                        nodes.push(node);
+                    }
+
+                    content_width = content_width.max(width);
+                    heights.push(height);
                 }
                 Entry::Header { label } => {
                     let node = self.elements[*label].as_widget_mut().layout(
@@ -722,7 +941,8 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message
 
         for (entry, height) in self.entries.iter().zip(heights) {
             match entry {
-                Entry::Action { leading, .. } => {
+                Entry::Action { .. } | Entry::Submenu { .. } => {
+                    let (leading, _, trailing) = entry.parts();
                     let mut x = padding;
 
                     if leading.is_some()
@@ -737,6 +957,17 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message
                         let size = node.size();
                         place(node, x, y + (height - size.height) / 2.0);
                     }
+
+                    if trailing.is_some()
+                        && let Some(node) = nodes_iter.next()
+                    {
+                        let size = node.size();
+                        place(
+                            node,
+                            width - padding - size.width,
+                            y + (height - size.height) / 2.0,
+                        );
+                    }
                 }
                 Entry::Header { .. } => {
                     if let Some(node) = nodes_iter.next() {
@@ -749,6 +980,15 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message
             rows.push(Rectangle::new(Point::new(0.0, y), Size::new(width, height)));
             y += height;
         }
+
+        // The panel of a submenu opens beside the row of its item.
+        nodes.extend(
+            self.entries
+                .iter()
+                .zip(&rows)
+                .filter(|(entry, _)| matches!(entry, Entry::Submenu { .. }))
+                .map(|(_, row)| layout::Node::new(row.size()).move_to(row.position())),
+        );
 
         tree.state.downcast_mut::<State>().rows = rows;
 
@@ -816,8 +1056,10 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message
                 if under != state.hovered {
                     state.hovered = under;
 
-                    if under.is_some() {
+                    if let Some(index) = under {
                         state.highlight = under;
+                        let submenu = Some(index).filter(|&index| self.opens_submenu(index));
+                        self.show_submenu(tree, submenu, false, shell);
                     }
 
                     shell.request_redraw();
@@ -836,7 +1078,11 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message
                     shell.request_redraw();
 
                     if under == Some(pressed) {
-                        self.activate(pressed, shell);
+                        if self.opens_submenu(pressed) {
+                            self.show_submenu(tree, Some(pressed), false, shell);
+                        } else {
+                            self.activate(pressed, shell);
+                        }
                         shell.capture_event();
                     }
                 }
@@ -857,16 +1103,41 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message
                 if let Some(target) = target {
                     if target.is_some() {
                         state.highlight = target;
+                        self.show_submenu(tree, None, false, shell);
                     }
                     shell.capture_event();
                     shell.request_redraw();
                     return;
                 }
 
+                let open = state.submenu;
+                let (previous, next) = self.direction.arrows();
+
                 match named {
+                    key::Named::Escape if open.is_some() => {
+                        self.show_submenu(tree, None, false, shell);
+                        shell.capture_event();
+                    }
+                    arrow if *arrow == previous && open.is_some() => {
+                        self.show_submenu(tree, None, false, shell);
+                        shell.capture_event();
+                    }
+                    arrow if *arrow == next => {
+                        if let Some(index) = state.highlight
+                            && open.is_none()
+                            && self.opens_submenu(index)
+                        {
+                            self.show_submenu(tree, Some(index), true, shell);
+                            shell.capture_event();
+                        }
+                    }
                     key::Named::Enter | key::Named::Space if modifiers.is_empty() => {
                         if let Some(index) = state.highlight {
-                            self.activate(index, shell);
+                            if self.opens_submenu(index) {
+                                self.show_submenu(tree, Some(index), true, shell);
+                            } else {
+                                self.activate(index, shell);
+                            }
                             shell.capture_event();
                         }
                     }
@@ -933,13 +1204,9 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message
                     );
                 }
                 Entry::Header { label } => draw_child(renderer, *label, roles.on_surface_variant),
-                Entry::Action {
-                    leading,
-                    label,
-                    on_press,
-                    ..
-                } => {
-                    let enabled = on_press.is_some();
+                Entry::Action { .. } | Entry::Submenu { .. } => {
+                    let (leading, label, trailing) = entry.parts();
+                    let enabled = entry.is_enabled();
 
                     if enabled {
                         let hovered = cursor.is_over(row);
@@ -949,7 +1216,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message
                             Some(roles.on_surface.scale_alpha(PRESSED_OPACITY))
                         } else if focused {
                             selection::layer(roles, false, true)
-                        } else if hovered {
+                        } else if hovered || state.submenu == Some(index) {
                             Some(roles.on_surface.scale_alpha(HOVER_OPACITY))
                         } else {
                             None
@@ -982,11 +1249,15 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message
                         (disabled, disabled)
                     };
 
-                    if let Some(leading) = leading {
-                        draw_child(renderer, *leading, icon_color);
+                    for (index, color) in [
+                        (leading, icon_color),
+                        (label, text_color),
+                        (trailing, icon_color),
+                    ] {
+                        if let Some(index) = index {
+                            draw_child(renderer, index, color);
+                        }
                     }
-
-                    draw_child(renderer, *label, text_color);
                 }
             }
         }
@@ -1007,6 +1278,31 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message
         } else {
             mouse::Interaction::None
         }
+    }
+
+    fn overlay<'b>(
+        &'b mut self,
+        tree: &'b mut Tree,
+        layout: Layout<'b>,
+        renderer: &iced::Renderer,
+        viewport: &Rectangle,
+        translation: Vector,
+    ) -> Option<overlay::Element<'b, Message, Theme, iced::Renderer>> {
+        let index = tree.state.downcast_ref::<State>().submenu?;
+        let Some(Entry::Submenu { submenu, .. }) = self.entries.get(index) else {
+            return None;
+        };
+        let child = self.elements.len() + submenu;
+        let panel = &mut self.submenus.get_mut(*submenu)?.panel;
+
+        panel.set_open(true);
+        panel.overlay(
+            tree.children.get_mut(child)?,
+            layout.children().nth(child)?,
+            renderer,
+            viewport,
+            translation,
+        )
     }
 }
 

@@ -368,7 +368,7 @@ mod tests {
 
     #[test]
     fn unknown_languages_are_one_plain_run() {
-        let runs = highlight("x = 1", "cobol");
+        let runs = highlight("x = 1", "no-such-language");
         assert_eq!(runs.len(), 1);
         assert_eq!(runs[0].token, Token::PLAIN);
         assert!(highlight("", "plaintext").is_empty());

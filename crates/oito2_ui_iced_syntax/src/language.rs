@@ -155,7 +155,7 @@ mod tests {
             );
         }
 
-        assert!(!supports("cobol"));
+        assert!(!supports("no-such-language"));
         assert!(!supports(""));
     }
 }

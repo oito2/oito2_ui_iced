@@ -17,8 +17,8 @@
 //! fields, pretty-printed by `prettyplease`.
 
 use syn::{
-    Block, Expr, Fields, FnArg, ImplItem, Item, ItemConst, ItemFn, ItemStatic, Pat, Signature,
-    TraitItem, Type, Visibility,
+    Block, Expr, Fields, FnArg, ImplItem, Item, ItemConst, ItemFn, ItemStatic, Pat, ReceiverKind,
+    Signature, TraitItem, Type, Visibility,
 };
 
 use crate::attrs;
@@ -35,6 +35,7 @@ const MAX_VALUE_WIDTH: usize = 100;
 fn unparse(item: Item) -> String {
     let file = syn::File {
         shebang: None,
+        frontmatter: None,
         attrs: Vec::new(),
         items: vec![item],
     };
@@ -123,7 +124,7 @@ fn kept(attr: &syn::Attribute) -> bool {
 fn function(vis: Visibility, mut sig: Signature) -> String {
     for input in &mut sig.inputs {
         match input {
-            FnArg::Receiver(receiver) if receiver.reference.is_none() => {
+            FnArg::Receiver(receiver) if !matches!(receiver.kind, ReceiverKind::Reference(..)) => {
                 receiver.mutability = None;
             }
             FnArg::Typed(typed) => {
@@ -137,6 +138,7 @@ fn function(vis: Visibility, mut sig: Signature) -> String {
     let text = unparse(Item::Fn(ItemFn {
         attrs: Vec::new(),
         vis,
+        modifiers: Default::default(),
         sig,
         block: Box::new(Block {
             brace_token: Default::default(),
@@ -211,6 +213,7 @@ fn only_public_fields(fields: &mut Fields) -> bool {
                     private = true;
                     field.vis = Visibility::Inherited;
                     field.ty = Type::Infer(syn::TypeInfer {
+                        attrs: Vec::new(),
                         underscore_token: Default::default(),
                     });
                 }
@@ -400,6 +403,7 @@ pub fn impl_members(items: &[ImplItem]) -> Vec<Member> {
                     signature: constant(ItemConst {
                         attrs: Vec::new(),
                         vis: member.vis.clone(),
+                        modifiers: Default::default(),
                         const_token: member.const_token,
                         ident: member.ident.clone(),
                         generics: member.generics.clone(),

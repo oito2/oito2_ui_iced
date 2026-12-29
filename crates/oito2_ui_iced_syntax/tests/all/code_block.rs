@@ -168,7 +168,11 @@ fn unknown_languages_show_plain_text() {
     let theme = Theme::dark();
 
     let plain = pixels(block(code).into(), &theme, "plain");
-    let unknown = pixels(block(code).language("cobol").into(), &theme, "unknown");
+    let unknown = pixels(
+        block(code).language("no-such-language").into(),
+        &theme,
+        "unknown",
+    );
     let plaintext = pixels(
         block(code).language("plaintext").into(),
         &theme,

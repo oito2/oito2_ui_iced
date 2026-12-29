@@ -122,4 +122,4 @@ A new golden test has no reference image yet. Run it once with `OITO2_UPDATE_GOL
 
 ### Screen readers don't read the widgets
 
-Iced 0.14 has no accessibility tree (no AccessKit integration upstream), so no assistive technology can read an Iced window. This is a known limit of the toolkit; if your app needs screen reader support, see [oito2_ui_iced or oito2_uikit?](../concepts/why-oito2_ui_iced.md#oito2_ui_iced-or-oito2_uikit).
+Iced 0.14 has no accessibility tree (no AccessKit integration upstream), so no assistive technology can read an Iced window. This is a known limit of the toolkit; if your app needs screen reader support, see [OITO2 UI for Iced or OITO2 UI for Svelte?](../concepts/why-oito2_ui_iced.md#oito2-ui-for-iced-or-oito2-ui-for-svelte).

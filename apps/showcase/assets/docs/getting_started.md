@@ -1,6 +1,6 @@
 # Getting Started
 
-oito2_ui_iced is the OITO2 design system for Iced 0.14: a Material 3 theme for every Iced widget, desktop-grade density, neutral surfaces, keyboard focus for every control and client-side window chrome, for native Rust apps on Linux, with Windows and macOS on a best-effort basis. This page sets up an app with the theme, the fonts, keyboard navigation and a first component.
+OITO2 UI for Iced is the OITO2 design system for Iced 0.14: a Material 3 theme for every Iced widget, desktop-grade density, neutral surfaces, keyboard focus for every control and client-side window chrome, for native Rust apps on Linux, with Windows and macOS on a best-effort basis. This page sets up an app with the theme, the fonts, keyboard navigation and a first component.
 
 ## Requirements
 
@@ -12,15 +12,15 @@ oito2_ui_iced is the OITO2 design system for Iced 0.14: a Material 3 theme for e
 
 ## Install
 
-The crates aren't on crates.io yet; add them from the Git repository, next to Iced:
+Add the crates next to Iced. A pre-release is pinned to its exact version:
 
 ```toml
 [dependencies]
 iced = "0.14"
-oito2_ui_iced = { git = "https://github.com/oito2/oito2_ui_iced" }
+oito2_ui_iced = "=0.9.0-alpha.1"
 # Optional crates, as you need them:
-oito2_ui_iced_settings = { git = "https://github.com/oito2/oito2_ui_iced" }
-oito2_ui_iced_themes = { git = "https://github.com/oito2/oito2_ui_iced" }
+oito2_ui_iced_settings = "=0.9.0-alpha.1"
+oito2_ui_iced_themes = "=0.9.0-alpha.1"
 ```
 
 | Crate | What it adds |

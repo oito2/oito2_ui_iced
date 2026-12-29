@@ -97,4 +97,4 @@ impl App {
 
 ## Limits of Iced 0.14
 
-Iced 0.14 can't draw a subtree with opacity or rotation. Where oito2_ui fades or rotates, oito2_ui_iced approximates: toasts slide without a fade, dialogs and sheets disappear without an exit animation, and the swap effects show the more visible child at each moment or scale and clip it.
+Iced 0.14 can't draw a subtree with opacity or rotation. Where the Flutter SDK fades or rotates, oito2_ui_iced approximates: toasts slide without a fade, dialogs and sheets disappear without an exit animation, and the swap effects show the more visible child at each moment or scale and clip it.

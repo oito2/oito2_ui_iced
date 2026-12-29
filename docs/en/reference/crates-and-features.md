@@ -4,7 +4,7 @@
 
 # Crates and features
 
-Every crate of the workspace, its public modules, Cargo features and dependencies. All crates share version `0.9.0-alpha.1`, edition 2024, `rust-version = "1.97"` and the GPL-3.0-or-later license, and none is published yet (`publish = false`). The rustdoc of each item is the full API reference: `cargo doc --workspace --no-deps --all-features --open`.
+Every crate of the workspace, its public modules, Cargo features and dependencies. All crates share version `0.9.0-alpha.1`, edition 2024, `rust-version = "1.97"` and the GPL-3.0-or-later license. The six crates below are published on crates.io, with their API on [docs.rs](https://docs.rs/oito2_ui_iced); in a clone, the same reference comes from `cargo doc --workspace --no-deps --all-features --open`.
 
 ## `oito2_ui_iced`
 

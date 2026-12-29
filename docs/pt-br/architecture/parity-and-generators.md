@@ -4,11 +4,11 @@
 
 # Conformidade e geradores
 
-Como o comportamento se mantém igual à especificação do oito2_ui, quais arquivos são gerados e o que a CI roda. Código: `tools/sync-conformance.sh`, `crates/oito2_ui_iced_test_utils/src/conformance.rs`, `tools/icons`, `tools/fonts`, `.github/workflows/`.
+Como o comportamento se mantém igual à especificação do OITO2 UI, quais arquivos são gerados e o que a CI roda. Código: `tools/sync-conformance.sh`, `crates/oito2_ui_iced_test_utils/src/conformance.rs`, `tools/icons`, `tools/fonts`, `.github/workflows/`.
 
 ## Vetores de conformidade
 
-O oito2_ui publica os resultados esperados das suas regras como suítes JSON em `conformance/`; todo SDK as executa. O script copia de uma tag de release as suítes que este repositório executa:
+O OITO2 UI publica os resultados esperados das suas regras como suítes JSON em `conformance/`; todo SDK as executa. O script copia de uma tag de release as suítes que este repositório executa:
 
 ```bash
 tools/sync-conformance.sh <path to oito2_ui> <tag>
@@ -35,7 +35,7 @@ O `tests/all/conformance.rs` de cada crate é uma tabela: cada suíte com a fun�
 
 A mensagem lista os casos que falharam com a entrada, o resultado esperado e o obtido. Uma suíte respondida por código de layout em precisão simples é marcada com `single_precision()`, que admite o arredondamento dela.
 
-Uma regra, portanto, muda primeiro no oito2_ui, é publicada lá e chega a este repositório com o script.
+Uma regra, portanto, muda primeiro no OITO2 UI, é publicada lá e chega a este repositório com o script.
 
 ### Divergência conhecida: tokens de sintaxe
 
@@ -43,14 +43,14 @@ O SDK Flutter realça código com o highlight.js; o oito2_ui_iced usa gramática
 
 ## Ícones Lucide
 
-`crates/oito2_ui_iced/src/icon/lucide.rs` guarda cada ícone Lucide como uma constante `Icon` (`folder-open` é `FOLDER_OPEN`). Ele é gerado a partir de um checkout do Lucide em uma tag de release — a tag que o oito2_ui usa — e nunca é editado à mão:
+`crates/oito2_ui_iced/src/icon/lucide.rs` guarda cada ícone Lucide como uma constante `Icon` (`folder-open` é `FOLDER_OPEN`). Ele é gerado a partir de um checkout do Lucide em uma tag de release — a tag que o OITO2 UI usa — e nunca é editado à mão:
 
 ```bash
 cargo run -p oito2_ui_iced_icons -- generate <path to lucide>
 cargo run -p oito2_ui_iced_icons -- check <path to lucide>
 ```
 
-O `generate` escreve o módulo, copia a licença do Lucide para o lado dele (`LICENSE-LUCIDE`) e registra a tag e a quantidade de ícones em `tools/icons/source.json`; o `check` sai com status 1 quando o módulo difere. O linker descarta os ícones que um app não usa. `icon::Freedesktop` mapeia nomes de ícones do freedesktop.org para ícones Lucide, como o oito2_ui faz.
+O `generate` escreve o módulo, copia a licença do Lucide para o lado dele (`LICENSE-LUCIDE`) e registra a tag e a quantidade de ícones em `tools/icons/source.json`; o `check` sai com status 1 quando o módulo difere. O linker descarta os ícones que um app não usa. `icon::Freedesktop` mapeia nomes de ícones do freedesktop.org para ícones Lucide, como o OITO2 UI faz.
 
 ## Fontes
 
@@ -65,6 +65,7 @@ O showcase mostra uma referência da API no fim das páginas de componentes, ger
 | Workflow | Gatilho | Jobs |
 |---|---|---|
 | `ci.yml` | Push para `main`, pull requests, manual | **checks**: `cargo fmt`, `cargo clippy` (`-D warnings`), `cargo doc` (`-D warnings`), `cargo deny`, `oito2_ui_iced_gen_docs --check`; **test**: os testes do workspace com `ICED_TEST_BACKEND=tiny-skia` no Ubuntu, no Windows e no macOS (Windows e macOS não fazem o workflow falhar), enviando os snapshots que falharam; **msrv**: `cargo +1.97 check` |
-| `conformance.yml` | Push para `main`, pull requests, toda segunda-feira, manual | Os vetores são iguais aos da release do oito2_ui que o `source.json` indica; toda semana e sob demanda, também aos da release mais nova |
+| `conformance.yml` | Push para `main`, pull requests, toda segunda-feira, manual | Os vetores são iguais aos da release do OITO2 UI que o `source.json` indica; toda semana e sob demanda, também aos da release mais nova |
+| `release.yml` | Push de uma tag `v*` | Confere que a tag é a versão do workspace e está no `main`, publica no crates.io os crates cuja versão ainda não está lá e cria o rascunho da release no GitHub |
 
-As actions são fixadas por SHA de commit, as permissões são somente leitura e todo job tem um tempo limite. Ainda não há workflow de release.
+As actions são fixadas por SHA de commit, as permissões são somente leitura, exceto onde o lançamento precisa de mais, e todo job tem um tempo limite. Veja o [processo de lançamento](../contribuindo.md#processo-de-lançamento).

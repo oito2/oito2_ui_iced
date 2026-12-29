@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Visual and design changes start in [oito2_ui](https://github.com/oito2/oito2_ui), the design source of truth; behavior and API ideas for this repository are welcome here.
+        Visual and design changes start in [OITO2 UI](https://github.com/oito2/oito2_ui), the design source of truth; behavior and API ideas for this repository are welcome here.
   - type: textarea
     id: problem
     attributes:

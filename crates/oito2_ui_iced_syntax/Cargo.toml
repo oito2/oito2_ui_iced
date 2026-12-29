@@ -8,9 +8,16 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 homepage.workspace = true
-publish = false
+documentation = "https://docs.rs/oito2_ui_iced_syntax"
+readme = "README.md"
+keywords = ["iced", "syntax", "highlighting", "code", "gitignore"]
+categories = ["gui", "text-processing"]
 # The tests, goldens and conformance vectors stay out of the package.
 exclude = ["tests/"]
+
+[package.metadata.docs.rs]
+all-features = true
+targets = ["x86_64-unknown-linux-gnu"]
 
 [dependencies]
 iced = { workspace = true, features = ["advanced", "x11", "wayland", "thread-pool"] }

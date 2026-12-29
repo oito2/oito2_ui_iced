@@ -21,11 +21,11 @@ body:
     validations:
       required: true
   - type: input
-    id: commit
+    id: version
     attributes:
-      label: Commit
-      description: The commit of oito2_ui_iced you use (the `rev` in your `Cargo.lock`, or `git rev-parse HEAD` in a clone).
-      placeholder: e.g. 090ff59
+      label: Version or commit
+      description: The version of the crate in your `Cargo.lock`, or the commit (`git rev-parse HEAD`) in a clone.
+      placeholder: e.g. 0.9.0-alpha.1
     validations:
       required: true
   - type: textarea

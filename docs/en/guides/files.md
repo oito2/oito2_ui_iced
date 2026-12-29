@@ -8,7 +8,7 @@ How to let users choose, drop, upload and save files with `oito2_ui_iced_files`.
 
 ```toml
 [dependencies]
-oito2_ui_iced_files = { git = "https://github.com/oito2/oito2_ui_iced" }
+oito2_ui_iced_files = "=0.9.0-alpha.1"
 ```
 
 The widgets never open a dialog by themselves: dialogs are `iced::Task`s that the app returns from `update`.

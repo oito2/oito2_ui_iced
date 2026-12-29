@@ -97,4 +97,4 @@ impl App {
 
 ## Limites do Iced 0.14
 
-O Iced 0.14 não consegue desenhar uma subárvore com opacidade ou rotação. Onde o oito2_ui esmaece ou gira, o oito2_ui_iced aproxima: os toasts deslizam sem esmaecer, diálogos e sheets somem sem animação de saída, e os efeitos do swap mostram o filho mais visível a cada momento ou o escalam e recortam.
+O Iced 0.14 não consegue desenhar uma subárvore com opacidade ou rotação. Onde o SDK Flutter esmaece ou gira, o oito2_ui_iced aproxima: os toasts deslizam sem esmaecer, diálogos e sheets somem sem animação de saída, e os efeitos do swap mostram o filho mais visível a cada momento ou o escalam e recortam.

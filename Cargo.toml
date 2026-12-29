@@ -31,7 +31,9 @@ oito2_ui_iced_extras = { version = "=0.9.0-alpha.1", path = "crates/oito2_ui_ice
 oito2_ui_iced_files = { version = "=0.9.0-alpha.1", path = "crates/oito2_ui_iced_files" }
 oito2_ui_iced_settings = { version = "=0.9.0-alpha.1", path = "crates/oito2_ui_iced_settings" }
 oito2_ui_iced_syntax = { version = "=0.9.0-alpha.1", path = "crates/oito2_ui_iced_syntax" }
-oito2_ui_iced_test_utils = { version = "=0.9.0-alpha.1", path = "crates/oito2_ui_iced_test_utils" }
+# Not published: without a version, Cargo leaves this development dependency out
+# of the packages.
+oito2_ui_iced_test_utils = { path = "crates/oito2_ui_iced_test_utils" }
 oito2_ui_iced_themes = { version = "=0.9.0-alpha.1", path = "crates/oito2_ui_iced_themes" }
 iced = { version = "0.14.0", default-features = false }
 iced_test = "0.14.0"

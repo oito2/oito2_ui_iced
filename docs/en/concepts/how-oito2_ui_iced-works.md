@@ -2,12 +2,13 @@
 
 ---
 
-# How oito2_ui_iced works
+# How OITO2 UI for Iced works
 
 A tour of the pieces an app touches, from the theme to the window. The [architecture overview](./architecture.md) covers the data flow and the design decisions; the [architecture pages](../architecture/theme-and-tokens.md) go into each subsystem.
 
+<!-- TODO: capture the showcase with a component page open, light theme
 ![The showcase with a component page open](../../img/showcase-component.png)
-<!-- TODO: capture the showcase with a component page open, light theme -->
+-->
 
 ## 1. The theme
 
@@ -69,8 +70,9 @@ resize_handles
 
 A `DecorationMode` decides whether the app or the system draws the title bar and the borders. When it is the app, it draws the chrome itself: `window::header_bar` (title, start and end slots, search) or `window::title_bar`, window controls in six styles, and `window::resize_handles` around the whole view. The chrome publishes `window::Action`s that the app runs with `window::perform_latest`, and follows the `WindowState` the app keeps from the window events.
 
+<!-- TODO: capture the header bar in the GNOME, Breeze, Xfwm, COSMIC, Windows and macOS styles
 ![The header bar in each window control style](../../img/window-controls.png)
-<!-- TODO: capture the header bar in the GNOME, Breeze, Xfwm, COSMIC, Windows and macOS styles -->
+-->
 
 ## 7. System settings
 
@@ -80,5 +82,6 @@ A `DecorationMode` decides whether the app or the system draws the title bar and
 
 `apps/showcase` is an Iced app with one page per component, grouped like the Flutter showcase (Overview, Guides, Components, Extras, Files, Utilities, Theme), in the frame and islands layout: a sidebar with a search field, a menu bar, a command palette (Ctrl+K) and a settings dialog (Ctrl+,) for the appearance, preset, language and simulated desktop.
 
+<!-- TODO: capture the showcase settings dialog
 ![The showcase settings dialog](../../img/showcase-settings.png)
-<!-- TODO: capture the showcase settings dialog -->
+-->

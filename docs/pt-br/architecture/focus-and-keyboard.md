@@ -78,4 +78,4 @@ Os testes do showcase percorrem cada página com Tab e falham quando um controle
 
 ## Acessibilidade
 
-Não há árvore de acessibilidade: o Iced 0.14 não tem integração com o AccessKit no upstream. Os rótulos que o oito2_ui dá às tecnologias assistivas existem como strings ou funções (por exemplo `avatar::description` ou `steps::description`) para que um app possa mostrá-los, mas nenhum leitor de tela consegue lê-los ainda.
+Não há árvore de acessibilidade: o Iced 0.14 não tem integração com o AccessKit no upstream. Os rótulos que o OITO2 UI dá às tecnologias assistivas existem como strings ou funções (por exemplo `avatar::description` ou `steps::description`) para que um app possa mostrá-los, mas nenhum leitor de tela consegue lê-los ainda.

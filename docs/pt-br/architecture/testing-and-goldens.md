@@ -15,7 +15,7 @@ Os testes de integração ficam em `crates/<crate>/tests/all/main.rs`, que decla
 | Tipo | Onde | O quê |
 |---|---|---|
 | Unitário | Módulos `#[cfg(test)]` ao lado do código | Regras de cor, contraste, coleções, formatos, atalhos, datas, geometria dos overlays, cálculos de layout |
-| Conformidade | `tests/all/conformance.rs` | Os casos da especificação do oito2_ui (veja [Conformidade e geradores](./parity-and-generators.md)) |
+| Conformidade | `tests/all/conformance.rs` | Os casos da especificação do OITO2 UI (veja [Conformidade e geradores](./parity-and-generators.md)) |
 | Comportamento | `tests/all/<area>.rs` | Cliques, texto digitado, Tab, Enter, Espaço, setas e Escape no simulador `iced_test`, conferindo as mensagens publicadas |
 | Golden | `tests/all/<area>.rs` com `golden!` | Snapshots comparados com imagens de referência |
 | Doc tests | Exemplos do rustdoc | Os exemplos compilam (`no_run`) ou rodam |

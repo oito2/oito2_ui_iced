@@ -2,12 +2,13 @@
 
 ---
 
-# Como o oito2_ui_iced funciona
+# Como o OITO2 UI for Iced funciona
 
 Um passeio pelas partes com que um app lida, do tema à janela. A [visão geral da arquitetura](./architecture.md) cobre o fluxo de dados e as decisões de design; as [páginas de arquitetura](../architecture/theme-and-tokens.md) entram em cada subsistema.
 
+<!-- TODO: capturar o showcase com uma página de componente aberta, tema claro
 ![O showcase com uma página de componente aberta](../../img/showcase-component.png)
-<!-- TODO: capturar o showcase com uma página de componente aberta, tema claro -->
+-->
 
 ## 1. O tema
 
@@ -69,8 +70,9 @@ resize_handles
 
 Um `DecorationMode` decide se o app ou o sistema desenha a barra de título e as bordas. Quando é o app, ele mesmo desenha o chrome: `window::header_bar` (título, áreas de início e de fim, busca) ou `window::title_bar`, controles da janela em seis estilos e `window::resize_handles` em volta da view inteira. O chrome publica `window::Action`s que o app executa com `window::perform_latest` e acompanha o `WindowState` que o app mantém a partir dos eventos da janela.
 
+<!-- TODO: capturar a barra de cabeçalho nos estilos GNOME, Breeze, Xfwm, COSMIC, Windows e macOS
 ![A barra de cabeçalho em cada estilo de controles da janela](../../img/window-controls.png)
-<!-- TODO: capturar a barra de cabeçalho nos estilos GNOME, Breeze, Xfwm, COSMIC, Windows e macOS -->
+-->
 
 ## 7. Configurações do sistema
 
@@ -80,5 +82,6 @@ O `oito2_ui_iced_settings` lê o desktop por meio do `oito2_ui_platform`: cor de
 
 O `apps/showcase` é um app Iced com uma página por componente, agrupadas como no showcase em Flutter (Visão geral, Guias, Componentes, Extras, Arquivos, Utilitários, Tema), no layout de moldura e ilhas: uma barra lateral com campo de busca, uma barra de menus, uma paleta de comandos (Ctrl+K) e um diálogo de configurações (Ctrl+,) para a aparência, o preset, o idioma e o desktop simulado.
 
+<!-- TODO: capturar o diálogo de configurações do showcase
 ![O diálogo de configurações do showcase](../../img/showcase-settings.png)
-<!-- TODO: capturar o diálogo de configurações do showcase -->
+-->

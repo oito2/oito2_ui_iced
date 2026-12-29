@@ -25,7 +25,7 @@ oito2_ui_iced_settings (integração com o Iced)
   read(), subscription(), theme(), brightness(), contrast(), accent()
 ```
 
-Todo leitor pode ser chamado com segurança de qualquer thread e nunca falha: um armazenamento que não pode ser lido deixa seus valores vazios, e a composição cai para os padrões do desktop. Os mesmos dois crates atendem aos plugins Tauri do oito2_uikit, então todo app Rust do OITO2 lê o sistema do mesmo jeito.
+Todo leitor pode ser chamado com segurança de qualquer thread e nunca falha: um armazenamento que não pode ser lido deixa seus valores vazios, e a composição cai para os padrões do desktop. Os mesmos dois crates atendem aos plugins Tauri do oito2_ui_svelte, então todo app Rust do OITO2 lê o sistema do mesmo jeito.
 
 ## `SystemSettings`
 

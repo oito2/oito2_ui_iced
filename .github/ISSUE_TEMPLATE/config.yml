@@ -5,4 +5,4 @@ contact_links:
     about: Report vulnerabilities privately, never in a public issue.
   - name: Propose a design change
     url: https://github.com/oito2/oito2_ui/issues
-    about: Colors, sizes, strings and behavior are defined in oito2_ui, the design source of truth.
+    about: Colors, sizes, strings and behavior are defined in OITO2 UI, the design source of truth.

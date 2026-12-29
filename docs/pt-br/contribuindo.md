@@ -1,8 +1,8 @@
-# Como contribuir com o oito2_ui_iced
+# Como contribuir com o OITO2 UI for Iced
 
 🌐 **Idioma:** [English](../../CONTRIBUTING.md) · Português
 
-Obrigado pelo seu interesse no oito2_ui_iced. Este guia cobre o ambiente de desenvolvimento, as verificações que toda mudança precisa passar, as regras para testes e imagens golden, os geradores e como as mudanças chegam ao repositório.
+Obrigado pelo seu interesse no OITO2 UI for Iced. Este guia cobre o ambiente de desenvolvimento, as verificações que toda mudança precisa passar, as regras para testes e imagens golden, os geradores e como as mudanças chegam ao repositório.
 
 ## Índice
 
@@ -21,9 +21,9 @@ Obrigado pelo seu interesse no oito2_ui_iced. Este guia cobre o ambiente de dese
 
 ## Antes de começar
 
-- **Mudanças de design começam no [oito2_ui](https://github.com/oito2/oito2_ui).** Cores, raios, alturas, strings e comportamento são definidos lá e chegam a este repositório pela especificação e pelos vetores de conformidade dele; o oito2_ui_iced nunca inventa uma cor, um raio ou uma altura.
+- **Mudanças de design começam no [OITO2 UI](https://github.com/oito2/oito2_ui).** Cores, raios, alturas, strings e comportamento são definidos lá e chegam a este repositório pela especificação e pelos vetores de conformidade dele; este projeto nunca inventa uma cor, um raio ou uma altura.
 - Abra uma issue antes de uma mudança grande, para que a abordagem seja combinada primeiro.
-- Ao contribuir, você concorda que seu trabalho seja licenciado sob a GPL-3.0-or-later, como o resto do projeto, e segue o [Código de Conduta](codigo-de-conduta.md).
+- Ao contribuir, você concorda que seu código seja licenciado sob a GPL-3.0-or-later e sua documentação sob a CC BY-SA 4.0, como o resto do projeto, e segue o [Código de Conduta](codigo-de-conduta.md).
 
 ## Ambiente de desenvolvimento
 
@@ -57,11 +57,12 @@ A [página de pré-requisitos](getting-started/prerequisites.md) traz os detalhe
 |---|---|
 | `crates/oito2_ui_iced` | Crate principal: tema, tokens, fontes, ícones, foco, overlay, widgets, chrome da janela |
 | `crates/oito2_ui_iced_settings`, `_themes`, `_syntax`, `_extras`, `_files` | Crates satélites |
-| `crates/oito2_ui_iced_test_utils` | Auxiliares de teste (não publicado): configurações do simulador, pixels de snapshot, a macro `golden!` |
+| `crates/oito2_ui_iced_test_utils` | Auxiliares de teste (não publicado): configurações do simulador, pixels de snapshot, a macro `golden!`, o executor dos vetores de conformidade |
 | `apps/showcase` | O app showcase (`oito2_ui_iced_showcase`) |
 | `examples/desktop` | `oito2_ui_iced_desktop_example`: o código das [receitas](guides/recipes/index.md) de desktop (ícone na bandeja, notificações, início automático) |
-| `tools/sync-conformance.sh` | Copia os vetores de conformidade de uma release do oito2_ui |
+| `tools/sync-conformance.sh` | Copia os vetores de conformidade de uma release do OITO2 UI |
 | `tools/icons` | `oito2_ui_iced_icons`: gera o módulo de ícones Lucide |
+| `tools/gen_docs` | `oito2_ui_iced_gen_docs`: gera a referência da API do showcase |
 | `tools/fonts` | `make_instances.py`: as instâncias estáticas das fontes |
 | `docs/en`, `docs/pt-br` | Esta documentação, em inglês e em português do Brasil |
 
@@ -100,7 +101,7 @@ Linkar os binários de teste de um crate que depende de todo o Iced consome muit
 
 ## Vetores de conformidade
 
-Os vetores em `crates/*/tests/vectors/` são cópias da pasta `conformance/` de uma release do oito2_ui e nunca são editados à mão. Copie-os a partir de um checkout do oito2_ui que tenha a tag da release:
+Os vetores em `crates/*/tests/vectors/` são cópias da pasta `conformance/` de uma release do OITO2 UI e nunca são editados à mão. Copie-os a partir de um checkout do `oito2_ui` que tenha a tag da release:
 
 ```bash
 tools/sync-conformance.sh <path to oito2_ui> <tag>
@@ -110,7 +111,7 @@ O `tests/all/conformance.rs` de cada crate lista as suítes com a função que r
 
 ## Ícones Lucide
 
-`crates/oito2_ui_iced/src/icon/lucide.rs` é gerado e nunca editado à mão. Gere-o a partir de um checkout do Lucide na tag de release que o oito2_ui usa (registrada em `tools/icons/source.json`):
+`crates/oito2_ui_iced/src/icon/lucide.rs` é gerado e nunca editado à mão. Gere-o a partir de um checkout do Lucide na tag de release que o OITO2 UI usa (registrada em `tools/icons/source.json`):
 
 ```bash
 cargo run -p oito2_ui_iced_icons -- generate <path to lucide>
@@ -140,7 +141,8 @@ Nunca embuta uma fonte variável: a pilha de texto do Iced casa as faces pelo pe
 ## Documentação e changelogs
 
 - Uma mudança numa API pública ou num comportamento visível ao usuário atualiza a documentação no mesmo pull request: rustdoc, a página do showcase, e `docs/en` e `docs/pt-br` (as duas árvores mantêm os mesmos arquivos).
-- Cada crate publicado tem um `CHANGELOG.md` no formato [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); adicione as mudanças visíveis ao usuário em `[Unreleased]` do crate que elas afetam.
+- Rode `cargo run -p oito2_ui_iced_gen_docs` depois de mudar um item público ou o rustdoc dele: isso atualiza a referência da API do showcase.
+- Cada crate publicado tem um `CHANGELOG.md` no formato [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); adicione as mudanças visíveis ao usuário em `[Unreleased]` do crate que elas afetam. O [`CHANGELOG.md`](../../CHANGELOG.md) da raiz guarda o resumo de cada lançamento.
 
 ## Pull requests
 
@@ -151,4 +153,31 @@ Nunca embuta uma fonte variável: a pilha de texto do Iced casa as faces pelo pe
 
 ## Processo de lançamento
 
-A publicação está prevista para uma versão futura. Hoje todo crate está na versão `0.9.0-alpha.1` com `publish = false`, não há workflow de release e nada é publicado no crates.io; os apps usam os crates como dependências Git. Quando os lançamentos começarem, esta seção vai descrever as tags, a publicação no crates.io e as notas de release tiradas dos changelogs.
+Todos os crates publicados compartilham a versão do workspace (`[workspace.package] version` no `Cargo.toml`), e os crates satélites dependem da versão exata do `oito2_ui_iced`. Até a 1.0.0, a versão menor é a versão menor da especificação do OITO2 UI. Só administradores do repositório podem criar, mover ou apagar tags `v*`, e uma versão publicada não pode mudar: um lançamento com defeito é corrigido com uma versão nova.
+
+1. Defina a versão nova no `Cargo.toml` (`[workspace.package]` e as entradas `oito2_ui_iced*` de `[workspace.dependencies]`), rode `cargo check --workspace` para atualizar o `Cargo.lock`, mude a versão nos READMEs, em `docs/` e no showcase, passe a seção `[Unreleased]` de cada `CHANGELOG.md` para a versão com a data dela e faça o commit no `main`.
+2. Com a CI verde, crie a tag no commit e envie-a:
+
+   ```bash
+   git tag -a vX.Y.Z -m "Release X.Y.Z"
+   git push origin vX.Y.Z
+   ```
+
+3. O workflow **Release** confere que a tag é igual à versão do workspace e que o commit dela está no `main`. Depois que um mantenedor aprova o ambiente `release`, ele publica no crates.io, por trusted publishing, os crates cuja versão ainda não está lá, e cria o rascunho de uma release no GitHub com o changelog, marcada como pré-lançamento numa versão `X.Y.Z-alpha.N`. Publique o rascunho depois de revisá-lo.
+
+O trusted publishing só pode ser configurado para um crate que já existe no crates.io, então a primeira versão de um crate novo é publicada à mão, antes do envio da tag:
+
+1. Crie um token de API do crates.io de curta duração, com os escopos `publish-new` e `publish-update`, e rode `cargo login`.
+2. Publique na ordem das dependências, a partir do commit do lançamento:
+
+   ```bash
+   cargo publish -p oito2_ui_iced --locked
+   cargo publish -p oito2_ui_iced_settings --locked
+   cargo publish -p oito2_ui_iced_themes --locked
+   cargo publish -p oito2_ui_iced_syntax --locked
+   cargo publish -p oito2_ui_iced_extras --locked
+   cargo publish -p oito2_ui_iced_files --locked
+   ```
+
+3. Revogue o token. Na página de cada crate no crates.io, adicione um trusted publisher (*Settings → Trusted Publishing*): owner `oito2`, repository `oito2_ui_iced`, workflow `release.yml`, environment `release`.
+4. Envie a tag como no passo 2 acima: o workflow encontra as versões já publicadas, pula-as e cria o rascunho da release.

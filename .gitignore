@@ -3,7 +3,8 @@
 
 # Local-only references, planning and agent memory
 .references/
-.claude/
+/.dev/
+/.claude/
 .sync82.json
 *.local.json
 
@@ -15,7 +16,7 @@ opencode.json
 .aiexclude
 .geminiignore
 .instructions/
-.codex/
+/.codex/
 .gemini/
 *.perci-bak
 

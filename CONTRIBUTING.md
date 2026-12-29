@@ -1,8 +1,8 @@
-# Contributing to oito2_ui_iced
+# Contributing to OITO2 UI for Iced
 
 🌐 **Language:** English · [Português](docs/pt-br/contribuindo.md)
 
-Thanks for your interest in oito2_ui_iced. This guide covers the development environment, the checks every change must pass, the rules for tests and golden images, the generators, and how changes reach the repository.
+Thanks for your interest in OITO2 UI for Iced. This guide covers the development environment, the checks every change must pass, the rules for tests and golden images, the generators, and how changes reach the repository.
 
 ## Table of Contents
 
@@ -21,9 +21,9 @@ Thanks for your interest in oito2_ui_iced. This guide covers the development env
 
 ## Before you start
 
-- **Design changes start in [oito2_ui](https://github.com/oito2/oito2_ui).** Colors, radii, heights, strings and behavior are defined there and reach this repository through its specification and conformance vectors; oito2_ui_iced never invents a color, a radius or a height.
+- **Design changes start in [OITO2 UI](https://github.com/oito2/oito2_ui).** Colors, radii, heights, strings and behavior are defined there and reach this repository through its specification and conformance vectors; this project never invents a color, a radius or a height.
 - Open an issue before a large change, so the approach can be agreed first.
-- By contributing you agree that your work is licensed under the GPL-3.0-or-later, like the rest of the project, and you follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+- By contributing you agree that your code is licensed under the GPL-3.0-or-later and your documentation under the CC BY-SA 4.0, like the rest of the project, and you follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Development environment
 
@@ -60,8 +60,9 @@ The [prerequisites page](docs/en/getting-started/prerequisites.md) has the detai
 | `crates/oito2_ui_iced_test_utils` | Test helpers (not published): simulator settings, snapshot pixels, the `golden!` macro, the runner of the conformance vectors |
 | `apps/showcase` | The showcase app (`oito2_ui_iced_showcase`) |
 | `examples/desktop` | `oito2_ui_iced_desktop_example`: the code of the desktop [recipes](docs/en/guides/recipes/index.md) (tray icon, notifications, autostart) |
-| `tools/sync-conformance.sh` | Copies the conformance vectors of an oito2_ui release |
+| `tools/sync-conformance.sh` | Copies the conformance vectors of an OITO2 UI release |
 | `tools/icons` | `oito2_ui_iced_icons`: generates the Lucide icon module |
+| `tools/gen_docs` | `oito2_ui_iced_gen_docs`: generates the API reference of the showcase |
 | `tools/fonts` | `make_instances.py`: the static font instances |
 | `docs/en`, `docs/pt-br` | This documentation, in English and Brazilian Portuguese |
 
@@ -100,7 +101,7 @@ Linking the test binaries of a crate that depends on all of Iced takes a lot of 
 
 ## Conformance vectors
 
-The vectors in `crates/*/tests/vectors/` are copies of the `conformance/` folder of an oito2_ui release and are never edited by hand. Copy them from an oito2_ui checkout that has the release tag:
+The vectors in `crates/*/tests/vectors/` are copies of the `conformance/` folder of an OITO2 UI release and are never edited by hand. Copy them from an `oito2_ui` checkout that has the release tag:
 
 ```bash
 tools/sync-conformance.sh <path to oito2_ui> <tag>
@@ -110,7 +111,7 @@ tools/sync-conformance.sh <path to oito2_ui> <tag>
 
 ## Lucide icons
 
-`crates/oito2_ui_iced/src/icon/lucide.rs` is generated and never edited by hand. Generate it from a Lucide checkout at the release tag oito2_ui uses (recorded in `tools/icons/source.json`):
+`crates/oito2_ui_iced/src/icon/lucide.rs` is generated and never edited by hand. Generate it from a Lucide checkout at the release tag OITO2 UI uses (recorded in `tools/icons/source.json`):
 
 ```bash
 cargo run -p oito2_ui_iced_icons -- generate <path to lucide>
@@ -140,7 +141,8 @@ Never embed a variable font: the Iced text stack matches faces by exact weight, 
 ## Documentation and changelogs
 
 - A change to a public API or to user-visible behavior updates the documentation in the same pull request: rustdoc, the showcase page, and `docs/en` and `docs/pt-br` (both trees keep the same files).
-- Each published crate has a `CHANGELOG.md` in the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format; add user-facing changes under `[Unreleased]` of the crate they touch.
+- Run `cargo run -p oito2_ui_iced_gen_docs` after changing a public item or its rustdoc: it updates the API reference of the showcase.
+- Each published crate has a `CHANGELOG.md` in the [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format; add user-facing changes under `[Unreleased]` of the crate they touch. The root [`CHANGELOG.md`](CHANGELOG.md) keeps the summary of each release.
 
 ## Pull requests
 
@@ -151,4 +153,31 @@ Never embed a variable font: the Iced text stack matches faces by exact weight, 
 
 ## Release process
 
-Publishing is planned for a later release. Today every crate is at version `0.9.0-alpha.1` with `publish = false`, there is no release workflow, and nothing is published to crates.io; apps use the crates as Git dependencies. When releases start, this section will describe the tags, the crates.io publication and the release notes taken from the changelogs.
+Every published crate shares the workspace version (`[workspace.package] version` in `Cargo.toml`), and the satellite crates depend on the exact version of `oito2_ui_iced`. Until 1.0.0 the minor version is the minor version of the OITO2 UI specification. Only repository administrators can create, move or delete `v*` tags, and a published version can't change: a bad release is fixed with a new version.
+
+1. Set the new version in `Cargo.toml` (`[workspace.package]` and the `oito2_ui_iced*` entries of `[workspace.dependencies]`), run `cargo check --workspace` to update `Cargo.lock`, change the version in the READMEs, in `docs/` and in the showcase, move the `[Unreleased]` section of each `CHANGELOG.md` to the version with its date, and commit to `main`.
+2. With the CI green, tag the commit and push the tag:
+
+   ```bash
+   git tag -a vX.Y.Z -m "Release X.Y.Z"
+   git push origin vX.Y.Z
+   ```
+
+3. The **Release** workflow checks that the tag equals the workspace version and that its commit is on `main`. Once a maintainer approves the `release` environment, it publishes to crates.io, through trusted publishing, the crates whose version isn't there yet, and drafts a GitHub release with the changelog, marked as a pre-release for an `X.Y.Z-alpha.N` version. Publish the draft after reviewing it.
+
+Trusted publishing can only be configured for a crate that already exists on crates.io, so the first version of a new crate is published by hand, before its tag is pushed:
+
+1. Create a short-lived crates.io API token with the `publish-new` and `publish-update` scopes and run `cargo login`.
+2. Publish in dependency order, from the release commit:
+
+   ```bash
+   cargo publish -p oito2_ui_iced --locked
+   cargo publish -p oito2_ui_iced_settings --locked
+   cargo publish -p oito2_ui_iced_themes --locked
+   cargo publish -p oito2_ui_iced_syntax --locked
+   cargo publish -p oito2_ui_iced_extras --locked
+   cargo publish -p oito2_ui_iced_files --locked
+   ```
+
+3. Revoke the token. On each crate's crates.io page, add a trusted publisher (*Settings → Trusted Publishing*): owner `oito2`, repository `oito2_ui_iced`, workflow `release.yml`, environment `release`.
+4. Push the tag as in step 2 above: the workflow finds the versions already published, skips them and drafts the release.

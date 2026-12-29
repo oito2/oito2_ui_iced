@@ -15,19 +15,22 @@
 | **Contrast (contraste)** | `Contrast::Standard` ou `Contrast::High`; o alto contraste reforça bordas e textos em relação às suas superfícies. |
 | **Controller (controlador)** | Uma struct simples com o estado de um widget mais rico, guardada no modelo do app: `SelectionController`, `TreeState`, `Tour`, `Toasts`, `upload::Controller`, `Crop`, `Signature`… |
 | **CSD** | Decorações no lado do cliente (client-side decorations): o app desenha a própria barra de título e os controles da janela em uma janela sem decorações. |
+| **Decoration mode (modo de decoração)** | Quem desenha a barra de título e as bordas de uma janela, o app ou o sistema: `window::DecorationMode`, automático conforme o desktop. |
 | **Density (densidade)** | O espaço dentro dos widgets e entre eles: compacto, padrão ou espaçoso. |
 | **Input density (densidade de entrada)** | Tamanhos de ponteiro ou de toque: os controles têm 40 pixels de altura nos dois, com ícones e alvos maiores no toque. |
 | **Appearance (aparência)** | O arredondamento, a densidade, a densidade de entrada, o movimento reduzido e a escala de texto, definidos por thread com `appearance::set`. |
+| **Appearance preferences (preferências de aparência)** | As escolhas de aparência do usuário (`preferences::AppearancePreferences`), gravadas em JSON e aplicadas sobre as configurações do desktop. |
 | **Desktop environment (ambiente desktop)** | O desktop Linux em que o app roda (GNOME, KDE, Xfce, COSMIC, Cinnamon, MATE, Budgie, LXQt, Pantheon, Unity), detectado pelo `oito2_ui_core`. |
 | **Focus ring (anel de foco)** | O contorno desenhado em volta do elemento que tem o foco de teclado, mostrado enquanto o teclado está em uso. |
 | **Focusable** | O wrapper `focus::focusable`, que dá foco de teclado, anel de foco e ativação por Enter/Espaço a qualquer elemento. |
+| **Frame and islands (moldura e ilhas)** | O layout de um aplicativo: barra de título, barra lateral e barra de status na cor da moldura, e o conteúdo em superfícies arredondadas, as ilhas (`widget::island`). |
 | **Golden** | Uma imagem de referência (`tests/goldens/<name>-tiny-skia.png`) com a qual um teste compara um snapshot renderizado, dentro de uma tolerância de 0,5 %. |
 | **Header bar (barra de cabeçalho)** | Uma barra de título com áreas de início e de fim e um campo de busca opcional, montada com `window::header_bar`. |
 | **Host** | Um widget que envolve a raiz da view para desenhar uma superfície sobre a janela inteira: `toast::toaster`, `dialog::host`, `sheet::host`, `tour::host`. |
-| **oito2_ui** | O design system em Flutter, fonte de verdade de tokens, cores, strings e comportamento. |
-| **oito2_uikit** | O design system em Svelte 5 + Tauri v2 com a mesma identidade. |
+| **OITO2 UI** | O design system, no repositório `oito2_ui`: fonte de verdade de tokens, cores, textos e comportamento. O crate `oito2_ui` guarda os tokens e os textos dele. |
+| **SDK** | Uma implementação do OITO2 UI para uma tecnologia: `oito2_ui_flutter`, `oito2_ui_svelte` (Svelte 5 e Tauri v2) e `oito2_ui_iced`. |
 | **oito2_ui_core, oito2_ui_platform** | Os crates do repositório `oito2_ui_platform` com as regras de plataforma e os leitores de configurações do desktop compartilhados pelas interfaces Rust do OITO2. |
-| **Conformance vectors (vetores de conformidade)** | Arquivos JSON da especificação do oito2_ui, cada um uma suíte de casos com uma entrada e o resultado esperado (esquemas, strings, datas, formatos, atalhos, layout, matrizes de QR), que os testes de cada SDK executam. |
+| **Conformance vectors (vetores de conformidade)** | Arquivos JSON da especificação do OITO2 UI, cada um uma suíte de casos com uma entrada e o resultado esperado (esquemas, strings, datas, formatos, atalhos, layout, matrizes de QR), que os testes de cada SDK executam. |
 | **Preset** | Um tema de cores nomeado do `oito2_ui_iced_themes`: Everforest (claro, escuro), Rosé Pine (principal, Moon, Dawn), Nord (escuro, claro), Dracula, Alucard, Catppuccin (Latte, Frappé, Macchiato, Mocha). |
 | **Roving focus (foco itinerante)** | Um grupo que é uma única parada de Tab, cujos itens movem o foco com as setas (barras de abas, grupos de segmentos, grupos de alternância, trilhos, caixas de lista). |
 | **Semantic colors (cores semânticas)** | Tons de status e de destaque seguros para texto: texto primário, texto de erro, sucesso, aviso, informação e link (`ColorRoles::semantic`). |

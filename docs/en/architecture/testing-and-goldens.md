@@ -15,7 +15,7 @@ Integration tests live in `crates/<crate>/tests/all/main.rs`, which declares one
 | Kind | Where | What |
 |---|---|---|
 | Unit | `#[cfg(test)]` modules next to the code | Color rules, contrast, collections, formats, shortcuts, dates, geometry of overlays, layout math |
-| Conformance | `tests/all/conformance.rs` | The cases of the oito2_ui specification (see [Conformance and generators](./parity-and-generators.md)) |
+| Conformance | `tests/all/conformance.rs` | The cases of the OITO2 UI specification (see [Conformance and generators](./parity-and-generators.md)) |
 | Behavior | `tests/all/<area>.rs` | Clicks, typed text, Tab, Enter, Space, arrows and Escape in the `iced_test` simulator, checking the published messages |
 | Golden | `tests/all/<area>.rs` with `golden!` | Snapshots compared with reference images |
 | Doc tests | Rustdoc examples | Examples compile (`no_run`) or run |

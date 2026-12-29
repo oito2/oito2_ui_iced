@@ -20,5 +20,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `gitignore::Gitignore`: the rules of a gitignore text and the rule that decides a path.
 - `Role::of_highlight_js`: the role of a highlight.js scope.
 - 28 languages with aliases, through the TextMate grammars of `two-face` on `syntect`.
-- `Role` with the 11 token roles of oito2_ui and the table from TextMate scopes to roles.
+- `Role` with the 11 token roles of OITO2 UI and the table from TextMate scopes to roles.
 - JetBrains Mono embedded as four static faces (Regular, Bold and italics) in the family `OITO2 JetBrains Mono`, with its license.

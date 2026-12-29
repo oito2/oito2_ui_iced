@@ -56,6 +56,8 @@ exceptions = [
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
+# The test helpers of the workspace are a path-only development dependency.
+allow-wildcard-paths = true
 highlight = "all"
 
 [sources]

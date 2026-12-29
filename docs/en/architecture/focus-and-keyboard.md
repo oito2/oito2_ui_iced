@@ -78,4 +78,4 @@ The showcase tests walk every page with Tab and fail when a control never receiv
 
 ## Accessibility
 
-There is no accessibility tree: Iced 0.14 has no AccessKit integration upstream. Labels that oito2_ui gives to assistive technologies exist as strings or functions (for example `avatar::description` or `steps::description`) so an app can show them, but no screen reader can read them yet.
+There is no accessibility tree: Iced 0.14 has no AccessKit integration upstream. Labels that OITO2 UI gives to assistive technologies exist as strings or functions (for example `avatar::description` or `steps::description`) so an app can show them, but no screen reader can read them yet.

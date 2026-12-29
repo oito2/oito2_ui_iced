@@ -122,4 +122,4 @@ Um teste de golden novo ainda não tem imagem de referência. Rode-o uma vez com
 
 ### Os leitores de tela não leem os widgets
 
-O Iced 0.14 não tem árvore de acessibilidade (não há integração com o AccessKit no upstream), então nenhuma tecnologia assistiva consegue ler uma janela do Iced. Esse é um limite conhecido do toolkit; se o seu app precisa de suporte a leitores de tela, veja [oito2_ui_iced ou oito2_uikit?](../concepts/why-oito2_ui_iced.md#oito2_ui_iced-ou-oito2_uikit).
+O Iced 0.14 não tem árvore de acessibilidade (não há integração com o AccessKit no upstream), então nenhuma tecnologia assistiva consegue ler uma janela do Iced. Esse é um limite conhecido do toolkit; se o seu app precisa de suporte a leitores de tela, veja [OITO2 UI for Iced ou OITO2 UI for Svelte?](../concepts/why-oito2_ui_iced.md#oito2-ui-for-iced-ou-oito2-ui-for-svelte).

@@ -1,14 +1,14 @@
 # About
 
-oito2_ui_iced is the design system of the OITO2 apps written in pure Rust with Iced: the same look and feel as oito2_ui for Flutter and oito2_uikit for Tauri, for desktop apps that run without a webview.
+OITO2 UI for Iced is the Rust SDK of the OITO2 UI design system: the same look and behavior as the SDKs for Flutter and Svelte, for desktop apps that run without a webview.
 
 ## Principles
 
 - **Desktop first, touch ready.** Density, control sizes and targets follow the platform: 40-pixel controls, with larger icons and targets on touch screens.
-- **One design, checked.** Tokens, colors, contrast, strings and formats come from oito2_ui, and the tests run the conformance vectors of its specification; text and controls reach the WCAG 2.2 AA contrast ratios on every scheme.
+- **One design, checked.** Tokens, colors, contrast, strings and formats come from OITO2 UI, and the tests run the conformance vectors of its specification, version 0.9; text and controls reach the WCAG 2.2 AA contrast ratios on every scheme.
 - **Keyboard first.** Every control takes the keyboard focus, shows a focus ring and works with Tab, the arrow keys, Enter, Space and Escape. Iced 0.14 has no accessibility tree yet, so screen readers can't read the components.
 - **Iced underneath.** The theme styles the native Iced widgets too, so an app can mix them with OITO2 components.
-- **Native window chrome.** Title bars and window controls follow GNOME, KDE, Xfce, COSMIC, Windows and macOS, and the theme follows the desktop accent, dark style and high contrast while the app runs.
+- **Window chrome of each desktop.** The app or the system draws the title bar, as each desktop does. Title bars and window controls follow GNOME, KDE, Xfce, COSMIC, Windows and macOS, and the theme follows the desktop accent, dark style and high contrast while the app runs.
 
 ## Platforms
 
@@ -20,11 +20,11 @@ oito2_ui_iced is the design system of the OITO2 apps written in pure Rust with I
 
 ## Inspiration
 
-The catalogue and its behavior follow oito2_ui, whose components follow the yaru.dart widgets of Ubuntu and the Ark UI headless components; this showcase is organized like the oito2_ui showcase.
+The catalogue and its behavior follow OITO2 UI for Flutter, whose components follow the yaru.dart widgets of Ubuntu and the Ark UI headless components; this showcase is organized like the Flutter one.
 
 ## License
 
-oito2_ui_iced is free software under the GNU General Public License, version 3 or later. The Inter and JetBrains Mono fonts it bundles are under the SIL Open Font License, and the Lucide icons under the ISC License.
+OITO2 UI for Iced is free software under the GNU General Public License, version 3 or later, and its documentation is under the Creative Commons Attribution-ShareAlike 4.0 license. The Inter and JetBrains Mono fonts it bundles are under the SIL Open Font License, and the Lucide icons under the ISC License.
 
 ## Source
 

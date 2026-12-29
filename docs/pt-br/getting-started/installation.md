@@ -4,7 +4,7 @@
 
 # Instalação
 
-O oito2_ui_iced é um conjunto de crates Rust, não um aplicativo: "instalá-lo" significa adicionar os crates a um app. O repositório também contém um app showcase, que você compila a partir do código. O projeto ainda não produz binários, instaladores nem pacotes, e os crates não estão no crates.io: todo crate está na versão `0.9.0-alpha.1` com `publish = false`.
+O OITO2 UI for Iced é um conjunto de crates Rust, não um aplicativo: "instalá-lo" significa adicionar os crates a um app. O repositório também contém um app showcase, que você compila a partir do código. O projeto não produz binários, instaladores nem pacotes. A versão atual é a `0.9.0-alpha.1`, um pré-lançamento.
 
 ## Plataformas suportadas
 
@@ -18,22 +18,24 @@ Instale primeiro os [pré-requisitos](./prerequisites.md) do seu sistema.
 
 ## Adicionar os crates a um app
 
-Adicione os crates de que você precisa a partir do repositório Git, junto com o Iced 0.14:
+> **Ainda fora do crates.io.** Até a saída do primeiro pré-lançamento, troque cada versão `oito2_ui_iced*` abaixo por `{ git = "https://github.com/oito2/oito2_ui_iced" }`.
+
+Adicione os crates de que você precisa a partir do [crates.io](https://crates.io/crates/oito2_ui_iced), junto com o Iced 0.14:
 
 ```toml
 [dependencies]
 iced = "0.14"
-oito2_ui_iced = { git = "https://github.com/oito2/oito2_ui_iced" }
+oito2_ui_iced = "=0.9.0-alpha.1"
 
 # Crates opcionais, conforme a necessidade:
-oito2_ui_iced_settings = { git = "https://github.com/oito2/oito2_ui_iced" }
-oito2_ui_iced_themes = { git = "https://github.com/oito2/oito2_ui_iced" }
-oito2_ui_iced_syntax = { git = "https://github.com/oito2/oito2_ui_iced" }
-oito2_ui_iced_extras = { git = "https://github.com/oito2/oito2_ui_iced" }
-oito2_ui_iced_files = { git = "https://github.com/oito2/oito2_ui_iced" }
+oito2_ui_iced_settings = "=0.9.0-alpha.1"
+oito2_ui_iced_themes = "=0.9.0-alpha.1"
+oito2_ui_iced_syntax = "=0.9.0-alpha.1"
+oito2_ui_iced_extras = "=0.9.0-alpha.1"
+oito2_ui_iced_files = "=0.9.0-alpha.1"
 ```
 
-O Cargo encontra cada crate dentro do repositório e registra o commit no `Cargo.lock`. Para fixar um commit explicitamente, adicione `rev = "<commit>"` a cada entrada.
+Um pré-lançamento é fixado na versão exata com `=`, e todos os crates `oito2_ui_iced*` usam a mesma versão, porque são lançados juntos. Para experimentar uma mudança ainda sem lançamento, use o repositório Git em todas as entradas, `{ git = "https://github.com/oito2/oito2_ui_iced" }`; o Cargo registra o commit no `Cargo.lock`.
 
 | Crate | Adicione para |
 |---|---|
@@ -98,4 +100,4 @@ cargo run -p oito2_ui_iced_showcase
 
 Nada fora dos lugares que o Cargo sempre usa: o clone, o diretório de compilação `target/` dele e as dependências baixadas no cache do Cargo (`~/.cargo/registry` e `~/.cargo/git`). O showcase não instala entrada de desktop, ícone nem serviço, e não grava arquivos de configuração nem de dados.
 
-Para remover o showcase, apague o clone. Para remover os crates de um app, apague as linhas deles do `Cargo.toml` do app; apagar os diretórios `oito2_ui_iced-*` em `~/.cargo/git/checkouts` e `~/.cargo/git/db` recupera o espaço do checkout Git em cache.
+Para remover o showcase, apague o clone. Para remover os crates de um app, apague as linhas deles do `Cargo.toml` do app; as fontes baixadas ficam no cache do Cargo, compartilhado por todos os projetos.

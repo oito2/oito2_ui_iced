@@ -8,7 +8,7 @@ Como permitir que usuários escolham, soltem, enviem e salvem arquivos com o `oi
 
 ```toml
 [dependencies]
-oito2_ui_iced_files = { git = "https://github.com/oito2/oito2_ui_iced" }
+oito2_ui_iced_files = "=0.9.0-alpha.1"
 ```
 
 Os widgets nunca abrem um diálogo sozinhos: os diálogos são `iced::Task`s que o app retorna de `update`.

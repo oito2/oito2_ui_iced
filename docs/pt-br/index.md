@@ -1,10 +1,10 @@
-# Documentação — oito2_ui_iced
+# Documentação — OITO2 UI for Iced
 
 🌐 [English](../en/index.md) | **Português** | 🏠 [Voltar ao README](leiame.md)
 
 ---
 
-O oito2_ui_iced é um design system para apps desktop nativos em Rust feitos com o Iced 0.14, com o Linux em primeiro lugar e o Windows e o macOS em regime de melhor esforço. Ele dá aos apps sem webview a mesma identidade visual do design system Flutter oito2_ui e do design system Tauri oito2_uikit — os neutros do OITO2, controles de 40 px, papéis de cor do Material 3, 13 presets e contraste verificado pela WCAG — com 84 componentes principais que recebem foco de teclado, chrome de janela no lado do cliente em seis estilos e crates satélites para configurações do sistema, presets, realce de sintaxe, extras e arquivos.
+O OITO2 UI for Iced é o SDK Rust do design system [OITO2 UI](https://github.com/oito2/oito2_ui) para apps desktop nativos feitos com o Iced 0.14, com o Linux em primeiro lugar e o Windows e o macOS em regime de melhor esforço. Ele implementa a versão 0.9 da especificação do OITO2 UI: as mesmas cores, tamanhos, textos e comportamento dos SDKs para Flutter e Svelte, em apps sem webview. O crate principal tem 90 componentes que funcionam pelo teclado e chrome da janela em seis estilos; crates satélites acrescentam configurações do sistema, presets, realce de sintaxe, extras e arquivos.
 
 ---
 
@@ -18,8 +18,8 @@ O oito2_ui_iced é um design system para apps desktop nativos em Rust feitos com
 
 ## 🧠 Conceitos
 
-- [Por que o oito2_ui_iced](./concepts/why-oito2_ui_iced.md) — o problema que ele resolve, por que Iced, e quando escolher o oito2_uikit no lugar dele.
-- [Como o oito2_ui_iced funciona](./concepts/how-oito2_ui_iced-works.md) — um passeio do tema aos widgets, foco, overlays, chrome da janela e configurações do sistema.
+- [Por que o OITO2 UI for Iced](./concepts/why-oito2_ui_iced.md) — o problema que ele resolve, por que Iced, e quando escolher outro SDK.
+- [Como o OITO2 UI for Iced funciona](./concepts/how-oito2_ui_iced-works.md) — um passeio do tema aos widgets, foco, overlays, chrome da janela e configurações do sistema.
 - [Visão geral da arquitetura](./concepts/architecture.md) — fluxo de dados, organização dos crates, dependências principais e as principais decisões de design.
 - [Glossário](./concepts/glossary.md) — os termos do projeto, de papéis de cor a goldens.
 
@@ -44,7 +44,7 @@ O oito2_ui_iced é um design system para apps desktop nativos em Rust feitos com
 - [Layout e densidade](./guides/layout-and-density.md) — arredondamento, densidade, tamanho do texto, movimento reduzido, tokens de espaçamento e layouts responsivos.
 - [Localização](./guides/localization.md) — strings em inglês e em português, formatos, datas e direção de leitura.
 - [Arquivos](./guides/files.md) — seletor de arquivos, área de soltar, validação de envios e downloads.
-- [Integração com o desktop](./guides/desktop-integration.md) — janelas sem decoração, chrome da janela, configurações do sistema e ids de aplicativo.
+- [Integração com o desktop](./guides/desktop-integration.md) — decoração da janela, chrome da janela, configurações do sistema e ids de aplicativo.
 - [Receitas](./guides/recipes/index.md) — ícones na bandeja com `iced::daemon`, notificações, início automático e empacotamento.
 
 ---
@@ -67,4 +67,5 @@ O oito2_ui_iced é um design system para apps desktop nativos em Rust feitos com
 ## 🤝 Como contribuir
 
 - [Guia de contribuição](contribuindo.md) — ambiente de desenvolvimento, verificações, testes e goldens, e o processo de lançamento.
+- [Changelog](../../CHANGELOG.md) — os lançamentos, com links para o changelog de cada crate (em inglês).
 - [Código de Conduta](codigo-de-conduta.md) e [Política de Segurança](seguranca.md).

@@ -4,11 +4,11 @@
 
 # Conformance and generators
 
-How the behavior stays equal to the oito2_ui specification, which files are generated, and what the CI runs. Code: `tools/sync-conformance.sh`, `crates/oito2_ui_iced_test_utils/src/conformance.rs`, `tools/icons`, `tools/fonts`, `.github/workflows/`.
+How the behavior stays equal to the OITO2 UI specification, which files are generated, and what the CI runs. Code: `tools/sync-conformance.sh`, `crates/oito2_ui_iced_test_utils/src/conformance.rs`, `tools/icons`, `tools/fonts`, `.github/workflows/`.
 
 ## Conformance vectors
 
-oito2_ui publishes the expected results of its rules as JSON suites in `conformance/`; every SDK runs them. The script copies the suites this repository runs from a release tag:
+OITO2 UI publishes the expected results of its rules as JSON suites in `conformance/`; every SDK runs them. The script copies the suites this repository runs from a release tag:
 
 ```bash
 tools/sync-conformance.sh <path to oito2_ui> <tag>
@@ -35,7 +35,7 @@ The other 12 suites (contrast, platform and window buttons) run in the `oito2_ui
 
 The message lists the failing cases with their input, the expected and the actual result. A suite answered by layout code in single precision is marked with `single_precision()`, which allows its rounding.
 
-A rule therefore changes in oito2_ui first, is released there, and reaches this repository with the script.
+A rule therefore changes in OITO2 UI first, is released there, and reaches this repository with the script.
 
 ### Known divergence: syntax tokens
 
@@ -43,14 +43,14 @@ The Flutter SDK highlights code with highlight.js; oito2_ui_iced uses TextMate g
 
 ## Lucide icons
 
-`crates/oito2_ui_iced/src/icon/lucide.rs` holds every Lucide icon as an `Icon` constant (`folder-open` is `FOLDER_OPEN`). It is generated from a Lucide checkout at a release tag — the tag oito2_ui uses — and never edited by hand:
+`crates/oito2_ui_iced/src/icon/lucide.rs` holds every Lucide icon as an `Icon` constant (`folder-open` is `FOLDER_OPEN`). It is generated from a Lucide checkout at a release tag — the tag OITO2 UI uses — and never edited by hand:
 
 ```bash
 cargo run -p oito2_ui_iced_icons -- generate <path to lucide>
 cargo run -p oito2_ui_iced_icons -- check <path to lucide>
 ```
 
-`generate` writes the module, copies the Lucide license next to it (`LICENSE-LUCIDE`) and records the tag and the icon count in `tools/icons/source.json`; `check` exits with status 1 when the module differs. The linker drops the icons an app doesn't use. `icon::Freedesktop` maps freedesktop.org icon names to Lucide icons, as oito2_ui does.
+`generate` writes the module, copies the Lucide license next to it (`LICENSE-LUCIDE`) and records the tag and the icon count in `tools/icons/source.json`; `check` exits with status 1 when the module differs. The linker drops the icons an app doesn't use. `icon::Freedesktop` maps freedesktop.org icon names to Lucide icons, as OITO2 UI does.
 
 ## Fonts
 
@@ -65,6 +65,7 @@ The showcase shows an API reference at the end of the component pages, generated
 | Workflow | Trigger | Jobs |
 |---|---|---|
 | `ci.yml` | Push to `main`, pull requests, manual | **checks**: `cargo fmt`, `cargo clippy` (`-D warnings`), `cargo doc` (`-D warnings`), `cargo deny`, `oito2_ui_iced_gen_docs --check`; **test**: the workspace tests with `ICED_TEST_BACKEND=tiny-skia` on Ubuntu, Windows and macOS (Windows and macOS don't fail the workflow), uploading failing snapshots; **msrv**: `cargo +1.97 check` |
-| `conformance.yml` | Push to `main`, pull requests, every Monday, manual | The vectors equal the oito2_ui release that `source.json` names; weekly and on demand, also the newest release |
+| `conformance.yml` | Push to `main`, pull requests, every Monday, manual | The vectors equal the OITO2 UI release that `source.json` names; weekly and on demand, also the newest release |
+| `release.yml` | Push of a `v*` tag | Checks that the tag is the workspace version and is on `main`, publishes to crates.io the crates whose version is not there yet, and drafts the GitHub release |
 
-Actions are pinned by commit SHA, permissions are read-only and every job has a timeout. There is no release workflow yet.
+Actions are pinned by commit SHA, permissions are read-only except where the release needs more, and every job has a timeout. See the [release process](../../../CONTRIBUTING.md#release-process).

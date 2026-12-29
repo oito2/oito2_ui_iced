@@ -40,6 +40,12 @@
 //! ```
 
 #![deny(missing_docs)]
+#![doc(
+    html_logo_url = "https://raw.githubusercontent.com/oito2/oito2_ui_iced/main/docs/img/icon-oito2_ui_iced-256.png"
+)]
+#![doc(
+    html_favicon_url = "https://raw.githubusercontent.com/oito2/oito2_ui_iced/main/docs/img/icon-oito2_ui_iced-32.png"
+)]
 
 pub mod code_block;
 pub mod font;

@@ -1,6 +1,6 @@
 # Animations
 
-oito2_ui_iced components animate their changes, such as a sliding marker, an opening section or a toast, with the Material curves and durations of oito2_ui, and keep every motion short so the interface stays responsive. They ask Iced for a frame only while something moves, so an app needs no subscription for them.
+oito2_ui_iced components animate their changes, such as a sliding marker, an opening section or a toast, with the Material curves and durations of OITO2 UI, and keep every motion short so the interface stays responsive. They ask Iced for a frame only while something moves, so an app needs no subscription for them.
 
 ## Reduced motion
 

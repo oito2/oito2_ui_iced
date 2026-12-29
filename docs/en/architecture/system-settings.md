@@ -25,7 +25,7 @@ oito2_ui_iced_settings (Iced glue)
   read(), subscription(), theme(), brightness(), contrast(), accent()
 ```
 
-Every reader is safe to call from any thread and never fails: a store that can't be read leaves its values empty, and the composition falls back to the defaults of the desktop. The same two crates serve the Tauri plugins of oito2_uikit, so every OITO2 Rust app reads the system the same way.
+Every reader is safe to call from any thread and never fails: a store that can't be read leaves its values empty, and the composition falls back to the defaults of the desktop. The same two crates serve the Tauri plugins of oito2_ui_svelte, so every OITO2 Rust app reads the system the same way.
 
 ## `SystemSettings`
 

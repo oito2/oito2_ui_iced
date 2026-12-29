@@ -4,7 +4,7 @@
 
 # Installation
 
-oito2_ui_iced is a set of Rust crates, not an application: "installing" it means adding the crates to an app. The repository also holds a showcase app, which you build from source. The project produces no binaries, installers or packages yet, and the crates are not on crates.io: every crate is at version `0.9.0-alpha.1` with `publish = false`.
+OITO2 UI for Iced is a set of Rust crates, not an application: "installing" it means adding the crates to an app. The repository also holds a showcase app, which you build from source. The project produces no binaries, installers or packages. The current version is `0.9.0-alpha.1`, a pre-release.
 
 ## Platform support
 
@@ -18,22 +18,24 @@ Install the [prerequisites](./prerequisites.md) of your system first.
 
 ## Add the crates to an app
 
-Add the crates you need from the Git repository, next to Iced 0.14:
+> **Not on crates.io yet.** Until the first pre-release is out, replace each `oito2_ui_iced*` version below with `{ git = "https://github.com/oito2/oito2_ui_iced" }`.
+
+Add the crates you need from [crates.io](https://crates.io/crates/oito2_ui_iced), next to Iced 0.14:
 
 ```toml
 [dependencies]
 iced = "0.14"
-oito2_ui_iced = { git = "https://github.com/oito2/oito2_ui_iced" }
+oito2_ui_iced = "=0.9.0-alpha.1"
 
 # Optional crates, as you need them:
-oito2_ui_iced_settings = { git = "https://github.com/oito2/oito2_ui_iced" }
-oito2_ui_iced_themes = { git = "https://github.com/oito2/oito2_ui_iced" }
-oito2_ui_iced_syntax = { git = "https://github.com/oito2/oito2_ui_iced" }
-oito2_ui_iced_extras = { git = "https://github.com/oito2/oito2_ui_iced" }
-oito2_ui_iced_files = { git = "https://github.com/oito2/oito2_ui_iced" }
+oito2_ui_iced_settings = "=0.9.0-alpha.1"
+oito2_ui_iced_themes = "=0.9.0-alpha.1"
+oito2_ui_iced_syntax = "=0.9.0-alpha.1"
+oito2_ui_iced_extras = "=0.9.0-alpha.1"
+oito2_ui_iced_files = "=0.9.0-alpha.1"
 ```
 
-Cargo finds each crate inside the repository and records the commit in `Cargo.lock`. To pin a commit explicitly, add `rev = "<commit>"` to each entry.
+A pre-release is pinned to its exact version with `=`, and every `oito2_ui_iced*` crate takes the same version, because they are released together. To try a change that has no release yet, use the Git repository in every entry, `{ git = "https://github.com/oito2/oito2_ui_iced" }`; Cargo records the commit in `Cargo.lock`.
 
 | Crate | Add it for |
 |---|---|
@@ -98,4 +100,4 @@ cargo run -p oito2_ui_iced_showcase
 
 Nothing outside the places Cargo always uses: the clone, its `target/` build directory, and the downloaded dependencies in Cargo's cache (`~/.cargo/registry` and `~/.cargo/git`). The showcase installs no desktop entry, icon or service, and writes no configuration or data files.
 
-To remove the showcase, delete the clone. To remove the crates from an app, delete their lines from its `Cargo.toml`; deleting the `oito2_ui_iced-*` directories under `~/.cargo/git/checkouts` and `~/.cargo/git/db` reclaims the cached Git checkout.
+To remove the showcase, delete the clone. To remove the crates from an app, delete their lines from its `Cargo.toml`; the downloaded sources stay in Cargo's cache, shared by every project.

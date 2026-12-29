@@ -8,7 +8,7 @@ Como os widgets do OITO2 obtêm seus textos, números e datas em inglês e em po
 
 ## As strings
 
-`oito2_ui_iced::l10n::Localizations` guarda todos os textos que os widgets mostram — tooltips dos botões da janela, "Copiado", "Limpar", rótulos do calendário, mensagens de envio de arquivos — conferidos com os vetores de conformidade `l10n/messages` do oito2_ui.
+`oito2_ui_iced::l10n::Localizations` guarda todos os textos que os widgets mostram — tooltips dos botões da janela, "Copiado", "Limpar", rótulos do calendário, mensagens de envio de arquivos — conferidos com os vetores de conformidade `l10n/messages` do OITO2 UI.
 
 | Construtor | Idioma |
 |---|---|
@@ -32,7 +32,7 @@ Entre os widgets que recebem um `&Localizations` estão os botões de fechar e d
 
 ## Números, tamanhos e tempos relativos
 
-`oito2_ui_iced::format::Format` formata para uma tag de idioma, com as regras do oito2_ui (conferidas com os vetores de conformidade `format`):
+`oito2_ui_iced::format::Format` formata para uma tag de idioma, com as regras do OITO2 UI (conferidas com os vetores de conformidade `format`):
 
 ```rust
 use std::time::{Duration, SystemTime};

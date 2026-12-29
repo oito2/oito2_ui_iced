@@ -186,6 +186,41 @@ fn unknown_languages_show_plain_text() {
 }
 
 #[test]
+fn code_past_the_highlight_limit_shows_plain() {
+    // 25 UTF-16 code units and 26 bytes.
+    let code = "fn main() { let é = 42; }";
+    let theme = Theme::dark();
+    let rust = |limit| {
+        pixels(
+            block(code)
+                .language("rust")
+                .max_highlight_length(limit)
+                .into(),
+            &theme,
+            "limited",
+        )
+    };
+    let plain = pixels(block(code).into(), &theme, "plain");
+
+    assert!(support::difference(&plain, &rust(24)) == 0.0);
+    assert!(support::difference(&plain, &rust(25)) > 0.0);
+}
+
+#[test]
+fn the_block_has_room_for_its_copy_button() {
+    let framed: Element<'_, Message> = iced::widget::container(block("x").padding(0))
+        .id("block")
+        .into();
+    let mut ui = Simulator::with_settings(settings(), framed);
+    let bounds = ui
+        .find(iced::widget::Id::new("block"))
+        .expect("block")
+        .bounds();
+
+    assert_eq!(bounds.height, size::BUTTON_HEIGHT + 2.0 * spacing::XS);
+}
+
+#[test]
 fn a_theme_change_recolors_the_code() {
     let view = || block("let x = 42; // answer").language("rust").into();
 

@@ -23,6 +23,7 @@ use oito2_ui_iced_test_utils as support;
 use iced::keyboard::key::Named;
 use iced_test::simulator;
 use oito2_ui_iced::collections::TreeCollection;
+use oito2_ui_iced::l10n::Localizations;
 use oito2_ui_iced::theme::{Brightness, Contrast};
 use oito2_ui_iced::tokens::Accent;
 use oito2_ui_iced::widget::json_tree_view::{self, JsonEntry, JsonSummary, JsonValue};
@@ -99,7 +100,7 @@ fn paths_for_keys_and_indexes() {
 #[test]
 fn the_tree_opens_to_the_expand_depth() {
     let data = value(&json!({"a": {"b": {"c": 1}}, "z": [1]}));
-    let tree = json_tree_view::json_tree(&data, json_tree_view::DEFAULT_ROOT_LABEL);
+    let tree = json_tree_view::json_tree(&data, Localizations::en().json_root());
 
     assert!(json_tree_view::expanded_to_depth(&tree, 0).is_empty());
     assert_eq!(json_tree_view::expanded_to_depth(&tree, 1), ["$"]);
@@ -118,7 +119,7 @@ fn the_tree_opens_to_the_expand_depth() {
 fn shows_keys_values_and_sizes() {
     let data =
         value(&json!({"name": "oito2", "stars": 42, "tags": ["ui"], "ok": true, "none": null}));
-    let tree = json_tree_view::json_tree(&data, json_tree_view::DEFAULT_ROOT_LABEL);
+    let tree = json_tree_view::json_tree(&data, Localizations::en().json_root());
     let state = opened(&tree, 1);
     let mut ui = Simulator::with_settings(support::settings(), view(&tree, &state, ""));
 
@@ -146,7 +147,7 @@ fn shows_values_json_cannot_encode() {
         ),
         ("half".into(), JsonValue::Float(0.5)),
     ]);
-    let tree = json_tree_view::json_tree(&data, json_tree_view::DEFAULT_ROOT_LABEL);
+    let tree = json_tree_view::json_tree(&data, Localizations::en().json_root());
     let state = opened(&tree, 1);
     let mut ui = Simulator::with_settings(support::settings(), view(&tree, &state, ""));
 
@@ -164,7 +165,7 @@ fn shows_values_json_cannot_encode() {
 #[test]
 fn a_query_filters_by_key_and_value() {
     let data = value(&json!({"name": "oito2", "tags": ["ui", "iced"]}));
-    let tree = json_tree_view::json_tree(&data, json_tree_view::DEFAULT_ROOT_LABEL);
+    let tree = json_tree_view::json_tree(&data, Localizations::en().json_root());
     let state = opened(&tree, 0);
     let mut ui = Simulator::with_settings(support::settings(), view(&tree, &state, "iced"));
 
@@ -180,7 +181,7 @@ fn a_query_filters_by_key_and_value() {
 #[test]
 fn the_keyboard_opens_branches() {
     let data = value(&json!({"a": {"b": 1}}));
-    let tree = json_tree_view::json_tree(&data, json_tree_view::DEFAULT_ROOT_LABEL);
+    let tree = json_tree_view::json_tree(&data, Localizations::en().json_root());
     let state = opened(&tree, 1);
     let mut ui = Simulator::with_settings(support::settings(), view(&tree, &state, ""));
 
@@ -211,7 +212,7 @@ fn snapshot(theme: &Theme, name: &str) {
         "license": null,
         "tags": ["iced", "ui"],
     }));
-    let tree = json_tree_view::json_tree(&data, json_tree_view::DEFAULT_ROOT_LABEL);
+    let tree = json_tree_view::json_tree(&data, Localizations::en().json_root());
     let state = opened(&tree, 2);
     let mut ui = Simulator::with_size(support::settings(), (300.0, 360.0), view(&tree, &state, ""));
     let snapshot = ui.snapshot(theme).expect("snapshot");

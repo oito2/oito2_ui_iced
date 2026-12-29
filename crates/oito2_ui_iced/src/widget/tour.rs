@@ -423,6 +423,8 @@ struct Messages<Message> {
 /// The step the layer shows.
 struct Active<'a, Message> {
     index: usize,
+    /// Whether no step follows this one.
+    last: bool,
     target: Option<Id>,
     placement: Placement,
     wait_for_tap: bool,
@@ -479,6 +481,7 @@ impl<'a, Message: Clone + 'a> From<Host<'a, Message>> for Element<'a, Message> {
 
             Some(Active {
                 index,
+                last: index + 1 >= tour.steps.len(),
                 target: step.target.clone(),
                 placement: step.placement,
                 wait_for_tap: step.wait_for_tap,
@@ -1388,6 +1391,10 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Layer<'_, Messag
             && let IcedEvent::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. }) = event
         {
             let rtl = self.direction == ReadingDirection::RightToLeft;
+            // Only the button of the last step ends the tour.
+            let following = (!active.last)
+                .then(|| active.messages.next.clone())
+                .flatten();
             let message = match key {
                 keyboard::Key::Named(key::Named::Escape) => Some(active.messages.skip.clone()),
                 keyboard::Key::Named(key::Named::ArrowRight) if modifiers.is_empty() => {
@@ -1396,12 +1403,12 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Layer<'_, Messag
                             .then(|| active.messages.previous.clone())
                             .flatten()
                     } else {
-                        active.messages.next.clone()
+                        following
                     })
                 }
                 keyboard::Key::Named(key::Named::ArrowLeft) if modifiers.is_empty() => {
                     Some(if rtl {
-                        active.messages.next.clone()
+                        following
                     } else {
                         (active.index > 0)
                             .then(|| active.messages.previous.clone())

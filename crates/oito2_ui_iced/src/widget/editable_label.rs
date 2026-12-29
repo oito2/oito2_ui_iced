@@ -18,7 +18,7 @@
 //!
 //! A double click, Enter or F2 on the focused label starts editing with
 //! the whole text selected. Enter or leaving the field keeps the change,
-//! publishing the trimmed text when it changed and is not empty; Escape
+//! publishing the trimmed text, which may be empty, when it changed; Escape
 //! restores the text. Enter and Escape return the focus to the label.
 //! Without [`EditableLabel::on_submit`] the label is read-only and skipped
 //! by focus traversal.
@@ -140,12 +140,11 @@ struct LabelState {
     draft: String,
 }
 
-/// Returns the trimmed `draft` when it is not empty and differs from
-/// `text`: the text to publish when editing ends with the change kept.
+/// Returns the trimmed `draft` when it differs from `text`: the text to publish when editing ends with the change kept.
 fn submitted(draft: &str, text: &str) -> Option<String> {
     let trimmed = draft.trim();
 
-    (!trimmed.is_empty() && trimmed != text).then(|| trimmed.to_owned())
+    (trimmed != text).then(|| trimmed.to_owned())
 }
 
 /// Returns whether `event` is a press of `named` without modifiers.
@@ -306,9 +305,10 @@ mod tests {
     use super::submitted;
 
     #[test]
-    fn only_trimmed_non_empty_changes_are_submitted() {
+    fn only_trimmed_changes_are_submitted() {
         assert_eq!(submitted("  Ideas ", "Notes"), Some("Ideas".to_owned()));
         assert_eq!(submitted("Notes ", "Notes"), None);
-        assert_eq!(submitted("   ", "Notes"), None);
+        assert_eq!(submitted("   ", "Notes"), Some(String::new()));
+        assert_eq!(submitted("   ", ""), None);
     }
 }

@@ -33,6 +33,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With touch, controls keep their size and answer in an area of at least 48 pixels.
 - `window::resize_handles` takes the `WindowState`: the handles are gone while the window is maximized, full screen or decorated by the system, and on macOS. The corners are an L with 16-pixel arms (`window::RESIZE_CORNER`).
 - `WindowState` has the new fields `decoration_mode` and `system_decorated`; while the system decorates the window, `TitleBar` is a plain toolbar.
+- The chips of a `choice_chip_bar` are connected segments in one outline, and `ChoiceChipBar::pill` is gone; `spacing` is only the space between rows.
+- `TreeView::on_activate` no longer replaces opening and closing: Enter or a double click on a branch does both. A disabled node is not activated.
+- `editable_label` also submits a blank text, as an empty one.
+- `json_tree_view::DEFAULT_ROOT_LABEL` is gone: take the label of the root from `Localizations::json_root`. An object or array more than 256 levels deep is a leaf.
+- The text of an obscured `copy_field` leaves the clipboard 60 seconds after a copy (`copy::SECRET_CLEAR_DELAY`).
+- A password shown in a password field hides when the window loses the focus.
+- `pin_entry` needs messages that are `Clone`.
 
 ### Fixed
 
@@ -50,6 +57,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Carousels, diagonal clips, draggables, expandables, splitters and swaps are clipped by the scrollable around them.
 - The picture of an avatar covers its initials.
 - The hover and press layers of transparent controls have the color of the content in place of a gray that darkened them in the dark theme.
+- A `border_container` around content that fills the width no longer disappears.
+- The labels of the marks at the ends of a slider stay inside it.
+- The forward arrow key no longer ends a tour on its last step.
+- A number entry keeps the text being typed when the application rebuilds the view.
+- Resizing a floating panel at the edge of its area keeps its top left corner.
+- A progress of `NaN` shows as 0%.
+- Views with a search host handle the events of their overlays.
+- A drag of a pane divider no longer counts as the first click of a double click.
 
 ### Added
 
@@ -94,3 +109,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Utilities without a user interface**: list, selection, tree and asynchronous list collections with text folding; byte size, compact number and relative time formats; key chords, shortcuts and a command registry; strings in English and Brazilian Portuguese; `Date` and `Time` types with localized formats.
 - **Platform rules**: re-export of `oito2_ui_core` (desktop environment, window control style, button layout).
 - **Features**: `svg` (default), `image` (avatar photos), `qr_code` and `markdown` style catalogs.
+- `PanedView::collapsed` and `on_collapsed_change`: the pane collapses and expands with a drag, the arrow keys, a double click, Enter or Space.
+- `TreeView::on_context_menu`, `check_state` with `on_check_change`, and `pending`; `TreeState::reload_children`.
+- `context_menu` opens with a long press; `ContextMenu::position` opens it from the application and `highlight_first` highlights its first item.
+- `CopyButton::clear_after`: clears the clipboard some time after a copy.
+- `PinEntry::paste_label`: a menu with the paste action.
+- A marquee pauses and resumes with a click, Enter or Space, and `Marquee::id`.

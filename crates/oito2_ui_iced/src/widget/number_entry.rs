@@ -271,6 +271,9 @@ struct Scrub {
 struct EntryState {
     /// The text in the field while it differs from the formatted value.
     draft: Option<String>,
+    /// Whether the user typed the text of the field since it last showed a
+    /// value.
+    edited: bool,
     /// The value, decimals and locale the field was shown for.
     shown: Option<(u64, usize, &'static str)>,
     /// The drag on the buttons, while the left button is held on them.
@@ -316,6 +319,7 @@ impl<Message> Logic<'_, Message> {
         let next = normalize(value, config.decimals, config.min, config.max);
 
         state.draft = Some(config.format(next));
+        state.edited = false;
 
         if next != config.value
             && let Some(on_change) = &self.on_change
@@ -337,6 +341,7 @@ impl<Message> Logic<'_, Message> {
             Some(parsed) if self.enabled() => self.set(state, parsed, effects),
             _ => {
                 state.draft = None;
+                state.edited = false;
                 effects.rebuild();
             }
         }
@@ -449,6 +454,7 @@ impl<Message> Logic<'_, Message> {
             Signal::Own(Entry::Input(text)) => {
                 if self.enabled() && self.config.format.accepts_number(&text) {
                     state.draft = Some(text);
+                    state.edited = true;
                 }
 
                 effects.rebuild();
@@ -501,8 +507,9 @@ impl<Message> Logic<'_, Message> {
     }
 
     /// Reconciles the state with the value, the decimals and the format:
-    /// a new value or number of decimals replaces the typed text, and so
-    /// does a new format while the field has no focus.
+    /// a new value or number of decimals replaces the text of the field,
+    /// except while the user is typing in it, and so does a new format while
+    /// the field has no focus.
     fn reconcile(&self, state: &mut EntryState, focused: bool) -> Reconcile {
         let config = &self.config;
         let shown = (
@@ -519,8 +526,11 @@ impl<Message> Logic<'_, Message> {
             None => false,
         };
 
-        if replace && state.draft.is_some() {
+        let editing = focused && state.edited;
+
+        if replace && !editing && state.draft.is_some() {
             state.draft = None;
+            state.edited = false;
 
             Reconcile {
                 rebuild: true,

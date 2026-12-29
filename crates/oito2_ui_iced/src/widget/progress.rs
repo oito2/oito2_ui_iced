@@ -145,6 +145,15 @@ fn ease_in_out(t: f32) -> f32 {
     bezier(0.0, 1.0, (low + high) / 2.0)
 }
 
+/// `value` clamped to 0 to 1; NaN, such as 0 of 0 items, is no progress.
+fn fraction(value: f32) -> f32 {
+    if value.is_nan() {
+        0.0
+    } else {
+        value.clamp(0.0, 1.0)
+    }
+}
+
 /// The position of the moving bar of an indeterminate linear indicator
 /// after `elapsed`, from 0 (start of the track) to 1 (end of the track):
 /// eased, forth in one period and back in the next.
@@ -223,7 +232,7 @@ pub struct Linear<'a> {
 /// zero shows at least a circle.
 pub fn linear<'a>(value: f32) -> Linear<'a> {
     Linear {
-        value: Some(value.clamp(0.0, 1.0)),
+        value: Some(fraction(value)),
         ..linear_indeterminate()
     }
 }
@@ -401,7 +410,7 @@ pub struct Circular<'a> {
 /// with a 4-pixel ring.
 pub fn circular<'a>(value: f32) -> Circular<'a> {
     Circular {
-        value: Some(value.clamp(0.0, 1.0)),
+        value: Some(fraction(value)),
         ..circular_indeterminate()
     }
 }
@@ -564,6 +573,13 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn nan_is_no_progress() {
+        assert_eq!(linear(f32::NAN).value, Some(0.0));
+        assert_eq!(circular(f32::NAN).value, Some(0.0));
+        assert_eq!(linear(2.0).value, Some(1.0));
+    }
 
     fn close(a: f32, b: f32) -> bool {
         (a - b).abs() < 1e-3

@@ -103,7 +103,9 @@ impl File {
         self
     }
 
-    /// Marks the item as a directory, which a file upload refuses.
+    /// Marks the item as a directory, which a file upload refuses unless its
+    /// controller [accepts
+    /// directories](crate::upload::Controller::accept_directories).
     #[must_use]
     pub fn as_directory(mut self) -> Self {
         self.directory = true;

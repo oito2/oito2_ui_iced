@@ -122,9 +122,11 @@ pub struct DropZone<'a, Message> {
     choose_files: Cow<'a, str>,
     choose_file: Cow<'a, str>,
     drop_files_here: Cow<'a, str>,
+    drop_files_or_folders_here: Cow<'a, str>,
     on_choose: Option<Message>,
     on_drop: Option<Box<dyn Fn(Vec<File>) -> Message + 'a>>,
     multiple: bool,
+    accept_directories: bool,
     enabled: bool,
     hint: Option<Cow<'a, str>>,
     min_height: f32,
@@ -145,6 +147,8 @@ pub fn drop_zone<'a, Message>(localizations: &Localizations) -> DropZone<'a, Mes
         choose_files: Cow::Borrowed(localizations.choose_files()),
         choose_file: Cow::Borrowed(localizations.choose_file()),
         drop_files_here: Cow::Borrowed(localizations.drop_files_here()),
+        drop_files_or_folders_here: Cow::Borrowed(localizations.drop_files_or_folders_here()),
+        accept_directories: false,
         on_choose: None,
         on_drop: None,
         multiple: true,
@@ -180,6 +184,15 @@ impl<'a, Message> DropZone<'a, Message> {
     #[must_use]
     pub fn multiple(mut self, multiple: bool) -> Self {
         self.multiple = multiple;
+        self
+    }
+
+    /// Sets whether the title invites folders too (false by default). Dropped
+    /// directories reach the drop message either way, marked by
+    /// [`File::directory`].
+    #[must_use]
+    pub fn accept_directories(mut self, accept_directories: bool) -> Self {
+        self.accept_directories = accept_directories;
         self
     }
 
@@ -244,8 +257,10 @@ impl<'a, Message: Clone + 'a> From<DropZone<'a, Message>> for Element<'a, Messag
         } else {
             zone.choose_file
         };
-        let title = if can_drop {
-            zone.drop_files_here.clone()
+        let title = if can_drop && zone.accept_directories {
+            zone.drop_files_or_folders_here
+        } else if can_drop {
+            zone.drop_files_here
         } else {
             choose.clone()
         };

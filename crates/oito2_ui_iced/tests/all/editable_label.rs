@@ -251,20 +251,19 @@ fn enter_edits_and_leaving_the_field_keeps_the_trimmed_text() {
 }
 
 #[test]
-fn unchanged_or_blank_text_is_not_submitted() {
+fn unchanged_text_is_not_submitted_and_blank_text_is_empty() {
     let mut ui = Harness::new(Notes::new());
 
     ui.key(Named::Tab);
     ui.key(Named::F2);
     ui.type_text("Notes");
     ui.key(Named::Enter);
+    assert!(ui.messages.is_empty());
 
     ui.key(Named::F2);
     ui.type_text("   ");
     ui.key(Named::Enter);
-
-    assert!(ui.messages.is_empty());
-    assert!(ui.find("Notes").is_some());
+    assert_eq!(ui.messages, vec![Message::Rename(String::new())]);
 }
 
 #[test]

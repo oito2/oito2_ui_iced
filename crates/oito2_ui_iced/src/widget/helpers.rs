@@ -18,10 +18,15 @@
 
 use std::time::{Duration, Instant};
 
+use iced::advanced::Shell;
 use iced::keyboard::key::Named;
+use iced::{Event, Point, touch, window};
 
 /// How far a finger may move before a touch is a drag, not a tap.
 pub(crate) const TOUCH_SLOP: f32 = 18.0;
+
+/// How long a finger rests on a target before the touch is a long press.
+pub(crate) const LONG_PRESS_TIMEOUT: Duration = Duration::from_millis(500);
 
 /// The longest time between two clicks on the same target that still makes
 /// a double click.
@@ -62,6 +67,88 @@ impl<T: PartialEq> DoubleClick<T> {
     /// Forgets the pending click.
     pub fn cancel(&mut self) {
         self.pending = None;
+    }
+}
+
+/// Tells a long press of one finger from a tap and from a drag, timed by the
+/// redraw events of the window.
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct LongPress {
+    press: Option<Resting>,
+}
+
+/// A finger that rests where it was pressed.
+#[derive(Debug, Clone, Copy)]
+struct Resting {
+    finger: touch::Finger,
+    /// Where the press was, in the coordinates of its event.
+    start: Point,
+    /// Where the press was, in the coordinates of the caller.
+    target: Point,
+    /// The first frame after the press.
+    since: Option<Instant>,
+}
+
+impl LongPress {
+    /// Follows `event`, after the content handled it: `target` is where the
+    /// cursor is, or `None` when a press there does not count. Returns the
+    /// finger and the target of its press once it has rested long enough;
+    /// the event is then captured, so only the innermost target takes it.
+    pub(crate) fn update<Message>(
+        &mut self,
+        event: &Event,
+        target: Option<Point>,
+        shell: &mut Shell<'_, Message>,
+    ) -> Option<(touch::Finger, Point)> {
+        match event {
+            Event::Touch(touch::Event::FingerPressed { id, position }) => {
+                self.press = match (self.press, target) {
+                    (None, Some(target)) => {
+                        shell.request_redraw();
+                        Some(Resting {
+                            finger: *id,
+                            start: *position,
+                            target,
+                            since: None,
+                        })
+                    }
+                    // A second finger starts another gesture.
+                    _ => None,
+                };
+                None
+            }
+            Event::Touch(touch::Event::FingerMoved { id, position }) => {
+                if self.press.is_some_and(|press| {
+                    press.finger == *id && press.start.distance(*position) > TOUCH_SLOP
+                }) {
+                    self.press = None;
+                }
+                None
+            }
+            Event::Touch(touch::Event::FingerLifted { .. } | touch::Event::FingerLost { .. }) => {
+                self.press = None;
+                None
+            }
+            Event::Window(window::Event::RedrawRequested(now)) => {
+                let press = self.press.as_mut()?;
+                let until = *press.since.get_or_insert(*now) + LONG_PRESS_TIMEOUT;
+
+                if *now < until {
+                    shell.request_redraw_at(until);
+                    return None;
+                }
+
+                let press = self.press.take()?;
+
+                if shell.is_event_captured() {
+                    return None;
+                }
+
+                shell.capture_event();
+                Some((press.finger, press.target))
+            }
+            _ => None,
+        }
     }
 }
 

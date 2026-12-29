@@ -214,6 +214,25 @@ fn the_left_arrow_does_nothing_on_the_first_step() {
 }
 
 #[test]
+fn the_forward_arrow_does_not_end_the_tour() {
+    let tour = at(three_steps(false), 2);
+
+    let mut ui = open(&tour);
+    ui.tap_key(Named::ArrowRight);
+    assert_eq!(messages(ui), Vec::<Message>::new());
+
+    let mut ui = simulator::Simulator::with_size(
+        support::settings(),
+        SIZE,
+        tour::host(page(), &tour)
+            .on_event(Message::Tour)
+            .direction(ReadingDirection::RightToLeft),
+    );
+    ui.tap_key(Named::ArrowLeft);
+    assert_eq!(messages(ui), Vec::<Message>::new());
+}
+
+#[test]
 fn without_a_message_the_card_is_inert() {
     let tour = at(three_steps(false), 1);
     let mut ui =

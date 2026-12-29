@@ -552,6 +552,9 @@ pub(crate) fn field_control<'a, Message: Clone + 'a>(
 /// text input does not report, such as Escape, the arrows or the wheel.
 #[cfg_attr(not(feature = "svg"), allow(dead_code))]
 pub(crate) mod host {
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
     use iced::advanced::layout::{self, Layout};
     use iced::advanced::widget::operation::{Focusable, Operation, TextInput};
     use iced::advanced::widget::{Id, Tree, Widget, tree};
@@ -687,7 +690,7 @@ pub(crate) mod host {
         fresh: bool,
     }
 
-    impl<'a, S: Default + 'static, Message: 'a, Own: 'a> Host<'a, S, Message, Own> {
+    impl<'a, S: Default + 'static, Message: 'a, Own: 'static> Host<'a, S, Message, Own> {
         /// Hosts the composition `view` builds from the state, rebuilt
         /// whenever the handler asks for it.
         pub(crate) fn new(
@@ -729,11 +732,17 @@ pub(crate) mod host {
     }
 
     /// The state of the host in the widget tree.
-    struct State<S> {
+    struct State<S, Own> {
         user: S,
         input_focused: bool,
         pending: Option<(Target, bool)>,
+        /// The own events of the overlays of the composition, handled at the
+        /// next event of the host.
+        queue: Queue<Own>,
     }
+
+    /// Own events shared by the host and the overlays of its composition.
+    type Queue<Own> = Rc<RefCell<Vec<Own>>>;
 
     /// Finds the text input and the focused elements of a composition.
     #[derive(Default)]
@@ -887,10 +896,15 @@ pub(crate) mod host {
     where
         S: Default + 'static,
         Message: 'a,
-        Own: 'a,
+        Own: 'static,
     {
         /// Tells the handler that the input focus changed when it did.
-        fn track_focus(&self, state: &mut State<S>, focused: bool, effects: &mut Effects<Message>) {
+        fn track_focus(
+            &self,
+            state: &mut State<S, Own>,
+            focused: bool,
+            effects: &mut Effects<Message>,
+        ) {
             if focused != state.input_focused {
                 state.input_focused = focused;
                 (self.handler)(&mut state.user, Signal::Focus(focused), effects);
@@ -902,10 +916,10 @@ pub(crate) mod host {
     where
         S: Default + 'static,
         Message: 'a,
-        Own: 'a,
+        Own: 'static,
     {
         fn tag(&self) -> tree::Tag {
-            tree::Tag::of::<State<S>>()
+            tree::Tag::of::<State<S, Own>>()
         }
 
         fn state(&self) -> tree::State {
@@ -913,6 +927,7 @@ pub(crate) mod host {
                 user: S::default(),
                 input_focused: false,
                 pending: None,
+                queue: Queue::<Own>::default(),
             })
         }
 
@@ -923,7 +938,7 @@ pub(crate) mod host {
         fn diff(&self, tree: &mut Tree) {
             match &self.view {
                 Some(view) => {
-                    let current = view(&tree.state.downcast_ref::<State<S>>().user);
+                    let current = view(&tree.state.downcast_ref::<State<S, Own>>().user);
                     tree.diff_children(std::slice::from_ref(&current));
                 }
                 None => tree.diff_children(std::slice::from_ref(&self.content)),
@@ -947,7 +962,7 @@ pub(crate) mod host {
             let Tree {
                 state, children, ..
             } = tree;
-            let state = state.downcast_mut::<State<S>>();
+            let state = state.downcast_mut::<State<S, Own>>();
             let Some(child) = children.first_mut() else {
                 return layout::Node::new(Size::ZERO);
             };
@@ -1023,12 +1038,16 @@ pub(crate) mod host {
             let Tree {
                 state, children, ..
             } = tree;
-            let state = state.downcast_mut::<State<S>>();
+            let state = state.downcast_mut::<State<S, Own>>();
             let Some(child) = children.first_mut() else {
                 return;
             };
 
             let mut effects = Effects::new();
+
+            for own in state.queue.take() {
+                (self.handler)(&mut state.user, Signal::Own(own), &mut effects);
+            }
 
             let before = probe(&mut self.content, child, content_layout, renderer);
             self.track_focus(state, before.input_focused, &mut effects);
@@ -1180,6 +1199,7 @@ pub(crate) mod host {
             translation: Vector,
         ) -> Option<overlay::Element<'b, Message, Theme, iced::Renderer>> {
             let content_layout = layout.children().next()?;
+            let queue = Rc::clone(&tree.state.downcast_ref::<State<S, Own>>().queue);
 
             self.content
                 .as_widget_mut()
@@ -1190,7 +1210,7 @@ pub(crate) mod host {
                     viewport,
                     translation,
                 )
-                .map(AppOnly::wrap)
+                .map(|content| Forward::wrap(content, queue))
         }
     }
 
@@ -1198,30 +1218,33 @@ pub(crate) mod host {
     where
         S: Default + 'static,
         Message: 'a,
-        Own: 'a,
+        Own: 'static,
     {
         fn from(host: Host<'a, S, Message, Own>) -> Self {
             Element::new(host)
         }
     }
 
-    /// An overlay of the composition, such as a tooltip, that publishes
-    /// the app messages of its content and drops its own events.
-    struct AppOnly<'b, Message, Own> {
+    /// An overlay of the composition, such as a tooltip or a menu, that
+    /// publishes the app messages of its content and queues its own events
+    /// for the host.
+    struct Forward<'b, Message, Own> {
         content: overlay::Element<'b, Msg<Message, Own>, Theme, iced::Renderer>,
+        queue: Queue<Own>,
     }
 
-    impl<'b, Message: 'b, Own: 'b> AppOnly<'b, Message, Own> {
+    impl<'b, Message: 'b, Own: 'b> Forward<'b, Message, Own> {
         /// Wraps `content` in an overlay element of app messages.
         fn wrap(
             content: overlay::Element<'b, Msg<Message, Own>, Theme, iced::Renderer>,
+            queue: Queue<Own>,
         ) -> overlay::Element<'b, Message, Theme, iced::Renderer> {
-            overlay::Element::new(Box::new(Self { content }))
+            overlay::Element::new(Box::new(Self { content, queue }))
         }
     }
 
     impl<'b, Message: 'b, Own: 'b> overlay::Overlay<Message, Theme, iced::Renderer>
-        for AppOnly<'b, Message, Own>
+        for Forward<'b, Message, Own>
     {
         fn layout(&mut self, renderer: &iced::Renderer, bounds: Size) -> layout::Node {
             self.content.as_overlay_mut().layout(renderer, bounds)
@@ -1272,8 +1295,12 @@ pub(crate) mod host {
             }
 
             for message in messages {
-                if let Msg::App(message) = message {
-                    shell.publish(message);
+                match message {
+                    Msg::App(message) => shell.publish(message),
+                    Msg::Own(own) => {
+                        self.queue.borrow_mut().push(own);
+                        shell.request_redraw();
+                    }
                 }
             }
         }
@@ -1294,10 +1321,12 @@ pub(crate) mod host {
             layout: Layout<'c>,
             renderer: &iced::Renderer,
         ) -> Option<overlay::Element<'c, Message, Theme, iced::Renderer>> {
+            let queue = Rc::clone(&self.queue);
+
             self.content
                 .as_overlay_mut()
                 .overlay(layout, renderer)
-                .map(AppOnly::wrap)
+                .map(|content| Forward::wrap(content, queue))
         }
 
         fn index(&self) -> f32 {

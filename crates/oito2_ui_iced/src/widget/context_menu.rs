@@ -13,13 +13,19 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-//! A region that opens a menu on a secondary click or from the keyboard.
+//! A region that opens a menu on a secondary click, a long press or from the
+//! keyboard.
 //!
-//! [`context_menu`] wraps an element: a right click on it, or Shift+F10 or
-//! the Menu key while a widget inside it has the focus, publishes the open
-//! request. The menu opens where the pointer was, or over the center of the
-//! region from the keyboard with its first enabled item highlighted. The
-//! menu is the one of [`menu`](super::menu), with the same keys and items.
+//! [`context_menu`] wraps an element: a right click or a long press of a
+//! finger on it, or Shift+F10 or the Menu key while a widget inside it has
+//! the focus, publishes the open request. The menu opens where the pointer
+//! was, or over the center of the region from the keyboard with its first
+//! enabled item highlighted. The menu is the one of [`menu`](super::menu),
+//! with the same keys and items.
+//!
+//! The application can also open the menu by itself, over the center of the
+//! region or at a [position](ContextMenu::position), such as the one the
+//! [tree view](super::tree_view::TreeView::on_context_menu) reports.
 //!
 //! ```no_run
 //! use oito2_ui_iced::widget::{context_menu, menu};
@@ -49,10 +55,10 @@ use iced::advanced::widget::{Operation, Tree, Widget, tree};
 use iced::advanced::{Clipboard, Shell, overlay, renderer};
 use iced::keyboard::{self, key};
 use iced::widget::Space;
-use iced::{Event, Length, Point, Rectangle, Size, Vector, mouse};
+use iced::{Event, Length, Point, Rectangle, Size, Vector, mouse, touch};
 
 use super::menu::{Item, List, anchored_menu};
-use crate::widget::helpers::ReadingDirection;
+use crate::widget::helpers::{LongPress, ReadingDirection};
 use crate::{Element, Theme};
 
 /// A closure that turns the requested open state into a message.
@@ -64,11 +70,13 @@ pub struct ContextMenu<'a, Message> {
     items: Vec<Item<'a, Message>>,
     open: bool,
     on_open_change: Option<OnOpenChange<'a, Message>>,
+    position: Option<Point>,
+    highlight_first: Option<bool>,
     direction: ReadingDirection,
 }
 
-/// Wraps `content` with a menu of `items` that opens on a right click, or
-/// on Shift+F10 or the Menu key while a widget inside `content` has the
+/// Wraps `content` with a menu of `items` that opens on a right click or
+/// a long press, or on Shift+F10 or the Menu key while a widget inside `content` has the
 /// focus.
 pub fn context_menu<'a, Message>(
     content: impl Into<Element<'a, Message>>,
@@ -79,6 +87,8 @@ pub fn context_menu<'a, Message>(
         items: items.into_iter().collect(),
         open: false,
         on_open_change: None,
+        position: None,
+        highlight_first: None,
         direction: ReadingDirection::LeftToRight,
     }
 }
@@ -92,12 +102,29 @@ impl<'a, Message> ContextMenu<'a, Message> {
     }
 
     /// Sets the closure that turns the requested open state into a message:
-    /// `true` on a right click, Shift+F10 or the Menu key; `false` on
+    /// `true` on a right click, a long press, Shift+F10 or the Menu key; `false` on
     /// Escape, a click outside the menu, Tab, or after an item that closes
     /// the menu. Without it the menu never opens.
     #[must_use]
     pub fn on_open_change(mut self, on_open_change: impl Fn(bool) -> Message + 'a) -> Self {
         self.on_open_change = Some(Box::new(on_open_change));
+        self
+    }
+
+    /// Sets where the menu opens, in window coordinates, instead of where
+    /// the region was pressed.
+    #[must_use]
+    pub fn position(mut self, position: impl Into<Option<Point>>) -> Self {
+        self.position = position.into();
+        self
+    }
+
+    /// Sets whether the menu opens with its first enabled item highlighted.
+    /// By default it does when it opened from the keyboard, or from the
+    /// application without a [position](Self::position).
+    #[must_use]
+    pub fn highlight_first(mut self, highlight_first: bool) -> Self {
+        self.highlight_first = Some(highlight_first);
         self
     }
 
@@ -117,6 +144,8 @@ impl<'a, Message: Clone + 'a> From<ContextMenu<'a, Message>> for Element<'a, Mes
             items,
             open,
             on_open_change,
+            position,
+            highlight_first,
             direction,
         } = menu;
 
@@ -133,7 +162,10 @@ impl<'a, Message: Clone + 'a> From<ContextMenu<'a, Message>> for Element<'a, Mes
 
         Element::new(Region {
             children: [content, pin.into()],
+            open,
             on_open: if open { None } else { request(true) },
+            position,
+            highlight_first,
             focus_first,
         })
     }
@@ -142,16 +174,25 @@ impl<'a, Message: Clone + 'a> From<ContextMenu<'a, Message>> for Element<'a, Mes
 /// The tree state of a [`Region`].
 #[derive(Debug, Default)]
 struct State {
-    /// Where the menu opens, from the top-left corner of the region.
-    point: Point,
-    /// Whether the menu was opened from the keyboard.
-    from_keyboard: bool,
+    /// Where the menu opens, from the top-left corner of the region; the
+    /// center when `None`.
+    point: Option<Point>,
+    /// Whether the menu opened from the keyboard or from the application.
+    highlight: bool,
+    /// Whether the region asked to open the menu, which has not opened yet.
+    requested: bool,
+    /// Whether the menu was open in the last view.
+    open: bool,
+    long_press: LongPress,
 }
 
 /// The content and a zero-size anchor at the point where the menu opens.
 struct Region<'a, Message> {
     children: [Element<'a, Message>; 2],
+    open: bool,
     on_open: Option<Message>,
+    position: Option<Point>,
+    highlight_first: Option<bool>,
     focus_first: Rc<Cell<bool>>,
 }
 
@@ -161,7 +202,15 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Region<'_, Messa
     }
 
     fn state(&self) -> tree::State {
-        tree::State::new(State::default())
+        let highlight = self.open && self.position.is_none();
+        self.focus_first
+            .set(self.highlight_first.unwrap_or(highlight));
+
+        tree::State::new(State {
+            highlight,
+            open: self.open,
+            ..State::default()
+        })
     }
 
     fn children(&self) -> Vec<Tree> {
@@ -169,8 +218,19 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Region<'_, Messa
     }
 
     fn diff(&self, tree: &mut Tree) {
+        let state = tree.state.downcast_mut::<State>();
+
+        if self.open && !state.open {
+            // Without a request of the region, the application opened it.
+            if !std::mem::take(&mut state.requested) {
+                state.point = None;
+                state.highlight = self.position.is_none();
+            }
+        }
+        state.open = self.open;
+
         self.focus_first
-            .set(tree.state.downcast_ref::<State>().from_keyboard);
+            .set(self.highlight_first.unwrap_or(state.highlight));
         tree.diff_children(&self.children);
     }
 
@@ -188,11 +248,15 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Region<'_, Messa
         renderer: &iced::Renderer,
         limits: &layout::Limits,
     ) -> layout::Node {
-        let point = tree.state.downcast_ref::<State>().point;
         let [content, pin] = &mut self.children;
         let content = content
             .as_widget_mut()
             .layout(&mut tree.children[0], renderer, limits);
+        let point = tree
+            .state
+            .downcast_ref::<State>()
+            .point
+            .unwrap_or_else(|| Rectangle::with_size(content.size()).center());
         let pin = pin
             .as_widget_mut()
             .layout(
@@ -248,20 +312,49 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Region<'_, Messa
             viewport,
         );
 
+        let bounds = layout.bounds();
+        let Some(message) = self.on_open.clone() else {
+            tree.state.downcast_mut::<State>().long_press = LongPress::default();
+            return;
+        };
+
+        let pressed = tree.state.downcast_mut::<State>().long_press.update(
+            event,
+            cursor.position_over(bounds),
+            shell,
+        );
+
+        if let Some((id, position)) = pressed {
+            // The content forgets the press, so lifting the finger does
+            // nothing else.
+            self.children[0].as_widget_mut().update(
+                &mut tree.children[0],
+                &Event::Touch(touch::Event::FingerLost { id, position }),
+                content_layout,
+                cursor,
+                renderer,
+                clipboard,
+                shell,
+                viewport,
+            );
+
+            let state = tree.state.downcast_mut::<State>();
+            state.point = Some(Point::ORIGIN + (position - bounds.position()));
+            state.highlight = false;
+            state.requested = true;
+
+            shell.publish(message);
+            return;
+        }
+
         if shell.is_event_captured() {
             return;
         }
 
-        let Some(message) = self.on_open.clone() else {
-            return;
-        };
-
-        let bounds = layout.bounds();
-
         let opened_at = match event {
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Right)) => cursor
                 .position_over(bounds)
-                .map(|position| (position - bounds.position(), false)),
+                .map(|position| Some(Point::ORIGIN + (position - bounds.position()))),
             Event::Keyboard(keyboard::Event::KeyPressed {
                 key: keyboard::Key::Named(named),
                 modifiers,
@@ -278,15 +371,16 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Region<'_, Messa
             )
             .unwrap_or(false) =>
             {
-                Some((Vector::new(bounds.width / 2.0, bounds.height / 2.0), true))
+                Some(None)
             }
             _ => None,
         };
 
-        if let Some((offset, from_keyboard)) = opened_at {
+        if let Some(point) = opened_at {
             let state = tree.state.downcast_mut::<State>();
-            state.point = Point::ORIGIN + offset;
-            state.from_keyboard = from_keyboard;
+            state.point = point;
+            state.highlight = point.is_none();
+            state.requested = true;
 
             shell.publish(message);
             shell.capture_event();
@@ -347,14 +441,34 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Region<'_, Messa
         viewport: &Rectangle,
         translation: Vector,
     ) -> Option<overlay::Element<'b, Message, Theme, iced::Renderer>> {
-        overlay::from_children(
-            &mut self.children,
-            tree,
-            layout,
-            renderer,
-            viewport,
-            translation,
-        )
+        let position = self.position;
+        let mut layouts = layout.children();
+        let (content_layout, pin_layout) = (layouts.next()?, layouts.next()?);
+        let [content, pin] = &mut self.children;
+        let [content_tree, pin_tree] = tree.children.as_mut_slice() else {
+            return None;
+        };
+        // The pin moves from its place in the layout to the given position.
+        let pin_translation = position.map_or(translation, |position| {
+            position - pin_layout.bounds().position()
+        });
+
+        let overlays: Vec<_> = [
+            content.as_widget_mut().overlay(
+                content_tree,
+                content_layout,
+                renderer,
+                viewport,
+                translation,
+            ),
+            pin.as_widget_mut()
+                .overlay(pin_tree, pin_layout, renderer, viewport, pin_translation),
+        ]
+        .into_iter()
+        .flatten()
+        .collect();
+
+        (!overlays.is_empty()).then(|| overlay::Group::with_children(overlays).overlay())
     }
 }
 
@@ -382,15 +496,35 @@ mod tests {
 
     #[test]
     fn a_menu_opened_from_the_keyboard_highlights_its_first_item() {
-        for (from_keyboard, highlight) in [(true, Some(0)), (false, None)] {
+        for (from_keyboard, highlighted) in [(true, Some(0)), (false, None)] {
             let closed = view(false);
             let mut tree = Tree::new(closed.as_widget());
-            tree.state.downcast_mut::<State>().from_keyboard = from_keyboard;
+            let state = tree.state.downcast_mut::<State>();
+            state.highlight = from_keyboard;
+            state.requested = true;
 
             let open = view(true);
             open.as_widget().diff(&mut tree);
 
-            assert_eq!(find_highlight(&tree), Some(highlight));
+            assert_eq!(find_highlight(&tree), Some(highlighted));
+        }
+    }
+
+    #[test]
+    fn a_menu_the_application_opens_highlights_its_first_item_without_a_position() {
+        for (position, highlighted) in [(None, Some(0)), (Some(Point::ORIGIN), None)] {
+            let mut tree = Tree::new(view(false).as_widget());
+            let open: Element<'_, Message> = context_menu(
+                iced::widget::text("Region"),
+                [menu::item("Copy").on_press(Message::Copy)],
+            )
+            .open(true)
+            .position(position)
+            .on_open_change(Message::Menu)
+            .into();
+            open.as_widget().diff(&mut tree);
+
+            assert_eq!(find_highlight(&tree), Some(highlighted));
         }
     }
 }

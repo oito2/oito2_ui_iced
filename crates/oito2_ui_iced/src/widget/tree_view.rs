@@ -29,8 +29,11 @@
 //!   tree, or else the selection of a multiple-selection one;
 //!   Control+A (Command+A) selects every shown, enabled node of a
 //!   multiple-selection tree.
-//! - Enter, or a double click, publishes [`TreeView::on_activate`], or
-//!   opens or closes a branch when it is not set.
+//! - Enter, or a double click, opens or closes a branch, as its arrow does,
+//!   and publishes [`TreeView::on_activate`].
+//! - The Menu key or Shift+F10 publishes [`TreeView::on_context_menu`] for
+//!   the active row, as a right click or a long press does for the row under
+//!   the pointer.
 //! - F2 starts an inline rename of the active node when
 //!   [`TreeView::on_rename`] is set; Enter or leaving the field confirms it
 //!   and Escape cancels it.
@@ -39,7 +42,8 @@
 //! A click selects a row; with Control (Command) it toggles the row and
 //! with Shift it extends a multiple selection. A click on the disclosure
 //! arrow opens or closes the branch, and a click on a check box toggles
-//! it.
+//! it. The check state of a branch comes from its leaves; with
+//! [`TreeView::check_state`] the application decides every state instead.
 //!
 //! The state lives in the application: the tree publishes [`TreeEvent`]s
 //! through [`TreeView::on_event`], which [`TreeState::apply`] applies.
@@ -49,7 +53,8 @@
 //! A branch with no children that opens for the first time publishes
 //! [`TreeView::on_load_children`]; the app marks it with
 //! [`TreeState::start_loading`], which shows a spinner, adds the children
-//! to the collection and calls [`TreeState::finish_loading`]. A non-empty
+//! to the collection and calls [`TreeState::finish_loading`];
+//! [`TreeState::reload_children`] makes a branch load again. A non-empty
 //! [query](TreeView::query) shows only the matching nodes, their
 //! ancestors and descendants, all open, with the match highlighted;
 //! branches can't be opened or closed while filtering.
@@ -98,7 +103,7 @@ use iced::{
     Vector, alignment, mouse, touch, window,
 };
 
-use super::helpers::{DoubleClick, ReadingDirection, TOUCH_SLOP};
+use super::helpers::{DoubleClick, LongPress, ReadingDirection, TOUCH_SLOP};
 use super::highlighted_text::highlighted_text;
 use super::scroll_area::{SCROLLBAR_WIDTH, SCROLLER_WIDTH};
 use super::{progress, styled_text, toggles, tooltip};
@@ -144,6 +149,10 @@ const SPINNER_SIZE: f32 = 14.0;
 /// design).
 const SPINNER_STROKE: f32 = 2.0;
 
+/// The diameter of the dot of a pending node (a literal in the OITO2
+/// design).
+const PENDING_DOT: f32 = 6.0;
+
 /// The space above the first row and below the last one.
 fn list_padding() -> f32 {
     appearance::spacing().xs
@@ -181,6 +190,8 @@ pub struct TreeState {
     checked: HashSet<String>,
     loading: HashSet<String>,
     loaded: HashSet<String>,
+    /// The branches to load again as soon as they are open.
+    reload: HashSet<String>,
 }
 
 impl TreeState {
@@ -344,6 +355,7 @@ impl TreeState {
     /// Marks the children of the branch `value` as loading: the tree shows
     /// a spinner instead of its disclosure arrow.
     pub fn start_loading(&mut self, value: &str) {
+        self.reload.remove(value);
         self.loading.insert(value.to_owned());
     }
 
@@ -352,12 +364,22 @@ impl TreeState {
     /// retries the load.
     pub fn finish_loading(&mut self, value: &str, loaded: bool) {
         self.loading.remove(value);
+        self.reload.remove(value);
 
         if loaded {
             self.loaded.insert(value.to_owned());
         } else {
             self.expanded.remove(value);
         }
+    }
+
+    /// Makes the branch `value` load its children again: the tree publishes
+    /// [`TreeView::on_load_children`] at once when the branch is open, or
+    /// when it opens. Remove its children from the collection first; a branch
+    /// with children never loads.
+    pub fn reload_children(&mut self, value: &str) {
+        self.loaded.remove(value);
+        self.reload.insert(value.to_owned());
     }
 
     /// Whether the children of `value` are loading.
@@ -403,6 +425,13 @@ type ItemFn<'a, T, Message> = Box<dyn Fn(&'a TreeNode<T>) -> Element<'a, Message
 type IconFn<'a, T, Message> =
     Box<dyn Fn(&'a TreeNode<T>, bool) -> Option<Element<'a, Message>> + 'a>;
 
+/// Tells something about a node, such as whether it is pending.
+type NodeFn<'a, T, R> = Box<dyn Fn(&TreeNode<T>) -> R + 'a>;
+
+/// Turns the node value, the point and whether the keyboard asked into the
+/// message that opens a context menu.
+type OnContextMenu<'a, Message> = Box<dyn Fn(String, Point, bool) -> Message + 'a>;
+
 /// A tree of the nodes of a [`TreeCollection`]. See [`tree_view`].
 pub struct TreeView<'a, T, Message> {
     collection: &'a TreeCollection<T>,
@@ -411,6 +440,10 @@ pub struct TreeView<'a, T, Message> {
     on_activate: Option<Box<dyn Fn(String) -> Message + 'a>>,
     on_rename: Option<Box<dyn Fn(String, String) -> Message + 'a>>,
     on_load_children: Option<Box<dyn Fn(String) -> Message + 'a>>,
+    on_context_menu: Option<OnContextMenu<'a, Message>>,
+    on_check_change: Option<Box<dyn Fn(String, bool) -> Message + 'a>>,
+    check_state: Option<NodeFn<'a, T, Option<bool>>>,
+    pending: Option<NodeFn<'a, T, bool>>,
     item: Option<ItemFn<'a, T, Message>>,
     icon: Option<IconFn<'a, T, Message>>,
     checkable: bool,
@@ -442,6 +475,10 @@ pub fn tree_view<'a, T, Message>(
         on_activate: None,
         on_rename: None,
         on_load_children: None,
+        on_context_menu: None,
+        on_check_change: None,
+        check_state: None,
+        pending: None,
         item: None,
         icon: None,
         checkable: false,
@@ -470,7 +507,7 @@ impl<'a, T, Message> TreeView<'a, T, Message> {
     }
 
     /// Sets the message published with the node value on Enter or a double
-    /// click; without it those open or close a branch.
+    /// click, which also open or close a branch.
     #[must_use]
     pub fn on_activate(mut self, on_activate: impl Fn(String) -> Message + 'a) -> Self {
         self.on_activate = Some(Box::new(on_activate));
@@ -492,6 +529,57 @@ impl<'a, T, Message> TreeView<'a, T, Message> {
     #[must_use]
     pub fn on_load_children(mut self, on_load: impl Fn(String) -> Message + 'a) -> Self {
         self.on_load_children = Some(Box::new(on_load));
+        self
+    }
+
+    /// Sets the message that opens the context menu of a node, from its
+    /// value, a point in window coordinates and whether the keyboard asked: a
+    /// right click or a long press gives the point of the pointer; the Menu
+    /// key and Shift+F10 give the bottom start corner of the active row. The
+    /// node becomes active and joins the selection as with a click, except
+    /// that a multiple selection that has it stays. A disabled node opens no
+    /// menu.
+    ///
+    /// Show the menu with [`context_menu`](super::context_menu) around the
+    /// tree, at that [position](super::context_menu::ContextMenu::position).
+    #[must_use]
+    pub fn on_context_menu(
+        mut self,
+        on_context_menu: impl Fn(String, Point, bool) -> Message + 'a,
+    ) -> Self {
+        self.on_context_menu = Some(Box::new(on_context_menu));
+        self
+    }
+
+    /// Gives the application the check states of a
+    /// [checkable](Self::checkable) tree: the rows show what `check_state`
+    /// returns (`None` for mixed) instead of [`TreeState::checked`], and a
+    /// click or Space only publishes [`Self::on_check_change`]. A branch
+    /// whose children have not loaded can then show as checked or mixed.
+    #[must_use]
+    pub fn check_state(mut self, check_state: impl Fn(&TreeNode<T>) -> Option<bool> + 'a) -> Self {
+        self.check_state = Some(Box::new(check_state));
+        self
+    }
+
+    /// Sets the message published with a node value and its next state when
+    /// its check box is clicked or Space is pressed on it, while
+    /// [`Self::check_state`] is set: true for an unchecked or mixed node,
+    /// false for a checked one.
+    #[must_use]
+    pub fn on_check_change(
+        mut self,
+        on_check_change: impl Fn(String, bool) -> Message + 'a,
+    ) -> Self {
+        self.on_check_change = Some(Box::new(on_check_change));
+        self
+    }
+
+    /// Marks the nodes with a change not applied yet, for which `pending`
+    /// returns true, with a small dot at the end of the row.
+    #[must_use]
+    pub fn pending(mut self, pending: impl Fn(&TreeNode<T>) -> bool + 'a) -> Self {
+        self.pending = Some(Box::new(pending));
         self
     }
 
@@ -705,6 +793,13 @@ struct State {
     clicks: DoubleClick<String>,
     pressed: Option<Press>,
     pan: Option<Pan>,
+    long_press: LongPress,
+    /// The last position of the pointer, in window coordinates.
+    pointer: Option<Point>,
+    /// The way from the coordinates of the layout to those of the window.
+    to_window: Vector,
+    /// The branches that already asked to load again.
+    reloading: HashSet<String>,
     modifiers: keyboard::Modifiers,
     offset: f32,
     /// The node to scroll into view at the next layout.
@@ -840,10 +935,15 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
             .position(|entry| entry.node.value == value)
     }
 
-    /// The check state of every node of a checkable tree, in one pass: a
-    /// branch is checked when all of its leaves are, unchecked when none
-    /// or it has no leaves, and mixed otherwise.
-    fn check_state(&self, value: &str) -> Option<bool> {
+    /// The check state of `node`: the one the application gives, or else the
+    /// one of the leaves. Those are computed for every node in one pass: a
+    /// branch is checked when all of its leaves are, unchecked when none or
+    /// it has no leaves, and mixed otherwise.
+    fn check_state_of(&self, node: &TreeNode<T>) -> Option<bool> {
+        if let Some(check_state) = &self.check_state {
+            return check_state(node);
+        }
+
         let checks = self.checks.get_or_init(|| {
             fn visit<'a, T>(
                 node: &'a TreeNode<T>,
@@ -878,7 +978,73 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
             states
         });
 
-        checks.get(value).copied().unwrap_or(Some(false))
+        checks
+            .get(node.value.as_str())
+            .copied()
+            .unwrap_or(Some(false))
+    }
+
+    /// Asks for the next check state of `node`.
+    fn toggle_check(&self, node: &TreeNode<T>, shell: &mut Shell<'_, Message>) {
+        if self.check_state.is_none() {
+            self.publish(shell, TreeEvent::ToggleChecked(node.value.clone()));
+        } else if let Some(on_check_change) = &self.on_check_change {
+            let next = self.check_state_of(node) != Some(true);
+            shell.publish(on_check_change(node.value.clone(), next));
+        }
+    }
+
+    /// Makes `node` active and selected, unless a multiple selection has it,
+    /// and publishes [`TreeView::on_context_menu`] with `point`. Returns
+    /// whether the tree takes the request.
+    fn show_context_menu(
+        &self,
+        state: &mut State,
+        node: &TreeNode<T>,
+        point: Point,
+        by_keyboard: bool,
+        shell: &mut Shell<'_, Message>,
+    ) -> bool {
+        let Some(on_context_menu) = &self.on_context_menu else {
+            return false;
+        };
+
+        if !node.disabled {
+            state.focused = self.enabled();
+            state.active = Some(node.value.clone());
+            state.anchor = Some(node.value.clone());
+
+            let selects = match self.state.selection_mode() {
+                SelectionMode::None => false,
+                SelectionMode::Single => true,
+                SelectionMode::Multiple => !self.state.is_selected(&node.value),
+            };
+            if selects {
+                self.select(shell, vec![node.value.clone()]);
+            }
+
+            shell.publish(on_context_menu(node.value.clone(), point, by_keyboard));
+            shell.request_redraw();
+        }
+
+        true
+    }
+
+    /// The scroll offset that shows the row at `index` whole in a tree
+    /// `height` tall, moving `offset` as little as possible.
+    fn offset_showing(&self, index: usize, height: f32, offset: f32) -> f32 {
+        let row_height = self.row_extent();
+        let max = (content_height(self.entries().len(), row_height) - height).max(0.0);
+        let top = list_padding() + index as f32 * row_height;
+        let bottom = top + row_height;
+
+        if top - list_padding() < offset {
+            (top - list_padding()).max(0.0)
+        } else if bottom + list_padding() > offset + height {
+            (bottom + list_padding() - height).min(max)
+        } else {
+            offset
+        }
     }
 
     /// Whether `node` shows as open; every branch is open while filtering.
@@ -1013,13 +1179,19 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
         }
     }
 
-    /// Runs the primary action of `node`: [`TreeView::on_activate`], or
-    /// opening or closing a branch.
+    /// Runs the primary action of `node`: opens or closes a branch, as its
+    /// arrow does, and publishes [`TreeView::on_activate`].
     fn primary(&self, node: &TreeNode<T>, shell: &mut Shell<'_, Message>) {
+        if node.disabled {
+            return;
+        }
+
+        if !self.state.is_loading(&node.value) {
+            self.set_expanded(node, !self.is_open(node), shell);
+        }
+
         if let Some(on_activate) = &self.on_activate {
             shell.publish(on_activate(node.value.clone()));
-        } else if node.is_branch() {
-            self.set_expanded(node, !self.is_open(node), shell);
         }
     }
 
@@ -1027,7 +1199,7 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
     /// multiple-selection tree.
     fn toggle_space(&self, node: &TreeNode<T>, shell: &mut Shell<'_, Message>) {
         if self.checkable {
-            self.publish(shell, TreeEvent::ToggleChecked(node.value.clone()));
+            self.toggle_check(node, shell);
         } else if self.state.selection_mode() == SelectionMode::Multiple {
             self.publish(shell, TreeEvent::ToggleSelected(node.value.clone()));
         }
@@ -1373,7 +1545,7 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
 
         if self.checkable {
             items.push(
-                toggles::checkbox(self.check_state(&node.value))
+                toggles::checkbox(self.check_state_of(node))
                     .tristate(true)
                     .on_change(|_| Inner::Nothing)
                     .enabled(!node.disabled)
@@ -1415,13 +1587,27 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
         } else {
             alignment::Horizontal::Left
         };
-        items.push(
-            container(label)
-                .width(Length::Fill)
-                .align_x(align)
-                .clip(true)
-                .into(),
-        );
+        let label = container(label)
+            .width(Length::Fill)
+            .align_x(align)
+            .clip(true);
+        let pending = !renaming && self.pending.as_ref().is_some_and(|pending| pending(node));
+
+        // The dot shares the slot of the label, which the rename field takes.
+        items.push(if pending {
+            let mut slot: Vec<Child<'a, Message>> = vec![label.into(), pending_dot()];
+
+            if self.rtl() {
+                slot.reverse();
+            }
+
+            Row::with_children(slot)
+                .spacing(appearance::spacing().xs)
+                .align_y(alignment::Vertical::Center)
+                .into()
+        } else {
+            label.into()
+        });
 
         if self.rtl() {
             items.reverse();
@@ -1505,6 +1691,17 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
     }
 }
 
+/// The dot of a node with a change not applied yet.
+fn pending_dot<'a, Message: 'a>() -> Child<'a, Message> {
+    container(Space::new().width(PENDING_DOT).height(PENDING_DOT))
+        .style(|theme: &Theme| container::Style {
+            background: Some(theme.roles().semantic.warning.into()),
+            border: Border::default().rounded(PENDING_DOT / 2.0),
+            ..container::Style::default()
+        })
+        .into()
+}
+
 /// Draws the geometry of `frame` with its origin at `origin`.
 fn draw_frame<R: geometry::Renderer>(renderer: &mut R, frame: Frame<R>, origin: Point) {
     let geometry = frame.into_geometry();
@@ -1572,14 +1769,7 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
             if let Some(value) = state.reveal.take()
                 && let Some(index) = self.index_of(&value)
             {
-                let top = list_padding() + index as f32 * row_height;
-                let bottom = top + row_height;
-
-                if top - list_padding() < state.offset {
-                    state.offset = (top - list_padding()).max(0.0);
-                } else if bottom + list_padding() > state.offset + size.height {
-                    state.offset = (bottom + list_padding() - size.height).min(max);
-                }
+                state.offset = self.offset_showing(index, size.height, state.offset);
             }
 
             state.offset = state.offset.clamp(0.0, max);
@@ -1876,6 +2066,78 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
             if animating {
                 shell.request_redraw();
             }
+
+            state
+                .reloading
+                .retain(|value| self.state.reload.contains(value));
+
+            if let Some(on_load) = &self.on_load_children
+                && !self.filtering()
+            {
+                for value in &self.state.reload {
+                    if self.state.is_expanded(value)
+                        && self
+                            .collection
+                            .find(value)
+                            .is_some_and(|node| node.is_branch() && kids(node).is_empty())
+                        && state.reloading.insert(value.clone())
+                    {
+                        shell.publish(on_load(value.clone()));
+                    }
+                }
+            }
+        }
+
+        if let Event::Mouse(mouse::Event::CursorMoved { position })
+        | Event::Touch(
+            touch::Event::FingerPressed { position, .. }
+            | touch::Event::FingerMoved { position, .. },
+        ) = event
+        {
+            state.pointer = Some(*position);
+        }
+        if let (Some(pointer), Some(position)) = (state.pointer, cursor.position()) {
+            state.to_window = pointer - position;
+        }
+
+        if self.on_context_menu.is_some() {
+            let rail = self.scrollbar(bounds, content, state.offset);
+            let pressed = |position: Point| {
+                rail.is_none_or(|(rail, _)| !rail.contains(position))
+                    .then(|| self.row_at(bounds, state.offset, position.y))
+                    .flatten()
+                    .map(|index| self.entries()[index].node)
+            };
+
+            let target = cursor
+                .position_over(bounds)
+                .filter(|position| pressed(*position).is_some());
+            let long = state
+                .long_press
+                .update(event, target, shell)
+                .and_then(|(_, position)| Some((pressed(position)?, position)));
+
+            if let Some((node, position)) = long {
+                state.pressed = None;
+                state.pan = None;
+
+                let point = position + state.to_window;
+                let _ = self.show_context_menu(state, node, point, false, shell);
+                return;
+            }
+
+            if let Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Right)) = event
+                && !shell.is_event_captured()
+                && let Some(position) = target
+                && let Some(node) = pressed(position)
+            {
+                let point = position + state.to_window;
+
+                if self.show_context_menu(state, node, point, false, shell) {
+                    shell.capture_event();
+                }
+                return;
+            }
         }
 
         match event {
@@ -1964,7 +2226,7 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
                         self.set_expanded(node, !self.is_open(node), shell);
                     }
                 } else if self.checkable && !node.disabled && within(parts.get(1)) {
-                    self.publish(shell, TreeEvent::ToggleChecked(node.value.clone()));
+                    self.toggle_check(node, shell);
                 } else {
                     state.pressed = Some(Press::Row(node.value.clone()));
                 }
@@ -2041,6 +2303,35 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
                 && state.renaming.is_none()
                 && !shell.is_event_captured() =>
             {
+                let menu = matches!(
+                    (key, modifiers.shift()),
+                    (keyboard::Key::Named(key::Named::ContextMenu), _)
+                        | (keyboard::Key::Named(key::Named::F10), true)
+                );
+
+                if menu && let Some(index) = state.active.as_deref().and_then(|v| self.index_of(v))
+                {
+                    let offset = self.offset_showing(index, bounds.height, state.offset);
+                    let margin = appearance::spacing().xs;
+                    let x = if self.rtl() {
+                        bounds.x + bounds.width - margin
+                    } else {
+                        bounds.x + margin
+                    };
+                    let y = bounds.y + list_padding() + (index + 1) as f32 * row_height - offset;
+                    let point = Point::new(x, y) + state.to_window;
+                    let node = self.entries()[index].node;
+
+                    if self.show_context_menu(state, node, point, true, shell) {
+                        if offset != state.offset {
+                            state.offset = offset;
+                            shell.invalidate_layout();
+                        }
+                        shell.capture_event();
+                    }
+                    return;
+                }
+
                 self.on_key(state, key, *modifiers, text.as_deref(), shell);
             }
             _ => {}

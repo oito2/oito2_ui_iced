@@ -38,6 +38,10 @@ pub struct State {
     stacked: f32,
     limits: f32,
     reported: f32,
+    /// The size of the pane of the collapsing example.
+    collapsing: f32,
+    /// Whether that pane is collapsed.
+    collapsed: bool,
 }
 
 impl Default for State {
@@ -48,6 +52,8 @@ impl Default for State {
             stacked: 100.0,
             limits: 240.0,
             reported: 200.0,
+            collapsing: 200.0,
+            collapsed: false,
         }
     }
 }
@@ -65,6 +71,10 @@ pub enum Message {
     Limits(f32),
     /// The pane of the reporting example was resized.
     Reported(f32),
+    /// The pane of the collapsing example was resized.
+    Collapsing(f32),
+    /// The pane of the collapsing example was collapsed or expanded.
+    Collapsed(bool),
 }
 
 /// Applies a message.
@@ -77,6 +87,8 @@ pub fn update(state: &mut State, message: Message, _shell: &mut Shell) -> Task<M
         Message::Stacked(size) => state.stacked = size,
         Message::Limits(size) => state.limits = size,
         Message::Reported(size) => state.reported = size,
+        Message::Collapsing(size) => state.collapsing = size,
+        Message::Collapsed(collapsed) => state.collapsed = collapsed,
     }
 
     Task::none()
@@ -179,6 +191,28 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
         ),
     );
 
+    let collapsing = doc::example(
+        ctx,
+        SOURCE,
+        &["collapsing"],
+        frame(
+            // #region collapsing
+            paned_view(
+                region("Pane").class(ContainerClass::Mainbar),
+                region("Page"),
+                state.collapsing,
+            )
+            .min_pane_size(120.0)
+            .min_page_size(160.0)
+            .collapsed(state.collapsed)
+            .on_resize(Message::Collapsing)
+            .on_collapsed_change(Message::Collapsed),
+            // #endregion
+            Length::Fixed(520.0),
+            200.0,
+        ),
+    );
+
     let fixed = doc::example(
         ctx,
         SOURCE,
@@ -235,8 +269,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                 "use oito2_ui_iced::widget::paned_view::{Side, paned_view};",
             ),
             doc::note(
-                "For one resizable side pane, use a paned view. For three or more panes, \
-                 nested panes or collapsible panes, use `splitter`. `master_detail` builds on \
+                "For one resizable side pane, use a paned view. For three or more panes or \
+                 nested panes, use `splitter`. `master_detail` builds on \
                  a paned view for list and detail layouts.",
             ),
             doc::heading("Examples"),
@@ -262,6 +296,13 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  view is clipped instead of overflowing.",
             ),
             limits,
+            doc::subheading("Collapsing"),
+            doc::prose(
+                "With `on_collapsed_change`, dragging the divider below half of the smallest \
+                 pane size collapses the pane, and dragging it back expands it. A double \
+                 click, `Enter` and `Space` switch between the two.",
+            ),
+            collapsing,
             doc::subheading("Fixed pane"),
             doc::prose(
                 "With `resizable(false)`, the divider is a plain line that cannot be dragged \
@@ -287,6 +328,10 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                     vec![
                         "`Up` / `Down`",
                         "Moves a stacked divider by the keyboard step.",
+                    ],
+                    vec![
+                        "`Enter` / `Space`",
+                        "Collapses or expands a pane that can collapse.",
                     ],
                 ],
             ),

@@ -147,21 +147,6 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
         .width(width),
     );
 
-    let pills = doc::example(
-        ctx,
-        SOURCE,
-        &["pills"],
-        container(
-            // #region pills
-            choice_chip_bar(CATEGORIES, &state.selected)
-                .style(BarStyle::Wrap)
-                .pill(true)
-                .on_select(Message::Toggle),
-            // #endregion
-        )
-        .width(width),
-    );
-
     let single = doc::example(
         ctx,
         SOURCE,
@@ -263,12 +248,9 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::subheading("Wrap"),
             doc::prose(
                 "`BarStyle::Wrap` lays the chips over as many rows as they need, `spacing` \
-                 apart in both directions.",
+                 apart. The chips of a row are connected in one outline.",
             ),
             wrap,
-            doc::subheading("Pills"),
-            doc::prose("The chips have the medium radius; `pill(true)` makes them pill-shaped."),
-            pills,
             doc::subheading("Single choice"),
             doc::prose(
                 "For one choice at a time, keep a single index and select only the chip \

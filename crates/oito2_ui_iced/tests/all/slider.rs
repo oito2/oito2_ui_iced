@@ -197,7 +197,9 @@ fn marks_sit_under_their_values_on_the_track() {
 
     assert!((center(&mut ui, "0%").x - (track.x + 10.0)).abs() <= 0.5);
     assert!((center(&mut ui, "50%").x - track.center_x()).abs() <= 0.5);
-    assert!((center(&mut ui, "100%").x - (track.x + track.width - 10.0)).abs() <= 0.5);
+    // A label wider than its place moves to the edge of the slider.
+    let last = ui.find("100%").expect("mark label").bounds();
+    assert!((last.x + last.width - (track.x + track.width)).abs() <= 0.5);
     assert!(center(&mut ui, "50%").y > track.y + track.height);
 }
 
@@ -362,7 +364,8 @@ fn a_range_shows_its_ends_and_lines_its_track_up_with_the_marks() {
     ui.find("Price").expect("label");
     ui.find("20 – 70").expect("range text");
     assert!((center(&mut ui, "0%").x - (track.x + 10.0)).abs() <= 0.5);
-    assert!((center(&mut ui, "100%").x - (track.x + track.width - 10.0)).abs() <= 0.5);
+    let last = ui.find("100%").expect("mark label").bounds();
+    assert!((last.x + last.width - (track.x + track.width)).abs() <= 0.5);
 }
 
 #[test]

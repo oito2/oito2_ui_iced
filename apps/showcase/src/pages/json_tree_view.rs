@@ -232,7 +232,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::prose(
                 "Turn the data into a tree with `json_tree`: it takes a `JsonValue` (null, \
                  booleans, integers, floats, strings, arrays and objects) and the label of \
-                 the top node, `DEFAULT_ROOT_LABEL` (\"root\") in the OITO2 design. Objects \
+                 the top node, usually `json_root` of the localizations. Objects \
                  and arrays become branches that show their size; other values become \
                  leaves.",
             ),
@@ -296,7 +296,6 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                     "oito2_ui_iced::widget::json_tree_view::JsonValue",
                     "oito2_ui_iced::widget::json_tree_view::JsonEntry",
                     "oito2_ui_iced::widget::json_tree_view::JsonSummary",
-                    "oito2_ui_iced::widget::json_tree_view::DEFAULT_ROOT_LABEL",
                     "oito2_ui_iced::widget::json_tree_view::PATH_ROOT_LABEL",
                 ],
             ),

@@ -15,11 +15,12 @@
 
 //! Choice chip bars: a bar of chips for picking one or more filters.
 //!
-//! A selected chip shows the secondary container fill and, unless
+//! The chips of a row are connected segments: one outline with round ends
+//! goes around them, with a divider between neighbors. A selected chip shows
+//! the secondary container fill and, unless
 //! [`ChoiceChipBar::show_checkmark`] turns it off, a check mark before its
-//! label. Chips have the medium radius, or are pills with
-//! [`ChoiceChipBar::pill`]. Each chip takes part in focus traversal and is
-//! activated by a click, Enter or Space.
+//! label. Each chip takes part in focus traversal and is activated by a
+//! click, Enter or Space.
 //!
 //! In the [`BarStyle::Row`] style the chips scroll horizontally: the mouse
 //! wheel scrolls the row, the row follows the keyboard focus, and arrow
@@ -46,7 +47,10 @@
 //! ```
 
 use std::borrow::Cow;
+use std::cell::Cell;
 use std::f32::consts::FRAC_PI_2;
+use std::ops::Range;
+use std::rc::Rc;
 
 use iced::advanced::graphics::geometry::{self, Frame, LineCap, LineJoin, Path, Stroke};
 use iced::advanced::layout::{self, Layout};
@@ -54,18 +58,20 @@ use iced::advanced::widget::operation::scrollable::{AbsoluteOffset, Scrollable};
 use iced::advanced::widget::operation::{Focusable, Operation};
 use iced::advanced::widget::{Id, Tree, Widget, tree};
 use iced::advanced::{Clipboard, Shell, overlay, renderer};
+use iced::border::Radius;
 use iced::gradient::Linear;
 use iced::widget::button::{Catalog as _, Status, Style};
 use iced::widget::scrollable::{Direction, Scrollbar};
-use iced::widget::text::IntoFragment;
-use iced::widget::{Button, Row, container, row, scrollable};
+use iced::widget::text::{IntoFragment, Wrapping};
+use iced::widget::{Button, container, row, scrollable};
 use iced::{
     Alignment, Background, Border, Color, Element as IcedElement, Event, Gradient, Length, Padding,
     Point, Rectangle, Size, Vector, keyboard, mouse, window,
 };
 
+use super::focusable::{control_bounds, is_focused};
 use super::min_size::{Minimum, min_size};
-use super::{focusable, styled_text};
+use super::{focusable, styled_text, touch_target};
 use crate::appearance;
 use crate::l10n::Localizations;
 use crate::theme::button::Class;
@@ -93,9 +99,9 @@ pub const SCROLL_STEP: f32 = 200.0;
 const UNDERSHOOT_EXTENT: f32 = spacing::MD;
 
 /// The side of the check mark of a selected chip.
-const CHECKMARK_SIZE: f32 = size::ICON_SIZE - 2.0;
+const CHECKMARK_SIZE: f32 = size::ICON_SIZE;
 
-/// The width of a chip border.
+/// The width of the outline and of the dividers.
 const BORDER_WIDTH: f32 = 1.0;
 
 /// The distance one line of a mouse wheel scrolls.
@@ -112,7 +118,6 @@ pub struct ChoiceChipBar<'a, Message> {
     previous_label: Cow<'a, str>,
     next_label: Cow<'a, str>,
     show_checkmark: bool,
-    pill: bool,
 }
 
 /// A bar with one chip per label; the chip at index `i` is selected when
@@ -140,7 +145,6 @@ where
         previous_label: Cow::Borrowed(localizations.scroll_back()),
         next_label: Cow::Borrowed(localizations.scroll_forward()),
         show_checkmark: true,
-        pill: false,
     }
 }
 
@@ -168,7 +172,8 @@ impl<'a, Message> ChoiceChipBar<'a, Message> {
         self
     }
 
-    /// Sets the space between chips, and between rows in the wrap style.
+    /// Sets the space between the rows of the wrap style (the `sm` step of
+    /// the spacing by default); the chips of a row touch.
     #[must_use]
     pub fn spacing(mut self, spacing: f32) -> Self {
         self.spacing = spacing;
@@ -213,113 +218,84 @@ impl<'a, Message> ChoiceChipBar<'a, Message> {
         self.show_checkmark = show;
         self
     }
-
-    /// Makes the chips pills instead of rounded rectangles.
-    #[must_use]
-    pub fn pill(mut self, pill: bool) -> Self {
-        self.pill = pill;
-        self
-    }
 }
 
-/// The style of a chip: the surface with an outline, or the secondary
-/// container when selected, with the state layer of the pointer.
-fn chip_style(theme: &Theme, status: Status, selected: bool, pill: bool) -> Style {
+/// The style of a segment with these outer `corners`: no fill, or the
+/// secondary container when selected, with the state layer of the pointer.
+fn segment_style(theme: &Theme, status: Status, selected: bool, corners: Radius) -> Style {
     let roles = theme.roles();
-    let corner = if pill {
-        appearance::shape().full
-    } else {
-        appearance::shape().s
-    };
+    let border = Border::default().rounded(corners);
 
     if status == Status::Disabled {
-        let background = if selected {
-            roles.on_surface.scale_alpha(DISABLED_CONTAINER_OPACITY)
-        } else {
-            TRANSPARENT
-        };
-        let border = if selected {
-            TRANSPARENT
-        } else {
-            roles.on_surface.scale_alpha(DISABLED_CONTAINER_OPACITY)
-        };
-
         return Style {
-            background: (background != TRANSPARENT).then_some(Background::Color(background)),
+            background: selected.then(|| {
+                Background::Color(roles.on_surface.scale_alpha(DISABLED_CONTAINER_OPACITY))
+            }),
             text_color: roles.on_surface.scale_alpha(DISABLED_CONTENT_OPACITY),
-            border: Border::default()
-                .color(border)
-                .width(BORDER_WIDTH)
-                .rounded(corner),
+            border,
             ..Style::default()
         };
     }
 
-    let (background, layer, border) = if selected {
+    let opacity = match status {
+        Status::Hovered => HOVER_OPACITY,
+        Status::Pressed => PRESSED_OPACITY,
+        Status::Active | Status::Disabled => 0.0,
+    };
+    let (background, text_color) = if selected {
+        let content = roles.on_secondary_container;
+
         (
-            roles.secondary_container,
-            roles.on_secondary_container,
-            TRANSPARENT,
+            state_layer(roles.secondary_container, content, opacity),
+            content,
         )
     } else {
-        (roles.surface, roles.on_surface_variant, roles.outline)
-    };
-
-    let background = match status {
-        Status::Hovered => state_layer(background, layer, HOVER_OPACITY),
-        Status::Pressed => state_layer(background, layer, PRESSED_OPACITY),
-        Status::Active | Status::Disabled => background,
+        (roles.on_surface.scale_alpha(opacity), roles.on_surface)
     };
 
     Style {
         background: Some(Background::Color(background)),
-        text_color: roles.on_surface,
-        border: Border::default()
-            .color(border)
-            .width(BORDER_WIDTH)
-            .rounded(corner),
+        text_color,
+        border,
         ..Style::default()
     }
 }
 
-/// Builds one chip: the optional check mark and the label, focusable and
-/// at least as tall as the control height.
-fn chip<'a, Message: Clone + 'a>(
+/// Builds one segment: the optional check mark and the label, focusable and
+/// as tall as a control. The style reads the outer corners from `corners`.
+fn segment<'a, Message: Clone + 'a>(
     label: Cow<'a, str>,
     selected: bool,
     show_checkmark: bool,
-    pill: bool,
+    corners: Rc<Cell<Radius>>,
     message: Option<Message>,
 ) -> Element<'a, Message> {
     let enabled = message.is_some();
-    let label = container(styled_text(label, typography::LABEL_LARGE))
-        .padding([0.0, appearance::spacing().sm]);
+    let label = styled_text(label, typography::LABEL_LARGE).wrapping(Wrapping::None);
+    let padding = appearance::spacing().md;
 
     let content: Element<'a, Message> = if selected && show_checkmark {
         row![CheckMark { enabled }, label]
+            .spacing(appearance::spacing().xs)
             .align_y(Alignment::Center)
             .into()
     } else {
         label.into()
     };
+    let width = if touch_target::is_touch() {
+        Minimum::Fixed(size::MIN_TOUCH_TARGET - 2.0 * padding)
+    } else {
+        Minimum::None
+    };
 
-    let button = Button::new(min_size(content, Minimum::None, Minimum::Control(0.0)))
-        .padding(Padding::from([
-            0.0,
-            appearance::spacing().xs + BORDER_WIDTH,
-        ]))
+    let button = Button::new(min_size(content, width, Minimum::Control(0.0)))
+        .padding(Padding::from([0.0, padding]))
         .on_press_maybe(message.clone())
         .class(Class::Custom(Box::new(move |theme, status| {
-            chip_style(theme, status, selected, pill)
+            segment_style(theme, status, selected, corners.get())
         })));
 
-    let mut wrapper = focusable(button)
-        .radius(if pill {
-            appearance::shape().full
-        } else {
-            appearance::shape().s
-        })
-        .enabled(enabled);
+    let mut wrapper = focusable(button).radius(0.0).enabled(enabled);
 
     if let Some(message) = message {
         wrapper = wrapper.on_activate(message);
@@ -328,30 +304,307 @@ fn chip<'a, Message: Clone + 'a>(
     wrapper.into()
 }
 
+/// Rows of connected segments. Each row has one outline around it and a
+/// divider between neighbors; the segments wrap onto more rows, `spacing`
+/// apart, or stay on one.
+struct Segments<'a, Message> {
+    children: Vec<Element<'a, Message>>,
+    /// The outer corners of each segment, set by the layout for its style.
+    corners: Vec<Rc<Cell<Radius>>>,
+    wrap: bool,
+    spacing: f32,
+    enabled: bool,
+}
+
+/// The index range of the segments of each row, from the last layout.
+#[derive(Debug, Default)]
+struct SegmentRows(Vec<Range<usize>>);
+
+/// Splits segments with these `widths` into rows no wider than `available`;
+/// a wider segment has a row of its own.
+fn split(widths: &[f32], available: f32) -> Vec<Range<usize>> {
+    let mut rows = Vec::new();
+    let (mut start, mut x) = (0, 0.0);
+
+    for (index, width) in widths.iter().enumerate() {
+        if index > start && x + width > available {
+            rows.push(start..index);
+            start = index;
+            x = 0.0;
+        }
+
+        x += width;
+    }
+
+    if start < widths.len() {
+        rows.push(start..widths.len());
+    }
+
+    rows
+}
+
+impl<Message> Widget<Message, Theme, iced::Renderer> for Segments<'_, Message> {
+    fn tag(&self) -> tree::Tag {
+        tree::Tag::of::<SegmentRows>()
+    }
+
+    fn state(&self) -> tree::State {
+        tree::State::new(SegmentRows::default())
+    }
+
+    fn children(&self) -> Vec<Tree> {
+        self.children.iter().map(Tree::new).collect()
+    }
+
+    fn diff(&self, tree: &mut Tree) {
+        tree.diff_children(&self.children);
+    }
+
+    fn size(&self) -> Size<Length> {
+        Size::new(Length::Shrink, Length::Shrink)
+    }
+
+    fn layout(
+        &mut self,
+        tree: &mut Tree,
+        renderer: &iced::Renderer,
+        limits: &layout::Limits,
+    ) -> layout::Node {
+        let available = if self.wrap {
+            limits.max().width
+        } else {
+            f32::INFINITY
+        };
+        let child_limits = layout::Limits::new(Size::ZERO, Size::new(available, f32::INFINITY));
+        let mut nodes: Vec<layout::Node> = self
+            .children
+            .iter_mut()
+            .zip(&mut tree.children)
+            .map(|(child, tree)| child.as_widget_mut().layout(tree, renderer, &child_limits))
+            .collect();
+        let widths: Vec<f32> = nodes.iter().map(|node| node.size().width).collect();
+        let rows = split(&widths, available);
+        let height = nodes
+            .iter()
+            .map(|node| node.size().height)
+            .fold(0.0, f32::max);
+        let radius = outline_radius(density::control_height());
+        let mut size = Size::ZERO;
+
+        for (index, row) in rows.iter().enumerate() {
+            let y = index as f32 * (height + self.spacing);
+            let mut x = 0.0;
+
+            for k in row.clone() {
+                let start = if k == row.start { radius } else { 0.0 };
+                let end = if k + 1 == row.end { radius } else { 0.0 };
+
+                self.corners[k].set(
+                    Radius::default()
+                        .top_left(start)
+                        .bottom_left(start)
+                        .top_right(end)
+                        .bottom_right(end),
+                );
+                nodes[k].move_to_mut(Point::new(x, y));
+                x += widths[k];
+            }
+
+            size = Size::new(size.width.max(x), y + height);
+        }
+
+        tree.state.downcast_mut::<SegmentRows>().0 = rows;
+
+        layout::Node::with_children(limits.resolve(Length::Shrink, Length::Shrink, size), nodes)
+    }
+
+    fn operate(
+        &mut self,
+        tree: &mut Tree,
+        layout: Layout<'_>,
+        renderer: &iced::Renderer,
+        operation: &mut dyn Operation,
+    ) {
+        operation.traverse(&mut |operation| {
+            for ((child, tree), layout) in self
+                .children
+                .iter_mut()
+                .zip(&mut tree.children)
+                .zip(layout.children())
+            {
+                child
+                    .as_widget_mut()
+                    .operate(tree, layout, renderer, operation);
+            }
+        });
+    }
+
+    fn update(
+        &mut self,
+        tree: &mut Tree,
+        event: &Event,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        renderer: &iced::Renderer,
+        clipboard: &mut dyn Clipboard,
+        shell: &mut Shell<'_, Message>,
+        viewport: &Rectangle,
+    ) {
+        for ((child, tree), layout) in self
+            .children
+            .iter_mut()
+            .zip(&mut tree.children)
+            .zip(layout.children())
+        {
+            child.as_widget_mut().update(
+                tree, event, layout, cursor, renderer, clipboard, shell, viewport,
+            );
+        }
+    }
+
+    fn draw(
+        &self,
+        tree: &Tree,
+        renderer: &mut iced::Renderer,
+        theme: &Theme,
+        style: &renderer::Style,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        viewport: &Rectangle,
+    ) {
+        use iced::advanced::Renderer as _;
+
+        let roles = theme.roles();
+        let line = if self.enabled {
+            roles.outline
+        } else {
+            roles.on_surface.scale_alpha(DISABLED_CONTAINER_OPACITY)
+        };
+        let segments: Vec<Layout<'_>> = layout.children().collect();
+
+        for ((child, tree), layout) in self.children.iter().zip(&tree.children).zip(&segments) {
+            child
+                .as_widget()
+                .draw(tree, renderer, theme, style, *layout, cursor, viewport);
+        }
+
+        for row in &tree.state.downcast_ref::<SegmentRows>().0 {
+            let (Some(first), Some(last)) = (segments.get(row.start), segments.get(row.end - 1))
+            else {
+                continue;
+            };
+            let (first, last) = (control_bounds(*first), control_bounds(*last));
+            let outline = Rectangle {
+                width: last.x + last.width - first.x,
+                ..first
+            };
+
+            renderer.fill_quad(
+                renderer::Quad {
+                    bounds: outline,
+                    border: Border::default()
+                        .color(line)
+                        .width(BORDER_WIDTH)
+                        .rounded(outline_radius(outline.height)),
+                    ..renderer::Quad::default()
+                },
+                TRANSPARENT,
+            );
+
+            // The outline covers the two ends of each divider.
+            for segment in &segments[row.start + 1..row.end] {
+                renderer.fill_quad(
+                    renderer::Quad {
+                        bounds: Rectangle {
+                            x: control_bounds(*segment).x - BORDER_WIDTH / 2.0,
+                            y: outline.y + BORDER_WIDTH,
+                            width: BORDER_WIDTH,
+                            height: outline.height - 2.0 * BORDER_WIDTH,
+                        },
+                        ..renderer::Quad::default()
+                    },
+                    line,
+                );
+            }
+        }
+
+        // The ring goes over the neighbors and the outline.
+        if self.enabled
+            && let Some((_, segment)) = tree
+                .children
+                .iter()
+                .zip(&segments)
+                .find(|(tree, _)| is_focused(tree))
+        {
+            crate::focus::draw_ring(renderer, theme, control_bounds(*segment), 0.0);
+        }
+    }
+
+    fn mouse_interaction(
+        &self,
+        tree: &Tree,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        viewport: &Rectangle,
+        renderer: &iced::Renderer,
+    ) -> mouse::Interaction {
+        self.children
+            .iter()
+            .zip(&tree.children)
+            .zip(layout.children())
+            .map(|((child, tree), layout)| {
+                child
+                    .as_widget()
+                    .mouse_interaction(tree, layout, cursor, viewport, renderer)
+            })
+            .max()
+            .unwrap_or_default()
+    }
+}
+
+/// The corner radius of the outline of a row `height` tall.
+fn outline_radius(height: f32) -> f32 {
+    appearance::shape().full.min(height / 2.0)
+}
+
 impl<'a, Message> From<ChoiceChipBar<'a, Message>> for Element<'a, Message>
 where
     Message: Clone + 'a,
 {
     fn from(bar: ChoiceChipBar<'a, Message>) -> Self {
-        let chips: Vec<Element<'a, Message>> = bar
+        let enabled = bar.on_select.is_some();
+        let corners: Vec<Rc<Cell<Radius>>> = bar.labels.iter().map(|_| Rc::default()).collect();
+        let children = bar
             .labels
             .into_iter()
+            .zip(&corners)
             .enumerate()
-            .map(|(index, label)| {
+            .map(|(index, (label, corners))| {
                 let selected = bar.selected.get(index).copied().unwrap_or(false);
                 let message = bar.on_select.as_ref().map(|on_select| on_select(index));
 
-                chip(label, selected, bar.show_checkmark, bar.pill, message)
+                segment(
+                    label,
+                    selected,
+                    bar.show_checkmark,
+                    corners.clone(),
+                    message,
+                )
             })
             .collect();
-
-        let row = Row::with_children(chips).spacing(bar.spacing);
+        let segments = IcedElement::new(Segments {
+            children,
+            corners,
+            wrap: bar.style == BarStyle::Wrap,
+            spacing: bar.spacing,
+            enabled,
+        });
 
         match bar.style {
-            BarStyle::Wrap => row.wrap().vertical_spacing(bar.spacing).into(),
+            BarStyle::Wrap => segments,
             BarStyle::Row => {
                 let content = scrollable(
-                    container(row.align_y(Alignment::Center))
+                    container(segments)
                         .padding([size::FOCUS_BORDER_WIDTH, size::FOCUS_BORDER_WIDTH]),
                 )
                 .direction(Direction::Horizontal(Scrollbar::hidden()))
@@ -438,11 +691,11 @@ where
         let bounds = layout.bounds();
         let size = bounds.width;
         let mut frame = Frame::new(renderer, bounds.size());
-        let point = |x: f32, y: f32| Point::new(size * x, size * y);
+        let point = |x: f32, y: f32| Point::new(size * x / 24.0, size * y / 24.0);
         let path = Path::new(|builder| {
-            builder.move_to(point(0.15, 0.45));
-            builder.line_to(point(0.4, 0.7));
-            builder.line_to(point(0.85, 0.25));
+            builder.move_to(point(20.0, 6.0));
+            builder.line_to(point(9.0, 17.0));
+            builder.line_to(point(4.0, 12.0));
         });
 
         frame.stroke(
@@ -450,8 +703,8 @@ where
             Stroke::default()
                 .with_color(color)
                 .with_width(2.0 * size / 24.0)
-                .with_line_cap(LineCap::Butt)
-                .with_line_join(LineJoin::Miter),
+                .with_line_cap(LineCap::Round)
+                .with_line_join(LineJoin::Round),
         );
 
         let geometry = frame.into_geometry();
@@ -1030,6 +1283,14 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Scroller<'_, Message> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn segments_split_into_rows_that_fit() {
+        assert_eq!(split(&[40.0, 40.0, 40.0], 90.0), [0..2, 2..3]);
+        assert_eq!(split(&[40.0, 40.0], f32::INFINITY), vec![0..2]);
+        assert_eq!(split(&[200.0, 40.0], 90.0), [0..1, 1..2]);
+        assert!(split(&[], 90.0).is_empty());
+    }
 
     #[test]
     fn a_hidden_target_scrolls_into_the_viewport() {

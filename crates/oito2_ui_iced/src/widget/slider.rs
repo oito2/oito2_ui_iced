@@ -1651,7 +1651,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Marks<'_, Message> {
             };
 
             for (index, node) in nodes.iter_mut().enumerate() {
-                let y = self.along(index, height) - node.size().height / 2.0;
+                let y = inside(self.along(index, height), node.size().height, height);
                 *node = node
                     .clone()
                     .move_to(Point::new(MARK_SIZE + appearance::spacing().xs, y));
@@ -1675,7 +1675,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Marks<'_, Message> {
             };
 
             for (index, node) in nodes.iter_mut().enumerate() {
-                let x = self.along(index, width) - node.size().width / 2.0;
+                let x = inside(self.along(index, width), node.size().width, width);
                 *node = node
                     .clone()
                     .move_to(Point::new(x, MARK_SIZE + spacing::XXS));
@@ -1745,9 +1745,23 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Marks<'_, Message> {
     }
 }
 
+/// The start of a label of `size` centered at `center`, moved the least to
+/// stay between 0 and `extent`.
+fn inside(center: f32, size: f32, extent: f32) -> f32 {
+    (center - size / 2.0).min(extent - size).max(0.0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mark_labels_stay_inside_the_slider() {
+        assert_eq!(inside(100.0, 40.0, 200.0), 80.0);
+        assert_eq!(inside(8.0, 40.0, 200.0), 0.0);
+        assert_eq!(inside(192.0, 40.0, 200.0), 160.0);
+        assert_eq!(inside(10.0, 40.0, 20.0), 0.0);
+    }
 
     #[test]
     fn positions_snap_to_divisions() {

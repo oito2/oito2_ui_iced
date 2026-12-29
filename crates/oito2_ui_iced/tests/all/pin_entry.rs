@@ -21,6 +21,8 @@
 
 use oito2_ui_iced_test_utils as support;
 
+use crate::live::Live;
+
 use iced::advanced::clipboard::{Clipboard, Kind};
 use iced::advanced::renderer::Headless;
 use iced::advanced::widget::operation;
@@ -458,4 +460,73 @@ fn backspace_after_a_refused_character_empties_the_last_cell() {
     ui.key(Named::Backspace);
 
     assert_eq!(ui.state, "1");
+}
+
+#[allow(
+    clippy::ptr_arg,
+    reason = "the view of a state takes a reference to it"
+)]
+fn with_paste_menu(code: &String) -> Element<'static, Message> {
+    oito2_ui_iced::focus::navigation(
+        iced::widget::container(
+            pin_entry::pin_entry(code)
+                .length(4)
+                .paste_label("Paste")
+                .on_change(Message::Code)
+                .on_complete(Message::Complete)
+                .id("pin"),
+        )
+        .padding(12),
+    )
+    .into()
+}
+
+fn paste_from_menu(clipboard: &str, touch: bool) -> Live<String, Message> {
+    let update = |code: &mut String, message: &Message| {
+        if let Message::Code(new) = message {
+            code.clone_from(new);
+        }
+    };
+    let mut live = Live::new((400.0, 200.0), "99".to_owned(), with_paste_menu, update);
+    let entry = live.find(selector::id("pin")).expect("entry").center();
+
+    live.clipboard.0 = Some(clipboard.to_owned());
+
+    if touch {
+        live.press_for(entry, std::time::Duration::from_millis(500));
+    } else {
+        live.right_click(entry);
+    }
+
+    let item = live.find("Paste").expect("the menu is open").center();
+    live.click(item);
+    // The item closes the menu in one frame and the entry pastes in the next.
+    live.frame(std::time::Instant::now());
+    live.frame(std::time::Instant::now());
+    live
+}
+
+#[test]
+fn the_menu_pastes_over_the_whole_code() {
+    for touch in [false, true] {
+        let mut live = paste_from_menu("1 2-3456", touch);
+
+        assert_eq!(
+            live.messages,
+            vec![
+                Message::Code("1234".into()),
+                Message::Complete("1234".into())
+            ]
+        );
+        live.frame(std::time::Instant::now());
+        assert!(live.find("Paste").is_none(), "the menu closed");
+    }
+}
+
+#[test]
+fn the_menu_pastes_nothing_without_digits() {
+    let live = paste_from_menu("no code", false);
+
+    assert!(live.messages.is_empty());
+    assert_eq!(live.state, "99");
 }

@@ -114,7 +114,7 @@ Para layouts próprios, use o widget `responsive` do Iced, que entrega o tamanho
 ## Painéis redimensionáveis
 
 - `splitter::splitter(&state, panes)` dispõe dois ou mais painéis lado a lado ou empilhados, com divisores arrastáveis e operáveis pelo teclado, tamanhos mínimos e máximos e painéis recolhíveis; os tamanhos ficam num `splitter::State` que o app mantém.
-- `paned_view` é a forma de dois painéis com um lado fixo.
+- `paned_view` é a forma de dois painéis com um lado fixo; com `on_collapsed_change`, o painel recolhe e expande.
 - O `pane_grid` do Iced também é estilizado, para ladrilhamento livre.
 
 ## Direita para a esquerda

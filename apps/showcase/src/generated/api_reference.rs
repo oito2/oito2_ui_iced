@@ -9944,7 +9944,7 @@ pub static ITEMS: &[Item] = &[
         name: "chips",
         kind: Kind::Module,
         signature: "pub mod chips",
-        docs: "Choice chip bars: a bar of chips for picking one or more filters.\n\nA selected chip shows the secondary container fill and, unless\n[`ChoiceChipBar::show_checkmark`] turns it off, a check mark before its\nlabel. Chips have the medium radius, or are pills with\n[`ChoiceChipBar::pill`]. Each chip takes part in focus traversal and is\nactivated by a click, Enter or Space.\n\nIn the [`BarStyle::Row`] style the chips scroll horizontally: the mouse\nwheel scrolls the row, the row follows the keyboard focus, and arrow\nbuttons and a soft edge shadow appear only on the sides with hidden\nchips. In the [`BarStyle::Wrap`] style the chips wrap onto more rows.\n\nThe selection lives in the application: the bar shows `selected` and\npublishes the index of an activated chip through\n[`ChoiceChipBar::on_select`].\n\n```no_run\nuse oito2_ui_iced::widget::chips;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Filter(usize),\n}\n\nchips::choice_chip_bar([\"All\", \"Images\", \"Videos\", \"Documents\"], selected)\n    .on_select(Message::Filter)\n    .into()\n```",
+        docs: "Choice chip bars: a bar of chips for picking one or more filters.\n\nThe chips of a row are connected segments: one outline with round ends\ngoes around them, with a divider between neighbors. A selected chip shows\nthe secondary container fill and, unless\n[`ChoiceChipBar::show_checkmark`] turns it off, a check mark before its\nlabel. Each chip takes part in focus traversal and is activated by a\nclick, Enter or Space.\n\nIn the [`BarStyle::Row`] style the chips scroll horizontally: the mouse\nwheel scrolls the row, the row follows the keyboard focus, and arrow\nbuttons and a soft edge shadow appear only on the sides with hidden\nchips. In the [`BarStyle::Wrap`] style the chips wrap onto more rows.\n\nThe selection lives in the application: the bar shows `selected` and\npublishes the index of an activated chip through\n[`ChoiceChipBar::on_select`].\n\n```no_run\nuse oito2_ui_iced::widget::chips;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Filter(usize),\n}\n\nchips::choice_chip_bar([\"All\", \"Images\", \"Videos\", \"Documents\"], selected)\n    .on_select(Message::Filter)\n    .into()\n```",
         members: &[],
     },
     Item {
@@ -9997,7 +9997,7 @@ pub static ITEMS: &[Item] = &[
                 name: "spacing",
                 kind: Kind::Method,
                 signature: "pub fn spacing(self, spacing: f32) -> Self",
-                summary: "Sets the space between chips, and between rows in the wrap style.",
+                summary: "Sets the space between the rows of the wrap style (the `sm` step of the spacing by default); the chips of a row touch.",
             },
             Member {
                 name: "scroll_step",
@@ -10028,12 +10028,6 @@ pub static ITEMS: &[Item] = &[
                 kind: Kind::Method,
                 signature: "pub fn show_checkmark(self, show: bool) -> Self",
                 summary: "Sets whether a selected chip shows a check mark (true by default); without it only the fill marks the selection.",
-            },
-            Member {
-                name: "pill",
-                kind: Kind::Method,
-                signature: "pub fn pill(self, pill: bool) -> Self",
-                summary: "Makes the chips pills instead of rounded rectangles.",
             },
         ],
     },
@@ -10719,7 +10713,7 @@ pub static ITEMS: &[Item] = &[
         name: "border_container",
         kind: Kind::Function,
         signature: "pub fn border_container<'a, Message>(\n    content: impl Into<Element<'a, Message>>,\n) -> BorderContainer<'a, Message>",
-        docs: "A container around `content` with a 1-pixel border in the divider color\n(`outline_variant`), the large radius and the theme surface as\nbackground. It sizes to its content unless given a width or height.",
+        docs: "A container around `content` with a 1-pixel border in the divider color\n(`outline_variant`), the large radius and the theme surface as\nbackground. Unless given a width or height it sizes to its content, and\ntakes the available width when the content fills it.",
         members: &[],
     },
     Item {
@@ -10759,7 +10753,7 @@ pub static ITEMS: &[Item] = &[
         name: "context_menu",
         kind: Kind::Module,
         signature: "pub mod context_menu",
-        docs: "A region that opens a menu on a secondary click or from the keyboard.\n\n[`context_menu`] wraps an element: a right click on it, or Shift+F10 or\nthe Menu key while a widget inside it has the focus, publishes the open\nrequest. The menu opens where the pointer was, or over the center of the\nregion from the keyboard with its first enabled item highlighted. The\nmenu is the one of [`menu`](super::menu), with the same keys and items.\n\n```no_run\nuse oito2_ui_iced::widget::{context_menu, menu};\n\n#[derive(Debug, Clone)]\nenum Message {\n    Menu(bool),\n    Copy,\n}\n\ncontext_menu::context_menu(\n    iced::widget::text(\"Right click here\"),\n    [menu::item(\"Copy\").on_press(Message::Copy)],\n)\n.open(open)\n.on_open_change(Message::Menu)\n.into()\n```",
+        docs: "A region that opens a menu on a secondary click, a long press or from the\nkeyboard.\n\n[`context_menu`] wraps an element: a right click or a long press of a\nfinger on it, or Shift+F10 or the Menu key while a widget inside it has\nthe focus, publishes the open request. The menu opens where the pointer\nwas, or over the center of the region from the keyboard with its first\nenabled item highlighted. The menu is the one of [`menu`](super::menu),\nwith the same keys and items.\n\nThe application can also open the menu by itself, over the center of the\nregion or at a [position](ContextMenu::position), such as the one the\n[tree view](super::tree_view::TreeView::on_context_menu) reports.\n\n```no_run\nuse oito2_ui_iced::widget::{context_menu, menu};\n\n#[derive(Debug, Clone)]\nenum Message {\n    Menu(bool),\n    Copy,\n}\n\ncontext_menu::context_menu(\n    iced::widget::text(\"Right click here\"),\n    [menu::item(\"Copy\").on_press(Message::Copy)],\n)\n.open(open)\n.on_open_change(Message::Menu)\n.into()\n```",
         members: &[],
     },
     Item {
@@ -10779,7 +10773,19 @@ pub static ITEMS: &[Item] = &[
                 name: "on_open_change",
                 kind: Kind::Method,
                 signature: "pub fn on_open_change(self, on_open_change: impl Fn(bool) -> Message + 'a) -> Self",
-                summary: "Sets the closure that turns the requested open state into a message: `true` on a right click, Shift+F10 or the Menu key; `false` on Escape, a click outside the menu, Tab, or after an item that closes the menu. Without it the menu never opens.",
+                summary: "Sets the closure that turns the requested open state into a message: `true` on a right click, a long press, Shift+F10 or the Menu key; `false` on Escape, a click outside the menu, Tab, or after an item that closes the menu. Without it the menu never opens.",
+            },
+            Member {
+                name: "position",
+                kind: Kind::Method,
+                signature: "pub fn position(self, position: impl Into<Option<Point>>) -> Self",
+                summary: "Sets where the menu opens, in window coordinates, instead of where the region was pressed.",
+            },
+            Member {
+                name: "highlight_first",
+                kind: Kind::Method,
+                signature: "pub fn highlight_first(self, highlight_first: bool) -> Self",
+                summary: "Sets whether the menu opens with its first enabled item highlighted. By default it does when it opened from the keyboard, or from the application without a [position](Self::position).",
             },
             Member {
                 name: "direction",
@@ -10794,7 +10800,7 @@ pub static ITEMS: &[Item] = &[
         name: "context_menu",
         kind: Kind::Function,
         signature: "pub fn context_menu<'a, Message>(\n    content: impl Into<Element<'a, Message>>,\n    items: impl IntoIterator<Item = Item<'a, Message>>,\n) -> ContextMenu<'a, Message>",
-        docs: "Wraps `content` with a menu of `items` that opens on a right click, or\non Shift+F10 or the Menu key while a widget inside `content` has the\nfocus.",
+        docs: "Wraps `content` with a menu of `items` that opens on a right click or\na long press, or on Shift+F10 or the Menu key while a widget inside `content` has the\nfocus.",
         members: &[],
     },
     Item {
@@ -11017,7 +11023,7 @@ pub static ITEMS: &[Item] = &[
         name: "copy",
         kind: Kind::Module,
         signature: "pub mod copy",
-        docs: "Copy buttons and copy fields.\n\nA [`copy_button`] is an icon button that writes its text to the standard\nclipboard on a click, Enter or Space. After a copy its icon turns into a\ncheck mark in the success tone and its tooltip into the localized\n\"Copied\" for the feedback duration, then both reset; a copy during the\nfeedback restarts it. The keyboard focus stays on the button across the\nchange. The feedback is timed by the redraw events of the window, so a\nbutton that was never pressed draws the same every time.\n\nIced writes to the clipboard without reporting whether the platform\naccepted the text, so the button always shows the copied state; there\nis no failure state.\n\nA [`copy_field`] is a read-only text field showing a value, optionally\nhidden behind bullets, with a copy button at its end. Its text can be\nfocused, selected and copied with the keyboard; edits are discarded.\n\n```no_run\nuse oito2_ui_iced::l10n::Localizations;\nuse oito2_ui_iced::widget::copy;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Copied,\n}\n\ncopy::copy_field(localizations, link)\n    .label(\"Share link\")\n    .on_copied(Message::Copied)\n    .into()\n```",
+        docs: "Copy buttons and copy fields.\n\nA [`copy_button`] is an icon button that writes its text to the standard\nclipboard on a click, Enter or Space. After a copy its icon turns into a\ncheck mark in the success tone and its tooltip into the localized\n\"Copied\" for the feedback duration, then both reset; a copy during the\nfeedback restarts it. The keyboard focus stays on the button across the\nchange. The feedback is timed by the redraw events of the window, so a\nbutton that was never pressed draws the same every time.\n\nIced writes to the clipboard without reporting whether the platform\naccepted the text, so the button always shows the copied state; there\nis no failure state.\n\nWith [`CopyButton::clear_after`] the clipboard is emptied some time after\nthe copy, for passwords and other secrets. The clipboard is emptied even\nwhen it holds something else by then, and the last copy with a time\ndecides when. The button does it while it is in the view, and\n[`focus::navigation`](crate::focus::navigation) at the root of the view\ndoes it after the button is gone; nothing does it once the application\nhas closed.\n\nA [`copy_field`] is a read-only text field showing a value, optionally\nhidden behind bullets, with a copy button at its end. Its text can be\nfocused, selected and copied with the keyboard; edits are discarded. The\nbutton of a hidden value empties the clipboard after\n[`SECRET_CLEAR_DELAY`].\n\n```no_run\nuse oito2_ui_iced::l10n::Localizations;\nuse oito2_ui_iced::widget::copy;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Copied,\n}\n\ncopy::copy_field(localizations, link)\n    .label(\"Share link\")\n    .on_copied(Message::Copied)\n    .into()\n```",
         members: &[],
     },
     Item {
@@ -11052,6 +11058,12 @@ pub static ITEMS: &[Item] = &[
                 summary: "Sets how long the check mark and the \"Copied\" tooltip show ([`FEEDBACK_DURATION`] by default).",
             },
             Member {
+                name: "clear_after",
+                kind: Kind::Method,
+                signature: "pub fn clear_after(self, delay: impl Into<Option<Duration>>) -> Self",
+                summary: "Empties the clipboard `delay` after each copy, for secrets (never by default). See the [module](crate::widget::copy) documentation.",
+            },
+            Member {
                 name: "id",
                 kind: Kind::Method,
                 signature: "pub fn id(self, id: impl Into<Id>) -> Self",
@@ -11076,7 +11088,7 @@ pub static ITEMS: &[Item] = &[
                 name: "obscure",
                 kind: Kind::Method,
                 signature: "pub fn obscure(self, obscure: bool) -> Self",
-                summary: "Shows the value as bullets, such as for a secret; the copy button still copies the value.",
+                summary: "Shows the value as bullets, such as for a secret; the copy button still copies the value, and empties the clipboard after [`SECRET_CLEAR_DELAY`].",
             },
             Member {
                 name: "on_copied",
@@ -11104,6 +11116,14 @@ pub static ITEMS: &[Item] = &[
         kind: Kind::Constant,
         signature: "pub const FEEDBACK_DURATION: Duration = crate::tokens::motion::DELAY_COPIED;",
         docs: "How long the check mark and the \"Copied\" tooltip show by default.",
+        members: &[],
+    },
+    Item {
+        path: "oito2_ui_iced::widget::copy::SECRET_CLEAR_DELAY",
+        name: "SECRET_CLEAR_DELAY",
+        kind: Kind::Constant,
+        signature: "pub const SECRET_CLEAR_DELAY: Duration = Duration::from_secs(60);",
+        docs: "How long after the copy of a hidden value the clipboard is emptied.",
         members: &[],
     },
     Item {
@@ -11523,7 +11543,7 @@ pub static ITEMS: &[Item] = &[
         name: "editable_label",
         kind: Kind::Module,
         signature: "pub mod editable_label",
-        docs: "Editable labels: a text label that turns into a field to rename it in\nplace.\n\nA double click, Enter or F2 on the focused label starts editing with\nthe whole text selected. Enter or leaving the field keeps the change,\npublishing the trimmed text when it changed and is not empty; Escape\nrestores the text. Enter and Escape return the focus to the label.\nWithout [`EditableLabel::on_submit`] the label is read-only and skipped\nby focus traversal.\n\nThe text belongs to the app; whether the label is being edited and the\ntext being typed live in the label, so the app only hears about the\nfinal text.\n\n```no_run\nuse oito2_ui_iced::widget::editable_label;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Rename(String),\n}\n\neditable_label::editable_label(name)\n    .on_submit(Message::Rename)\n    .into()\n```",
+        docs: "Editable labels: a text label that turns into a field to rename it in\nplace.\n\nA double click, Enter or F2 on the focused label starts editing with\nthe whole text selected. Enter or leaving the field keeps the change,\npublishing the trimmed text, which may be empty, when it changed; Escape\nrestores the text. Enter and Escape return the focus to the label.\nWithout [`EditableLabel::on_submit`] the label is read-only and skipped\nby focus traversal.\n\nThe text belongs to the app; whether the label is being edited and the\ntext being typed live in the label, so the app only hears about the\nfinal text.\n\n```no_run\nuse oito2_ui_iced::widget::editable_label;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Rename(String),\n}\n\neditable_label::editable_label(name)\n    .on_submit(Message::Rename)\n    .into()\n```",
         members: &[],
     },
     Item {
@@ -12228,7 +12248,7 @@ pub static ITEMS: &[Item] = &[
                 name: "resized",
                 kind: Kind::Method,
                 signature: "pub fn resized(self, delta: Vector, bounds: Size, min_size: Size) -> Self",
-                summary: "The state with the rectangle grown by `delta` and clamped; a maximized panel keeps its size.",
+                summary: "The state with the rectangle grown by `delta` and clamped, with its top left corner in place: the panel grows up to the right and bottom edges of the area. A maximized panel keeps its size.",
             },
             Member {
                 name: "toggle_minimized",
@@ -12948,15 +12968,7 @@ pub static ITEMS: &[Item] = &[
         name: "json_tree_view",
         kind: Kind::Module,
         signature: "pub mod json_tree_view",
-        docs: "A tree view of JSON-like values.\n\n[`json_tree`] turns a [`JsonValue`] into a [`TreeCollection`]: objects\nand arrays become branches, other values leaves, and node values are\nJSON paths such as `$.items[0].name`. [`json_tree_view`] shows it in a\n[`TreeView`] with keys, strings, numbers, booleans and null in the\ntheme's syntax colors and the size of each object and array; it has the\nkeyboard and filtering of the tree view, and a\n[query](TreeView::query) filters by key and value.\n\nThe open branches live in a [`TreeState`] the app owns;\n[`expanded_to_depth`] lists the branches to open so the tree starts\nopen to a depth, and the app opens them again when the data changes.\n\n```no_run\nuse oito2_ui_iced::collections::TreeCollection;\nuse oito2_ui_iced::widget::json_tree_view::{self, JsonEntry, JsonValue};\nuse oito2_ui_iced::widget::tree_view::{TreeEvent, TreeState};\n\n#[derive(Debug, Clone)]\nenum Message {\n    Tree(TreeEvent),\n}\n\nlet data = JsonValue::Object(vec![\n    (\"name\".into(), JsonValue::String(\"oito2\".into())),\n    (\"stars\".into(), JsonValue::Integer(42)),\n]);\nlet tree = json_tree_view::json_tree(&data, json_tree_view::DEFAULT_ROOT_LABEL);\nlet state = TreeState::default().with_expanded(json_tree_view::expanded_to_depth(&tree, 1));\n\njson_tree_view::json_tree_view(tree, state)\n    .on_event(Message::Tree)\n    .into()\n```",
-        members: &[],
-    },
-    Item {
-        path: "oito2_ui_iced::widget::json_tree_view::DEFAULT_ROOT_LABEL",
-        name: "DEFAULT_ROOT_LABEL",
-        kind: Kind::Constant,
-        signature: "pub const DEFAULT_ROOT_LABEL: &str = \"root\";",
-        docs: "The label of the top node of a [`json_tree_view`] in the OITO2 design.",
+        docs: "A tree view of JSON-like values.\n\n[`json_tree`] turns a [`JsonValue`] into a [`TreeCollection`]: objects\nand arrays become branches, other values leaves, and node values are\nJSON paths such as `$.items[0].name`. [`json_tree_view`] shows it in a\n[`TreeView`] with keys, strings, numbers, booleans and null in the\ntheme's syntax colors and the size of each object and array; it has the\nkeyboard and filtering of the tree view, and a\n[query](TreeView::query) filters by key and value.\n\nThe open branches live in a [`TreeState`] the app owns;\n[`expanded_to_depth`] lists the branches to open so the tree starts\nopen to a depth, and the app opens them again when the data changes.\n\n```no_run\nuse oito2_ui_iced::collections::TreeCollection;\nuse oito2_ui_iced::l10n::Localizations;\nuse oito2_ui_iced::widget::json_tree_view::{self, JsonEntry, JsonValue};\nuse oito2_ui_iced::widget::tree_view::{TreeEvent, TreeState};\n\n#[derive(Debug, Clone)]\nenum Message {\n    Tree(TreeEvent),\n}\n\nlet data = JsonValue::Object(vec![\n    (\"name\".into(), JsonValue::String(\"oito2\".into())),\n    (\"stars\".into(), JsonValue::Integer(42)),\n]);\nlet tree = json_tree_view::json_tree(&data, Localizations::en().json_root());\nlet state = TreeState::default().with_expanded(json_tree_view::expanded_to_depth(&tree, 1));\n\njson_tree_view::json_tree_view(tree, state)\n    .on_event(Message::Tree)\n    .into()\n```",
         members: &[],
     },
     Item {
@@ -13129,7 +13141,7 @@ pub static ITEMS: &[Item] = &[
         name: "json_tree",
         kind: Kind::Function,
         signature: "pub fn json_tree(data: &JsonValue, root_label: &str) -> TreeCollection<JsonEntry>",
-        docs: "Returns the tree of `data`: objects and arrays become branches, other\nvalues leaves, and the top node is labeled `root_label`. Node values\nare JSON paths, such as `$.items[0].name` or `$[\"a b\"]`; labels are the\nkey of a branch and `key: value` for a leaf, which the search matches.",
+        docs: "Returns the tree of `data`: objects and arrays become branches, other\nvalues leaves, and the top node is labeled `root_label`, usually the\nlocalized [`json_root`](crate::l10n::Strings::json_root) or\n[`PATH_ROOT_LABEL`]. An object or array nested more than 256 levels deep\nis a leaf. Node values\nare JSON paths, such as `$.items[0].name` or `$[\"a b\"]`; labels are the\nkey of a branch and `key: value` for a leaf, which the search matches.",
         members: &[],
     },
     Item {
@@ -13480,7 +13492,7 @@ pub static ITEMS: &[Item] = &[
         name: "marquee",
         kind: Kind::Module,
         signature: "pub mod marquee",
-        docs: "Content that scrolls continuously when it is longer than its space.\n\n[`marquee`] lays its content out without a limit along its [`Axis`].\nWhen the content is longer than the marquee, it moves toward the start\nof the reading direction (up when vertical), or the other way with\n[`Marquee::reverse`], at [`Marquee::speed`] pixels per second, followed\nby a copy after [`Marquee::gap`]. Content that fits stays still, at the\nstart (the right in [right-to-left](Marquee::direction) text when\nhorizontal). The marquee stops while the pointer is over it or the\nfocus is inside it ([`Marquee::pause_on_hover`]), and stays at its start\nwhen [`Marquee::animated`] is false, for reduced motion.\n\nThe copy is the same content drawn a second time further along the\naxis, so both always look the same. Only the copy that sits at or\nbefore the start edge receives the pointer; plain content, such as text\nor icons, fits best.\n\n[`Marquee::fade_edges`] fades both ends over [`Marquee::fade_extent`]\npixels by drawing gradients from [`Marquee::fade_color`] (the surface\nrole by default) to transparent over the content; give it the color of\nthe background behind the marquee.\n\n```no_run\nuse oito2_ui_iced::widget::marquee;\n\nmarquee::marquee(iced::widget::text(\n    \"oito2_ui 0.1.0 · Linux, Windows, macOS, Android, iOS and web\",\n))\n.width(360)\n.fade_color(|theme| theme.roles().surface_container)\n.into()\n```",
+        docs: "Content that scrolls continuously when it is longer than its space.\n\n[`marquee`] lays its content out without a limit along its [`Axis`].\nWhen the content is longer than the marquee, it moves toward the start\nof the reading direction (up when vertical), or the other way with\n[`Marquee::reverse`], at [`Marquee::speed`] pixels per second, followed\nby a copy after [`Marquee::gap`]. Content that fits stays still, at the\nstart (the right in [right-to-left](Marquee::direction) text when\nhorizontal). The marquee stops while the pointer is over it or it has\nthe focus ([`Marquee::pause_on_hover`]), and stays at its start\nwhen [`Marquee::animated`] is false, for reduced motion.\n\nWhile the content moves the marquee is a focus stop: a click, a tap,\nEnter or Space pauses it, and the next one resumes it.\n\nThe copy is the same content drawn a second time further along the\naxis, so both always look the same. Only the copy that sits at or\nbefore the start edge receives the pointer; plain content, such as text\nor icons, fits best.\n\n[`Marquee::fade_edges`] fades both ends over [`Marquee::fade_extent`]\npixels by drawing gradients from [`Marquee::fade_color`] (the surface\nrole by default) to transparent over the content; give it the color of\nthe background behind the marquee.\n\n```no_run\nuse oito2_ui_iced::widget::marquee;\n\nmarquee::marquee(iced::widget::text(\n    \"oito2_ui 0.1.0 · Linux, Windows, macOS, Android, iOS and web\",\n))\n.width(360)\n.fade_color(|theme| theme.roles().surface_container)\n.into()\n```",
         members: &[],
     },
     Item {
@@ -13555,7 +13567,7 @@ pub static ITEMS: &[Item] = &[
                 name: "pause_on_hover",
                 kind: Kind::Method,
                 signature: "pub fn pause_on_hover(self, pause_on_hover: bool) -> Self",
-                summary: "Sets whether the pointer over the marquee or the focus inside it stops the scroll (true by default).",
+                summary: "Sets whether the pointer over the marquee or the focus on it stops the scroll (true by default).",
             },
             Member {
                 name: "fade_edges",
@@ -13598,6 +13610,12 @@ pub static ITEMS: &[Item] = &[
                 kind: Kind::Method,
                 signature: "pub fn height(self, height: impl Into<Length>) -> Self",
                 summary: "Sets the height ([`Length::Shrink`] by default when horizontal, [`Length::Fill`] when vertical).",
+            },
+            Member {
+                name: "id",
+                kind: Kind::Method,
+                signature: "pub fn id(self, id: impl Into<Id>) -> Self",
+                summary: "Sets the widget [`Id`], used to focus the marquee.",
             },
         ],
     },
@@ -14759,7 +14777,7 @@ pub static ITEMS: &[Item] = &[
         name: "paned_view",
         kind: Kind::Module,
         signature: "pub mod paned_view",
-        docs: "Paned views: a side pane and a page separated by a one-pixel divider,\nwith a handle that resizes the pane.\n\nThe pane never shrinks below its smallest size and never leaves less\nthan the smallest page size for the page; when even the smallest pane\ndoes not fit, the end is clipped. The handle follows a drag until the\nbutton is released and, once focused, moves by the keyboard step with\nthe arrow keys of its axis.\n\nThe pane size lives in the application: the view shows the size it is\ngiven and publishes the next one through [`PanedView::on_resize`].\n\n```no_run\nuse oito2_ui_iced::widget::paned_view;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Resized(f32),\n}\n\npaned_view::paned_view(\n    iced::widget::text(\"Sidebar\"),\n    iced::widget::text(\"Content\"),\n    pane_size,\n)\n.on_resize(Message::Resized)\n.into()\n```",
+        docs: "Paned views: a side pane and a page separated by a one-pixel divider,\nwith a handle that resizes the pane.\n\nThe pane never shrinks below its smallest size and never leaves less\nthan the smallest page size for the page; when even the smallest pane\ndoes not fit, the end is clipped. The handle follows a drag until the\nbutton is released and, once focused, moves by the keyboard step with\nthe arrow keys of its axis.\n\nWith [`PanedView::on_collapsed_change`] the user can also collapse the\npane: by dragging the divider below half of the smallest pane size, by\nshrinking the pane at its smallest size with the arrow keys, or with a\ndouble click, Enter or Space on the divider. The same gestures expand it\nagain. The pane slides out of view, keeps its state and its size, and\nleaves the handle at the edge of the view.\n\nThe pane size and whether the pane is collapsed live in the application: the\nview shows what it is given and publishes the next size through\n[`PanedView::on_resize`].\n\n```no_run\nuse oito2_ui_iced::widget::paned_view;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Resized(f32),\n}\n\npaned_view::paned_view(\n    iced::widget::text(\"Sidebar\"),\n    iced::widget::text(\"Content\"),\n    pane_size,\n)\n.on_resize(Message::Resized)\n.into()\n```",
         members: &[],
     },
     Item {
@@ -14835,6 +14853,18 @@ pub static ITEMS: &[Item] = &[
                 signature: "pub fn on_resize(self, on_resize: impl Fn(f32) -> Message + 'a) -> Self",
                 summary: "Publishes the new pane size while the divider is moved.",
             },
+            Member {
+                name: "collapsed",
+                kind: Kind::Method,
+                signature: "pub fn collapsed(self, collapsed: bool) -> Self",
+                summary: "Whether the pane is out of view (false by default); it slides when this changes.",
+            },
+            Member {
+                name: "on_collapsed_change",
+                kind: Kind::Method,
+                signature: "pub fn on_collapsed_change(\n    self,\n    on_collapsed_change: impl Fn(bool) -> Message + 'a,\n) -> Self",
+                summary: "Lets the user collapse and expand the pane with the divider, and publishes the state to pass back through [`Self::collapsed`].",
+            },
         ],
     },
     Item {
@@ -14889,7 +14919,7 @@ pub static ITEMS: &[Item] = &[
         name: "paned_view",
         kind: Kind::Function,
         signature: "pub fn paned_view<'a, Message>(\n    pane: impl Into<Element<'a, Message>>,\n    page: impl Into<Element<'a, Message>>,\n    pane_size: f32,\n) -> PanedView<'a, Message>",
-        docs: "A view splitting its area between `pane`, `pane_size` pixels wide on the\nstart side, and `page`. Without [`PanedView::on_resize`] the divider\nhas no handle.",
+        docs: "A view splitting its area between `pane`, `pane_size` pixels wide on the\nstart side, and `page`. Without [`PanedView::on_resize`] and\n[`PanedView::on_collapsed_change`] the divider has no handle.",
         members: &[],
     },
     Item {
@@ -14978,7 +15008,7 @@ pub static ITEMS: &[Item] = &[
         name: "pin_entry",
         kind: Kind::Module,
         signature: "pub mod pin_entry",
-        docs: "Pin entries: a code, such as a PIN or a one-time code, drawn as one\ncell per character.\n\nOne hidden text input sits under the cells and holds the whole code, so\nthe entry is a single focus stop: typing fills the next empty cell,\nBackspace empties the last filled one and a pasted code fills the cells\nin order. The caret always stays at the end of the code, so the active\ncell is the next empty one (the last cell once all are filled). A\nnumeric entry keeps only digits; a text entry keeps everything but\nwhite space. Characters past [`PinEntry::length`] are dropped.\n\nEach cell is as tall as the control height of the current\n[`density`] plus 6 and 4 narrower than tall, filled like\na text field and outlined; the active cell of a focused entry takes the\nthick outline in the text-safe primary tone, and with\n[`PinEntry::error`] every cell takes it in the text-safe error tone.\n\nThe code lives in the application: the entry shows `value` and\npublishes each new code through [`PinEntry::on_change`]; without it the\nentry is disabled. Once the last cell is filled it publishes\n[`PinEntry::on_complete`] and gives up the focus.\n\nIced has no accessibility tree: the localized description of the entry\n(\"Code of 6 characters\") and the shown character of each cell are\nreported as text to widget operations, where selectors find them.\n\n```no_run\nuse oito2_ui_iced::widget::pin_entry;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Code(String),\n    Verify(String),\n}\n\npin_entry::pin_entry(code)\n    .length(4)\n    .on_change(Message::Code)\n    .on_complete(Message::Verify)\n    .into()\n```",
+        docs: "Pin entries: a code, such as a PIN or a one-time code, drawn as one\ncell per character.\n\nOne hidden text input sits under the cells and holds the whole code, so\nthe entry is a single focus stop: typing fills the next empty cell,\nBackspace empties the last filled one and a pasted code fills the cells\nin order. The caret always stays at the end of the code, so the active\ncell is the next empty one (the last cell once all are filled). A\nnumeric entry keeps only digits; a text entry keeps everything but\nwhite space. Characters past [`PinEntry::length`] are dropped.\n\nEach cell is as tall as the control height of the current\n[`density`] plus 6 and 4 narrower than tall, filled like\na text field and outlined; the active cell of a focused entry takes the\nthick outline in the text-safe primary tone, and with\n[`PinEntry::error`] every cell takes it in the text-safe error tone.\n\nWith [`PinEntry::paste_label`] a right click or a long press opens a menu\nwhose only item pastes a code: it replaces the whole code with the\ncharacters of the clipboard the entry accepts.\n\nThe code lives in the application: the entry shows `value` and\npublishes each new code through [`PinEntry::on_change`]; without it the\nentry is disabled. Once the last cell is filled it publishes\n[`PinEntry::on_complete`] and gives up the focus.\n\nIced has no accessibility tree: the localized description of the entry\n(\"Code of 6 characters\") and the shown character of each cell are\nreported as text to widget operations, where selectors find them.\n\n```no_run\nuse oito2_ui_iced::widget::pin_entry;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Code(String),\n    Verify(String),\n}\n\npin_entry::pin_entry(code)\n    .length(4)\n    .on_change(Message::Code)\n    .on_complete(Message::Verify)\n    .into()\n```",
         members: &[],
     },
     Item {
@@ -15049,6 +15079,12 @@ pub static ITEMS: &[Item] = &[
                 kind: Kind::Method,
                 signature: "pub fn label(self, label: impl Into<String>) -> Self",
                 summary: "Replaces the localized description of the entry with `label`.",
+            },
+            Member {
+                name: "paste_label",
+                kind: Kind::Method,
+                signature: "pub fn paste_label(self, label: impl Into<String>) -> Self",
+                summary: "Opens a menu on a right click or a long press with one item, `label`, that pastes a code (no menu by default).",
             },
         ],
     },
@@ -19248,7 +19284,7 @@ pub static ITEMS: &[Item] = &[
         name: "tree_view",
         kind: Kind::Module,
         signature: "pub mod tree_view",
-        docs: "Tree views with expansion, selection and keyboard navigation.\n\n[`tree_view`] shows the nodes of a [`TreeCollection`] with the open,\nselected and checked nodes of a [`TreeState`]. Only the rows in view\nare laid out and drawn, so it handles large trees; the tree scrolls\nitself with the wheel or its scrollbar. The tree takes the focus as a\nwhole and marks its active row:\n\n- Up, Down, Home and End move the active row; a single-selection tree\n  selects it, and Shift extends a multiple selection.\n- Right opens a branch or moves to its first child; Left closes it or\n  moves to the parent (mirrored by [`TreeView::direction`]).\n- Space toggles the check box of a [checkable](TreeView::checkable)\n  tree, or else the selection of a multiple-selection one;\n  Control+A (Command+A) selects every shown, enabled node of a\n  multiple-selection tree.\n- Enter, or a double click, publishes [`TreeView::on_activate`], or\n  opens or closes a branch when it is not set.\n- F2 starts an inline rename of the active node when\n  [`TreeView::on_rename`] is set; Enter or leaving the field confirms it\n  and Escape cancels it.\n- Typing letters jumps to the next shown label that starts with them.\n\nA click selects a row; with Control (Command) it toggles the row and\nwith Shift it extends a multiple selection. A click on the disclosure\narrow opens or closes the branch, and a click on a check box toggles\nit.\n\nThe state lives in the application: the tree publishes [`TreeEvent`]s\nthrough [`TreeView::on_event`], which [`TreeState::apply`] applies.\nWithout it the tree is read-only and skipped by Tab. The active row,\nthe rename field and the scroll offset live in the tree.\n\nA branch with no children that opens for the first time publishes\n[`TreeView::on_load_children`]; the app marks it with\n[`TreeState::start_loading`], which shows a spinner, adds the children\nto the collection and calls [`TreeState::finish_loading`]. A non-empty\n[query](TreeView::query) shows only the matching nodes, their\nancestors and descendants, all open, with the match highlighted;\nbranches can't be opened or closed while filtering.\n\n```no_run\nuse oito2_ui_iced::collections::{TreeCollection, TreeNode};\nuse oito2_ui_iced::widget::tree_view::{self, TreeEvent, TreeState};\n\n#[derive(Debug, Clone)]\nenum Message {\n    Tree(TreeEvent),\n    Open(String),\n}\n\ntree_view::tree_view(files, state)\n    .on_event(Message::Tree)\n    .on_activate(Message::Open)\n    .into()\n// In `update`:\nif let Message::Tree(event) = message {\n    state.apply(files, event);\n}\n```",
+        docs: "Tree views with expansion, selection and keyboard navigation.\n\n[`tree_view`] shows the nodes of a [`TreeCollection`] with the open,\nselected and checked nodes of a [`TreeState`]. Only the rows in view\nare laid out and drawn, so it handles large trees; the tree scrolls\nitself with the wheel or its scrollbar. The tree takes the focus as a\nwhole and marks its active row:\n\n- Up, Down, Home and End move the active row; a single-selection tree\n  selects it, and Shift extends a multiple selection.\n- Right opens a branch or moves to its first child; Left closes it or\n  moves to the parent (mirrored by [`TreeView::direction`]).\n- Space toggles the check box of a [checkable](TreeView::checkable)\n  tree, or else the selection of a multiple-selection one;\n  Control+A (Command+A) selects every shown, enabled node of a\n  multiple-selection tree.\n- Enter, or a double click, opens or closes a branch, as its arrow does,\n  and publishes [`TreeView::on_activate`].\n- The Menu key or Shift+F10 publishes [`TreeView::on_context_menu`] for\n  the active row, as a right click or a long press does for the row under\n  the pointer.\n- F2 starts an inline rename of the active node when\n  [`TreeView::on_rename`] is set; Enter or leaving the field confirms it\n  and Escape cancels it.\n- Typing letters jumps to the next shown label that starts with them.\n\nA click selects a row; with Control (Command) it toggles the row and\nwith Shift it extends a multiple selection. A click on the disclosure\narrow opens or closes the branch, and a click on a check box toggles\nit. The check state of a branch comes from its leaves; with\n[`TreeView::check_state`] the application decides every state instead.\n\nThe state lives in the application: the tree publishes [`TreeEvent`]s\nthrough [`TreeView::on_event`], which [`TreeState::apply`] applies.\nWithout it the tree is read-only and skipped by Tab. The active row,\nthe rename field and the scroll offset live in the tree.\n\nA branch with no children that opens for the first time publishes\n[`TreeView::on_load_children`]; the app marks it with\n[`TreeState::start_loading`], which shows a spinner, adds the children\nto the collection and calls [`TreeState::finish_loading`];\n[`TreeState::reload_children`] makes a branch load again. A non-empty\n[query](TreeView::query) shows only the matching nodes, their\nancestors and descendants, all open, with the match highlighted;\nbranches can't be opened or closed while filtering.\n\n```no_run\nuse oito2_ui_iced::collections::{TreeCollection, TreeNode};\nuse oito2_ui_iced::widget::tree_view::{self, TreeEvent, TreeState};\n\n#[derive(Debug, Clone)]\nenum Message {\n    Tree(TreeEvent),\n    Open(String),\n}\n\ntree_view::tree_view(files, state)\n    .on_event(Message::Tree)\n    .on_activate(Message::Open)\n    .into()\n// In `update`:\nif let Message::Tree(event) = message {\n    state.apply(files, event);\n}\n```",
         members: &[],
     },
     Item {
@@ -19436,6 +19472,12 @@ pub static ITEMS: &[Item] = &[
                 summary: "Ends the load of the children of `value`: when `loaded` the branch never loads again; otherwise it closes, and opening it again retries the load.",
             },
             Member {
+                name: "reload_children",
+                kind: Kind::Method,
+                signature: "pub fn reload_children(&mut self, value: &str)",
+                summary: "Makes the branch `value` load its children again: the tree publishes [`TreeView::on_load_children`] at once when the branch is open, or when it opens. Remove its children from the collection first; a branch with children never loads.",
+            },
+            Member {
                 name: "is_loading",
                 kind: Kind::Method,
                 signature: "pub fn is_loading(&self, value: &str) -> bool",
@@ -19472,7 +19514,7 @@ pub static ITEMS: &[Item] = &[
                 name: "on_activate",
                 kind: Kind::Method,
                 signature: "pub fn on_activate(self, on_activate: impl Fn(String) -> Message + 'a) -> Self",
-                summary: "Sets the message published with the node value on Enter or a double click; without it those open or close a branch.",
+                summary: "Sets the message published with the node value on Enter or a double click, which also open or close a branch.",
             },
             Member {
                 name: "on_rename",
@@ -19485,6 +19527,30 @@ pub static ITEMS: &[Item] = &[
                 kind: Kind::Method,
                 signature: "pub fn on_load_children(self, on_load: impl Fn(String) -> Message + 'a) -> Self",
                 summary: "Sets the message published with the value of a branch without children that opens while it is neither loading nor loaded (see [`TreeState::start_loading`]); the app loads its children.",
+            },
+            Member {
+                name: "on_context_menu",
+                kind: Kind::Method,
+                signature: "pub fn on_context_menu(\n    self,\n    on_context_menu: impl Fn(String, Point, bool) -> Message + 'a,\n) -> Self",
+                summary: "Sets the message that opens the context menu of a node, from its value, a point in window coordinates and whether the keyboard asked: a right click or a long press gives the point of the pointer; the Menu key and Shift+F10 give the bottom start corner of the active row. The node becomes active and joins the selection as with a click, except that a multiple selection that has it stays. A disabled node opens no menu.",
+            },
+            Member {
+                name: "check_state",
+                kind: Kind::Method,
+                signature: "pub fn check_state(\n    self,\n    check_state: impl Fn(&TreeNode<T>) -> Option<bool> + 'a,\n) -> Self",
+                summary: "Gives the application the check states of a [checkable](Self::checkable) tree: the rows show what `check_state` returns (`None` for mixed) instead of [`TreeState::checked`], and a click or Space only publishes [`Self::on_check_change`]. A branch whose children have not loaded can then show as checked or mixed.",
+            },
+            Member {
+                name: "on_check_change",
+                kind: Kind::Method,
+                signature: "pub fn on_check_change(\n    self,\n    on_check_change: impl Fn(String, bool) -> Message + 'a,\n) -> Self",
+                summary: "Sets the message published with a node value and its next state when its check box is clicked or Space is pressed on it, while [`Self::check_state`] is set: true for an unchecked or mixed node, false for a checked one.",
+            },
+            Member {
+                name: "pending",
+                kind: Kind::Method,
+                signature: "pub fn pending(self, pending: impl Fn(&TreeNode<T>) -> bool + 'a) -> Self",
+                summary: "Marks the nodes with a change not applied yet, for which `pending` returns true, with a small dot at the end of the row.",
             },
             Member {
                 name: "item",
@@ -21400,6 +21466,12 @@ pub static ITEMS: &[Item] = &[
                 summary: "Sets whether the chooser takes several files (true by default), which picks the \"Choose files\" or \"Choose a file\" label. Drops pass every dropped file either way.",
             },
             Member {
+                name: "accept_directories",
+                kind: Kind::Method,
+                signature: "pub fn accept_directories(self, accept_directories: bool) -> Self",
+                summary: "Sets whether the title invites folders too (false by default). Dropped directories reach the drop message either way, marked by [`File::directory`].",
+            },
+            Member {
                 name: "enabled",
                 kind: Kind::Method,
                 signature: "pub fn enabled(self, enabled: bool) -> Self",
@@ -21528,7 +21600,7 @@ pub static ITEMS: &[Item] = &[
                 name: "as_directory",
                 kind: Kind::Method,
                 signature: "pub fn as_directory(self) -> Self",
-                summary: "Marks the item as a directory, which a file upload refuses.",
+                summary: "Marks the item as a directory, which a file upload refuses unless its controller [accepts directories](crate::upload::Controller::accept_directories).",
             },
             Member {
                 name: "extension",
@@ -21636,7 +21708,7 @@ pub static ITEMS: &[Item] = &[
         name: "Controller",
         kind: Kind::Struct,
         signature: "pub struct Controller { .. }",
-        docs: "The files of a file upload, checked against the [accepted\ntypes](Controller::accept), the [size limit](Controller::max_file_size)\nand the [largest number of files](Controller::max_files) as they are\nadded; directories are always refused.\n\n[`add`](Controller::add) keeps the files that pass the checks and lists\nthe others in [`rejected`](Controller::rejected), which holds the\nrefusals of the last addition only.",
+        docs: "The files of a file upload, checked against the [accepted\ntypes](Controller::accept), the [size limit](Controller::max_file_size)\nand the [largest number of files](Controller::max_files) as they are\nadded; directories are refused unless [accepted\ntoo](Controller::accept_directories).\n\n[`add`](Controller::add) keeps the files that pass the checks and lists\nthe others in [`rejected`](Controller::rejected), which holds the\nrefusals of the last addition only.",
         members: &[
             Member {
                 name: "new",
@@ -21663,6 +21735,12 @@ pub static ITEMS: &[Item] = &[
                 summary: "Sets the largest file size, in bytes; zero counts as one.",
             },
             Member {
+                name: "accept_directories",
+                kind: Kind::Method,
+                signature: "pub fn accept_directories(self, accept_directories: bool) -> Self",
+                summary: "Sets whether dropped directories are accepted (false by default). They skip the checks of type and size but count toward the largest number of files; [`File::directory`] tells them apart.",
+            },
+            Member {
                 name: "files",
                 kind: Kind::Method,
                 signature: "pub fn files(self, files: impl IntoIterator<Item = File>) -> Self",
@@ -21685,6 +21763,12 @@ pub static ITEMS: &[Item] = &[
                 kind: Kind::Method,
                 signature: "pub fn size_limit(&self) -> Option<u64>",
                 summary: "The largest file size in bytes, or `None` for no limit.",
+            },
+            Member {
+                name: "accepts_directories",
+                kind: Kind::Method,
+                signature: "pub fn accepts_directories(&self) -> bool",
+                summary: "Whether dropped directories are accepted.",
             },
             Member {
                 name: "accepted",
@@ -21905,7 +21989,7 @@ pub static ITEMS: &[Item] = &[
         name: "file_upload",
         kind: Kind::Function,
         signature: "pub fn file_upload<'a, Message>(\n    controller: &'a Controller,\n    localizations: &Localizations,\n) -> FileUpload<'a, Message>",
-        docs: "A file upload for `controller`, filling the available width: a drop\nzone, the box of files refused by the last addition with the reasons\nand a close button, and a row per accepted file with a thumbnail (a\npreview for images) or a file icon, the name, the size and a remove\nbutton. The preview of an image loads in the background; one that can't\nbe read, of more than 20 MiB or of more than 64 megapixels shows the\nfile icon.\n\nThe zone hint defaults to [`Controller::hint`]; the zone is disabled\nonce the controller holds its largest number of files. Without\n[`on_event`](FileUpload::on_event) nothing can be added or removed.",
+        docs: "A file upload for `controller`, filling the available width: a drop\nzone, the box of files refused by the last addition with the reasons\nand a close button, and a row per accepted file with a thumbnail (a\npreview for images) or a file icon, the name, the size and a remove\nbutton. The preview of an image loads in the background; one that can't\nbe read, of more than 20 MiB or of more than 64 megapixels shows the\nfile icon. A directory shows a folder icon and its path.\n\nThe zone hint defaults to [`Controller::hint`]; the zone is disabled\nonce the controller holds its largest number of files. Without\n[`on_event`](FileUpload::on_event) nothing can be added or removed.",
         members: &[],
     },
     Item {
@@ -22009,7 +22093,7 @@ pub static ITEMS: &[Item] = &[
         name: "code_block",
         kind: Kind::Module,
         signature: "pub mod code_block",
-        docs: "Code blocks: highlighted, read-only code on the container surface.\n\nA [`code_block`] shows code in JetBrains Mono, 12 pixels with\n18-pixel lines, colored with the syntax colors of the theme, on the\n`surface_container` color inside a 1-pixel divider border with the\nmedium radius and 16 pixels of padding. Long lines scroll sideways\ninstead of wrapping. Line numbers, in the comment color, are optional;\nthe copy button in the top end corner copies the whole code and can be\nhidden.\n\nThe code is tokenized once and kept in a cache shared by every block\n(see [`highlight_cached`]), so building the view again costs one cache\nlookup, which compares the code with the cached texts. The colors are\napplied when the block is drawn, so a theme change recolors it without\ntokenizing again.\n\nRegister the fonts of [`JETBRAINS_MONO_FONTS`](crate::font::JETBRAINS_MONO_FONTS) with\nthe application, or the code falls back to a system font.\n\n```no_run\nuse oito2_ui_iced::l10n::Localizations;\nuse oito2_ui_iced_syntax::code_block;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Copied,\n}\n\ncode_block::code_block(localizations, code)\n    .language(\"rust\")\n    .line_numbers(true)\n    .on_copied(Message::Copied)\n    .into()\n```",
+        docs: "Code blocks: highlighted, read-only code on the container surface.\n\nA [`code_block`] shows code in JetBrains Mono, 12 pixels with\n18-pixel lines, colored with the syntax colors of the theme, on the\n`surface_container` color inside a 1-pixel divider border with the\nmedium radius and 16 pixels of padding. Long lines scroll sideways\ninstead of wrapping. Line numbers, in the comment color, are optional;\nthe copy button in the top end corner copies the whole code and can be\nhidden.\n\nThe code is tokenized once and kept in a cache shared by every block\n(see [`highlight_cached`]), so building the view again costs one cache\nlookup, which compares the code with the cached texts. Code longer than\n[`MAX_HIGHLIGHT_LENGTH`] shows without highlighting. The colors are\napplied when the block is drawn, so a theme change recolors it without\ntokenizing again.\n\nRegister the fonts of [`JETBRAINS_MONO_FONTS`](crate::font::JETBRAINS_MONO_FONTS) with\nthe application, or the code falls back to a system font.\n\n```no_run\nuse oito2_ui_iced::l10n::Localizations;\nuse oito2_ui_iced_syntax::code_block;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Copied,\n}\n\ncode_block::code_block(localizations, code)\n    .language(\"rust\")\n    .line_numbers(true)\n    .on_copied(Message::Copied)\n    .into()\n```",
         members: &[],
     },
     Item {
@@ -22042,6 +22126,12 @@ pub static ITEMS: &[Item] = &[
                 kind: Kind::Method,
                 signature: "pub fn on_copied(self, message: Message) -> Self",
                 summary: "Sets the message published after each copy.",
+            },
+            Member {
+                name: "max_highlight_length",
+                kind: Kind::Method,
+                signature: "pub fn max_highlight_length(self, length: usize) -> Self",
+                summary: "Sets the length, in UTF-16 code units, past which the code shows without highlighting ([`MAX_HIGHLIGHT_LENGTH`] by default), so a very long text doesn't stall the view.",
             },
             Member {
                 name: "text_size",
@@ -22081,6 +22171,14 @@ pub static ITEMS: &[Item] = &[
         kind: Kind::Constant,
         signature: "pub const LINE_HEIGHT: f32 = typography::CODE_LINE_HEIGHT / typography::FONT_SIZE_MONO;",
         docs: "The default line height of the code, relative to the text size.",
+        members: &[],
+    },
+    Item {
+        path: "oito2_ui_iced_syntax::code_block::MAX_HIGHLIGHT_LENGTH",
+        name: "MAX_HIGHLIGHT_LENGTH",
+        kind: Kind::Constant,
+        signature: "pub const MAX_HIGHLIGHT_LENGTH: usize = 20_000;",
+        docs: "The default length, in UTF-16 code units, past which code shows without\nhighlighting.",
         members: &[],
     },
     Item {

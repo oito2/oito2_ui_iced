@@ -46,6 +46,8 @@ enum Message {
     Activate(String),
     Rename(String, String),
     Load(String),
+    Check(String, bool),
+    Menu(String, Point, bool),
     After,
 }
 
@@ -82,6 +84,10 @@ struct Files {
     activate: bool,
     rename: bool,
     load: bool,
+    menu: bool,
+    pending: bool,
+    /// The check state the app gives to every node.
+    check: Option<Option<bool>>,
     read_only: bool,
     direction: ReadingDirection,
     height: f32,
@@ -97,6 +103,9 @@ impl Files {
             activate: false,
             rename: false,
             load: false,
+            menu: false,
+            pending: false,
+            check: None,
             read_only: false,
             direction: ReadingDirection::LeftToRight,
             height: 300.0,
@@ -130,6 +139,17 @@ impl Files {
         if self.load {
             tree = tree.on_load_children(Message::Load);
         }
+        if self.menu {
+            tree = tree.on_context_menu(Message::Menu);
+        }
+        if self.pending {
+            tree = tree.pending(|node| node.value == "README.md");
+        }
+        if let Some(check) = self.check {
+            tree = tree
+                .check_state(move |_| check)
+                .on_check_change(Message::Check);
+        }
 
         focus::navigation(column![
             tree,
@@ -142,7 +162,11 @@ impl Files {
         match message {
             Message::Tree(event) => self.state.apply(&self.tree, event),
             Message::Load(value) => self.state.start_loading(&value),
-            Message::Activate(_) | Message::Rename(..) | Message::After => {}
+            Message::Activate(_)
+            | Message::Rename(..)
+            | Message::Check(..)
+            | Message::Menu(..)
+            | Message::After => {}
         }
     }
 }
@@ -907,4 +931,204 @@ fn tree_view_renaming_and_loading() {
     let snapshot = ui.snapshot(&Theme::light()).expect("snapshot");
 
     support::golden!(&snapshot, "tree_view_renaming_and_loading");
+}
+
+#[test]
+fn activating_a_branch_also_toggles_it_and_a_disabled_node_does_nothing() {
+    let mut ui = Harness::new(Files {
+        activate: true,
+        ..Files::new(SelectionMode::Single)
+    });
+    ui.click_text("src");
+    ui.key(Named::Enter);
+
+    assert!(ui.model.state.is_expanded("src"));
+    assert_eq!(ui.messages.last(), Some(&Message::Activate("src".into())));
+
+    let tree = TreeCollection::new(vec![
+        TreeNode::branch("off", vec![TreeNode::leaf("a")]).with_disabled(true),
+    ])
+    .expect("unique values");
+    let mut ui = Harness::new(Files {
+        activate: true,
+        ..Files::with_tree(tree)
+    });
+    ui.key(Named::Tab);
+    ui.key(Named::Enter);
+    assert!(ui.messages.is_empty(), "{:?}", ui.messages);
+}
+
+#[test]
+fn the_app_can_own_the_check_states() {
+    for (state, next) in [(Some(false), true), (None, true), (Some(true), false)] {
+        let mut ui = Harness::new(Files {
+            checkable: true,
+            check: Some(state),
+            ..Files::new(SelectionMode::Single)
+        });
+        ui.click_text("README.md");
+        ui.messages.clear();
+        ui.key(Named::Space);
+
+        let expected = Message::Check("README.md".into(), next);
+        assert_eq!(ui.messages, std::slice::from_ref(&expected));
+
+        let row = ui.text("README.md").expect("row");
+        ui.click_at(Point::new(row.x - 12.0, row.center_y()));
+        assert_eq!(ui.messages.last(), Some(&expected));
+        assert!(ui.model.state.checked().is_empty());
+    }
+}
+
+/// The points of the context menu requests, with their node and origin.
+fn menus(ui: &Harness) -> Vec<(String, Point, bool)> {
+    ui.messages
+        .iter()
+        .filter_map(|message| match message {
+            Message::Menu(value, point, keyboard) => Some((value.clone(), *point, *keyboard)),
+            _ => None,
+        })
+        .collect()
+}
+
+fn right_click(ui: &mut Harness, text: &str) -> Point {
+    let point = ui.text(text).expect("text is shown").center();
+    ui.cursor = mouse::Cursor::Available(point);
+    ui.send([
+        Event::Mouse(mouse::Event::CursorMoved { position: point }),
+        Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Right)),
+        Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Right)),
+    ]);
+    point
+}
+
+#[test]
+fn a_right_click_selects_the_row_and_asks_for_the_menu() {
+    let mut ui = Harness::new(Files {
+        menu: true,
+        ..Files::new(SelectionMode::Multiple)
+    });
+
+    let point = right_click(&mut ui, "src");
+    assert_eq!(menus(&ui), [("src".to_owned(), point, false)]);
+    assert_eq!(ui.selected(), ["src"]);
+
+    ui.click_with("README.md", Modifiers::CTRL);
+    right_click(&mut ui, "src");
+    assert_eq!(ui.selected(), sorted(&["README.md", "src"]), "kept");
+
+    ui.messages.clear();
+    right_click(&mut ui, "LICENSE");
+    assert!(ui.messages.is_empty(), "a disabled node has no menu");
+}
+
+#[test]
+fn a_long_press_asks_for_the_menu() {
+    let mut ui = Harness::new(Files {
+        menu: true,
+        ..Files::new(SelectionMode::Single)
+    });
+    let point = ui.text("README.md").expect("row").center();
+    let id = iced::touch::Finger(1);
+    let now = std::time::Instant::now();
+
+    ui.cursor = mouse::Cursor::Available(point);
+    ui.send([Event::Touch(iced::touch::Event::FingerPressed {
+        id,
+        position: point,
+    })]);
+    for wait in [0, 700] {
+        ui.send([Event::Window(iced::window::Event::RedrawRequested(
+            now + Duration::from_millis(wait),
+        ))]);
+    }
+    assert_eq!(menus(&ui), [("README.md".to_owned(), point, false)]);
+
+    ui.send([Event::Touch(iced::touch::Event::FingerLifted {
+        id,
+        position: point,
+    })]);
+    assert_eq!(menus(&ui).len(), 1);
+    assert_eq!(ui.selected(), ["README.md"]);
+}
+
+#[test]
+fn the_menu_keys_ask_at_the_corner_of_the_active_row() {
+    for (key, modifiers) in [
+        (Named::ContextMenu, Modifiers::empty()),
+        (Named::F10, Modifiers::SHIFT),
+    ] {
+        let mut ui = Harness::new(Files {
+            menu: true,
+            ..Files::new(SelectionMode::Single)
+        });
+        ui.click_text("README.md");
+        let row = ui.text("README.md").expect("row");
+        ui.key_with(Key::Named(key), modifiers);
+
+        let asked = menus(&ui);
+        assert_eq!(asked.len(), 1);
+        let (value, point, keyboard) = &asked[0];
+        assert_eq!((value.as_str(), *keyboard), ("README.md", true));
+        assert_eq!(point.x, spacing::XS);
+        assert!(point.y > row.center_y() && point.y < row.center_y() + 40.0);
+    }
+}
+
+#[test]
+fn a_reloaded_branch_asks_for_its_children_again() {
+    let tree = TreeCollection::new(vec![TreeNode::branch("remote", vec![])]).expect("unique");
+    let mut ui = Harness::new(Files {
+        load: true,
+        ..Files::with_tree(tree)
+    });
+    let frame = || {
+        Event::Window(iced::window::Event::RedrawRequested(
+            std::time::Instant::now(),
+        ))
+    };
+    let loads = |ui: &Harness| {
+        ui.messages
+            .iter()
+            .filter(|message| matches!(message, Message::Load(_)))
+            .count()
+    };
+
+    ui.click_text("remote");
+    ui.key(Named::Enter);
+    assert_eq!(loads(&ui), 1);
+    ui.model.state.finish_loading("remote", true);
+    ui.send([frame()]);
+    assert_eq!(loads(&ui), 1);
+
+    ui.model.state.reload_children("remote");
+    ui.send([frame()]);
+    ui.send([frame()]);
+    assert_eq!(loads(&ui), 2, "open: loads at once, and once");
+
+    ui.model.state.finish_loading("remote", true);
+    ui.model.state.set_expanded("remote", false);
+    ui.model.state.reload_children("remote");
+    ui.send([frame()]);
+    assert_eq!(loads(&ui), 2, "closed: waits");
+
+    ui.key(Named::Enter);
+    ui.send([frame()]);
+    assert_eq!(loads(&ui), 3);
+}
+
+#[test]
+fn a_pending_node_shows_a_dot() {
+    let theme = Theme::light();
+    let shot = |pending| {
+        let model = Files {
+            pending,
+            ..Files::new(SelectionMode::Single)
+        };
+        let mut ui =
+            simulator::Simulator::with_size(support::settings(), (300.0, 400.0), model.view());
+        support::pixels(&ui.snapshot(&theme).expect("snapshot"), "tree_pending")
+    };
+
+    assert!(support::difference(&shot(true), &shot(false)) > 0.0);
 }

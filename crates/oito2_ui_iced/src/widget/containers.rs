@@ -60,7 +60,7 @@ pub struct BorderContainer<'a, Message> {
     content: Element<'a, Message>,
     padding: Padding,
     margin: Padding,
-    width: Length,
+    width: Option<Length>,
     height: Length,
     color: Option<Color>,
     border_color: Option<Color>,
@@ -71,7 +71,8 @@ pub struct BorderContainer<'a, Message> {
 
 /// A container around `content` with a 1-pixel border in the divider color
 /// (`outline_variant`), the large radius and the theme surface as
-/// background. It sizes to its content unless given a width or height.
+/// background. Unless given a width or height it sizes to its content, and
+/// takes the available width when the content fills it.
 pub fn border_container<'a, Message>(
     content: impl Into<Element<'a, Message>>,
 ) -> BorderContainer<'a, Message> {
@@ -79,7 +80,7 @@ pub fn border_container<'a, Message>(
         content: content.into(),
         padding: Padding::ZERO,
         margin: Padding::ZERO,
-        width: Length::Shrink,
+        width: None,
         height: Length::Shrink,
         color: None,
         border_color: None,
@@ -107,7 +108,7 @@ impl<'a, Message> BorderContainer<'a, Message> {
     /// Sets the width of the bordered area.
     #[must_use]
     pub fn width(mut self, width: impl Into<Length>) -> Self {
-        self.width = width.into();
+        self.width = Some(width.into());
         self
     }
 
@@ -187,24 +188,28 @@ impl<'a, Message: 'a> From<BorderContainer<'a, Message>> for Element<'a, Message
             None => (color, border_color),
         };
 
-        let inner = container(content)
+        let mut inner = container(content)
             .padding(padding)
-            .width(width)
             .height(height)
-            .clip(clip)
-            .style(move |theme: &Theme| {
-                let roles = theme.roles();
+            .clip(clip);
 
-                container::Style {
-                    text_color: Some(roles.on_surface),
-                    background: Some(color.unwrap_or(roles.surface).into()),
-                    border: Border::default()
-                        .color(border_color.unwrap_or(roles.outline_variant))
-                        .width(1.0)
-                        .rounded(radius),
-                    ..container::Style::default()
-                }
-            });
+        if let Some(width) = width {
+            inner = inner.width(width);
+        }
+
+        let inner = inner.style(move |theme: &Theme| {
+            let roles = theme.roles();
+
+            container::Style {
+                text_color: Some(roles.on_surface),
+                background: Some(color.unwrap_or(roles.surface).into()),
+                border: Border::default()
+                    .color(border_color.unwrap_or(roles.outline_variant))
+                    .width(1.0)
+                    .rounded(radius),
+                ..container::Style::default()
+            }
+        });
 
         if margin == Padding::ZERO {
             inner.into()

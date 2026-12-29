@@ -27,9 +27,19 @@
 //! accepted the text, so the button always shows the copied state; there
 //! is no failure state.
 //!
+//! With [`CopyButton::clear_after`] the clipboard is emptied some time after
+//! the copy, for passwords and other secrets. The clipboard is emptied even
+//! when it holds something else by then, and the last copy with a time
+//! decides when. The button does it while it is in the view, and
+//! [`focus::navigation`](crate::focus::navigation) at the root of the view
+//! does it after the button is gone; nothing does it once the application
+//! has closed.
+//!
 //! A [`copy_field`] is a read-only text field showing a value, optionally
 //! hidden behind bullets, with a copy button at its end. Its text can be
-//! focused, selected and copied with the keyboard; edits are discarded.
+//! focused, selected and copied with the keyboard; edits are discarded. The
+//! button of a hidden value empties the clipboard after
+//! [`SECRET_CLEAR_DELAY`].
 //!
 //! ```no_run
 //! use oito2_ui_iced::l10n::Localizations;
@@ -77,6 +87,9 @@ mod enabled {
     /// How long the check mark and the "Copied" tooltip show by default.
     pub const FEEDBACK_DURATION: Duration = crate::tokens::motion::DELAY_COPIED;
 
+    /// How long after the copy of a hidden value the clipboard is emptied.
+    pub const SECRET_CLEAR_DELAY: Duration = Duration::from_secs(60);
+
     type Renderer = iced::Renderer;
 
     /// An icon button that copies `text` to the clipboard, with the
@@ -91,6 +104,7 @@ mod enabled {
             copied: localizations.copied(),
             on_copied: None,
             feedback: FEEDBACK_DURATION,
+            clear_after: None,
             id: None,
         }
     }
@@ -102,6 +116,7 @@ mod enabled {
         copied: &'static str,
         on_copied: Option<Message>,
         feedback: Duration,
+        clear_after: Option<Duration>,
         id: Option<Id>,
     }
 
@@ -133,6 +148,14 @@ mod enabled {
         #[must_use]
         pub fn feedback_duration(mut self, duration: Duration) -> Self {
             self.feedback = duration;
+            self
+        }
+
+        /// Empties the clipboard `delay` after each copy, for secrets (never by
+        /// default). See the [module](crate::widget::copy) documentation.
+        #[must_use]
+        pub fn clear_after(mut self, delay: impl Into<Option<Duration>>) -> Self {
+            self.clear_after = delay.into();
             self
         }
 
@@ -196,6 +219,7 @@ mod enabled {
                 text: button.text,
                 on_copied: button.on_copied,
                 feedback: button.feedback,
+                clear_after: button.clear_after,
             })
         }
     }
@@ -208,6 +232,7 @@ mod enabled {
         text: String,
         on_copied: Option<Message>,
         feedback: Duration,
+        clear_after: Option<Duration>,
     }
 
     /// The copied state of a [`Copier`].
@@ -382,6 +407,8 @@ mod enabled {
         ) {
             let mut state = *tree.state.downcast_ref::<State>();
 
+            crate::clipboard::settle(event, clipboard, shell);
+
             if let Event::Window(window::Event::RedrawRequested(now)) = event
                 && state.copied
             {
@@ -430,6 +457,9 @@ mod enabled {
 
             if pressed {
                 clipboard.write(Kind::Standard, self.text.clone());
+                if let Some(delay) = self.clear_after {
+                    crate::clipboard::clear_after(delay);
+                }
                 self.show(&mut state, &mut tree.children, layout, renderer, true);
 
                 if let Some(message) = &self.on_copied {
@@ -668,7 +698,8 @@ mod enabled {
         }
 
         /// Shows the value as bullets, such as for a secret; the copy button
-        /// still copies the value.
+        /// still copies the value, and empties the clipboard after
+        /// [`SECRET_CLEAR_DELAY`].
         #[must_use]
         pub fn obscure(mut self, obscure: bool) -> Self {
             self.obscure = obscure;
@@ -700,7 +731,8 @@ mod enabled {
     impl<'a, Message: Clone + 'a> From<CopyField<'a, Message>> for Element<'a, Message> {
         fn from(field: CopyField<'a, Message>) -> Self {
             let copy = copy_button::<Option<Message>>(&field.localizations, field.value)
-                .on_copied_maybe(field.on_copied.map(Some));
+                .on_copied_maybe(field.on_copied.map(Some))
+                .clear_after(field.obscure.then_some(SECRET_CLEAR_DELAY));
 
             let mut input = text_field::text_field::<Option<Message>>("", field.value)
                 .on_input(|_| None)

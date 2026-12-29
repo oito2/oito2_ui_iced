@@ -30,6 +30,10 @@
 //! thick outline in the text-safe primary tone, and with
 //! [`PinEntry::error`] every cell takes it in the text-safe error tone.
 //!
+//! With [`PinEntry::paste_label`] a right click or a long press opens a menu
+//! whose only item pastes a code: it replaces the whole code with the
+//! characters of the clipboard the entry accepts.
+//!
 //! The code lives in the application: the entry shows `value` and
 //! publishes each new code through [`PinEntry::on_change`]; without it the
 //! entry is disabled. Once the last cell is filled it publishes
@@ -57,6 +61,9 @@
 //! # }
 //! ```
 
+use std::rc::Rc;
+
+use iced::advanced::clipboard::Kind;
 use iced::advanced::layout::{self, Layout};
 use iced::advanced::text::{self, Renderer as _};
 use iced::advanced::widget::operation::{Focusable, Operation, TextInput};
@@ -66,7 +73,9 @@ use iced::widget::text::LineHeight;
 use iced::widget::text_input;
 use iced::{Border, Event, Length, Padding, Pixels, Point, Rectangle, Size, mouse};
 
+use super::search::host::{Effects, Host, Msg, Signal};
 use super::touch_target::touch_target;
+use super::{context_menu, menu};
 use crate::appearance;
 use crate::l10n::Localizations;
 use crate::theme::text_input::Class as InputClass;
@@ -86,6 +95,9 @@ const CELL_NARROWING: f32 = 4.0;
 /// The character a cell of an obscured entry shows.
 const BULLET: &str = "\u{2022}";
 
+/// A closure that turns a code into a message.
+type OnCode<'a, Message> = Rc<dyn Fn(String) -> Message + 'a>;
+
 /// An entry showing the code `value`, with [`DEFAULT_LENGTH`] cells. Without
 /// [`PinEntry::on_change`] it is disabled.
 pub fn pin_entry<'a, Message>(value: &str) -> PinEntry<'a, Message> {
@@ -100,6 +112,8 @@ pub fn pin_entry<'a, Message>(value: &str) -> PinEntry<'a, Message> {
         id: None,
         localizations: Localizations::en(),
         label: None,
+        paste_label: None,
+        pastes: 0,
     }
 }
 
@@ -110,11 +124,14 @@ pub struct PinEntry<'a, Message> {
     numeric: bool,
     obscure: bool,
     error: bool,
-    on_change: Option<Box<dyn Fn(String) -> Message + 'a>>,
-    on_complete: Option<Box<dyn Fn(String) -> Message + 'a>>,
+    on_change: Option<OnCode<'a, Message>>,
+    on_complete: Option<OnCode<'a, Message>>,
     id: Option<Id>,
     localizations: Localizations,
     label: Option<String>,
+    paste_label: Option<String>,
+    /// How many times the menu asked to paste.
+    pastes: usize,
 }
 
 impl<'a, Message> PinEntry<'a, Message> {
@@ -131,7 +148,7 @@ impl<'a, Message> PinEntry<'a, Message> {
     /// is disabled and skipped by focus traversal.
     #[must_use]
     pub fn on_change(mut self, on_change: impl Fn(String) -> Message + 'a) -> Self {
-        self.on_change = Some(Box::new(on_change));
+        self.on_change = Some(Rc::new(on_change));
         self
     }
 
@@ -139,7 +156,7 @@ impl<'a, Message> PinEntry<'a, Message> {
     /// filled.
     #[must_use]
     pub fn on_complete(mut self, on_complete: impl Fn(String) -> Message + 'a) -> Self {
-        self.on_complete = Some(Box::new(on_complete));
+        self.on_complete = Some(Rc::new(on_complete));
         self
     }
 
@@ -188,6 +205,14 @@ impl<'a, Message> PinEntry<'a, Message> {
         self.label = Some(label.into());
         self
     }
+
+    /// Opens a menu on a right click or a long press with one item, `label`,
+    /// that pastes a code (no menu by default).
+    #[must_use]
+    pub fn paste_label(mut self, label: impl Into<String>) -> Self {
+        self.paste_label = Some(label.into());
+        self
+    }
 }
 
 /// Keeps the characters of `text` a code takes: digits when `numeric`,
@@ -219,52 +244,129 @@ fn total_width(length: usize, cell: Size) -> f32 {
     cell.width * count + appearance::spacing().sm * (count - 1.0).max(0.0)
 }
 
-impl<'a, Message: 'a> From<PinEntry<'a, Message>> for Element<'a, Message> {
+/// An event of the paste menu.
+#[derive(Debug, Clone, Copy)]
+enum PasteMenu {
+    Open(bool),
+    Paste,
+}
+
+/// The state of an entry with a paste menu.
+#[derive(Debug, Default)]
+struct PasteState {
+    open: bool,
+    /// How many times the menu asked to paste.
+    pastes: usize,
+}
+
+impl<'a, Message: Clone + 'a> From<PinEntry<'a, Message>> for Element<'a, Message> {
     fn from(entry: PinEntry<'a, Message>) -> Self {
-        let cell = cell_size();
-        let width = total_width(entry.length, cell);
-        let enabled = entry.on_change.is_some();
+        let label = entry
+            .paste_label
+            .clone()
+            .filter(|_| entry.on_change.is_some());
 
-        let mut input = text_input("", &entry.value)
-            .secure(entry.obscure)
-            .size(1.0)
-            .line_height(LineHeight::Absolute(Pixels(1.0)))
-            .padding(Padding::from([(cell.height - 1.0) / 2.0, 0.0]))
-            .width(Length::Fixed(width))
-            .class(InputClass::Custom(Box::new(|_theme, _status| {
-                text_input::Style {
-                    background: TRANSPARENT.into(),
-                    border: Border::default(),
-                    icon: TRANSPARENT,
-                    placeholder: TRANSPARENT,
-                    value: TRANSPARENT,
-                    selection: TRANSPARENT,
+        let Some(label) = label else {
+            return cells(entry);
+        };
+
+        Host::new(
+            move |state: &PasteState| {
+                let paste = menu::item(label.clone()).on_press(Msg::Own(PasteMenu::Paste));
+
+                context_menu::context_menu(cells(entry.hosted(state.pastes)), [paste])
+                    .open(state.open)
+                    .on_open_change(|open| Msg::Own(PasteMenu::Open(open)))
+                    .into()
+            },
+            |state: &mut PasteState, signal, effects: &mut Effects<Message>| {
+                let Signal::Own(event) = signal else {
+                    return;
+                };
+
+                match event {
+                    PasteMenu::Open(open) => state.open = open,
+                    PasteMenu::Paste => state.pastes += 1,
                 }
-            })));
-
-        if enabled {
-            input = input.on_input(|text| text);
-        }
-
-        if let Some(id) = entry.id.clone() {
-            input = input.id(id);
-        }
-
-        let label = entry.label.clone().unwrap_or_else(|| {
-            entry
-                .localizations
-                .code_entry(i64::try_from(entry.length).unwrap_or(i64::MAX))
-        });
-
-        touch_target(Element::new(Cells {
-            input: input.into(),
-            label,
-            entry,
-            cell,
-            width,
-        }))
+                effects.rebuild();
+            },
+        )
         .into()
     }
+}
+
+impl<'a, Message: 'a> PinEntry<'a, Message> {
+    /// The entry inside the host of its paste menu, which asked to paste
+    /// `pastes` times.
+    fn hosted(&self, pastes: usize) -> PinEntry<'a, Msg<Message, PasteMenu>> {
+        let hosted = |on_code: &Option<OnCode<'a, Message>>| {
+            on_code.clone().map(|on_code| {
+                Rc::new(move |code| Msg::App(on_code(code))) as OnCode<'a, Msg<Message, PasteMenu>>
+            })
+        };
+
+        PinEntry {
+            value: self.value.clone(),
+            length: self.length,
+            numeric: self.numeric,
+            obscure: self.obscure,
+            error: self.error,
+            on_change: hosted(&self.on_change),
+            on_complete: hosted(&self.on_complete),
+            id: self.id.clone(),
+            localizations: self.localizations,
+            label: self.label.clone(),
+            paste_label: None,
+            pastes,
+        }
+    }
+}
+
+/// The cells of `entry` over its hidden text input.
+fn cells<'a, Message: 'a>(entry: PinEntry<'a, Message>) -> Element<'a, Message> {
+    let cell = cell_size();
+    let width = total_width(entry.length, cell);
+    let enabled = entry.on_change.is_some();
+
+    let mut input = text_input("", &entry.value)
+        .secure(entry.obscure)
+        .size(1.0)
+        .line_height(LineHeight::Absolute(Pixels(1.0)))
+        .padding(Padding::from([(cell.height - 1.0) / 2.0, 0.0]))
+        .width(Length::Fixed(width))
+        .class(InputClass::Custom(Box::new(|_theme, _status| {
+            text_input::Style {
+                background: TRANSPARENT.into(),
+                border: Border::default(),
+                icon: TRANSPARENT,
+                placeholder: TRANSPARENT,
+                value: TRANSPARENT,
+                selection: TRANSPARENT,
+            }
+        })));
+
+    if enabled {
+        input = input.on_input(|text| text);
+    }
+
+    if let Some(id) = entry.id.clone() {
+        input = input.id(id);
+    }
+
+    let label = entry.label.clone().unwrap_or_else(|| {
+        entry
+            .localizations
+            .code_entry(i64::try_from(entry.length).unwrap_or(i64::MAX))
+    });
+
+    touch_target(Element::new(Cells {
+        input: input.into(),
+        label,
+        entry,
+        cell,
+        width,
+    }))
+    .into()
 }
 
 /// The widget of a pin entry: draws the cells and hands the input to the
@@ -286,6 +388,8 @@ struct State {
     shown: Option<String>,
     /// The code last published while the value has not changed since.
     published: Option<String>,
+    /// How many requests of the menu to paste have been answered.
+    pasted: usize,
 }
 
 /// Reads whether the hidden text input has the focus.
@@ -530,6 +634,17 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Cells<'_, Message> {
             );
 
             absorb(shell, &local);
+        }
+
+        if state.pasted != self.entry.pastes {
+            state.pasted = self.entry.pastes;
+
+            let pasted = clipboard.read(Kind::Standard).unwrap_or_default();
+            let code = filter(&pasted, self.entry.numeric, self.entry.length);
+
+            if !code.is_empty() {
+                texts.push(code);
+            }
         }
 
         let mut complete = false;

@@ -425,7 +425,12 @@ impl<Message> Sizing<Message> for SplitterSizing<'_, Message> {
                 .is_some_and(|limits| limits.collapsed_size == 0.0)
     }
 
-    fn apply(&mut self, divider: usize, request: Request) -> Outcome<Message> {
+    fn apply(
+        &mut self,
+        divider: usize,
+        request: Request,
+        _dragged: &mut Option<f32>,
+    ) -> Outcome<Message> {
         let Some(on_change) = &self.on_change else {
             return Outcome::Ignored;
         };
@@ -436,7 +441,9 @@ impl<Message> Sizing<Message> for SplitterSizing<'_, Message> {
         let limits = &self.limits;
         let state = &mut self.state;
         let changed = match request {
-            Request::Move(delta) => state.move_divider(limits, divider, delta),
+            Request::Move(delta) | Request::Step(delta) => {
+                state.move_divider(limits, divider, delta)
+            }
             Request::Toggle => state.toggle(limits, divider),
             Request::Home => {
                 let delta = state.min(limits, divider) - state.sizes[divider];
@@ -449,7 +456,7 @@ impl<Message> Sizing<Message> for SplitterSizing<'_, Message> {
         };
 
         if changed {
-            Outcome::Changed(on_change(state.clone()))
+            Outcome::Changed(vec![on_change(state.clone())])
         } else {
             Outcome::Unchanged
         }

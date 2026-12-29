@@ -29,6 +29,7 @@
 //!
 //! ```no_run
 //! use oito2_ui_iced::collections::TreeCollection;
+//! use oito2_ui_iced::l10n::Localizations;
 //! use oito2_ui_iced::widget::json_tree_view::{self, JsonEntry, JsonValue};
 //! use oito2_ui_iced::widget::tree_view::{TreeEvent, TreeState};
 //!
@@ -41,7 +42,7 @@
 //!     ("name".into(), JsonValue::String("oito2".into())),
 //!     ("stars".into(), JsonValue::Integer(42)),
 //! ]);
-//! let tree = json_tree_view::json_tree(&data, json_tree_view::DEFAULT_ROOT_LABEL);
+//! let tree = json_tree_view::json_tree(&data, Localizations::en().json_root());
 //! let state = TreeState::default().with_expanded(json_tree_view::expanded_to_depth(&tree, 1));
 //!
 //! # fn view<'a>(tree: &'a TreeCollection<JsonEntry>, state: &'a TreeState) -> oito2_ui_iced::Element<'a, Message> {
@@ -65,11 +66,11 @@ use crate::theme::SyntaxColors;
 use crate::tokens::typography;
 use crate::{Element, Theme};
 
-/// The label of the top node of a [`json_tree_view`] in the OITO2 design.
-pub const DEFAULT_ROOT_LABEL: &str = "root";
-
 /// The label of the top node in JSON path notation.
 pub const PATH_ROOT_LABEL: &str = "$";
+
+/// How many objects and arrays deep [`json_tree`] builds branches.
+const MAX_DEPTH: usize = 256;
 
 /// A decoded JSON value.
 #[derive(Debug, Clone, PartialEq)]
@@ -231,26 +232,38 @@ fn members(members: &[(String, JsonValue)]) -> Vec<(&str, &JsonValue)> {
     result
 }
 
-/// Builds the node of `value` at `path` with `key`.
-fn node(path: String, key: &str, value: &JsonValue) -> TreeNode<JsonEntry> {
+/// Builds the node of `value` at `path` with `key`, inside `depth` objects
+/// and arrays; an object or array past [`MAX_DEPTH`] becomes a leaf.
+fn node(path: String, key: &str, value: &JsonValue, depth: usize) -> TreeNode<JsonEntry> {
     let (summary, children) = match value {
         JsonValue::Object(fields) => {
             let fields = members(fields);
-            let children = fields
-                .iter()
-                .map(|(k, v)| node(member_path(&path, k), k, v))
-                .collect();
+            let children = (depth < MAX_DEPTH).then(|| {
+                fields
+                    .iter()
+                    .map(|(k, v)| node(member_path(&path, k), k, v, depth + 1))
+                    .collect()
+            });
 
-            (JsonSummary::Object(fields.len()), Some(children))
+            (JsonSummary::Object(fields.len()), children)
         }
         JsonValue::Array(items) => {
-            let children = items
-                .iter()
-                .enumerate()
-                .map(|(index, item)| node(format!("{path}[{index}]"), &index.to_string(), item))
-                .collect();
+            let children = (depth < MAX_DEPTH).then(|| {
+                items
+                    .iter()
+                    .enumerate()
+                    .map(|(index, item)| {
+                        node(
+                            format!("{path}[{index}]"),
+                            &index.to_string(),
+                            item,
+                            depth + 1,
+                        )
+                    })
+                    .collect()
+            });
 
-            (JsonSummary::Array(items.len()), Some(children))
+            (JsonSummary::Array(items.len()), children)
         }
         JsonValue::String(text) => (JsonSummary::String(encode_string(text)), None),
         JsonValue::Integer(number) => (JsonSummary::Number(number.to_string()), None),
@@ -278,13 +291,16 @@ fn node(path: String, key: &str, value: &JsonValue) -> TreeNode<JsonEntry> {
 }
 
 /// Returns the tree of `data`: objects and arrays become branches, other
-/// values leaves, and the top node is labeled `root_label`. Node values
+/// values leaves, and the top node is labeled `root_label`, usually the
+/// localized [`json_root`](crate::l10n::Strings::json_root) or
+/// [`PATH_ROOT_LABEL`]. An object or array nested more than 256 levels deep
+/// is a leaf. Node values
 /// are JSON paths, such as `$.items[0].name` or `$["a b"]`; labels are the
 /// key of a branch and `key: value` for a leaf, which the search matches.
 #[must_use]
 pub fn json_tree(data: &JsonValue, root_label: &str) -> TreeCollection<JsonEntry> {
     // JSON paths are unique within one value.
-    TreeCollection::new(vec![node(PATH_ROOT_LABEL.to_owned(), root_label, data)])
+    TreeCollection::new(vec![node(PATH_ROOT_LABEL.to_owned(), root_label, data, 0)])
         .unwrap_or_default()
 }
 
@@ -379,6 +395,18 @@ mod tests {
         assert_eq!(float_text(2.5), "2.5");
         assert_eq!(float_text(f64::NAN), "NaN");
         assert_eq!(float_text(f64::NEG_INFINITY), "-Infinity");
+    }
+
+    #[test]
+    fn arrays_nested_past_the_limit_are_leaves() {
+        let deep = (0..300).fold(JsonValue::Null, |inner, _| JsonValue::Array(vec![inner]));
+        let tree = json_tree(&deep, PATH_ROOT_LABEL);
+        let entries = tree.flatten();
+        let last = entries.last().expect("the tree has nodes");
+
+        assert_eq!(entries.len(), MAX_DEPTH + 1);
+        assert_eq!(last.depth, MAX_DEPTH);
+        assert!(!last.node.is_branch());
     }
 
     #[test]

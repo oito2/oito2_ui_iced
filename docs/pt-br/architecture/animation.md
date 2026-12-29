@@ -33,7 +33,7 @@ Os widgets animados guardam o progresso no estado da sua árvore e pedem ao Iced
 | Avaliação | Preenchimento em 700 ms |
 | Carrossel, indicador de página | Deslize da página em 360 ms e troca do ponto em 240 ms |
 | Swap | Esmaecer, escalar, girar ou virar entre dois filhos em 160 ms |
-| Marquee | Rola a 40 px/s, pausado com o mouse em cima e com o foco |
+| Marquee | Rola a 40 px/s, pausado com o mouse em cima, com o foco e por clique, Enter ou Espaço |
 | Tour | O holofote se move em 240 ms |
 | Ícones animados | Dez ícones desenhados em um canvas, tocados uma vez, repetidos ou parados |
 | Indicadores de progresso | Ciclos indeterminados lineares e circulares |

@@ -114,7 +114,7 @@ For layouts of your own, use Iced's `responsive` widget, which gives the availab
 ## Resizable panes
 
 - `splitter::splitter(&state, panes)` lays two or more panes side by side or stacked, with draggable, keyboard-operable dividers, minimum and maximum sizes and collapsible panes; the sizes live in a `splitter::State` the app keeps.
-- `paned_view` is the two-pane form with a fixed side.
+- `paned_view` is the two-pane form with a fixed side; with `on_collapsed_change` its pane collapses and expands.
 - Iced's `pane_grid` is styled too, for free-form tiling.
 
 ## Right-to-left

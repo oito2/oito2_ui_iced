@@ -20,6 +20,8 @@
 
 use oito2_ui_iced_test_utils as support;
 
+use crate::live::Live;
+
 use iced::keyboard::key::Named;
 use iced::mouse::{self, Interaction};
 use iced::widget::{column, container, text};
@@ -36,6 +38,7 @@ use oito2_ui_iced::{Element, Theme, focus};
 enum Message {
     Split(splitter::State),
     Resized(f32),
+    Collapsed(bool),
 }
 
 type Simulator<'a> = simulator::Simulator<'a, Message, Theme>;
@@ -87,7 +90,7 @@ fn last_state(messages: &[Message]) -> splitter::State {
         .rev()
         .find_map(|message| match message {
             Message::Split(state) => Some(state.clone()),
-            Message::Resized(_) => None,
+            Message::Resized(_) | Message::Collapsed(_) => None,
         })
         .expect("a splitter state was published")
 }
@@ -99,7 +102,7 @@ fn last_size(messages: &[Message]) -> f32 {
         .rev()
         .find_map(|message| match message {
             Message::Resized(size) => Some(*size),
-            Message::Split(_) => None,
+            Message::Split(_) | Message::Collapsed(_) => None,
         })
         .expect("a pane size was published")
 }
@@ -203,7 +206,7 @@ fn keys_resize_and_enter_collapses_and_restores() {
         .into_iter()
         .filter_map(|message| match message {
             Message::Split(state) => Some(state),
-            Message::Resized(_) => None,
+            Message::Resized(_) | Message::Collapsed(_) => None,
         })
         .collect();
 
@@ -571,4 +574,133 @@ fn splitter_light_high_contrast() {
     let theme = Theme::base(Brightness::Light, Accent::default().color(), Contrast::High);
 
     snapshot(&theme, "splitter_light_high_contrast");
+}
+
+/// The size of a pane and whether it is collapsed.
+type Pane = (f32, bool);
+
+/// A paned view of a 1000 by 600 window whose pane, on the start side, is
+/// at least 200 pixels wide and collapses.
+fn collapsible(side: Side) -> Live<Pane, Message> {
+    let view: fn(&Pane) -> Element<'static, Message> = match side {
+        Side::End => |pane| collapsible_view(pane, Side::End),
+        _ => |pane| collapsible_view(pane, Side::Start),
+    };
+
+    Live::new(
+        (1000.0, 600.0),
+        (300.0, false),
+        view,
+        |pane, message| match message {
+            Message::Resized(size) => pane.0 = *size,
+            Message::Collapsed(collapsed) => pane.1 = *collapsed,
+            Message::Split(_) => {}
+        },
+    )
+}
+
+fn collapsible_view(pane: &Pane, side: Side) -> Element<'static, Message> {
+    focus::navigation(
+        paned_view::paned_view(block("pane", "Pane"), block("page", "Page"), pane.0)
+            .side(side)
+            .min_pane_size(200.0)
+            .min_page_size(400.0)
+            .collapsed(pane.1)
+            .on_resize(Message::Resized)
+            .on_collapsed_change(Message::Collapsed),
+    )
+    .into()
+}
+
+#[test]
+fn dragging_past_half_the_smallest_size_collapses_and_back_expands() {
+    for (side, sign, edge) in [(Side::Start, 1.0, 1.0), (Side::End, -1.0, 999.0)] {
+        let mut live = collapsible(side);
+        let divider = if side == Side::Start { 300.5 } else { 699.5 };
+
+        live.drag(
+            Point::new(divider, 300.0),
+            iced::Vector::new(-150.0 * sign, 0.0),
+        );
+        assert_eq!(live.state, (200.0, false), "the smallest size holds");
+
+        live.state.0 = 300.0;
+        live.rebuild();
+        live.drag(
+            Point::new(divider, 300.0),
+            iced::Vector::new(-250.0 * sign, 0.0),
+        );
+        assert!(live.state.1, "collapsed");
+        assert!(!live.messages.contains(&Message::Collapsed(false)));
+
+        live.settle();
+        assert!(live.find(selector::id("pane")).is_none());
+        assert_eq!(live.find(selector::id("page")).expect("page").width, 1000.0);
+
+        live.drag(Point::new(edge, 300.0), iced::Vector::new(90.0 * sign, 0.0));
+        assert!(live.state.1, "not far enough");
+
+        live.drag(
+            Point::new(edge, 300.0),
+            iced::Vector::new(250.0 * sign, 0.0),
+        );
+        assert_eq!(live.state, (250.0, false));
+
+        live.settle();
+        assert_eq!(live.find(selector::id("pane")).expect("pane").width, 250.0);
+    }
+}
+
+#[test]
+fn the_keyboard_collapses_and_expands_the_pane() {
+    let mut live = collapsible(Side::Start);
+
+    live.state.0 = 210.0;
+    live.rebuild();
+    live.key(Named::Tab);
+    live.key(Named::ArrowLeft);
+    assert_eq!(live.state, (200.0, false), "first the smallest size");
+
+    live.key(Named::ArrowLeft);
+    assert_eq!(live.state, (200.0, true));
+
+    live.key(Named::ArrowLeft);
+    assert!(live.state.1, "already collapsed");
+
+    live.key(Named::ArrowRight);
+    assert_eq!(live.state, (200.0, false));
+
+    for key in [Named::Enter, Named::Space] {
+        live.key(key);
+        assert!(live.state.1);
+        live.key(key);
+        assert!(!live.state.1);
+    }
+}
+
+#[test]
+fn a_double_click_collapses_the_pane_of_a_paned_view() {
+    let mut live = collapsible(Side::Start);
+    let divider = Point::new(300.5, 300.0);
+
+    live.click(divider);
+    assert!(live.messages.is_empty());
+
+    live.click(divider);
+    assert_eq!(live.messages, vec![Message::Collapsed(true)]);
+}
+
+#[test]
+fn a_collapsing_pane_slides_and_keeps_its_size() {
+    let mut live = collapsible(Side::Start);
+    let now = std::time::Instant::now();
+
+    live.state.1 = true;
+    live.rebuild();
+    live.frame(now);
+    live.frame(now + std::time::Duration::from_millis(100));
+
+    let page = live.find(selector::id("page")).expect("page");
+    assert!(page.x > 0.0 && page.x < 301.0, "{page:?}");
+    assert_eq!(live.find(selector::id("pane")).expect("pane").width, 300.0);
 }

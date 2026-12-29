@@ -33,7 +33,7 @@ Animated widgets keep their progress in their tree state and ask Iced for a redr
 | Rating | Fill over 700 ms |
 | Carousel, page indicator | Page slide over 360 ms and dot change over 240 ms |
 | Swap | Fade, scale, rotate or flip between two children over 160 ms |
-| Marquee | Scrolls at 40 px/s, paused on hover and focus |
+| Marquee | Scrolls at 40 px/s, paused on hover, on focus and by a click, Enter or Space |
 | Tour | The spotlight moves over 240 ms |
 | Animated icons | Ten icons drawn on a canvas, played once, repeated or still |
 | Progress indicators | Indeterminate linear and circular cycles |

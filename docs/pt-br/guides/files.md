@@ -64,7 +64,7 @@ O que saber sobre arquivos soltos:
 
 ## Envio com validação
 
-`upload::Controller` guarda os arquivos aceitos e confere cada adição com os tipos aceitos, um limite de tamanho e um número máximo de arquivos; diretórios são sempre recusados. `upload::file_upload` mostra a área, as recusas com seus motivos e os arquivos aceitos com tamanhos, prévias de imagem e botões de remover. As prévias carregam em segundo plano; uma imagem que não pode ser lida, com mais de 20 MiB ou com mais de 64 megapixels mostra o ícone de arquivo.
+`upload::Controller` guarda os arquivos aceitos e confere cada adição com os tipos aceitos, um limite de tamanho e um número máximo de arquivos; diretórios são recusados, a menos que `accept_directories(true)` seja definido, e então não passam pelas conferências de tipo e tamanho. `upload::file_upload` mostra a área, as recusas com seus motivos e os arquivos aceitos com tamanhos, prévias de imagem e botões de remover. As prévias carregam em segundo plano; uma imagem que não pode ser lida, com mais de 20 MiB ou com mais de 64 megapixels mostra o ícone de arquivo.
 
 ```rust
 use iced::Task;

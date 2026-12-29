@@ -279,6 +279,8 @@ fn the_focus_inside_pauses_the_scroll() {
     let mut ui = sim(marquee::marquee(content));
 
     ui.point_at(Point::new(WIDTH - 1.0, 119.0));
+    // The marquee is the first stop and the button inside it the next.
+    ui.tap_key(Named::Tab);
     ui.tap_key(Named::Tab);
     let go = ui.find(selector::id("go")).expect("go").bounds();
     assert_eq!(
@@ -398,4 +400,74 @@ fn marquee_fits_right_to_left_dark() {
         "marquee_fits_rtl_dark",
         marquee::marquee(text("Short")).direction(ReadingDirection::RightToLeft),
     );
+}
+
+/// The color 50 pixels into the marquee one second after now.
+fn second_later(ui: &mut Simulator<'_>, area: Rectangle) -> Color {
+    run(ui, 1);
+    probe(ui, at(area, 50.0))
+}
+
+#[test]
+fn a_click_and_a_tap_pause_and_resume_the_scroll() {
+    let press = |touch: bool, position| -> [Event; 2] {
+        let id = iced::touch::Finger(1);
+
+        if touch {
+            [
+                Event::Touch(iced::touch::Event::FingerPressed { id, position }),
+                Event::Touch(iced::touch::Event::FingerLifted { id, position }),
+            ]
+        } else {
+            [
+                Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)),
+                Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left)),
+            ]
+        }
+    };
+
+    for touch in [false, true] {
+        let mut ui = sim(marquee::marquee(stripes()).pause_on_hover(false));
+        let area = bounds(&mut ui);
+        let inside = at(area, 50.0);
+
+        ui.point_at(inside);
+        ui.simulate(press(touch, inside));
+        assert_close(second_later(&mut ui, area), primary());
+
+        ui.simulate(press(touch, inside));
+        assert_close(second_later(&mut ui, area), tertiary());
+    }
+}
+
+#[test]
+fn enter_and_space_pause_and_resume_the_scroll() {
+    let mut ui = sim(marquee::marquee(stripes()).pause_on_hover(false));
+    let area = bounds(&mut ui);
+
+    ui.point_at(Point::new(WIDTH - 1.0, 119.0));
+    ui.tap_key(Named::Tab);
+    ui.tap_key(Named::Enter);
+    assert_close(second_later(&mut ui, area), primary());
+
+    ui.tap_key(Named::Space);
+    assert_close(second_later(&mut ui, area), tertiary());
+}
+
+#[test]
+fn only_content_that_moves_is_a_focus_stop() {
+    let fits = || block(40.0, |theme| theme.roles().primary);
+
+    for (marquee, stops) in [
+        (marquee::marquee(stripes()), true),
+        (marquee::marquee(fits()), false),
+        (marquee::marquee(stripes()).animated(false), false),
+    ] {
+        let mut ui = sim(marquee);
+        let area = bounds(&mut ui);
+
+        ui.tap_key(Named::Tab);
+        let focused = ui.find(selector::is_focused()).expect("a focus stop");
+        assert_eq!(focused.bounds() == area, stops);
+    }
 }

@@ -21,9 +21,12 @@
 //! [`Marquee::reverse`], at [`Marquee::speed`] pixels per second, followed
 //! by a copy after [`Marquee::gap`]. Content that fits stays still, at the
 //! start (the right in [right-to-left](Marquee::direction) text when
-//! horizontal). The marquee stops while the pointer is over it or the
-//! focus is inside it ([`Marquee::pause_on_hover`]), and stays at its start
+//! horizontal). The marquee stops while the pointer is over it or it has
+//! the focus ([`Marquee::pause_on_hover`]), and stays at its start
 //! when [`Marquee::animated`] is false, for reduced motion.
+//!
+//! While the content moves the marquee is a focus stop: a click, a tap,
+//! Enter or Space pauses it, and the next one resumes it.
 //!
 //! The copy is the same content drawn a second time further along the
 //! axis, so both always look the same. Only the copy that sits at or
@@ -51,17 +54,17 @@
 use std::f32::consts::{FRAC_PI_2, PI};
 
 use iced::advanced::layout::{self, Layout};
-use iced::advanced::widget::operation::Operation;
-use iced::advanced::widget::{Tree, Widget, tree};
+use iced::advanced::widget::operation::{Focusable, Operation};
+use iced::advanced::widget::{Id, Tree, Widget, tree};
 use iced::advanced::{Clipboard, Renderer as _, Shell, overlay, renderer};
 use iced::gradient::Linear;
 use iced::time::Instant;
 use iced::{
     Background, Color, Element as IcedElement, Event, Gradient, Length, Point, Rectangle, Size,
-    Vector, mouse, window,
+    Vector, keyboard, mouse, touch, window,
 };
 
-use super::helpers::ReadingDirection;
+use super::helpers::{ReadingDirection, TOUCH_SLOP};
 use crate::appearance;
 use crate::{Element, Theme};
 
@@ -103,6 +106,7 @@ pub struct Marquee<'a, Message> {
     direction: ReadingDirection,
     width: Length,
     height: Option<Length>,
+    id: Option<Id>,
 }
 
 /// A horizontal marquee of `content`, as wide as its parent, that scrolls
@@ -122,6 +126,7 @@ pub fn marquee<'a, Message>(content: impl Into<Element<'a, Message>>) -> Marquee
         direction: ReadingDirection::default(),
         width: Length::Fill,
         height: None,
+        id: None,
     }
 }
 
@@ -160,8 +165,8 @@ impl<'a, Message> Marquee<'a, Message> {
         self
     }
 
-    /// Sets whether the pointer over the marquee or the focus inside it
-    /// stops the scroll (true by default).
+    /// Sets whether the pointer over the marquee or the focus on it stops
+    /// the scroll (true by default).
     #[must_use]
     pub fn pause_on_hover(mut self, pause_on_hover: bool) -> Self {
         self.pause_on_hover = pause_on_hover;
@@ -222,6 +227,13 @@ impl<'a, Message> Marquee<'a, Message> {
         self.height = Some(height.into());
         self
     }
+
+    /// Sets the widget [`Id`], used to focus the marquee.
+    #[must_use]
+    pub fn id(mut self, id: impl Into<Id>) -> Self {
+        self.id = Some(id.into());
+        self
+    }
 }
 
 impl<'a, Message: 'a> From<Marquee<'a, Message>> for Element<'a, Message> {
@@ -245,6 +257,7 @@ impl<'a, Message: 'a> From<Marquee<'a, Message>> for Element<'a, Message> {
             direction: marquee.direction,
             width: marquee.width,
             height,
+            id: marquee.id,
         })
     }
 }
@@ -264,6 +277,7 @@ struct Inner<'a, Message> {
     direction: ReadingDirection,
     width: Length,
     height: Length,
+    id: Option<Id>,
 }
 
 /// The tree state of a marquee.
@@ -276,6 +290,25 @@ struct State {
     hovered: bool,
     /// Whether a widget inside the marquee has the focus.
     focus_inside: bool,
+    focused: bool,
+    /// Whether a click or a key paused the scroll.
+    paused: bool,
+    /// Where the press that may become a click started.
+    pressed: Option<Point>,
+}
+
+impl Focusable for State {
+    fn is_focused(&self) -> bool {
+        self.focused
+    }
+
+    fn focus(&mut self) {
+        self.focused = true;
+    }
+
+    fn unfocus(&mut self) {
+        self.focused = false;
+    }
 }
 
 /// The length of the content and of the marquee along the axis.
@@ -374,11 +407,17 @@ impl<Message> Inner<'_, Message> {
         self.vector(shift(offset, self.period(extents), self.toward_negative()))
     }
 
+    /// Whether the content scrolls unless it is paused.
+    fn movable(&self, extents: Extents) -> bool {
+        self.animated && self.speed > 0.0 && extents.overflows()
+    }
+
     /// Whether the content scrolls now.
     fn running(&self, state: &State, extents: Extents) -> bool {
-        let paused = self.pause_on_hover && (state.hovered || state.focus_inside);
+        let paused = state.paused
+            || (self.pause_on_hover && (state.hovered || state.focused || state.focus_inside));
 
-        self.animated && self.speed > 0.0 && extents.overflows() && !paused
+        self.movable(extents) && !paused
     }
 
     /// The cursor of the content translated by `translation`.
@@ -496,6 +535,17 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
         operation: &mut dyn Operation,
     ) {
         operation.container(None, layout.bounds());
+
+        if let Some(child) = layout.children().next() {
+            let state = tree.state.downcast_mut::<State>();
+
+            if self.movable(self.extents(layout.bounds(), child.bounds())) {
+                operation.focusable(self.id.as_ref(), layout.bounds(), state);
+            } else {
+                state.focused = false;
+            }
+        }
+
         operation.traverse(&mut |operation| {
             if let Some(child) = layout.children().next() {
                 self.content.as_widget_mut().operate(
@@ -572,6 +622,57 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
         } else {
             state.hovered = false;
             state.focus_inside = false;
+        }
+
+        if self.movable(extents) {
+            let toggle = match event {
+                Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left))
+                | Event::Touch(touch::Event::FingerPressed { .. }) => {
+                    let inside = cursor.position_over(bounds);
+
+                    state.focused &= inside.is_some();
+                    state.pressed = inside.filter(|_| !shell.is_event_captured());
+
+                    if state.pressed.is_some() && matches!(event, Event::Mouse(_)) {
+                        shell.capture_event();
+                    }
+                    false
+                }
+                Event::Touch(touch::Event::FingerLost { .. }) => {
+                    state.pressed = None;
+                    false
+                }
+                Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left)) => {
+                    state.pressed.take().is_some() && cursor.is_over(bounds)
+                }
+                Event::Touch(touch::Event::FingerLifted { .. }) => {
+                    state.pressed.take().is_some_and(|start| {
+                        cursor
+                            .position_over(bounds)
+                            .is_some_and(|end| end.distance(start) <= TOUCH_SLOP)
+                    })
+                }
+                Event::Keyboard(keyboard::Event::KeyPressed {
+                    key:
+                        keyboard::Key::Named(keyboard::key::Named::Enter | keyboard::key::Named::Space),
+                    modifiers,
+                    repeat: false,
+                    ..
+                }) if state.focused && modifiers.is_empty() && !shell.is_event_captured() => {
+                    shell.capture_event();
+                    true
+                }
+                _ => false,
+            };
+
+            if toggle {
+                state.paused = !state.paused;
+                shell.request_redraw();
+            }
+        } else {
+            state.paused = false;
+            state.focused = false;
+            state.pressed = None;
         }
 
         let running = self.running(state, extents);
@@ -684,6 +785,10 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
                 }
             });
         }
+
+        if state.focused {
+            crate::focus::draw_ring(renderer, theme, bounds, appearance::shape().s);
+        }
     }
 
     fn mouse_interaction(
@@ -706,13 +811,19 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
         let extents = self.extents(bounds, child.bounds());
         let translation = self.translation(tree.state.downcast_ref::<State>().offset, extents);
 
-        self.content.as_widget().mouse_interaction(
+        let interaction = self.content.as_widget().mouse_interaction(
             &tree.children[0],
             child,
             cursor - translation,
             viewport,
             renderer,
-        )
+        );
+
+        if interaction == mouse::Interaction::None && self.movable(extents) {
+            mouse::Interaction::Pointer
+        } else {
+            interaction
+        }
     }
 
     fn overlay<'b>(

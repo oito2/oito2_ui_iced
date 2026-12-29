@@ -112,8 +112,13 @@ impl operation::Focusable for State {
     }
 }
 
+/// Whether the [`Focusable`] with the state `tree` has the focus.
+pub(super) fn is_focused(tree: &Tree) -> bool {
+    tree.state.downcast_ref::<State>().is_focused
+}
+
 /// The bounds of the content, without the margin of its tap target.
-fn control_bounds(layout: Layout<'_>) -> Rectangle {
+pub(super) fn control_bounds(layout: Layout<'_>) -> Rectangle {
     layout
         .children()
         .next()

@@ -199,8 +199,9 @@ impl PanelState {
         }
     }
 
-    /// The state with the rectangle grown by `delta` and clamped; a
-    /// maximized panel keeps its size.
+    /// The state with the rectangle grown by `delta` and clamped, with its
+    /// top left corner in place: the panel grows up to the right and bottom
+    /// edges of the area. A maximized panel keeps its size.
     #[must_use]
     pub fn resized(self, delta: Vector, bounds: Size, min_size: Size) -> Self {
         if self.maximized {
@@ -208,8 +209,12 @@ impl PanelState {
         }
 
         let rect = Rectangle {
-            width: self.rect.width + delta.x,
-            height: self.rect.height + delta.y,
+            width: (self.rect.width + delta.x)
+                .min(bounds.width - self.rect.x)
+                .max(min_size.width),
+            height: (self.rect.height + delta.y)
+                .min(bounds.height - self.rect.y)
+                .max(min_size.height),
             ..self.rect
         };
 
@@ -1070,6 +1075,16 @@ mod tests {
         let shrunk = panel().resized(Vector::new(-500.0, -500.0), BOUNDS, MIN_SIZE);
 
         assert_eq!(shrunk.rect.size(), MIN_SIZE);
+    }
+
+    #[test]
+    fn a_panel_grows_up_to_the_edges_without_moving() {
+        let grown = panel().resized(Vector::new(5000.0, 5000.0), BOUNDS, MIN_SIZE);
+
+        assert_eq!(
+            grown.rect,
+            Rectangle::new(Point::new(50.0, 50.0), Size::new(950.0, 750.0))
+        );
     }
 
     #[test]

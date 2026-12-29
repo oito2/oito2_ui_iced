@@ -47,6 +47,7 @@
 
 pub mod animation;
 pub mod appearance;
+mod clipboard;
 pub mod collections;
 pub mod date;
 pub mod density;

@@ -22,8 +22,16 @@
 //! button is released and, once focused, moves by the keyboard step with
 //! the arrow keys of its axis.
 //!
-//! The pane size lives in the application: the view shows the size it is
-//! given and publishes the next one through [`PanedView::on_resize`].
+//! With [`PanedView::on_collapsed_change`] the user can also collapse the
+//! pane: by dragging the divider below half of the smallest pane size, by
+//! shrinking the pane at its smallest size with the arrow keys, or with a
+//! double click, Enter or Space on the divider. The same gestures expand it
+//! again. The pane slides out of view, keeps its state and its size, and
+//! leaves the handle at the edge of the view.
+//!
+//! The pane size and whether the pane is collapsed live in the application: the
+//! view shows what it is given and publishes the next size through
+//! [`PanedView::on_resize`].
 //!
 //! ```no_run
 //! use oito2_ui_iced::widget::paned_view;
@@ -103,12 +111,14 @@ pub struct PanedView<'a, Message> {
     resizable: bool,
     direction: ReadingDirection,
     keyboard_step: f32,
+    collapsed: bool,
     on_resize: Option<Box<dyn Fn(f32) -> Message + 'a>>,
+    on_collapsed_change: Option<Box<dyn Fn(bool) -> Message + 'a>>,
 }
 
 /// A view splitting its area between `pane`, `pane_size` pixels wide on the
-/// start side, and `page`. Without [`PanedView::on_resize`] the divider
-/// has no handle.
+/// start side, and `page`. Without [`PanedView::on_resize`] and
+/// [`PanedView::on_collapsed_change`] the divider has no handle.
 pub fn paned_view<'a, Message>(
     pane: impl Into<Element<'a, Message>>,
     page: impl Into<Element<'a, Message>>,
@@ -124,7 +134,9 @@ pub fn paned_view<'a, Message>(
         resizable: true,
         direction: ReadingDirection::default(),
         keyboard_step: DEFAULT_KEYBOARD_STEP,
+        collapsed: false,
         on_resize: None,
+        on_collapsed_change: None,
     }
 }
 
@@ -181,6 +193,25 @@ impl<'a, Message> PanedView<'a, Message> {
         self.on_resize = Some(Box::new(on_resize));
         self
     }
+
+    /// Whether the pane is out of view (false by default); it slides when
+    /// this changes.
+    #[must_use]
+    pub fn collapsed(mut self, collapsed: bool) -> Self {
+        self.collapsed = collapsed;
+        self
+    }
+
+    /// Lets the user collapse and expand the pane with the divider, and
+    /// publishes the state to pass back through [`Self::collapsed`].
+    #[must_use]
+    pub fn on_collapsed_change(
+        mut self,
+        on_collapsed_change: impl Fn(bool) -> Message + 'a,
+    ) -> Self {
+        self.on_collapsed_change = Some(Box::new(on_collapsed_change));
+        self
+    }
 }
 
 /// The sizing of a [`PanedView`].
@@ -190,13 +221,72 @@ struct PaneSizing<'a, Message> {
     min_pane: f32,
     min_page: f32,
     available: f32,
+    collapsed: bool,
     on_resize: Option<Box<dyn Fn(f32) -> Message + 'a>>,
+    on_collapsed_change: Option<Box<dyn Fn(bool) -> Message + 'a>>,
 }
 
 impl<Message> PaneSizing<'_, Message> {
     /// The pane size within the limits of the current space.
     fn clamped(&self, size: f32) -> f32 {
         clamp_pane_size(size, self.min_pane, self.min_page, self.available)
+    }
+
+    /// Sets the size to `size` within the limits; returns the message of a
+    /// change.
+    fn resize(&mut self, size: f32) -> Option<Message> {
+        let on_resize = self.on_resize.as_ref()?;
+        let current = self.clamped(self.size);
+        let next = self.clamped(size);
+
+        self.size = next;
+        (next != current).then(|| on_resize(next))
+    }
+
+    /// Collapses or expands the pane; returns the message of a change.
+    fn set_collapsed(&mut self, collapsed: bool) -> Option<Message> {
+        let on_collapsed_change = self.on_collapsed_change.as_ref()?;
+
+        if self.collapsed == collapsed {
+            return None;
+        }
+
+        self.collapsed = collapsed;
+        Some(on_collapsed_change(collapsed))
+    }
+
+    /// Drags the divider to the pane size `dragged`, before the limits.
+    fn drag_to(&mut self, dragged: f32) -> Vec<Message> {
+        let below = self.on_collapsed_change.is_some() && dragged < self.min_pane / 2.0;
+
+        match (self.collapsed, below) {
+            (true, false) if self.on_collapsed_change.is_some() => self
+                .resize(dragged)
+                .into_iter()
+                .chain(self.set_collapsed(false))
+                .collect(),
+            (true, _) => Vec::new(),
+            (false, true) => self.set_collapsed(true).into_iter().collect(),
+            (false, false) => self.resize(dragged).into_iter().collect(),
+        }
+    }
+
+    /// Grows the pane by `growth` with the keyboard.
+    fn step(&mut self, growth: f32) -> Vec<Message> {
+        let current = self.clamped(self.size);
+        let message = if self.collapsed {
+            if growth > 0.0 {
+                self.set_collapsed(false)
+            } else {
+                None
+            }
+        } else if growth < 0.0 && current <= self.min_pane && self.on_collapsed_change.is_some() {
+            self.set_collapsed(true)
+        } else {
+            self.resize(current + growth)
+        };
+
+        message.into_iter().collect()
     }
 }
 
@@ -213,20 +303,43 @@ impl<Message> Sizing<Message> for PaneSizing<'_, Message> {
         }
     }
 
-    fn apply(&mut self, _divider: usize, request: Request) -> Outcome<Message> {
-        let (Some(on_resize), Request::Move(delta)) = (&self.on_resize, request) else {
-            return Outcome::Ignored;
+    fn collapse(&self) -> Option<(usize, bool)> {
+        Some((usize::from(!self.first), self.collapsed))
+    }
+
+    fn apply(
+        &mut self,
+        _divider: usize,
+        request: Request,
+        dragged: &mut Option<f32>,
+    ) -> Outcome<Message> {
+        let growth = |delta: f32| if self.first { delta } else { -delta };
+        let messages = match request {
+            Request::Move(delta) => {
+                let start = dragged.unwrap_or_else(|| {
+                    if self.collapsed {
+                        0.0
+                    } else {
+                        self.clamped(self.size)
+                    }
+                });
+                let size = start + growth(delta);
+
+                *dragged = Some(size);
+                self.drag_to(size)
+            }
+            Request::Step(delta) => self.step(growth(delta)),
+            Request::Toggle if self.on_collapsed_change.is_some() => {
+                self.set_collapsed(!self.collapsed).into_iter().collect()
+            }
+            Request::Toggle | Request::Home | Request::End => return Outcome::Ignored,
         };
-        let current = self.clamped(self.size);
-        let next = self.clamped(current + if self.first { delta } else { -delta });
 
-        if next == current {
-            self.size = current;
-            return Outcome::Unchanged;
+        if messages.is_empty() {
+            Outcome::Unchanged
+        } else {
+            Outcome::Changed(messages)
         }
-
-        self.size = next;
-        Outcome::Changed(on_resize(next))
     }
 }
 
@@ -243,7 +356,9 @@ impl<'a, Message: 'a> From<PanedView<'a, Message>> for Element<'a, Message> {
         } else {
             vec![view.page, view.pane]
         };
-        let resizable = view.resizable && view.on_resize.is_some();
+        let resizable = view.resizable
+            && (view.on_collapsed_change.is_some()
+                || (view.on_resize.is_some() && !view.collapsed));
 
         Split::new(
             children,
@@ -257,7 +372,9 @@ impl<'a, Message: 'a> From<PanedView<'a, Message>> for Element<'a, Message> {
                 min_pane: view.min_pane_size,
                 min_page: view.min_page_size,
                 available: 0.0,
+                collapsed: view.collapsed,
                 on_resize: view.on_resize,
+                on_collapsed_change: view.on_collapsed_change,
             },
         )
         .into()

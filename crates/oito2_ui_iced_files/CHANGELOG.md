@@ -23,3 +23,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `upload`: a controller that checks files against accepted types, a size limit and a largest number of files, and `file_upload`, which shows the zone, the refusals and the accepted files with image previews.
 - `download`: `save` writes bytes through the "Save as" dialog, and `download_trigger` is the button that starts it.
 - `File` and `TypeGroup` describe the files and the accepted types.
+- `upload::Controller::accept_directories` accepts dropped folders, and `DropZone::accept_directories` invites them.

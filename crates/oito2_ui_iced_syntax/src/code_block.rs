@@ -25,7 +25,8 @@
 //!
 //! The code is tokenized once and kept in a cache shared by every block
 //! (see [`highlight_cached`]), so building the view again costs one cache
-//! lookup, which compares the code with the cached texts. The colors are
+//! lookup, which compares the code with the cached texts. Code longer than
+//! [`MAX_HIGHLIGHT_LENGTH`] shows without highlighting. The colors are
 //! applied when the block is drawn, so a theme change recolors it without
 //! tokenizing again.
 //!
@@ -81,6 +82,10 @@ pub const TEXT_SIZE: f32 = typography::FONT_SIZE_MONO;
 /// The default line height of the code, relative to the text size.
 pub const LINE_HEIGHT: f32 = typography::CODE_LINE_HEIGHT / typography::FONT_SIZE_MONO;
 
+/// The default length, in UTF-16 code units, past which code shows without
+/// highlighting.
+pub const MAX_HIGHLIGHT_LENGTH: usize = 20_000;
+
 type Renderer = iced::Renderer;
 
 /// A code block showing `code`, with the localized tooltips of its copy
@@ -99,6 +104,7 @@ pub fn code_block<'a, Message>(
         line_numbers: false,
         copy_button: true,
         on_copied: None,
+        max_highlight_length: MAX_HIGHLIGHT_LENGTH,
         text_size: TEXT_SIZE * appearance::text_scale(),
         line_height: LINE_HEIGHT,
         padding: Padding::new(appearance::spacing().lg),
@@ -115,6 +121,7 @@ pub struct CodeBlock<'a, Message> {
     line_numbers: bool,
     copy_button: bool,
     on_copied: Option<Message>,
+    max_highlight_length: usize,
     text_size: f32,
     line_height: f32,
     padding: Padding,
@@ -151,6 +158,15 @@ impl<'a, Message> CodeBlock<'a, Message> {
     #[must_use]
     pub fn on_copied(mut self, message: Message) -> Self {
         self.on_copied = Some(message);
+        self
+    }
+
+    /// Sets the length, in UTF-16 code units, past which the code shows
+    /// without highlighting ([`MAX_HIGHLIGHT_LENGTH`] by default), so a very
+    /// long text doesn't stall the view.
+    #[must_use]
+    pub fn max_highlight_length(mut self, length: usize) -> Self {
+        self.max_highlight_length = length;
         self
     }
 
@@ -199,7 +215,12 @@ impl<'a, Message: Clone + 'a> From<CodeBlock<'a, Message>> for Element<'a, Messa
         let size = block.text_size;
         let line_height = LineHeight::Relative(block.line_height);
         let rtl = block.direction == ReadingDirection::RightToLeft;
-        let runs = highlight_cached(block.code, block.language.as_deref().unwrap_or("plaintext"));
+        let language = block
+            .language
+            .as_deref()
+            .filter(|_| !longer_than(block.code, block.max_highlight_length))
+            .unwrap_or("plaintext");
+        let runs = highlight_cached(block.code, language);
 
         let mut items: Vec<Element<'a, Message>> = Vec::new();
 
@@ -237,17 +258,14 @@ impl<'a, Message: Clone + 'a> From<CodeBlock<'a, Message>> for Element<'a, Messa
         }));
 
         if block.copy_button {
-            items.push(
-                space()
-                    .width(
-                        touch_target::tap_target(
-                            Size::new(density::control_height(), density::control_height()),
-                            density::get() == density::InputDensity::Touch,
-                        )
-                        .width,
-                    )
-                    .into(),
+            let target = touch_target::tap_target(
+                Size::new(density::control_height(), density::control_height()),
+                density::get() == density::InputDensity::Touch,
             );
+            // The block is tall enough for the button with its margins.
+            let height = target.height + 2.0 * appearance::spacing().xs - block.padding.y();
+
+            items.push(space().width(target.width).height(height.max(0.0)).into());
         }
 
         if rtl {
@@ -295,6 +313,12 @@ impl<'a, Message: Clone + 'a> From<CodeBlock<'a, Message>> for Element<'a, Messa
             })
             .into()
     }
+}
+
+/// Whether `code` has more than `length` UTF-16 code units.
+fn longer_than(code: &str, length: usize) -> bool {
+    // A text never has more code units than bytes.
+    code.len() > length && code.encode_utf16().nth(length).is_some()
 }
 
 /// The highlighted code of a [`CodeBlock`]: one paragraph of spans, one

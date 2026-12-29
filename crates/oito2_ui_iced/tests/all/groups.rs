@@ -404,6 +404,36 @@ fn the_forward_arrow_scrolls_the_chips() {
 }
 
 #[test]
+fn wrapped_chips_touch_within_a_row_and_the_rows_are_apart() {
+    let labels: Vec<String> = (0..6).map(|index| format!("Chip {index}")).collect();
+    let bar: Element<'static, Message> = container(
+        chips::choice_chip_bar(labels, &[false; 6])
+            .style(chips::BarStyle::Wrap)
+            .spacing(10.0)
+            .on_select(Message::Chip),
+    )
+    .width(300.0)
+    .into();
+    let mut ui = Simulator::with_settings(support::settings(), with_after(bar));
+    let mut chips = Vec::new();
+
+    for _ in 0..6 {
+        ui.tap_key(Named::Tab);
+        chips.push(focused(&mut ui).expect("a chip"));
+    }
+
+    for pair in chips.windows(2) {
+        if pair[0].y == pair[1].y {
+            assert!((pair[0].x + pair[0].width - pair[1].x).abs() < 0.01);
+        } else {
+            assert_eq!(pair[1].x, chips[0].x);
+            assert_eq!(pair[1].y, pair[0].y + pair[0].height + 10.0);
+        }
+    }
+    assert!(chips[5].y > chips[0].y, "the bar wraps");
+}
+
+#[test]
 fn the_chip_bar_is_as_tall_as_a_control() {
     for (density, height) in [(InputDensity::Pointer, 40.0), (InputDensity::Touch, 48.0)] {
         density::set(density);
@@ -476,7 +506,6 @@ fn catalog() -> Element<'static, Message> {
                 )
                 .width(320),
                 chips::choice_chip_bar(labels, &[true, false, false, false, false, false, false])
-                    .pill(true)
                     .show_checkmark(false)
                     .style(chips::BarStyle::Wrap)
                     .on_select(Message::Chip),

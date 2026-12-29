@@ -19,7 +19,7 @@
 
 use std::time::{Duration, Instant};
 
-use iced::advanced::clipboard;
+use iced::advanced::clipboard::{Clipboard, Kind};
 use iced::advanced::renderer::Headless;
 use iced::advanced::widget::operation::{self, Operation};
 use iced::keyboard::{self, Modifiers, key::Named};
@@ -32,11 +32,26 @@ use iced_test::simulator;
 use oito2_ui_iced::{Element, Theme};
 use oito2_ui_iced_test_utils as support;
 
+/// A clipboard in memory.
+#[derive(Default)]
+pub struct Memory(pub Option<String>);
+
+impl Clipboard for Memory {
+    fn read(&self, _kind: Kind) -> Option<String> {
+        self.0.clone()
+    }
+
+    fn write(&mut self, _kind: Kind, contents: String) {
+        self.0 = Some(contents);
+    }
+}
+
 /// An application of the state `S` and the messages `M`.
 pub struct Live<S, M: 'static> {
     pub state: S,
     /// Every message published so far.
     pub messages: Vec<M>,
+    pub clipboard: Memory,
     view: fn(&S) -> Element<'static, M>,
     update: fn(&mut S, &M),
     ui: Option<UserInterface<'static, M, Theme, iced::Renderer>>,
@@ -65,6 +80,7 @@ impl<S, M> Live<S, M> {
         let mut live = Self {
             state,
             messages: Vec::new(),
+            clipboard: Memory::default(),
             view,
             update,
             ui: None,
@@ -99,7 +115,7 @@ impl<S, M> Live<S, M> {
                 &[event],
                 self.cursor,
                 &mut self.renderer,
-                &mut clipboard::Null,
+                &mut self.clipboard,
                 &mut messages,
             );
             let stale = !messages.is_empty() || matches!(state, State::Outdated);
@@ -186,6 +202,27 @@ impl<S, M> Live<S, M> {
             position: end,
         })]);
         self.cursor = mouse::Cursor::Unavailable;
+    }
+
+    /// Rests a finger at `position` for `rest`, then lifts it.
+    pub fn press_for(&mut self, position: Point, rest: Duration) {
+        let id = touch::Finger(1);
+        let now = Instant::now();
+
+        self.cursor = mouse::Cursor::Available(position);
+        self.send([Event::Touch(touch::Event::FingerPressed { id, position })]);
+        self.frame(now);
+        self.frame(now + rest);
+        self.send([Event::Touch(touch::Event::FingerLifted { id, position })]);
+        self.cursor = mouse::Cursor::Unavailable;
+    }
+
+    pub fn right_click(&mut self, position: Point) {
+        self.point_at(position);
+        self.send([
+            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Right)),
+            Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Right)),
+        ]);
     }
 
     pub fn tap(&mut self, position: Point) {

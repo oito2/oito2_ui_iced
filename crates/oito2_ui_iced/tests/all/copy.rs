@@ -20,6 +20,8 @@
 
 use oito2_ui_iced_test_utils as support;
 
+use crate::live::Live;
+
 use std::time::Duration;
 
 use iced::keyboard::key::Named;
@@ -301,4 +303,47 @@ fn copy_light_high_contrast() {
     let theme = Theme::base(Brightness::Light, Accent::default().color(), Contrast::High);
 
     snapshot(&theme, "copy_light_high_contrast");
+}
+
+fn secret(button: &bool) -> Element<'static, Message> {
+    let secret = button.then(|| copy::copy_field(&Localizations::en(), "secret").obscure(true));
+
+    oito2_ui_iced::focus::navigation(column![
+        secret.map(|field| container(field).width(300).id("secret")),
+        copy::copy_button(&Localizations::en(), "plain").id("plain"),
+    ])
+    .into()
+}
+
+#[test]
+fn the_copy_of_a_hidden_value_leaves_the_clipboard() {
+    for stays in [true, false] {
+        let mut live = Live::new((400.0, 200.0), true, secret, |_, _| {});
+        let field = live.find(selector::id("secret")).expect("field");
+
+        live.click(Point::new(
+            field.x + field.width - field.height / 2.0,
+            field.center_y(),
+        ));
+        let now = std::time::Instant::now();
+        assert_eq!(live.clipboard.0.as_deref(), Some("secret"));
+
+        live.state = stays;
+        live.rebuild();
+        live.frame(now + copy::SECRET_CLEAR_DELAY - Duration::from_secs(1));
+        assert_eq!(live.clipboard.0.as_deref(), Some("secret"));
+
+        live.frame(now + copy::SECRET_CLEAR_DELAY + Duration::from_secs(1));
+        assert_eq!(live.clipboard.0.as_deref(), Some(""));
+    }
+}
+
+#[test]
+fn a_plain_copy_stays_in_the_clipboard() {
+    let mut live = Live::new((400.0, 200.0), true, secret, |_, _| {});
+    let button = live.find(selector::id("plain")).expect("button");
+
+    live.click(button.center());
+    live.frame(std::time::Instant::now() + Duration::from_secs(600));
+    assert_eq!(live.clipboard.0.as_deref(), Some("plain"));
 }

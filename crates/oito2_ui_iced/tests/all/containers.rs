@@ -226,6 +226,27 @@ fn tile_icons_follow_the_density() {
     density::set(InputDensity::Pointer);
 }
 
+#[test]
+fn a_border_container_fits_its_content_or_fills_with_it() {
+    let mut ui = simulator::Simulator::<Message, Theme>::with_settings(
+        support::settings(),
+        column![
+            iced::widget::container(containers::border_container(
+                iced::widget::container(text("Row"))
+                    .width(Length::Fill)
+                    .id("fluid")
+            ))
+            .width(300),
+            containers::border_container(iced::widget::container(text("Row")).id("tight")),
+        ],
+    );
+    let fluid = ui.find(selector::id("fluid")).expect("content").bounds();
+    let tight = ui.find(selector::id("tight")).expect("content").bounds();
+
+    assert_eq!(fluid.width, 300.0);
+    assert!(tight.width > 0.0 && tight.width < 100.0);
+}
+
 fn containers_catalog() -> Element<'static, Message> {
     let green = Color::from_rgb8(0x2E, 0xC2, 0x7E);
 
@@ -376,4 +397,20 @@ fn info_light_high_contrast() {
         &high_contrast(),
         "info_light_high_contrast",
     );
+}
+
+#[test]
+fn a_border_container_keeps_the_height_of_content_with_elastic_parts() {
+    let content: Element<'static, ()> = iced::widget::column![
+        containers::border_container(iced::widget::row![
+            iced::widget::Space::new().width(4).height(Length::Fill),
+            iced::widget::Space::new().width(20).height(30),
+        ]),
+        iced::widget::container(iced::widget::Space::new().width(10).height(10)).id("below"),
+    ]
+    .into();
+    let mut ui = simulator::Simulator::with_size(support::settings(), (200.0, 400.0), content);
+    let below = ui.find(selector::id("below")).expect("below").bounds();
+
+    assert!(below.y < 100.0, "{below:?}");
 }

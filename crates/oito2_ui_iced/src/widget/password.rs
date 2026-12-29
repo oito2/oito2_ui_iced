@@ -56,7 +56,7 @@ use iced::widget::text::IntoFragment;
 #[cfg(feature = "svg")]
 use iced::widget::{Column, container, row};
 #[cfg(feature = "svg")]
-use iced::{Alignment, Event, Length};
+use iced::{Alignment, Event, Length, window};
 
 #[cfg(feature = "svg")]
 use super::search::host::{Effects, Host, Msg, Reconcile, Signal};
@@ -341,6 +341,10 @@ impl<'a, Message: Clone + 'a> From<PasswordField<'a, Message>> for Element<'a, M
                     }
                     Signal::Focus(focused) => {
                         state.focused = focused;
+                        effects.rebuild();
+                    }
+                    Signal::Before(Event::Window(window::Event::Unfocused), _) if state.visible => {
+                        state.visible = false;
                         effects.rebuild();
                     }
                     Signal::After(

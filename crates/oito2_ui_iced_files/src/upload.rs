@@ -133,7 +133,8 @@ pub enum Event {
 /// The files of a file upload, checked against the [accepted
 /// types](Controller::accept), the [size limit](Controller::max_file_size)
 /// and the [largest number of files](Controller::max_files) as they are
-/// added; directories are always refused.
+/// added; directories are refused unless [accepted
+/// too](Controller::accept_directories).
 ///
 /// [`add`](Controller::add) keeps the files that pass the checks and lists
 /// the others in [`rejected`](Controller::rejected), which holds the
@@ -143,6 +144,7 @@ pub struct Controller {
     accept: Vec<TypeGroup>,
     max_files: Option<usize>,
     max_file_size: Option<u64>,
+    accept_directories: bool,
     files: Vec<File>,
     rejected: Vec<RejectedFile>,
 }
@@ -175,6 +177,15 @@ impl Controller {
         self
     }
 
+    /// Sets whether dropped directories are accepted (false by default).
+    /// They skip the checks of type and size but count toward the largest
+    /// number of files; [`File::directory`] tells them apart.
+    #[must_use]
+    pub fn accept_directories(mut self, accept_directories: bool) -> Self {
+        self.accept_directories = accept_directories;
+        self
+    }
+
     /// Sets the files held at first, unchecked.
     #[must_use]
     pub fn files(mut self, files: impl IntoIterator<Item = File>) -> Self {
@@ -198,6 +209,12 @@ impl Controller {
     #[must_use]
     pub fn size_limit(&self) -> Option<u64> {
         self.max_file_size
+    }
+
+    /// Whether dropped directories are accepted.
+    #[must_use]
+    pub fn accepts_directories(&self) -> bool {
+        self.accept_directories
     }
 
     /// The accepted files, in the order they were added.
@@ -229,18 +246,18 @@ impl Controller {
     /// lists the others in [`rejected`](Controller::rejected), replacing
     /// the refusals of the previous addition.
     ///
-    /// A file is refused when it is a directory, else when its type is not
-    /// accepted, else when it is larger than the size limit, else when the
-    /// upload is full.
+    /// A file is refused when it is a directory and those are not accepted,
+    /// else when its type is not accepted, else when it is larger than the
+    /// size limit, else when the upload is full.
     pub fn add(&mut self, incoming: impl IntoIterator<Item = File>) {
         let mut rejected = Vec::new();
 
         for file in incoming {
-            let reason = if file.directory {
+            let reason = if file.directory && !self.accept_directories {
                 Some(Rejection::Directory)
-            } else if !matches_types(&file, &self.accept) {
+            } else if !file.directory && !matches_types(&file, &self.accept) {
                 Some(Rejection::Type)
-            } else if self.max_file_size.is_some_and(|max| file.size > max) {
+            } else if !file.directory && self.max_file_size.is_some_and(|max| file.size > max) {
                 Some(Rejection::Size)
             } else if self.max_files.is_some_and(|max| self.files.len() >= max) {
                 Some(Rejection::Count)
@@ -376,7 +393,7 @@ pub struct FileUpload<'a, Message> {
 /// preview for images) or a file icon, the name, the size and a remove
 /// button. The preview of an image loads in the background; one that can't
 /// be read, of more than 20 MiB or of more than 64 megapixels shows the
-/// file icon.
+/// file icon. A directory shows a folder icon and its path.
 ///
 /// The zone hint defaults to [`Controller::hint`]; the zone is disabled
 /// once the controller holds its largest number of files. Without
@@ -461,6 +478,7 @@ impl<'a, Message: Clone + 'a> From<FileUpload<'a, Message>> for Element<'a, Mess
 
         let mut zone = drop_zone(&localizations)
             .multiple(controller.multiple())
+            .accept_directories(controller.accepts_directories())
             .enabled(upload.enabled && controller.can_add_more())
             .min_height(upload.zone_min_height);
 
@@ -515,7 +533,7 @@ impl<'a, Message: Clone + 'a> From<FileUpload<'a, Message>> for Element<'a, Mess
 
             list = list.push(file_row(
                 file,
-                upload.show_previews && file.is_image(),
+                upload.show_previews && !file.directory && file.is_image(),
                 on_remove,
                 &localizations,
                 upload.direction,
@@ -527,7 +545,8 @@ impl<'a, Message: Clone + 'a> From<FileUpload<'a, Message>> for Element<'a, Mess
 }
 
 /// A file of the upload list: a thumbnail or file icon, the name and size,
-/// and a remove button when `on_remove` is set.
+/// and a remove button when `on_remove` is set; a directory shows a folder
+/// icon and its path, or "Folder" when the path is only the name.
 fn file_row<'a, Message: Clone + 'a>(
     file: &File,
     preview: bool,
@@ -537,6 +556,8 @@ fn file_row<'a, Message: Clone + 'a>(
 ) -> Element<'a, Message> {
     let thumbnail: Element<'a, Message> = if preview {
         thumbnail(&file.path, icon(lucide::FILE))
+    } else if file.directory {
+        icon(lucide::FOLDER).into()
     } else {
         icon(lucide::FILE).into()
     };
@@ -557,12 +578,19 @@ fn file_row<'a, Message: Clone + 'a>(
         },
     )
     .wrapping(Wrapping::None);
-    let size = styled_text(size_text(file.size, localizations), typography::BODY_SMALL).style(
-        |theme: &Theme| iced::widget::text::Style {
+    let details = if !file.directory {
+        size_text(file.size, localizations)
+    } else if file.path.as_os_str() == file.name.as_str() {
+        localizations.folder_item().to_owned()
+    } else {
+        file.path.display().to_string()
+    };
+    let details = styled_text(details, typography::BODY_SMALL)
+        .wrapping(Wrapping::None)
+        .style(|theme: &Theme| iced::widget::text::Style {
             color: Some(theme.roles().on_surface_variant),
-        },
-    );
-    let text = container(column![name, size])
+        });
+    let text = container(column![name, details])
         .width(Length::Fill)
         .clip(true);
 
@@ -611,6 +639,23 @@ mod tests {
 
     fn names(files: &[File]) -> Vec<&str> {
         files.iter().map(|file| file.name.as_str()).collect()
+    }
+
+    #[test]
+    fn accepted_directories_skip_the_type_and_size_but_count() {
+        let mut controller = Controller::new()
+            .accept([images()])
+            .max_file_size(1)
+            .max_files(1)
+            .accept_directories(true);
+
+        controller.add([
+            File::new("photos", 10).as_directory(),
+            File::new("more", 0).as_directory(),
+        ]);
+
+        assert_eq!(names(controller.accepted()), ["photos"]);
+        assert_eq!(controller.rejected()[0].reason, Rejection::Count);
     }
 
     #[test]

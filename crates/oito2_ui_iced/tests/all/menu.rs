@@ -20,6 +20,10 @@
 
 use oito2_ui_iced_test_utils as support;
 
+use std::time::Duration;
+
+use crate::live::Live;
+
 use iced::keyboard::{self, key::Named};
 use iced::widget::{column, container, row, text};
 use iced::{Event, Length, Point, mouse};
@@ -687,4 +691,93 @@ fn split_button_light_high_contrast() {
         &high_contrast(),
         "split_button_light_high_contrast",
     );
+}
+
+/// Whether the menu is open and where the application puts it.
+type Placed = (bool, Option<Point>);
+
+fn placed(state: &Placed) -> Element<'static, Message> {
+    let (open, position) = *state;
+
+    container(
+        context_menu::context_menu(
+            container(button::filled("Target").on_press(Message::Save))
+                .id("region")
+                .padding(40)
+                .width(300),
+            [menu::item("Copy").on_press(Message::Copy)],
+        )
+        .open(open)
+        .position(position)
+        .on_open_change(Message::Context),
+    )
+    .padding(20)
+    .into()
+}
+
+fn place(state: &mut Placed, message: &Message) {
+    if let Message::Context(open) = message {
+        state.0 = *open;
+    }
+}
+
+#[test]
+fn a_long_press_opens_the_menu_at_the_finger() {
+    let mut live = Live::new((600.0, 400.0), (false, None), placed, place);
+    let target = live.find("Target").expect("button").center();
+
+    live.press_for(target, Duration::from_millis(400));
+    assert_eq!(live.messages, vec![Message::Save], "a tap");
+
+    live.messages.clear();
+    live.press_for(target, Duration::from_millis(500));
+    assert_eq!(live.messages, vec![Message::Context(true)], "no click");
+
+    let item = live.find("Copy").expect("the menu is open");
+    assert!(item.x > target.x && item.x < target.x + 40.0, "{item:?}");
+    assert!(item.y > target.y && item.y < target.y + 40.0, "{item:?}");
+}
+
+#[test]
+fn a_finger_that_moves_does_not_open_the_menu() {
+    let mut live = Live::new((600.0, 400.0), (false, None), placed, place);
+    let start = live.find(selector::id("region")).expect("region").center();
+    let id = iced::touch::Finger(1);
+    let position = start + iced::Vector::new(0.0, 30.0);
+    let now = std::time::Instant::now();
+
+    live.point_at(start);
+    live.send([Event::Touch(iced::touch::Event::FingerPressed {
+        id,
+        position: start,
+    })]);
+    live.frame(now);
+    live.send([Event::Touch(iced::touch::Event::FingerMoved {
+        id,
+        position,
+    })]);
+    live.frame(now + Duration::from_secs(1));
+
+    assert!(live.messages.is_empty());
+}
+
+#[test]
+fn the_application_opens_the_menu_at_a_point_or_over_the_center() {
+    let mut live = Live::new((600.0, 400.0), (false, None), placed, place);
+    let region = live.find(selector::id("region")).expect("region");
+
+    for (position, corner) in [
+        (Some(Point::new(400.0, 200.0)), Point::new(400.0, 200.0)),
+        (None, region.center()),
+    ] {
+        live.state = (true, position);
+        live.rebuild();
+
+        let item = live.find("Copy").expect("the menu is open");
+        assert!(item.x > corner.x && item.x < corner.x + 40.0, "{item:?}");
+        assert!(item.y > corner.y && item.y < corner.y + 40.0, "{item:?}");
+
+        live.state.0 = false;
+        live.rebuild();
+    }
 }

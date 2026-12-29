@@ -299,6 +299,26 @@ fn typed_text_is_rounded_clamped_or_replaced() {
 }
 
 #[test]
+fn a_new_value_waits_for_the_text_being_typed() {
+    let mut ui = Harness::new(Entry::new());
+    let input = ui.bounds("entry");
+
+    ui.click_at(input.center());
+    ui.select_all();
+    ui.type_text("8");
+    ui.model.value = 3.0;
+    ui.send([]);
+    assert!(shows(&mut ui, "8"), "the typed text stays");
+
+    ui.key(Named::Enter);
+    assert_eq!(ui.model.value, 8.0);
+
+    ui.model.value = 4.0;
+    ui.send([]);
+    assert!(shows(&mut ui, "4"), "nothing is being typed");
+}
+
+#[test]
 fn leaving_the_field_applies_the_typed_text() {
     let mut ui = Harness::new(Entry::new());
     let input = ui.bounds("entry");

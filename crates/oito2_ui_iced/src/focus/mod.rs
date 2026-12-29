@@ -254,6 +254,7 @@ where
         viewport: &Rectangle,
     ) {
         modality::track(event, shell);
+        crate::clipboard::settle(event, clipboard, shell);
 
         let Some(content_layout) = layout.children().next() else {
             return;

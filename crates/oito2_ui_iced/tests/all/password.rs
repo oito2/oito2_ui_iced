@@ -212,6 +212,21 @@ fn the_eye_button_shows_and_hides_the_text() {
 }
 
 #[test]
+fn the_text_hides_when_the_window_loses_the_focus() {
+    let mut ui = Harness::new(Login {
+        password: "secret".into(),
+        ..Login::default()
+    });
+    let field = ui.bounds("password");
+
+    ui.click_at(reveal(field));
+    assert!(ui.find("secret").is_some());
+
+    ui.send([Event::Window(iced::window::Event::Unfocused)]);
+    assert!(ui.find("secret").is_none());
+}
+
+#[test]
 fn typing_publishes_the_text_and_keeps_it_while_revealed() {
     let mut ui = Harness::new(Login::default());
     let field = ui.bounds("password");

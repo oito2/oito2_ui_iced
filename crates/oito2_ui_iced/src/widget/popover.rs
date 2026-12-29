@@ -60,7 +60,7 @@ use iced::advanced::widget::operation::{self, Focusable, Operation, Outcome};
 use iced::advanced::widget::{Id, Tree, Widget, tree};
 use iced::advanced::{Clipboard, Shell, overlay, renderer};
 use iced::keyboard::{self, key};
-use iced::{Element, Event, Length, Padding, Rectangle, Size, Vector, mouse};
+use iced::{Element, Event, Length, Padding, Rectangle, Size, Vector, mouse, touch};
 
 use crate::Theme;
 use crate::appearance;
@@ -495,7 +495,8 @@ where
         shell: &mut Shell<'_, Message>,
     ) {
         if !self.close_on_click_outside
-            && let Event::Mouse(mouse::Event::ButtonPressed(_)) = event
+            && let Event::Mouse(mouse::Event::ButtonPressed(_))
+            | Event::Touch(touch::Event::FingerPressed { .. }) = event
             && cursor.position().is_some_and(|point| {
                 !layout.bounds().contains(point) && !self.anchor.contains(point)
             })

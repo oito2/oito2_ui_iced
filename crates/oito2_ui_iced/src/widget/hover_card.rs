@@ -54,7 +54,7 @@ use iced::advanced::widget::{Operation, Tree, Widget, tree};
 use iced::advanced::{Clipboard, Shell, overlay, renderer};
 use iced::keyboard::{self, key};
 use iced::time::Instant;
-use iced::{Event, Length, Rectangle, Size, Vector, mouse, window};
+use iced::{Event, Length, Rectangle, Size, Vector, mouse, touch, window};
 
 use super::popover::{Alignment, Placement, run_widget};
 use crate::appearance;
@@ -455,6 +455,7 @@ impl<Message> overlay::Overlay<Message, Theme, iced::Renderer> for Card<'_, Mess
                 return;
             }
             Event::Mouse(mouse::Event::ButtonPressed(_))
+            | Event::Touch(touch::Event::FingerPressed { .. })
                 if cursor.position().is_some_and(|point| {
                     !bounds.contains(point) && !self.anchor.contains(point)
                 }) =>

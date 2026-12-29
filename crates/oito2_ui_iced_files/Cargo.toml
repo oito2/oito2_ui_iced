@@ -21,6 +21,7 @@ targets = ["x86_64-unknown-linux-gnu"]
 
 [dependencies]
 iced = { workspace = true, features = ["advanced", "canvas", "image", "x11", "wayland", "thread-pool"] }
+image = { workspace = true, features = ["bmp", "gif", "webp"] }
 oito2_ui_iced.workspace = true
 rfd.workspace = true
 

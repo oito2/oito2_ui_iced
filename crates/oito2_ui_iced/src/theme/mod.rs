@@ -340,17 +340,52 @@ impl Base for Theme {
     }
 }
 
-/// Paints `layer` over `base` with the given opacity.
+/// Paints `layer` over `base` with the given opacity. Over a fully
+/// transparent base the result is `layer` with that opacity.
 pub fn state_layer(base: Color, layer: Color, opacity: f32) -> Color {
-    let alpha = opacity * layer.a;
+    let top = opacity * layer.a;
+    let bottom = base.a * (1.0 - top);
+    let alpha = top + bottom;
+
+    if alpha <= 0.0 {
+        return TRANSPARENT;
+    }
+
+    let channel = |base: f32, layer: f32| (layer * top + base * bottom) / alpha;
 
     Color {
-        r: base.r + (layer.r - base.r) * alpha,
-        g: base.g + (layer.g - base.g) * alpha,
-        b: base.b + (layer.b - base.b) * alpha,
-        a: base.a + (1.0 - base.a) * alpha,
+        r: channel(base.r, layer.r),
+        g: channel(base.g, layer.g),
+        b: channel(base.b, layer.b),
+        a: alpha,
     }
 }
 
 /// Fully transparent black.
 pub const TRANSPARENT: Color = color!(0x000000, 0.0);
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_state_layer_over_nothing_keeps_its_color() {
+        let layer = state_layer(TRANSPARENT, Color::WHITE, 0.08);
+
+        assert_eq!(
+            layer,
+            Color {
+                a: 0.08,
+                ..Color::WHITE
+            }
+        );
+        assert_eq!(state_layer(TRANSPARENT, Color::WHITE, 0.0), TRANSPARENT);
+    }
+
+    #[test]
+    fn a_state_layer_over_an_opaque_color_mixes_both() {
+        let layer = state_layer(Color::BLACK, Color::WHITE, 0.25);
+
+        assert_eq!(layer, Color::from_rgb(0.25, 0.25, 0.25));
+    }
+}

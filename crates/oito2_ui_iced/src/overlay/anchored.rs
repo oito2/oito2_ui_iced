@@ -31,7 +31,7 @@ use iced::advanced::widget::{Operation, Tree, Widget};
 use iced::advanced::{Clipboard, Shell, overlay, renderer};
 use iced::keyboard::{self, key};
 use iced::widget::container;
-use iced::{Element, Event, Length, Padding, Point, Rectangle, Size, Vector, mouse};
+use iced::{Element, Event, Length, Padding, Point, Rectangle, Size, Vector, mouse, touch};
 
 use crate::Theme;
 use crate::appearance;
@@ -810,7 +810,8 @@ where
         }
 
         let dismiss = match event {
-            Event::Mouse(mouse::Event::ButtonPressed(_)) => cursor
+            Event::Mouse(mouse::Event::ButtonPressed(_))
+            | Event::Touch(touch::Event::FingerPressed { .. }) => cursor
                 .position()
                 .is_some_and(|point| !bounds.contains(point) && !self.anchor.contains(point)),
             Event::Keyboard(keyboard::Event::KeyPressed {

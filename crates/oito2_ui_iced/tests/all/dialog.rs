@@ -245,3 +245,82 @@ fn dialog_light_high_contrast() {
 
     snapshot(&theme, "dialog_light_high_contrast");
 }
+
+#[test]
+fn the_actions_show_below_content_taller_than_the_window() {
+    let content = iced::widget::scrollable(text("line\n".repeat(60)));
+    let dialog = dialog::dialog(content)
+        .title("Log")
+        .action(button::text("Save").on_press(Message::Save).id("save"));
+    let mut ui = open(Some(dialog));
+
+    let save = ui.find(selector::id("save")).expect("save").bounds();
+    assert!(save.height > 20.0);
+    assert!(save.y + save.height <= SIZE.1);
+
+    ui.point_at(save.center());
+    ui.simulate(simulator::click());
+    assert_eq!(messages(ui), [Message::Save]);
+}
+
+/// The text typed behind `modal` after Control was pressed before it opened
+/// and released while it was open.
+fn typed_after_a_modal(
+    modal: fn(Element<'static, String>, bool) -> Element<'static, String>,
+) -> String {
+    use iced::keyboard::Modifiers;
+
+    let mut ui = crate::live::Live::new(
+        SIZE,
+        (modal, false, "hello".to_owned()),
+        |(modal, open, value)| {
+            let field = iced::widget::text_input("", value)
+                .id("behind")
+                .on_input(|value| value);
+
+            focus::navigation(modal(column![field].padding(10).into(), *open)).into()
+        },
+        |state, value| state.2.clone_from(value),
+    );
+
+    ui.modifiers(Modifiers::CTRL);
+    ui.state.1 = true;
+    ui.rebuild();
+    ui.settle();
+    ui.modifiers(Modifiers::empty());
+    ui.state.1 = false;
+    ui.rebuild();
+    ui.settle();
+
+    let field = ui.find(selector::id("behind")).expect("field").center();
+    ui.click(field);
+    ui.typewrite("ax");
+    ui.state.2
+}
+
+#[test]
+fn a_modifier_released_in_a_dialog_does_not_stay_pressed_behind_it() {
+    let typed = typed_after_a_modal(|page, open| {
+        dialog::host(page, open.then(|| dialog::dialog(text("Content"))))
+    });
+
+    assert_eq!(typed, "helloax");
+}
+
+#[test]
+fn a_modifier_released_in_a_tour_does_not_stay_pressed_behind_it() {
+    use oito2_ui_iced::widget::tour::{self, Step, Tour};
+
+    let typed = typed_after_a_modal(|page, open| {
+        let mut tour = Tour::new(vec![Step::new("Welcome")]);
+        if open {
+            tour.start();
+        }
+
+        tour::host(page, Box::leak(Box::new(tour)))
+            .on_event(|_| String::new())
+            .into()
+    });
+
+    assert_eq!(typed, "helloax");
+}

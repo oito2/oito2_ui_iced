@@ -197,11 +197,67 @@ fn catalog_controller(directory: &TempDir) -> Controller {
     controller
 }
 
+/// The colors of the thumbnail beside the file name at `name`.
+fn thumbnail(ui: &mut Simulator<'_>, theme: &Theme, name: iced::Rectangle) -> Vec<[u8; 4]> {
+    let snapshot = ui.snapshot(theme).expect("snapshot");
+    let image = support::pixels(&snapshot, "upload_thumbnail");
+    let start = name.x - 8.0 - 40.0;
+
+    (0..40u8)
+        .map(|x| {
+            let point = iced::Point::new(start + f32::from(x), name.y + name.height);
+            support::pixel_at(&image, point, 420.0).into_rgba8()
+        })
+        .collect()
+}
+
+/// Redraws until the picture beside the file name at `name` shows.
+fn wait_for_preview(ui: &mut Simulator<'_>, theme: &Theme, name: iced::Rectangle) {
+    let icon = thumbnail(ui, theme, name);
+
+    for _ in 0..500 {
+        ui.simulate([Event::Window(
+            window::Event::RedrawRequested(Instant::now()),
+        )]);
+
+        if thumbnail(ui, theme, name) != icon {
+            return;
+        }
+
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+
+    assert_ne!(thumbnail(ui, theme, name), icon, "the preview shows");
+}
+
+#[test]
+fn an_image_that_can_not_be_read_shows_the_file_icon() {
+    let directory = TempDir::new("oito2_upload_bad");
+    let bad = directory.file("bad.png", b"not an image");
+    let mut controller = Controller::new();
+    controller.add([File::from_path(&bad).expect("the file exists")]);
+    let mut ui = open(upload(&controller));
+    let theme = Theme::light();
+    let name = ui.find("bad.png").expect("the file").bounds();
+    let icon = thumbnail(&mut ui, &theme, name);
+
+    for _ in 0..20 {
+        ui.simulate([Event::Window(
+            window::Event::RedrawRequested(Instant::now()),
+        )]);
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+
+    assert_eq!(thumbnail(&mut ui, &theme, name), icon);
+}
+
 fn snapshot(theme: &Theme, name: &str) {
     let directory = TempDir::new("oito2_upload_golden");
     let controller = catalog_controller(&directory);
     let content = view(upload(&controller).zone_min_height(120.0));
     let mut ui = simulator::Simulator::with_size(support::settings(), (420.0, 420.0), content);
+    let name_of_file = ui.find("gradient.png").expect("the image").bounds();
+    wait_for_preview(&mut ui, theme, name_of_file);
 
     let snapshot = ui.snapshot(theme).expect("snapshot");
     support::golden!(&snapshot, name);

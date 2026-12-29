@@ -72,8 +72,8 @@ use std::borrow::Cow;
 
 use iced::font::Weight;
 use iced::widget::text::{IntoFragment, Wrapping};
-use iced::widget::{Column, Row, column, container, image};
-use iced::{Alignment, Border, ContentFit, Length, Task};
+use iced::widget::{Column, Row, column, container};
+use iced::{Alignment, Border, Length, Task};
 use oito2_ui_iced::appearance;
 use oito2_ui_iced::format::{ByteUnits, Format};
 use oito2_ui_iced::icon::{icon, lucide};
@@ -87,6 +87,7 @@ use oito2_ui_iced::{Element, Theme};
 
 use crate::drop_zone::{MIN_HEIGHT, drop_zone};
 use crate::file::{File, TypeGroup, matches_types};
+use crate::thumbnail::thumbnail;
 
 /// The side of the thumbnail of a listed file.
 pub const THUMBNAIL_SIZE: f32 = 40.0;
@@ -373,7 +374,9 @@ pub struct FileUpload<'a, Message> {
 /// zone, the box of files refused by the last addition with the reasons
 /// and a close button, and a row per accepted file with a thumbnail (a
 /// preview for images) or a file icon, the name, the size and a remove
-/// button.
+/// button. The preview of an image loads in the background; one that can't
+/// be read, of more than 20 MiB or of more than 64 megapixels shows the
+/// file icon.
 ///
 /// The zone hint defaults to [`Controller::hint`]; the zone is disabled
 /// once the controller holds its largest number of files. Without
@@ -533,12 +536,7 @@ fn file_row<'a, Message: Clone + 'a>(
     direction: ReadingDirection,
 ) -> Element<'a, Message> {
     let thumbnail: Element<'a, Message> = if preview {
-        image(image::Handle::from_path(&file.path))
-            .width(THUMBNAIL_SIZE)
-            .height(THUMBNAIL_SIZE)
-            .content_fit(ContentFit::Cover)
-            .border_radius(appearance::shape().s)
-            .into()
+        thumbnail(&file.path, icon(lucide::FILE))
     } else {
         icon(lucide::FILE).into()
     };

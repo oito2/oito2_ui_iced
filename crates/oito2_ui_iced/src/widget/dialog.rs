@@ -49,14 +49,16 @@
 //! # }
 //! ```
 
+mod fit_column;
 pub(crate) mod layer;
 
 use std::time::Duration;
 
 use iced::widget::text::{IntoFragment, Wrapping};
-use iced::widget::{Column, Row, Space, container};
+use iced::widget::{Row, Space, container};
 use iced::{Alignment, Length, Padding};
 
+use self::fit_column::FitColumn;
 use self::layer::{Layer, Placement, Surface};
 use super::styled_text;
 use crate::Element;
@@ -366,6 +368,8 @@ where
             );
         }
 
+        let content_index = children.len();
+
         children.push(
             container(content)
                 .padding(Padding {
@@ -396,7 +400,7 @@ where
             );
         }
 
-        container(Column::with_children(children))
+        container(Element::new(FitColumn::new(children, content_index)))
             .class(ContainerClass::Dialog)
             .width(width)
             .max_width(max_width)

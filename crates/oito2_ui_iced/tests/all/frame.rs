@@ -681,3 +681,33 @@ fn appearance_panel_golden() {
     let snapshot = ui.snapshot(&Theme::light()).expect("snapshot");
     support::golden!(&snapshot, "appearance_panel");
 }
+
+#[test]
+fn an_opened_search_takes_the_focus_from_the_page() {
+    use iced::widget::text_input;
+
+    let mut ui = crate::live::Live::new(
+        (800.0, 300.0),
+        false,
+        |active| {
+            oito2_ui_iced::focus::navigation(column![
+                header_bar(|_| Message::Window)
+                    .title("Files")
+                    .header_search(search(*active, "")),
+                text_input("", "").id("page").on_input(|_| Message::Undo),
+            ])
+            .into()
+        },
+        |_, _| {},
+    );
+    let field = ui.find(selector::id("page")).expect("field").center();
+    ui.click(field);
+
+    ui.state = true;
+    ui.rebuild();
+    ui.settle();
+    ui.messages.clear();
+    ui.typewrite("a");
+
+    assert_eq!(ui.messages, [Message::Query("a".to_owned())]);
+}

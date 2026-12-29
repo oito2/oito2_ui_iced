@@ -76,7 +76,7 @@ use iced::widget::text::{self, Fragment, IntoFragment};
 use iced::widget::{Column, Row, Space, button, scrollable};
 use iced::{
     Alignment, Background, Border, Color, Element as IcedElement, Event, Length, Padding, Point,
-    Rectangle, Size, Vector, mouse,
+    Rectangle, Size, Vector, mouse, touch,
 };
 
 use super::min_size::{Minimum, min_size};
@@ -93,7 +93,7 @@ use crate::theme::{
 };
 use crate::tokens::spacing;
 use crate::tokens::typography::{self, TextStyle};
-use crate::widget::helpers::ReadingDirection;
+use crate::widget::helpers::{ReadingDirection, TOUCH_SLOP};
 use crate::{Element, Theme};
 
 /// Minimum width of a menu item and of a popup menu button.
@@ -521,6 +521,8 @@ struct State {
     highlight: Option<usize>,
     hovered: Option<usize>,
     pressed: Option<usize>,
+    /// Where the finger on the pressed entry went down.
+    touched: Option<Point>,
     submenu: Option<usize>,
     was_open: bool,
     rows: Vec<Rectangle>,
@@ -534,6 +536,7 @@ impl State {
             self.highlight = None;
             self.hovered = None;
             self.pressed = None;
+            self.touched = None;
             self.submenu = None;
             self.was_open = false;
         } else if !self.was_open {
@@ -1073,7 +1076,35 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for List<'_, Message
                     shell.request_redraw();
                 }
             }
-            Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left)) => {
+            // The scrollable around the list takes the touch, so a finger can
+            // still scroll a long menu.
+            Event::Touch(touch::Event::FingerPressed { position, .. }) => {
+                if let Some(index) = under {
+                    state.pressed = Some(index);
+                    state.highlight = Some(index);
+                    state.touched = Some(*position);
+                    shell.request_redraw();
+                }
+            }
+            Event::Touch(touch::Event::FingerMoved { position, .. }) => {
+                if state
+                    .touched
+                    .is_some_and(|touched| touched.distance(*position) > TOUCH_SLOP)
+                {
+                    state.touched = None;
+                    state.pressed = None;
+                    shell.request_redraw();
+                }
+            }
+            Event::Touch(touch::Event::FingerLost { .. }) => {
+                state.touched = None;
+                state.pressed = None;
+                shell.request_redraw();
+            }
+            Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left))
+            | Event::Touch(touch::Event::FingerLifted { .. }) => {
+                state.touched = None;
+
                 if let Some(pressed) = state.pressed.take() {
                     shell.request_redraw();
 

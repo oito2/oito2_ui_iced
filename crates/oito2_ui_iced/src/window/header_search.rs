@@ -224,8 +224,9 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for FollowFocus<'_, Message
                     &mut tree.children[0],
                     Layout::new(&node),
                     renderer,
-                    focus::<()>(target),
+                    focus::<()>(target.clone()),
                 );
+                crate::focus::claim(target);
             }
         }
 

@@ -142,11 +142,11 @@ fn a_picture_covers_the_fallback() {
     use iced::Point;
     use iced::widget::image::Handle;
 
-    let red = [0xE0_u8, 0x1B, 0x24, 0xFF].repeat(4 * 2);
+    let red = [0xE0_u8, 0x1B, 0x24, 0xFF].repeat(160 * 80);
     let content: Element<'_, ()> = container(
         avatar::avatar()
             .name("Ana Souza")
-            .image(Handle::from_rgba(4, 2, red))
+            .image(Handle::from_rgba(160, 80, red))
             .size(40.0),
     )
     .padding(10)
@@ -154,13 +154,18 @@ fn a_picture_covers_the_fallback() {
     let mut ui = Simulator::with_size(support::settings(), (60.0, 60.0), content);
     let snapshot = ui.snapshot(&Theme::light()).expect("snapshot");
     let image = support::pixels(&snapshot, "avatar_picture");
-    let center = support::pixel_at(&image, Point::new(30.0, 30.0), 60.0);
-    // The wide picture is cropped, so it also covers the top edge.
-    let top = support::pixel_at(&image, Point::new(30.0, 11.0), 60.0);
 
-    for color in [center, top] {
-        let [r, g, b, _] = color.into_rgba8();
-        assert_eq!((r, g, b), (0xE0, 0x1B, 0x24));
+    // The wide picture is cropped, so it covers the whole circle and none of
+    // the initials show.
+    for x in 11..50_u8 {
+        for y in 11..50_u8 {
+            let point = Point::new(f32::from(x) + 0.5, f32::from(y) + 0.5);
+
+            if point.distance(Point::new(30.0, 30.0)) < 18.5 {
+                let [r, g, b, _] = support::pixel_at(&image, point, 60.0).into_rgba8();
+                assert_eq!((r, g, b), (0xE0, 0x1B, 0x24), "at {point:?}");
+            }
+        }
     }
 }
 

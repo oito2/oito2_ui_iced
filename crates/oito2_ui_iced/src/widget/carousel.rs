@@ -84,7 +84,7 @@ use iced::{
     Element as IcedElement, Event, Length, Point, Rectangle, Size, Vector, mouse, touch, window,
 };
 
-use super::helpers::ReadingDirection;
+use super::helpers::{ReadingDirection, TOUCH_SLOP};
 use super::page_indicator::{self, PageIndicatorLayout};
 use crate::animation::standard;
 use crate::appearance;
@@ -110,10 +110,6 @@ const CONTROL_OPACITY: f32 = 0.85;
 /// How far a mouse moves before a press becomes a swipe (the precise
 /// pointer slop of the OITO2 design).
 const MOUSE_SLOP: f32 = 1.0;
-
-/// How far a finger moves before a touch becomes a swipe (the touch slop
-/// of the OITO2 design).
-const TOUCH_SLOP: f32 = 18.0;
 
 /// The current page of a [`Carousel`] and its automatic scrolling, owned
 /// by the application.
@@ -574,6 +570,8 @@ struct State {
     focus_inside: bool,
     hovered: bool,
     page: usize,
+    /// Whether the page changed since the last event.
+    page_changed: bool,
     slide: Option<Slide>,
     swipe: Option<Swipe>,
     /// The page the carousel asked for by wrapping around, which shows
@@ -657,6 +655,68 @@ impl<Message> Inner<'_, Message> {
         )
     }
 
+    /// The cursor the pages see, `offset` away from the carousel's own: none
+    /// outside their `area` and over a button above them.
+    fn page_cursor(
+        &self,
+        layout: Layout<'_>,
+        area: Rectangle,
+        offset: Vector,
+        cursor: mouse::Cursor,
+    ) -> mouse::Cursor {
+        let on_control = layout
+            .children()
+            .skip(self.count)
+            .any(|control| cursor.is_over(control.bounds()));
+
+        if cursor.is_over(area) && !on_control {
+            cursor - offset
+        } else {
+            mouse::Cursor::Unavailable
+        }
+    }
+
+    /// Takes the focus from the pages that no longer show and gives it to
+    /// the carousel, so the arrow keys keep working.
+    fn take_hidden_focus(
+        &mut self,
+        tree: &mut Tree,
+        layout: Layout<'_>,
+        renderer: &iced::Renderer,
+    ) {
+        let page = self.page;
+        let mut taken = false;
+
+        for (_, ((child, tree), layout)) in self
+            .children
+            .iter_mut()
+            .zip(&mut tree.children)
+            .zip(layout.children())
+            .enumerate()
+            .take(self.count)
+            .filter(|(index, _)| *index != page)
+        {
+            taken |= crate::focus::run(
+                child,
+                tree,
+                layout,
+                renderer,
+                crate::focus::operations::has_focus(),
+            ) == Some(true);
+            let _ = crate::focus::run(
+                child,
+                tree,
+                layout,
+                renderer,
+                operation::focusable::unfocus::<()>(),
+            );
+        }
+
+        if taken && self.enabled() {
+            tree.state.downcast_mut::<State>().focused = true;
+        }
+    }
+
     /// Asks for `target`, remembering a wrap so it shows without sliding.
     fn request(&self, state: &mut State, shell: &mut Shell<'_, Message>, target: (usize, bool)) {
         if let Some(on_page_change) = &self.on_page_change {
@@ -726,6 +786,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
             });
             state.swipe = None;
             state.page = self.page;
+            state.page_changed = true;
             state.pending_jump = None;
             state.next_tick = None;
         }
@@ -846,15 +907,16 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
         shell: &mut Shell<'_, Message>,
         viewport: &Rectangle,
     ) {
+        if std::mem::take(&mut tree.state.downcast_mut::<State>().page_changed) {
+            self.take_hidden_focus(tree, layout, renderer);
+            shell.request_redraw();
+        }
+
         let bounds = layout.bounds();
         let area = self.pages_area(bounds);
         let position = tree.state.downcast_ref::<State>().position(self.duration);
         let offset = self.offset(area, position);
-        let page_cursor = if cursor.is_over(area) {
-            cursor - offset
-        } else {
-            mouse::Cursor::Unavailable
-        };
+        let page_cursor = self.page_cursor(layout, area, offset, cursor);
         let controls_start = self.controls_start();
         let mut pressed = [false; 2];
 
@@ -1085,39 +1147,35 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
         let area = self.pages_area(bounds);
         let position = state.position(self.duration);
         let offset = self.offset(area, position);
-        let page_cursor = if cursor.is_over(area) {
-            cursor - offset
-        } else {
-            mouse::Cursor::Unavailable
-        };
-        let page_viewport = Rectangle {
-            x: area.x - offset.x,
-            ..area
-        };
+        let page_cursor = self.page_cursor(layout, area, offset, cursor);
 
-        renderer.with_layer(area, |renderer| {
-            renderer.with_translation(offset, |renderer| {
-                for (index, (child, child_layout)) in
-                    self.children.iter().zip(layout.children()).enumerate()
-                {
-                    if index >= self.count {
-                        break;
-                    }
+        if let Some(clip) = area.intersection(viewport) {
+            let page_viewport = clip - offset;
 
-                    if child_layout.bounds().intersects(&page_viewport) {
-                        child.as_widget().draw(
-                            &tree.children[index],
-                            renderer,
-                            theme,
-                            style,
-                            child_layout,
-                            page_cursor,
-                            &page_viewport,
-                        );
+            renderer.with_layer(clip, |renderer| {
+                renderer.with_translation(offset, |renderer| {
+                    for (index, (child, child_layout)) in self
+                        .children
+                        .iter()
+                        .zip(layout.children())
+                        .enumerate()
+                        .take(self.count)
+                    {
+                        if child_layout.bounds().intersects(&page_viewport) {
+                            child.as_widget().draw(
+                                &tree.children[index],
+                                renderer,
+                                theme,
+                                style,
+                                child_layout,
+                                page_cursor,
+                                &page_viewport,
+                            );
+                        }
                     }
-                }
+                });
             });
-        });
+        }
 
         // A layer of their own keeps the buttons, the indicator and the ring
         // above the layer of the pages.
@@ -1181,7 +1239,9 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
             }
         }
 
-        if !cursor.is_over(area) {
+        let page_cursor = self.page_cursor(layout, area, offset, cursor);
+
+        if page_cursor == mouse::Cursor::Unavailable {
             return mouse::Interaction::None;
         }
 
@@ -1194,7 +1254,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
                 child.as_widget().mouse_interaction(
                     &tree.children[index],
                     child_layout,
-                    cursor - offset,
+                    page_cursor,
                     viewport,
                     renderer,
                 )

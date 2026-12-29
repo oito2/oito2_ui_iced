@@ -538,6 +538,11 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Cells<'_, Message> {
             let code = filter(&text, self.entry.numeric, self.entry.length);
             let current = state.published.as_deref().unwrap_or(&self.entry.value);
 
+            // The input holds the typed text: a new view removes what the
+            // entry refuses.
+            if code != text {
+                shell.invalidate_widgets();
+            }
             if code == current {
                 continue;
             }

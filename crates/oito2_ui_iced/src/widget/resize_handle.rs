@@ -549,7 +549,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Split<'_, Message> {
             cursor
         };
 
-        let draw = |renderer: &mut iced::Renderer| {
+        let draw = |renderer: &mut iced::Renderer, viewport: &Rectangle| {
             for (index, ((child, child_tree), child_layout)) in self
                 .children
                 .iter()
@@ -597,9 +597,13 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Split<'_, Message> {
         };
 
         if self.overflows {
-            iced::advanced::Renderer::with_layer(renderer, bounds, draw);
+            if let Some(clip) = bounds.intersection(viewport) {
+                iced::advanced::Renderer::with_layer(renderer, clip, |renderer| {
+                    draw(renderer, &clip);
+                });
+            }
         } else {
-            draw(renderer);
+            draw(renderer, viewport);
         }
     }
 

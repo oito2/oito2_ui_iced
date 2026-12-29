@@ -20,6 +20,9 @@ use std::time::{Duration, Instant};
 
 use iced::keyboard::key::Named;
 
+/// How far a finger may move before a touch is a drag, not a tap.
+pub(crate) const TOUCH_SLOP: f32 = 18.0;
+
 /// The longest time between two clicks on the same target that still makes
 /// a double click.
 pub const DOUBLE_CLICK_TIMEOUT: Duration = Duration::from_millis(300);

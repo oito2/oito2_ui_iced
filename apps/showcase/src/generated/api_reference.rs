@@ -6913,7 +6913,7 @@ pub static ITEMS: &[Item] = &[
         name: "state_layer",
         kind: Kind::Function,
         signature: "pub fn state_layer(base: Color, layer: Color, opacity: f32) -> Color",
-        docs: "Paints `layer` over `base` with the given opacity.",
+        docs: "Paints `layer` over `base` with the given opacity. Over a fully\ntransparent base the result is `layer` with that opacity.",
         members: &[],
     },
     Item {
@@ -21905,7 +21905,7 @@ pub static ITEMS: &[Item] = &[
         name: "file_upload",
         kind: Kind::Function,
         signature: "pub fn file_upload<'a, Message>(\n    controller: &'a Controller,\n    localizations: &Localizations,\n) -> FileUpload<'a, Message>",
-        docs: "A file upload for `controller`, filling the available width: a drop\nzone, the box of files refused by the last addition with the reasons\nand a close button, and a row per accepted file with a thumbnail (a\npreview for images) or a file icon, the name, the size and a remove\nbutton.\n\nThe zone hint defaults to [`Controller::hint`]; the zone is disabled\nonce the controller holds its largest number of files. Without\n[`on_event`](FileUpload::on_event) nothing can be added or removed.",
+        docs: "A file upload for `controller`, filling the available width: a drop\nzone, the box of files refused by the last addition with the reasons\nand a close button, and a row per accepted file with a thumbnail (a\npreview for images) or a file icon, the name, the size and a remove\nbutton. The preview of an image loads in the background; one that can't\nbe read, of more than 20 MiB or of more than 64 megapixels shows the\nfile icon.\n\nThe zone hint defaults to [`Controller::hint`]; the zone is disabled\nonce the controller holds its largest number of files. Without\n[`on_event`](FileUpload::on_event) nothing can be added or removed.",
         members: &[],
     },
     Item {

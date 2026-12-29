@@ -771,9 +771,10 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Modal<'_, Messag
         let content_layout = layouts.next();
 
         // Behind the layer the content still receives the window events,
-        // such as redraws, without the cursor, so it keeps its look.
+        // such as redraws, without the cursor, so it keeps its look, and
+        // the changes of the modifier keys, so none stays pressed.
         if self.layer.is_some()
-            && matches!(event, Event::Window(_))
+            && crate::focus::passes_modal(event)
             && let (Some(content_layout), Some(content_tree)) =
                 (content_layout, tree.children.first_mut())
         {

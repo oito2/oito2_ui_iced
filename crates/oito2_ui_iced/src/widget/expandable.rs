@@ -594,7 +594,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Reveal<'_, Message> {
         };
 
         let bounds = layout.bounds();
-        let draw = |renderer: &mut iced::Renderer| {
+        let draw = |renderer: &mut iced::Renderer, viewport: &Rectangle| {
             self.content.as_widget().draw(
                 &tree.children[0],
                 renderer,
@@ -607,11 +607,11 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Reveal<'_, Message> {
         };
 
         if content_layout.bounds().height > bounds.height + 0.5 {
-            if bounds.height > 0.0 {
-                renderer.with_layer(bounds, draw);
+            if let Some(clip) = bounds.intersection(viewport) {
+                renderer.with_layer(clip, |renderer| draw(renderer, &clip));
             }
         } else {
-            draw(renderer);
+            draw(renderer, viewport);
         }
     }
 

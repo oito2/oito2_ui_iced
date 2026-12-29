@@ -297,6 +297,12 @@ fn dragging_a_bottom_sheet_moves_between_heights_or_dismisses() {
     let from = title(&mut ui).center();
     drag(&mut ui, from, iced::Vector::new(0.0, 150.0));
     assert_eq!(messages(ui), vec![Message::Dismiss]);
+
+    // From the handle, above the title.
+    let mut ui = open(Some(bottom(0)));
+    let handle = Point::new(SIZE.0 / 2.0, title(&mut ui).y - 16.0 - 12.0);
+    drag(&mut ui, handle, iced::Vector::new(0.0, -300.0));
+    assert_eq!(messages(ui), vec![Message::Snap(1)]);
 }
 
 #[test]

@@ -329,3 +329,50 @@ fn the_rows_follow_the_density() {
 
     density::set(InputDensity::Pointer);
 }
+
+#[test]
+fn a_modifier_released_in_the_palette_does_not_stay_pressed_behind_it() {
+    use iced::keyboard::Modifiers;
+    use iced::widget::text_input;
+
+    let mut ui = crate::live::Live::new(
+        SIZE,
+        (false, "hello".to_owned()),
+        |(open, text)| {
+            let field = text_input("", text).id("behind").on_input(Message::Query);
+
+            oito2_ui_iced::focus::navigation(
+                command_palette::command_palette(
+                    column![field].padding(10),
+                    &Localizations::en(),
+                    &[],
+                    "",
+                    Message::Query,
+                    Message::Close,
+                )
+                .open(*open),
+            )
+            .into()
+        },
+        |state, message| match message {
+            Message::Query(text) => state.1.clone_from(text),
+            Message::Close => state.0 = false,
+            _ => {}
+        },
+    );
+
+    ui.modifiers(Modifiers::CTRL);
+    ui.state.0 = true;
+    ui.rebuild();
+    ui.settle();
+    ui.modifiers(Modifiers::empty());
+    ui.key(Named::Escape);
+    assert!(!ui.state.0);
+    ui.settle();
+
+    let field = ui.find(selector::id("behind")).expect("field").center();
+    ui.click(field);
+    ui.typewrite("ax");
+
+    assert_eq!(ui.state.1, "helloax");
+}

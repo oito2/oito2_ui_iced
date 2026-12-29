@@ -1445,6 +1445,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Layer<'_, Messag
                 | touch::Event::FingerLifted { position, .. }
                 | touch::Event::FingerLost { position, .. },
             ) => inside(*position),
+            IcedEvent::Keyboard(keyboard::Event::ModifiersChanged(_)) => true,
             IcedEvent::Keyboard(_) | IcedEvent::InputMethod(_) => {
                 !focused && !shell.is_event_captured()
             }

@@ -447,18 +447,22 @@ impl Avatar {
             return;
         };
 
-        renderer.draw_image(
-            image::Image {
-                handle: handle.clone(),
-                filter_method: image::FilterMethod::Linear,
-                rotation: Radians(0.0),
-                border_radius: self.shape.radius(self.size).into(),
-                opacity: 1.0,
-                snap: false,
-            },
-            target,
-            clip,
-        );
+        // Inside one layer the texts are drawn after the pictures, so a layer
+        // of its own keeps the picture over the initials.
+        renderer.with_layer(clip, |renderer| {
+            renderer.draw_image(
+                image::Image {
+                    handle: handle.clone(),
+                    filter_method: image::FilterMethod::Linear,
+                    rotation: Radians(0.0),
+                    border_radius: self.shape.radius(self.size).into(),
+                    opacity: 1.0,
+                    snap: false,
+                },
+                target,
+                clip,
+            );
+        });
     }
 }
 

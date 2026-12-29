@@ -60,7 +60,7 @@
 //!
 //! [`DOUBLE_CLICK_TIMEOUT`]: super::helpers::DOUBLE_CLICK_TIMEOUT
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -298,14 +298,19 @@ impl<'a, T: 'static, Message: 'a> From<ListBox<'a, T, Message>> for Element<'a, 
             .spacing(ROW_SPACING)
             .padding(appearance::spacing().xs)
             .width(Length::Fill);
-        let content = scrollable(column)
-            .direction(Direction::Vertical(scroll_area::scrollbar()))
-            .width(Length::Fill);
+        let taken = Rc::new(Cell::new(false));
+        let content = scrollable(IcedElement::new(PressWatch {
+            content: column.into(),
+            taken: Rc::clone(&taken),
+        }))
+        .direction(Direction::Vertical(scroll_area::scrollbar()))
+        .width(Length::Fill);
 
         IcedElement::new(Inner {
             controller: list.controller,
             focus,
             content: content.into(),
+            taken,
             slots,
             multiple,
             on_change: list.on_change,
@@ -392,6 +397,8 @@ struct Inner<'a, T, Message> {
     /// The value of the row that shows the keyboard focus, set by each draw.
     focus: Rc<RefCell<Option<String>>>,
     content: Element<'a, Message>,
+    /// Whether the scroll bar or a widget inside a row took the last touch.
+    taken: Rc<Cell<bool>>,
     /// The value of the row behind each child of the column, `None` for a
     /// heading.
     slots: Vec<Option<String>>,
@@ -409,8 +416,10 @@ struct State {
     focused: bool,
     /// The value of the active row, or `None` before the list is used.
     active: Option<String>,
-    /// The row the left button went down on.
+    /// The row the left button or a finger went down on.
     pressed: Option<String>,
+    /// The scroll offset when a finger went down on the row.
+    touched_at: Option<Vector>,
     modifiers: Modifiers,
     /// The text typed for type-ahead and when it was last typed.
     typed: String,
@@ -701,6 +710,121 @@ impl<T: 'static, Message> Inner<'_, T, Message> {
     }
 }
 
+/// The rows inside the scrollable. It adds nothing to `content` but records
+/// whether a touch was taken before it reached the list box.
+struct PressWatch<'a, Message> {
+    content: Element<'a, Message>,
+    taken: Rc<Cell<bool>>,
+}
+
+impl<Message> Widget<Message, Theme, iced::Renderer> for PressWatch<'_, Message> {
+    fn tag(&self) -> tree::Tag {
+        self.content.as_widget().tag()
+    }
+
+    fn state(&self) -> tree::State {
+        self.content.as_widget().state()
+    }
+
+    fn children(&self) -> Vec<Tree> {
+        self.content.as_widget().children()
+    }
+
+    fn diff(&self, tree: &mut Tree) {
+        self.content.as_widget().diff(tree);
+    }
+
+    fn size(&self) -> Size<Length> {
+        self.content.as_widget().size()
+    }
+
+    fn size_hint(&self) -> Size<Length> {
+        self.content.as_widget().size_hint()
+    }
+
+    fn layout(
+        &mut self,
+        tree: &mut Tree,
+        renderer: &iced::Renderer,
+        limits: &layout::Limits,
+    ) -> layout::Node {
+        self.content.as_widget_mut().layout(tree, renderer, limits)
+    }
+
+    fn operate(
+        &mut self,
+        tree: &mut Tree,
+        layout: Layout<'_>,
+        renderer: &iced::Renderer,
+        operation: &mut dyn Operation,
+    ) {
+        self.content
+            .as_widget_mut()
+            .operate(tree, layout, renderer, operation);
+    }
+
+    fn update(
+        &mut self,
+        tree: &mut Tree,
+        event: &Event,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        renderer: &iced::Renderer,
+        clipboard: &mut dyn Clipboard,
+        shell: &mut Shell<'_, Message>,
+        viewport: &Rectangle,
+    ) {
+        self.content.as_widget_mut().update(
+            tree, event, layout, cursor, renderer, clipboard, shell, viewport,
+        );
+
+        if let Event::Touch(touch::Event::FingerPressed { .. }) = event {
+            self.taken.set(shell.is_event_captured());
+        }
+    }
+
+    fn draw(
+        &self,
+        tree: &Tree,
+        renderer: &mut iced::Renderer,
+        theme: &Theme,
+        style: &renderer::Style,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        viewport: &Rectangle,
+    ) {
+        self.content
+            .as_widget()
+            .draw(tree, renderer, theme, style, layout, cursor, viewport);
+    }
+
+    fn mouse_interaction(
+        &self,
+        tree: &Tree,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        viewport: &Rectangle,
+        renderer: &iced::Renderer,
+    ) -> mouse::Interaction {
+        self.content
+            .as_widget()
+            .mouse_interaction(tree, layout, cursor, viewport, renderer)
+    }
+
+    fn overlay<'b>(
+        &'b mut self,
+        tree: &'b mut Tree,
+        layout: Layout<'b>,
+        renderer: &iced::Renderer,
+        viewport: &Rectangle,
+        translation: Vector,
+    ) -> Option<overlay::Element<'b, Message, Theme, iced::Renderer>> {
+        self.content
+            .as_widget_mut()
+            .overlay(tree, layout, renderer, viewport, translation)
+    }
+}
+
 /// An operation that reads the translation of the first scrollable.
 struct Probe {
     translation: Option<Vector>,
@@ -876,14 +1000,30 @@ impl<T: 'static, Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, T
             return;
         }
 
+        // A finger that scrolls the rows does not select.
+        if state
+            .touched_at
+            .is_some_and(|translation| translation != state.translation)
+        {
+            state.touched_at = None;
+            state.pressed = None;
+            shell.request_redraw();
+        }
+
         let mut reveal = None;
 
         match event {
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left))
             | Event::Touch(touch::Event::FingerPressed { .. }) => {
                 if cursor.is_over(layout.bounds()) {
-                    if !captured && let Some(value) = self.row_at(layout, state, cursor) {
+                    // The scrollable takes every touch over it, so whether a
+                    // touch is free comes from inside it.
+                    let touch = matches!(event, Event::Touch(_));
+                    let taken = if touch { self.taken.get() } else { captured };
+
+                    if !taken && let Some(value) = self.row_at(layout, state, cursor) {
                         state.pressed = Some(value);
+                        state.touched_at = touch.then_some(state.translation);
                         shell.capture_event();
                         shell.request_redraw();
                     }
@@ -894,6 +1034,8 @@ impl<T: 'static, Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, T
             }
             Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left))
             | Event::Touch(touch::Event::FingerLifted { .. }) => {
+                state.touched_at = None;
+
                 if let Some(pressed) = state.pressed.take() {
                     if self.row_at(layout, state, cursor).as_ref() == Some(&pressed) {
                         state.focused = true;
@@ -921,6 +1063,7 @@ impl<T: 'static, Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, T
             }
             Event::Mouse(mouse::Event::CursorLeft)
             | Event::Touch(touch::Event::FingerLost { .. }) => {
+                state.touched_at = None;
                 state.pressed = None;
                 shell.request_redraw();
             }

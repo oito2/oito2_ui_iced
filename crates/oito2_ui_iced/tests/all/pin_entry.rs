@@ -434,3 +434,28 @@ fn pin_entry_focused_compact() {
 
     support::golden!(&snapshot, "pin_entry_focused_dark");
 }
+
+#[test]
+fn backspace_after_a_refused_character_empties_the_last_cell() {
+    let mut ui = crate::live::Live::new(
+        (400.0, 200.0),
+        "12".to_owned(),
+        |code| {
+            oito2_ui_iced::focus::navigation(
+                pin_entry::pin_entry(code)
+                    .length(4)
+                    .on_change(|code| code)
+                    .id("pin"),
+            )
+            .into()
+        },
+        String::clone_from,
+    );
+    let entry = ui.find(selector::id("pin")).expect("entry").center();
+    ui.click(entry);
+
+    ui.typewrite("a");
+    ui.key(Named::Backspace);
+
+    assert_eq!(ui.state, "1");
+}

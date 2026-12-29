@@ -40,6 +40,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `avatar::initials` and searches handle letters, marks and spaces outside the basic alphabets.
 - The date range of a narrow date picker stays on one line.
 - With `animated(false)`, expandables and scroll areas no longer ask for animation frames.
+- With a finger, menus run their items, list boxes select, trees and tab strips scroll, and a tap outside closes menus, popovers and hover cards.
+- Dragging a slider or another control inside a sheet no longer drags and dismisses the sheet.
+- A modifier key released while a dialog, sheet, tour or command palette is open no longer stays pressed for the view behind it, where typing a letter could run a shortcut of the field.
+- The actions of a dialog stay visible when its content is taller than the window.
+- Opening the search of a header bar takes the focus from the field that had it.
+- After a refused character, Backspace in a PIN or segmented entry deletes the last accepted one.
+- The buttons of a carousel no longer press the page under them, and a page that no longer shows gives its focus to the carousel.
+- Carousels, diagonal clips, draggables, expandables, splitters and swaps are clipped by the scrollable around them.
+- The picture of an avatar covers its initials.
+- The hover and press layers of transparent controls have the color of the content in place of a gray that darkened them in the dark theme.
 
 ### Added
 

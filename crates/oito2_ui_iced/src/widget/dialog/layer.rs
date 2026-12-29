@@ -689,22 +689,11 @@ where
         }
 
         let mut content_cursor = cursor;
-        let mut forward = true;
+        // The content loses the finger that dragged the surface.
+        let mut lost = None;
 
         if let (Some(edge), true) = (surface.placement.edge(), surface.draggable) {
             match pointer(event, cursor) {
-                Some(Pointer::Pressed(Some(position))) if bounds.contains(position) => {
-                    let at = along(edge, position);
-
-                    state.drag = state.drag();
-                    state.settle = None;
-                    state.press = Some(Press {
-                        origin: at,
-                        last: at,
-                        dragging: false,
-                        samples: VecDeque::from([(Instant::now(), at)]),
-                    });
-                }
                 Some(Pointer::Moved(position)) => {
                     if let Some(press) = state.press.as_mut() {
                         let at = along(edge, position);
@@ -779,7 +768,12 @@ where
                         }
 
                         content_cursor = mouse::Cursor::Unavailable;
-                        forward = matches!(event, Event::Mouse(_));
+                        if let Event::Touch(touch::Event::FingerLifted { id, position }) = event {
+                            lost = Some(Event::Touch(touch::Event::FingerLost {
+                                id: *id,
+                                position: *position,
+                            }));
+                        }
                         shell.capture_event();
                         shell.request_redraw();
                     }
@@ -788,23 +782,40 @@ where
             }
         }
 
-        if forward {
-            let captured = shell.is_event_captured();
+        let captured = shell.is_event_captured();
 
-            surface.content.as_widget_mut().update(
-                surface_tree,
-                event,
-                surface_layout,
-                content_cursor,
-                renderer,
-                clipboard,
-                shell,
-                &layout.bounds(),
-            );
+        surface.content.as_widget_mut().update(
+            surface_tree,
+            lost.as_ref().unwrap_or(event),
+            surface_layout,
+            content_cursor,
+            renderer,
+            clipboard,
+            shell,
+            &layout.bounds(),
+        );
 
-            if captured {
-                return;
-            }
+        if captured {
+            return;
+        }
+
+        // Only a press that nothing in the content took can drag the
+        // surface.
+        if let (Some(edge), true) = (surface.placement.edge(), surface.draggable)
+            && !shell.is_event_captured()
+            && let Some(Pointer::Pressed(Some(position))) = pointer(event, cursor)
+            && bounds.contains(position)
+        {
+            let at = along(edge, position);
+
+            state.drag = state.drag();
+            state.settle = None;
+            state.press = Some(Press {
+                origin: at,
+                last: at,
+                dragging: false,
+                samples: VecDeque::from([(Instant::now(), at)]),
+            });
         }
 
         if !shell.is_event_captured() {
@@ -868,11 +879,8 @@ where
             }
         }
 
-        let to_base = if surface.modal {
-            matches!(event, Event::Window(_))
-        } else {
-            matches!(event, Event::Window(_)) || !shell.is_event_captured()
-        };
+        let to_base =
+            crate::focus::passes_modal(event) || (!surface.modal && !shell.is_event_captured());
 
         if to_base {
             let base_cursor = if surface.modal || cursor.is_over(bounds) {

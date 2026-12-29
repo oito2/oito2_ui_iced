@@ -238,6 +238,9 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for DiagonalClip<'_, Messag
                 width,
                 height: strip,
             };
+            let Some(clip) = clip.intersection(viewport) else {
+                continue;
+            };
 
             renderer.with_layer(clip, |renderer| {
                 self.content.as_widget().draw(
@@ -247,7 +250,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for DiagonalClip<'_, Messag
                     style,
                     content_layout,
                     cursor,
-                    viewport,
+                    &clip,
                 );
             });
         }

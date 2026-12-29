@@ -64,6 +64,7 @@ use iced::{
     Border, Color, Event, Length, Padding, Point, Rectangle, Size, Vector, mouse, touch, window,
 };
 
+use super::helpers::TOUCH_SLOP;
 use super::min_size::{Minimum, min_size};
 use super::styled_text;
 use crate::animation::standard;
@@ -572,6 +573,16 @@ struct Marker {
     progress: f32,
 }
 
+/// A finger on the items, which scrolls them past [`TOUCH_SLOP`].
+#[derive(Debug, Clone, Copy)]
+struct Pan {
+    /// The position of the finger along the strip when it went down.
+    origin: f32,
+    /// The offset of the items at that moment.
+    offset: f32,
+    panning: bool,
+}
+
 /// The focus, scroll and marker state of a [`Strip`].
 #[derive(Debug, Clone, Copy, Default)]
 struct State {
@@ -580,8 +591,11 @@ struct State {
     index: Option<usize>,
     /// The item a press started on.
     pressed: Option<usize>,
+    pan: Option<Pan>,
     /// How far the items are scrolled.
     offset: f32,
+    /// How far the items can scroll.
+    max_offset: f32,
     /// The selection the strip last scrolled into view.
     revealed: Option<Option<usize>>,
     /// An item to scroll into view at the next layout.
@@ -758,6 +772,15 @@ impl<Message> Strip<'_, Message> {
         }
     }
 
+    /// The coordinate of `position` along the strip.
+    fn along(&self, position: Point) -> f32 {
+        if self.vertical {
+            position.y
+        } else {
+            position.x
+        }
+    }
+
     /// Joins a length along the strip and across it into a size.
     fn join(&self, main: f32, cross: f32) -> Size {
         if self.vertical {
@@ -881,6 +904,7 @@ where
             state.offset = reveal(state.offset, index);
         }
         state.offset = state.offset.clamp(0.0, max_offset);
+        state.max_offset = max_offset;
         let offset = state.offset;
 
         for (node, start) in nodes.iter_mut().zip(&starts) {
@@ -973,6 +997,20 @@ where
         match event {
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left))
             | Event::Touch(touch::Event::FingerPressed { .. }) => {
+                state.pan = match event {
+                    Event::Touch(touch::Event::FingerPressed { position, .. })
+                        if state.max_offset > 0.0 && cursor.is_over(bounds) =>
+                    {
+                        shell.capture_event();
+                        Some(Pan {
+                            origin: self.along(*position),
+                            offset: state.offset,
+                            panning: false,
+                        })
+                    }
+                    _ => None,
+                };
+
                 match self.item_at(layout, cursor) {
                     Some(index) => {
                         state.pressed = Some(index);
@@ -988,8 +1026,34 @@ where
                     None => {}
                 }
             }
+            Event::Touch(touch::Event::FingerMoved { position, .. }) => {
+                let along = self.along(*position);
+
+                if let Some(pan) = &mut state.pan {
+                    let moved = along - pan.origin;
+
+                    if !pan.panning && moved.abs() > TOUCH_SLOP {
+                        pan.panning = true;
+                        state.pressed = None;
+                        state.index = None;
+                    }
+
+                    if pan.panning {
+                        state.offset = (pan.offset - moved).clamp(0.0, state.max_offset);
+                        shell.invalidate_layout();
+                        shell.request_redraw();
+                        shell.capture_event();
+                    }
+                }
+            }
+            Event::Touch(touch::Event::FingerLost { .. }) => {
+                state.pan = None;
+                state.pressed = None;
+            }
             Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left))
             | Event::Touch(touch::Event::FingerLifted { .. }) => {
+                state.pan = None;
+
                 if let Some(pressed) = state.pressed.take()
                     && self.item_at(layout, cursor) == Some(pressed)
                     && let Some(on_select) = &self.on_select

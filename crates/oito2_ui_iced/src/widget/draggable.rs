@@ -445,9 +445,11 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Draggable<'_, Me
             return;
         };
         let state = tree.state.downcast_ref::<State>();
-        let bounds = layout.bounds();
+        let Some(clip) = layout.bounds().intersection(viewport) else {
+            return;
+        };
 
-        renderer.with_layer(bounds, |renderer| {
+        renderer.with_layer(clip, |renderer| {
             self.content.as_widget().draw(
                 &tree.children[0],
                 renderer,
@@ -455,7 +457,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Draggable<'_, Me
                 style,
                 content_layout,
                 cursor,
-                viewport,
+                &clip,
             );
 
             if state.focused && self.enabled() {

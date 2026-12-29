@@ -3060,6 +3060,7 @@ version = "0.9.0-alpha.1"
 dependencies = [
  "iced",
  "iced_test",
+ "image",
  "oito2_ui_iced",
  "oito2_ui_iced_test_utils",
  "rfd",

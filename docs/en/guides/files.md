@@ -64,7 +64,7 @@ Things to know about drops:
 
 ## Upload with validation
 
-`upload::Controller` holds the accepted files and checks every addition against the accepted types, a size limit and a largest number of files; directories are always refused. `upload::file_upload` shows the zone, the refusals with their reasons, and the accepted files with sizes, image previews and remove buttons.
+`upload::Controller` holds the accepted files and checks every addition against the accepted types, a size limit and a largest number of files; directories are always refused. `upload::file_upload` shows the zone, the refusals with their reasons, and the accepted files with sizes, image previews and remove buttons. Previews load in the background; an image that can't be read, of more than 20 MiB or of more than 64 megapixels shows the file icon.
 
 ```rust
 use iced::Task;

@@ -399,3 +399,98 @@ fn carousel_light_high_contrast() {
 fn carousel_focused() {
     snapshot(&Theme::light(), "carousel_focused", true);
 }
+
+/// What a carousel of buttons publishes.
+#[derive(Debug, Clone, PartialEq)]
+enum Press {
+    Page(usize),
+    Card(usize),
+}
+
+/// Three pages, each a button as large as the page, starting at page 0.
+fn cards() -> crate::live::Live<usize, Press> {
+    crate::live::Live::new(
+        (400.0, 300.0),
+        0,
+        |page| {
+            let pages = (0..3).map(|index| {
+                iced::widget::button(text(format!("Card {index}")))
+                    .width(Length::Fill)
+                    .height(Length::Fill)
+                    .on_press(Press::Card(index))
+                    .into()
+            });
+
+            focus::navigation(
+                column![
+                    carousel::carousel(&Controller::new().with_initial_page(*page), pages)
+                        .height(HEIGHT)
+                        .on_page_change(Press::Page)
+                        .id("carousel")
+                ]
+                .padding(8),
+            )
+            .into()
+        },
+        |page, message| {
+            if let Press::Page(target) = message {
+                *page = *target;
+            }
+        },
+    )
+}
+
+#[test]
+fn a_button_over_a_page_does_not_press_the_page() {
+    let mut ui = cards();
+    let area = ui.find(selector::id("carousel")).expect("carousel");
+
+    ui.click(control(area, true));
+
+    assert_eq!(ui.messages, [Press::Page(1)]);
+}
+
+#[test]
+fn a_page_that_no_longer_shows_gives_up_the_focus() {
+    let mut ui = crate::live::Live::new(
+        (400.0, 300.0),
+        0,
+        |page| {
+            let pages = (0..3).map(|index| {
+                container(button::filled(format!("Card {index}")).on_press(Press::Card(index)))
+                    .center(Length::Fill)
+                    .into()
+            });
+
+            focus::navigation(
+                carousel::carousel(&Controller::new().with_initial_page(*page), pages)
+                    .height(HEIGHT)
+                    .navigation_controls(false)
+                    .on_page_change(Press::Page)
+                    .id("carousel"),
+            )
+            .into()
+        },
+        |page, message| {
+            if let Press::Page(target) = message {
+                *page = *target;
+            }
+        },
+    );
+
+    // The carousel, then the button of the page it shows.
+    ui.key(Named::Tab);
+    ui.key(Named::Tab);
+    ui.key(Named::Enter);
+    assert_eq!(ui.messages, [Press::Card(0)]);
+
+    ui.state = 1;
+    ui.rebuild();
+    ui.settle();
+    ui.key(Named::Enter);
+    assert_eq!(ui.messages, [Press::Card(0)]);
+
+    // The carousel has the focus, so the arrows still change the page.
+    ui.key(Named::ArrowRight);
+    assert_eq!(ui.messages, [Press::Card(0), Press::Page(2)]);
+}

@@ -1890,6 +1890,11 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Segments<'_, Message> {
             };
             let filtered = filter_segment(&text, segment, self.advance);
 
+            // The input holds the typed text: a new view removes what the
+            // segment refuses.
+            if filtered != text {
+                shell.invalidate_widgets();
+            }
             if filtered == self.values[index] {
                 continue;
             }

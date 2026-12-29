@@ -388,21 +388,22 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Swap<'_, Message> {
                 return;
             };
             let bounds = child_layout.bounds();
-            let paint = |renderer: &mut iced::Renderer, cursor: mouse::Cursor| {
-                child.as_widget().draw(
-                    &tree.children[index],
-                    renderer,
-                    theme,
-                    style,
-                    child_layout,
-                    cursor,
-                    viewport,
-                );
-            };
+            let paint =
+                |renderer: &mut iced::Renderer, cursor: mouse::Cursor, viewport: &Rectangle| {
+                    child.as_widget().draw(
+                        &tree.children[index],
+                        renderer,
+                        theme,
+                        style,
+                        child_layout,
+                        cursor,
+                        viewport,
+                    );
+                };
 
             match look {
                 Look::Hidden => {}
-                Look::Whole => paint(renderer, cursor),
+                Look::Whole => paint(renderer, cursor, viewport),
                 Look::Scaled(scale) if scale > 0.001 => {
                     let center = bounds.center();
                     let transformation = Transformation::translate(center.x, center.y)
@@ -410,7 +411,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Swap<'_, Message> {
                         * Transformation::translate(-center.x, -center.y);
 
                     renderer.with_transformation(transformation, |renderer| {
-                        paint(renderer, mouse::Cursor::Unavailable);
+                        paint(renderer, mouse::Cursor::Unavailable, viewport);
                     });
                 }
                 Look::Scaled(_) => {}
@@ -422,9 +423,11 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Swap<'_, Message> {
                         ..bounds
                     };
 
-                    renderer.with_layer(clip, |renderer| {
-                        paint(renderer, mouse::Cursor::Unavailable);
-                    });
+                    if let Some(clip) = clip.intersection(viewport) {
+                        renderer.with_layer(clip, |renderer| {
+                            paint(renderer, mouse::Cursor::Unavailable, &clip);
+                        });
+                    }
                 }
             }
         };

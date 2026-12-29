@@ -65,6 +65,7 @@ mod dialog;
 pub mod download;
 pub mod drop_zone;
 pub mod file;
+mod thumbnail;
 pub mod upload;
 
 pub use dialog::pick;

@@ -98,7 +98,7 @@ use iced::{
     Vector, alignment, mouse, touch, window,
 };
 
-use super::helpers::{DoubleClick, ReadingDirection};
+use super::helpers::{DoubleClick, ReadingDirection, TOUCH_SLOP};
 use super::highlighted_text::highlighted_text;
 use super::scroll_area::{SCROLLBAR_WIDTH, SCROLLER_WIDTH};
 use super::{progress, styled_text, toggles, tooltip};
@@ -673,6 +673,16 @@ enum Press {
     Scroller(f32),
 }
 
+/// A finger on the rows, which scrolls them past [`TOUCH_SLOP`].
+#[derive(Debug, Clone, Copy)]
+struct Pan {
+    /// The vertical position of the finger when it went down.
+    origin: f32,
+    /// The offset of the rows at that moment.
+    offset: f32,
+    panning: bool,
+}
+
 /// The turn of a disclosure arrow.
 #[derive(Debug, Clone, Copy)]
 struct Turn {
@@ -694,6 +704,7 @@ struct State {
     typed_at: Option<Instant>,
     clicks: DoubleClick<String>,
     pressed: Option<Press>,
+    pan: Option<Pan>,
     modifiers: keyboard::Modifiers,
     offset: f32,
     /// The node to scroll into view at the next layout.
@@ -1899,6 +1910,8 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
                     return;
                 }
 
+                state.pan = None;
+
                 if let Some((rail, scroller)) = self.scrollbar(bounds, content, state.offset)
                     && rail.contains(position)
                 {
@@ -1911,6 +1924,17 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
                     self.drag_scroller(state, bounds, content, position.y, grab, shell);
                     shell.capture_event();
                     return;
+                }
+
+                if let Event::Touch(touch::Event::FingerPressed { position, .. }) = event
+                    && content > bounds.height
+                {
+                    state.pan = Some(Pan {
+                        origin: position.y,
+                        offset: state.offset,
+                        panning: false,
+                    });
+                    shell.capture_event();
                 }
 
                 if !enabled {
@@ -1947,38 +1971,62 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
 
                 shell.capture_event();
             }
-            Event::Mouse(mouse::Event::CursorMoved { position }) => {
+            Event::Mouse(mouse::Event::CursorMoved { position })
+            | Event::Touch(touch::Event::FingerMoved { position, .. }) => {
                 if let Some(Press::Scroller(grab)) = state.pressed {
                     self.drag_scroller(state, bounds, content, position.y, grab, shell);
                     shell.capture_event();
+                } else if let Some(pan) = &mut state.pan {
+                    let moved = position.y - pan.origin;
+
+                    if !pan.panning && moved.abs() > TOUCH_SLOP {
+                        pan.panning = true;
+                        state.pressed = None;
+                    }
+
+                    if pan.panning {
+                        let max = (content - bounds.height).max(0.0);
+                        state.offset = (pan.offset - moved).clamp(0.0, max);
+                        shell.invalidate_layout();
+                        shell.request_redraw();
+                        shell.capture_event();
+                    }
                 } else if cursor.is_over(bounds) {
                     shell.request_redraw();
                 }
             }
             Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left))
-            | Event::Touch(touch::Event::FingerLifted { .. }) => match state.pressed.take() {
-                Some(Press::Row(value)) => {
-                    let index = cursor
-                        .position_over(bounds)
-                        .and_then(|position| self.row_at(bounds, state.offset, position.y));
+            | Event::Touch(touch::Event::FingerLifted { .. }) => {
+                state.pan = None;
 
-                    if let Some(index) = index
-                        && let node = self.entries()[index].node
-                        && node.value == value
-                    {
-                        self.tap(state, node, shell);
+                match state.pressed.take() {
+                    Some(Press::Row(value)) => {
+                        let index = cursor
+                            .position_over(bounds)
+                            .and_then(|position| self.row_at(bounds, state.offset, position.y));
 
-                        if !node.disabled && state.clicks.click(value, Instant::now()) {
-                            self.primary(node, shell);
+                        if let Some(index) = index
+                            && let node = self.entries()[index].node
+                            && node.value == value
+                        {
+                            self.tap(state, node, shell);
+
+                            if !node.disabled && state.clicks.click(value, Instant::now()) {
+                                self.primary(node, shell);
+                            }
+                            shell.capture_event();
                         }
-                        shell.capture_event();
                     }
+                    Some(Press::Scroller(_)) => shell.request_redraw(),
+                    None => {}
                 }
-                Some(Press::Scroller(_)) => shell.request_redraw(),
-                None => {}
-            },
-            Event::Mouse(mouse::Event::CursorLeft)
-            | Event::Touch(touch::Event::FingerLost { .. }) => {
+            }
+            Event::Touch(touch::Event::FingerLost { .. }) => {
+                state.pan = None;
+                state.pressed = None;
+                shell.request_redraw();
+            }
+            Event::Mouse(mouse::Event::CursorLeft) => {
                 if matches!(state.pressed, Some(Press::Row(_))) {
                     state.pressed = None;
                 }

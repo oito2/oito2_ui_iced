@@ -921,3 +921,30 @@ fn entries_time_picker_compact() {
 
     support::golden!(&snapshot, "entries_time_picker_touch_dark");
 }
+
+#[test]
+fn backspace_after_a_refused_character_edits_the_segment() {
+    let mut ui = crate::live::Live::new(
+        (400.0, 200.0),
+        vec!["12".to_owned(), String::new()],
+        |values| {
+            oito2_ui_iced::focus::navigation(
+                entries::segmented_entry(
+                    ["s0", "s1"].map(|id| entries::segment(3).numeric(true).id(id)),
+                    values,
+                )
+                .on_change(|values| values),
+            )
+            .into()
+        },
+        Vec::clone_from,
+    );
+    let segment = ui.find(selector::id("s0")).expect("segment").center();
+    ui.click(segment);
+
+    ui.key(Named::End);
+    ui.typewrite("a");
+    ui.key(Named::Backspace);
+
+    assert_eq!(ui.state, ["1", ""]);
+}

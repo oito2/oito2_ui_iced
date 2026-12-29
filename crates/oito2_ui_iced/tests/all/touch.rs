@@ -16,16 +16,21 @@
 //! Fingers: a tap acts like a click, and a swipe scrolls what overflows
 //! without acting on what is under it.
 
-use iced::widget::{Space, column, text};
-use iced::{Length, Point, Vector};
+use iced::keyboard::key::Named;
+use iced::widget::{Space, column, container, text};
+use iced::{Color, Length, Point, Vector};
 use iced_test::selector;
 use oito2_ui_iced::collections::{
     ListCollection, SelectionController, SelectionMode, SelectionOptions, TreeCollection, TreeNode,
 };
-use oito2_ui_iced::focus;
+use oito2_ui_iced::widget::segment_group::{segment, segment_group};
+use oito2_ui_iced::widget::{
+    button, chips, controls, expandable, pagination, rating, steps, toggles,
+};
 use oito2_ui_iced::widget::{
     hover_card, list_box, menu, popover, sheet, slider, tab_bar, tree_view,
 };
+use oito2_ui_iced::{Element, focus};
 
 use crate::live::Live;
 
@@ -341,4 +346,174 @@ fn dragging_a_slider_does_not_drag_its_sheet() {
         );
         assert!(!ui.messages.contains(&Message::Dismiss), "finger: {finger}");
     }
+}
+
+/// A control that publishes a message when `enabled`.
+type Control = fn(bool) -> Element<'static, ()>;
+
+/// The controls, each with the text to tap, or `None` for its middle.
+const CONTROLS: [(&str, Option<&str>, Control); 14] = [
+    ("button", None, |enabled| {
+        button::filled("Save")
+            .on_press_maybe(enabled.then_some(()))
+            .into()
+    }),
+    ("check box", None, |enabled| {
+        toggles::checkbox(false)
+            .on_change(|_| ())
+            .enabled(enabled)
+            .into()
+    }),
+    ("radio", None, |enabled| {
+        toggles::radio(1, None)
+            .on_change(|_| ())
+            .enabled(enabled)
+            .into()
+    }),
+    ("switch", None, |enabled| {
+        toggles::switch(false)
+            .on_toggle(|_| ())
+            .enabled(enabled)
+            .into()
+    }),
+    ("check button", Some("Wi-Fi"), |enabled| {
+        controls::check_button(
+            toggles::checkbox(false).on_change(|_| ()).enabled(enabled),
+            "Wi-Fi",
+        )
+        .into()
+    }),
+    ("color disk", None, |enabled| {
+        controls::color_disk(Color::BLACK, "Black")
+            .on_press_maybe(enabled.then_some(()))
+            .into()
+    }),
+    ("segment group", Some("Week"), |enabled| {
+        segment_group([segment(0, "Day"), segment(1, "Week")], Some(0))
+            .on_change_maybe(enabled.then_some(|_| ()))
+            .into()
+    }),
+    ("segment", Some("Week"), |enabled| {
+        segment_group(
+            [segment(0, "Day"), segment(1, "Week").enabled(enabled)],
+            Some(0),
+        )
+        .on_change(|_| ())
+        .into()
+    }),
+    ("chip bar", Some("Red"), |enabled| {
+        chips::choice_chip_bar(["Red", "Blue"], &[false, false])
+            .on_select_maybe(enabled.then_some(|_| ()))
+            .into()
+    }),
+    ("pagination", Some("2"), |enabled| {
+        let pagination = pagination::pagination(1, 3);
+
+        if enabled {
+            pagination.on_change(|_| ()).into()
+        } else {
+            pagination.into()
+        }
+    }),
+    ("rating", None, |enabled| {
+        rating::rating(0.0)
+            .on_change_maybe(enabled.then_some(|_| ()))
+            .into()
+    }),
+    ("steps", Some("One"), |enabled| {
+        steps::steps([steps::step("One"), steps::step("Two")], 1)
+            .on_select_maybe(enabled.then_some(|_| ()))
+            .into()
+    }),
+    ("expandable", Some("Details"), |enabled| {
+        expandable::expandable("Details", text("Content"), false)
+            .on_toggle_maybe(enabled.then_some(|_| ()))
+            .into()
+    }),
+    ("tab bar", Some("Files"), |enabled| {
+        tab_bar::tab_bar([tab_bar::tab("Home"), tab_bar::tab("Files")], 0)
+            .on_select_maybe(enabled.then_some(|_| ()))
+            .into()
+    }),
+];
+
+/// `control` in a window, with the place to tap.
+fn show(
+    name: &str,
+    label: Option<&'static str>,
+    control: Control,
+    enabled: bool,
+) -> (Live<(Control, bool), ()>, Point) {
+    let mut ui: Live<(Control, bool), ()> = Live::new(
+        (900.0, 300.0),
+        (control, enabled),
+        |(control, enabled)| {
+            let control = container(control(*enabled)).id("control");
+
+            focus::navigation(container(control).padding(20)).into()
+        },
+        |_, ()| {},
+    );
+    let place = match label {
+        Some(label) => ui.find(label),
+        None => ui.find(selector::id("control")),
+    };
+
+    assert!(place.is_some(), "{name} is not there");
+
+    (ui, place.unwrap_or_default().center())
+}
+
+#[test]
+fn a_tap_acts_once_on_every_control() {
+    for (name, label, control) in CONTROLS {
+        let (mut ui, place) = show(name, label, control, true);
+
+        ui.tap(place);
+        assert_eq!(ui.messages.len(), 1, "{name}");
+    }
+}
+
+#[test]
+fn a_disabled_control_ignores_taps_and_keys() {
+    for (name, label, control) in CONTROLS {
+        let (mut ui, place) = show(name, label, control, false);
+
+        ui.tap(place);
+        for key in [Named::Tab, Named::Enter, Named::Space] {
+            ui.key(key);
+        }
+        assert!(ui.messages.is_empty(), "{name}");
+    }
+}
+
+#[test]
+fn a_finger_that_leaves_a_control_does_not_act() {
+    for (name, label, control) in CONTROLS {
+        let (mut ui, place) = show(name, label, control, true);
+
+        ui.swipe(place, Vector::new(0.0, 120.0));
+        assert!(ui.messages.is_empty(), "{name}");
+    }
+}
+
+#[test]
+fn a_disabled_row_ignores_taps() {
+    let rows = ListCollection::new(["One", "Two", "Three"].map(str::to_owned))
+        .expect("unique rows")
+        .with_disabled(|row: &String| row == "Two");
+    let list = Box::leak(Box::new(SelectionController::new(
+        rows,
+        SelectionOptions::default(),
+    )));
+    let mut ui: Ui<&'static SelectionController<String>> = Live::new(
+        (300.0, 300.0),
+        list,
+        |list| focus::navigation(list_box::list_box(*list).on_change(Message::List)).into(),
+        |_, _| {},
+    );
+
+    let row = ui.find("Two").expect("row").center();
+    ui.tap(row);
+    assert!(ui.messages.is_empty());
 }

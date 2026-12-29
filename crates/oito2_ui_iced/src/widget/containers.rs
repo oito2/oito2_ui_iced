@@ -42,7 +42,7 @@ use iced::widget::text::IntoFragment;
 use iced::widget::{Column, Row, Stack, button, container, rule};
 use iced::{Alignment, Border, Color, Length, Padding};
 
-use super::selectable::{HOVER_OVERLAY_OPACITY, blend};
+use super::selectable::HOVER_OVERLAY_OPACITY;
 use super::{focusable, styled_text};
 use crate::appearance;
 use crate::theme::{DISABLED_CONTENT_OPACITY, TRANSPARENT};
@@ -489,9 +489,11 @@ impl<'a, Message: Clone + 'a> From<Tile<'a, Message>> for Element<'a, Message> {
             .style(move |theme: &Theme, status| {
                 let roles = theme.roles();
                 let background = match status {
-                    button::Status::Hovered | button::Status::Pressed => {
-                        blend(TRANSPARENT, roles.on_surface, HOVER_OVERLAY_OPACITY)
-                    }
+                    button::Status::Hovered | button::Status::Pressed => crate::theme::state_layer(
+                        TRANSPARENT,
+                        roles.on_surface,
+                        HOVER_OVERLAY_OPACITY,
+                    ),
                     button::Status::Active | button::Status::Disabled => TRANSPARENT,
                 };
 

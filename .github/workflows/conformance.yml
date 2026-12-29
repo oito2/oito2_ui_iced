@@ -5,7 +5,8 @@ name: Conformance
 #   - on every push and pull request, the copies equal the release tag that the
 #     source.json of oito2_ui_iced names, so nobody edits a vector by hand;
 #   - every week and on demand, they also equal the vectors of the newest
-#     release. A failure there means the specification moved: run
+#     release and no suite of it is missing from the script. A failure
+#     there means the specification moved: run
 #     tools/sync-conformance.sh with the new tag and port the change.
 # The vectors themselves run with the tests of the crates.
 

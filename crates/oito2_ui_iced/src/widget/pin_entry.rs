@@ -74,7 +74,8 @@ use iced::widget::text::LineHeight;
 use iced::widget::text_input;
 use iced::{Border, Event, Length, Padding, Pixels, Point, Rectangle, Size, mouse};
 
-use super::search::host::{Effects, Host, Msg, Signal};
+use super::helpers::absorb_without_input_method;
+use super::host::{Effects, Host, Msg, Signal};
 use super::touch_target::touch_target;
 use super::{context_menu, menu};
 use crate::appearance;
@@ -431,24 +432,6 @@ impl Operation for Caret {
     }
 }
 
-/// Copies to `shell` everything but the messages of `local`.
-fn absorb<A, B>(shell: &mut Shell<'_, A>, local: &Shell<'_, B>) {
-    if local.is_event_captured() {
-        shell.capture_event();
-    }
-
-    shell.request_redraw_at(local.redraw_request());
-    shell.request_input_method(&secured(local.input_method()));
-
-    if local.is_layout_invalid() {
-        shell.invalidate_layout();
-    }
-
-    if local.are_widgets_invalid() {
-        shell.invalidate_widgets();
-    }
-}
-
 /// `method` with the purpose of a secret, so the keyboard does not learn the
 /// code.
 fn secured(method: &InputMethod) -> InputMethod {
@@ -651,7 +634,8 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Cells<'_, Message> {
                 viewport,
             );
 
-            absorb(shell, &local);
+            absorb_without_input_method(shell, &local);
+            shell.request_input_method(&secured(local.input_method()));
         }
 
         if state.pasted != self.entry.pastes {

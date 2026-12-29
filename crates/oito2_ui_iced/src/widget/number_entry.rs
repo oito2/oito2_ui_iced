@@ -64,11 +64,11 @@ use iced::widget::{Column, text_input};
 use iced::{Event, Length, Point, Rectangle, alignment, mouse};
 
 #[cfg(feature = "svg")]
+use super::field_box;
+#[cfg(feature = "svg")]
 use super::helpers::{ReadingDirection, WHEEL_LINE};
 #[cfg(feature = "svg")]
-use super::search::field_control;
-#[cfg(feature = "svg")]
-use super::search::host::{Context, Effects, Host, Msg, Reconcile, Signal, Situation};
+use super::host::{Context, Effects, Host, Msg, Reconcile, Signal, Situation};
 #[cfg(feature = "svg")]
 use super::{button, styled_text};
 #[cfg(feature = "svg")]
@@ -668,7 +668,7 @@ impl<'a, Message: Clone + 'a> From<NumberEntry<'a, Message>> for Element<'a, Mes
             }
 
             column
-                .push(field_control(
+                .push(field_box::control(
                     input,
                     0.0,
                     vec![decrease.into(), increase.into()],

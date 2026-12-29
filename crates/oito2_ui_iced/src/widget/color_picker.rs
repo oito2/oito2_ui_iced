@@ -69,13 +69,14 @@ use iced::widget::text::LineHeight;
 use iced::widget::{Column, Row, Stack, container, text_input};
 use iced::{
     Alignment, Border, Color, Element as IcedElement, Event, Length, Padding, Pixels, Point,
-    Rectangle, Size, Vector, mouse, touch,
+    Rectangle, Size, mouse, touch,
 };
 
 use super::controls::{color_disk, exclude_focus};
+use super::field_box;
 use super::focus_watch::FocusWatch;
-use super::helpers::ReadingDirection;
-use super::search::host::{Effects, Host, Msg, Reconcile, Signal};
+use super::helpers::{ReadingDirection, draw_frame};
+use super::host::{Effects, Host, Msg, Reconcile, Signal};
 use super::segment_group::{segment, segment_group};
 use super::touch_target::touch_target;
 use super::{button, popover, styled_text};
@@ -917,23 +918,20 @@ fn text_field<'a, Message: Clone + 'a>(
 ) -> Composed<'a, Message> {
     let style = typography::BODY_LARGE;
     let height = density::control_height();
-    let vertical = ((height - style.scaled_line_height()) / 2.0).max(0.0);
     let text = state.pending[field.index()]
         .clone()
         .unwrap_or_else(|| state.text(field, props.show_alpha));
 
-    let mut input = text_input("", &text)
-        .padding(Padding {
-            top: vertical,
-            bottom: vertical,
-            left: appearance::spacing().sm
+    let mut input = field_box::sized(
+        text_input("", &text),
+        (
+            appearance::spacing().sm
                 + text_width::<iced::Renderer>(label, style)
                 + appearance::spacing().xs,
-            right: appearance::spacing().sm,
-        })
-        .size(style.scaled_size())
-        .line_height(LineHeight::Absolute(style.scaled_line_height().into()))
-        .width(Length::Fill);
+            appearance::spacing().sm,
+        ),
+        false,
+    );
 
     let input: Composed<'a, Message> = if props.enabled {
         input = input
@@ -1105,17 +1103,15 @@ fn draw_thumb<Renderer: geometry::Renderer>(
     frame.fill(&Path::circle(center, THUMB_DOT_RADIUS), color);
 }
 
-/// Draws the frame `draw` fills over `bounds`.
-fn draw_frame<Renderer: geometry::Renderer>(
+/// Draws with `draw` in a frame that covers `bounds`.
+fn draw_in<Renderer: geometry::Renderer>(
     renderer: &mut Renderer,
     bounds: Rectangle,
     draw: impl FnOnce(&mut Frame<Renderer>),
 ) {
     let mut frame = Frame::new(renderer, bounds.size());
     draw(&mut frame);
-    renderer.with_translation(Vector::new(bounds.x, bounds.y), |renderer| {
-        renderer.draw_geometry(frame.into_geometry());
-    });
+    draw_frame(renderer, frame, bounds.position());
 }
 
 /// The square color swatch of the preview and of the button.
@@ -1168,7 +1164,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Swatch {
         let color = self.color;
         let radius = self.radius;
 
-        draw_frame(renderer, bounds, |frame| {
+        draw_in(renderer, bounds, |frame| {
             let inner = Rectangle::new(Point::new(1.0, 1.0), bounds.size()).shrink(Padding {
                 top: 0.0,
                 left: 0.0,
@@ -1400,7 +1396,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Area<'_, Message> {
         }
         .to_color();
 
-        draw_frame(renderer, bounds, |frame| {
+        draw_in(renderer, bounds, |frame| {
             let size = bounds.size();
             let rect = rounded(Rectangle::new(Point::ORIGIN, size), appearance::shape().s);
 
@@ -1561,7 +1557,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for ChannelSlider<'_, Messa
         let rtl = self.rtl();
         let value = if rtl { 1.0 - self.value } else { self.value } as f32;
 
-        draw_frame(renderer, bounds, |frame| {
+        draw_in(renderer, bounds, |frame| {
             let size = bounds.size();
             let track = Rectangle::new(
                 Point::new(0.0, TRACK_INSET),

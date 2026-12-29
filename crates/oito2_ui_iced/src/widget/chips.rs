@@ -70,7 +70,7 @@ use iced::{
 };
 
 use super::focusable::{control_bounds, is_focused};
-use super::helpers::{ReadingDirection, Side};
+use super::helpers::{ReadingDirection, Side, WHEEL_LINE};
 use super::min_size::{Minimum, min_size};
 use super::{focusable, styled_text, touch_target};
 use crate::appearance;
@@ -104,9 +104,6 @@ const CHECKMARK_SIZE: f32 = size::ICON_SIZE;
 
 /// The width of the outline and of the dividers.
 const BORDER_WIDTH: f32 = 1.0;
-
-/// The distance one line of a mouse wheel scrolls.
-const WHEEL_LINE: f32 = 60.0;
 
 /// A bar of choice chips. See [`choice_chip_bar`].
 pub struct ChoiceChipBar<'a, Message> {

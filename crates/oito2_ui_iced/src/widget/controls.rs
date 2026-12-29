@@ -539,8 +539,8 @@ pub const COLOR_DISK_SIZE: f32 = 20.0;
 /// The space between a [`ColorDisk`] and its ring.
 pub const COLOR_DISK_GAP: f32 = 2.0;
 
-/// The opacity of the ring of a [`ColorDisk`] that is hovered or has the
-/// keyboard focus without being selected.
+/// The opacity of the ring of a [`ColorDisk`] that is hovered without being
+/// selected.
 const COLOR_DISK_FAINT_RING: f32 = 0.5;
 
 /// A round color swatch that can be selected. Built by [`color_disk`].
@@ -556,8 +556,8 @@ pub struct ColorDisk<'a, Message> {
 /// A round swatch of `color` named `label`, shown as its tooltip.
 ///
 /// A ring in the color itself surrounds the selected disk, and a fainter
-/// one shows while the pointer hovers it or the keyboard focus is on it.
-/// The ring keeps the hue of the color, adjusted when needed to reach 3:1
+/// one shows while the pointer hovers it; the keyboard focus draws the focus
+/// ring. The ring keeps the hue of the color, adjusted when needed to reach 3:1
 /// contrast with the surface; a disk whose color has less than 3:1 contrast
 /// with the surface gets a thin outline in the outline variant, so it does
 /// not blend into the background. Without [`ColorDisk::on_press`] the disk
@@ -632,23 +632,10 @@ pub fn color_disk_blends(color: Color, surface: Color) -> bool {
 
 /// `top` painted over `bottom`, rounded to 8 bits per channel.
 fn alpha_blend(top: Color, bottom: Color) -> Color {
-    let alpha = top.a + bottom.a * (1.0 - top.a);
+    let mixed = crate::theme::state_layer(bottom, top, 1.0);
+    let [r, g, b, _] = mixed.into_rgba8();
 
-    if alpha == 0.0 {
-        return Color::TRANSPARENT;
-    }
-
-    let channel = |t: f32, b: f32| {
-        let value = (t * top.a + b * bottom.a * (1.0 - top.a)) / alpha;
-        (value * 255.0).round().clamp(0.0, 255.0) as u8
-    };
-
-    Color::from_rgba8(
-        channel(top.r, bottom.r),
-        channel(top.g, bottom.g),
-        channel(top.b, bottom.b),
-        alpha,
-    )
+    Color::from_rgba8(r, g, b, mixed.a)
 }
 
 impl<'a, Message: Clone + 'a> From<ColorDisk<'a, Message>> for Element<'a, Message> {

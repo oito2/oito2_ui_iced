@@ -59,7 +59,7 @@ use super::button::{IconButton, icon_button};
 use super::list_tile::row_style;
 use super::touch_target::is_touch;
 use super::{focusable, styled_text, tooltip};
-use crate::animation;
+use crate::animation::{self, Clock};
 use crate::appearance;
 use crate::format::Format;
 use crate::icon::{Icon, icon, lucide};
@@ -664,8 +664,8 @@ struct WidthState {
     from: f32,
     /// The width laid out last.
     current: f32,
-    /// When the running animation started.
-    started: Option<Instant>,
+    /// The clock of the running animation.
+    clock: Option<Clock>,
 }
 
 impl WidthState {
@@ -676,19 +676,16 @@ impl WidthState {
         if self.target != target {
             self.target = target;
             self.from = self.current;
-            self.started = (!duration.is_zero()).then_some(now);
+            self.clock = Some(Clock::default());
         }
 
-        self.current = match self.started {
-            Some(start) if now.saturating_duration_since(start) < duration => {
-                let elapsed = now.saturating_duration_since(start).as_secs_f32();
-                let progress = animation::standard(elapsed / duration.as_secs_f32());
-                self.from + (target - self.from) * progress
-            }
-            _ => {
-                self.started = None;
-                target
-            }
+        self.current = if let Some(clock) = &mut self.clock
+            && clock.advance(now, duration)
+        {
+            self.from + (target - self.from) * animation::standard(clock.progress())
+        } else {
+            self.clock = None;
+            target
         };
 
         self.current
@@ -705,7 +702,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for AnimatedWidth<'_, Messa
             target: self.width,
             from: self.width,
             current: self.width,
-            started: None,
+            clock: None,
         })
     }
 
@@ -762,7 +759,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for AnimatedWidth<'_, Messa
         );
 
         if matches!(event, Event::Window(window::Event::RedrawRequested(_)))
-            && tree.state.downcast_ref::<WidthState>().started.is_some()
+            && tree.state.downcast_ref::<WidthState>().clock.is_some()
         {
             shell.invalidate_layout();
             shell.request_redraw();

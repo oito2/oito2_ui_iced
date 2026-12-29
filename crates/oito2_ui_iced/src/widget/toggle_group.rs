@@ -52,7 +52,7 @@
 //! ```
 
 use std::borrow::Cow;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use iced::advanced::layout::{self, Layout, flex};
 use iced::advanced::widget::operation::{self, Operation};
@@ -69,9 +69,9 @@ use iced::{
 
 use super::helpers::ReadingDirection;
 use super::min_size::{Minimum, min_size};
+use super::sliding_marker::SlidingMarker;
 use super::touch_target::touch_target;
 use super::{styled_text, tooltip};
-use crate::animation::standard;
 use crate::appearance;
 #[cfg(feature = "svg")]
 use crate::icon::{Icon, icon};
@@ -451,22 +451,12 @@ pub(crate) struct Roving<'a, Message> {
     pub(crate) ring_radius: f32,
 }
 
-/// The sliding marker of a [`Roving`] group.
-#[derive(Debug, Clone, Copy)]
-struct Marker {
-    index: usize,
-    /// The rectangle the marker slides from, relative to the group.
-    from: Option<Rectangle>,
-    started: Option<Instant>,
-    progress: f32,
-}
-
 /// The focus and marker state of a [`Roving`] group.
 #[derive(Debug, Clone, Copy, Default)]
 struct State {
     focused: bool,
     index: Option<usize>,
-    marker: Option<Marker>,
+    marker: Option<SlidingMarker>,
 }
 
 impl operation::Focusable for State {
@@ -534,7 +524,13 @@ impl<Message> Roving<'_, Message> {
 
     /// The bounds of the marker, if any.
     fn marker_bounds(&self, state: &State, layout: Layout<'_>) -> Option<Rectangle> {
-        marker_rect(self.marker?, state.marker, layout)
+        let index = self.marker?;
+        let target = layout.children().nth(index)?.bounds();
+
+        Some(match state.marker.filter(|marker| marker.is_at(index)) {
+            Some(marker) => marker.bounds(layout.position(), target),
+            None => target,
+        })
     }
 
     /// Moves the focus to `index` from the keyboard, publishing its message
@@ -727,17 +723,9 @@ where
 
         if let Event::Window(window::Event::RedrawRequested(now)) = event {
             if let Some(marker) = &mut state.marker
-                && marker.from.is_some()
+                && marker.advance(*now, MARKER_DURATION)
             {
-                let started = *marker.started.get_or_insert(*now);
-                marker.progress = now.saturating_duration_since(started).as_secs_f32()
-                    / MARKER_DURATION.as_secs_f32();
-
-                if marker.progress >= 1.0 || appearance::reduce_motion() {
-                    marker.from = None;
-                } else {
-                    shell.request_redraw();
-                }
+                shell.request_redraw();
             }
             return;
         }
@@ -889,38 +877,14 @@ impl<Message> Roving<'_, Message> {
     /// Starts sliding the marker when the marked item changed since the
     /// last event; the first marker shows at once.
     fn sync_marker(&self, state: &mut State, layout: Layout<'_>, shell: &mut Shell<'_, Message>) {
-        let Some(target) = self.marker else {
-            state.marker = None;
-            return;
-        };
-
-        match state.marker {
-            Some(marker) if marker.index == target => {}
-            Some(marker) => {
-                let origin = layout.position();
-                let from =
-                    marker_rect(marker.index, Some(marker), layout).map(|bounds| Rectangle {
-                        x: bounds.x - origin.x,
-                        y: bounds.y - origin.y,
-                        ..bounds
-                    });
-
-                state.marker = Some(Marker {
-                    index: target,
-                    from,
-                    started: None,
-                    progress: 0.0,
-                });
-                shell.request_redraw();
-            }
-            None => {
-                state.marker = Some(Marker {
-                    index: target,
-                    from: None,
-                    started: None,
-                    progress: 1.0,
-                });
-            }
+        if SlidingMarker::sync(
+            &mut state.marker,
+            self.marker,
+            true,
+            layout.position(),
+            |index| Some(layout.children().nth(index)?.bounds()),
+        ) {
+            shell.request_redraw();
         }
     }
 }
@@ -932,32 +896,6 @@ where
     fn from(roving: Roving<'a, Message>) -> Self {
         Element::new(roving)
     }
-}
-
-/// The bounds of a marker behind the item at `index`: the item itself, or
-/// a point between the previous and that item while `marker` slides.
-fn marker_rect(index: usize, marker: Option<Marker>, layout: Layout<'_>) -> Option<Rectangle> {
-    let target = layout.children().nth(index)?.bounds();
-
-    let Some(Marker {
-        from: Some(from),
-        progress,
-        ..
-    }) = marker.filter(|marker| marker.index == index)
-    else {
-        return Some(target);
-    };
-
-    let origin = layout.position();
-    let t = standard(progress.clamp(0.0, 1.0));
-    let lerp = |a: f32, b: f32| a + (b - a) * t;
-
-    Some(Rectangle {
-        x: lerp(origin.x + from.x, target.x),
-        y: lerp(origin.y + from.y, target.y),
-        width: lerp(from.width, target.width),
-        height: lerp(from.height, target.height),
-    })
 }
 
 #[cfg(test)]

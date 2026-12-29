@@ -86,7 +86,7 @@ use iced::{
 };
 
 use super::helpers::{ReadingDirection, Side};
-use super::search::host::{Effects, Host, Msg, Reconcile, Signal};
+use super::host::{Effects, Host, Msg, Reconcile, Signal};
 use super::{button, focusable, popover, styled_text};
 use crate::appearance;
 use crate::date::Date;

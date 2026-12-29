@@ -210,7 +210,7 @@ impl<'a, Message> ListTile<'a, Message> {
     }
 
     /// Sets the corner radius of the hover, selection and focus shapes
-    /// (medium radius by default).
+    /// (small radius by default).
     #[must_use]
     pub fn radius(mut self, radius: f32) -> Self {
         self.radius = radius;

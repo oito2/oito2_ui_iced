@@ -67,8 +67,8 @@ use iced::{
 use super::helpers::{ReadingDirection, TOUCH_SLOP};
 use super::min_size::{Minimum, min_size};
 use super::scroll_area::{Axis, Edges, Shade, Shadows, UNDERSHOOT_EXTENT};
+use super::sliding_marker::SlidingMarker;
 use super::styled_text;
-use crate::animation::standard;
 use crate::appearance;
 use crate::icon::Icon;
 #[cfg(feature = "svg")]
@@ -607,16 +607,6 @@ impl<'a, Message> Strip<'a, Message> {
     }
 }
 
-/// The sliding marker of a [`Strip`].
-#[derive(Debug, Clone, Copy)]
-struct Marker {
-    index: usize,
-    /// The rectangle the marker slides from, relative to the strip.
-    from: Option<Rectangle>,
-    started: Option<Instant>,
-    progress: f32,
-}
-
 /// A finger on the items, which scrolls them past [`TOUCH_SLOP`].
 #[derive(Debug, Clone, Copy)]
 struct Pan {
@@ -644,7 +634,7 @@ struct State {
     revealed: Option<Option<usize>>,
     /// An item to scroll into view at the next layout.
     reveal: Option<usize>,
-    marker: Option<Marker>,
+    marker: Option<SlidingMarker>,
     shadows: Shadows,
 }
 
@@ -746,66 +736,25 @@ impl<Message> Strip<'_, Message> {
     /// slides.
     fn marker_bounds(&self, state: &State, layout: Layout<'_>) -> Option<Rectangle> {
         let index = self.selected()?;
+        let target = self.marker_target(layout, index)?;
 
-        match state.marker.filter(|marker| marker.index == index) {
-            Some(marker) => self.slid(marker, layout),
-            None => self.marker_target(layout, index),
-        }
-    }
-
-    /// The bounds of `marker` at its progress toward its item.
-    fn slid(&self, marker: Marker, layout: Layout<'_>) -> Option<Rectangle> {
-        let target = self.marker_target(layout, marker.index)?;
-        let Some(from) = marker.from else {
-            return Some(target);
-        };
-
-        let origin = layout.position();
-        let t = standard(marker.progress.clamp(0.0, 1.0));
-        let lerp = |a: f32, b: f32| a + (b - a) * t;
-
-        Some(Rectangle {
-            x: lerp(origin.x + from.x, target.x),
-            y: lerp(origin.y + from.y, target.y),
-            width: lerp(from.width, target.width),
-            height: lerp(from.height, target.height),
+        Some(match state.marker.filter(|marker| marker.is_at(index)) {
+            Some(marker) => marker.bounds(layout.position(), target),
+            None => target,
         })
     }
 
     /// Starts sliding the marker when the selection changed since the last
     /// event; the first marker shows at once.
     fn sync_marker(&self, state: &mut State, layout: Layout<'_>, shell: &mut Shell<'_, Message>) {
-        let Some(target) = self.selected() else {
-            state.marker = None;
-            return;
-        };
-
-        match state.marker {
-            Some(marker) if marker.index == target => {}
-            Some(marker) if self.look.slide => {
-                let origin = layout.position();
-                let from = self.slid(marker, layout).map(|bounds| Rectangle {
-                    x: bounds.x - origin.x,
-                    y: bounds.y - origin.y,
-                    ..bounds
-                });
-
-                state.marker = Some(Marker {
-                    index: target,
-                    from,
-                    started: None,
-                    progress: 0.0,
-                });
-                shell.request_redraw();
-            }
-            _ => {
-                state.marker = Some(Marker {
-                    index: target,
-                    from: None,
-                    started: None,
-                    progress: 1.0,
-                });
-            }
+        if SlidingMarker::sync(
+            &mut state.marker,
+            self.selected(),
+            self.look.slide,
+            layout.position(),
+            |index| self.marker_target(layout, index),
+        ) {
+            shell.request_redraw();
         }
     }
 
@@ -1163,17 +1112,9 @@ where
             }
             Event::Window(window::Event::RedrawRequested(now)) => {
                 if let Some(marker) = &mut state.marker
-                    && marker.from.is_some()
+                    && marker.advance(*now, motion::DURATION_NORMAL)
                 {
-                    let started = *marker.started.get_or_insert(*now);
-                    marker.progress = now.saturating_duration_since(started).as_secs_f32()
-                        / motion::DURATION_NORMAL.as_secs_f32();
-
-                    if marker.progress >= 1.0 || appearance::reduce_motion() {
-                        marker.from = None;
-                    } else {
-                        shell.request_redraw();
-                    }
+                    shell.request_redraw();
                 }
             }
             Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. }) => {

@@ -116,35 +116,6 @@ fn cycle(elapsed: Duration, period: Duration) -> f32 {
     (elapsed.as_secs_f64() % period / period) as f32
 }
 
-/// The standard ease-in-out curve (control points (0.42, 0) and (0.58, 1))
-/// at progress `t`, solved by bisection.
-fn ease_in_out(t: f32) -> f32 {
-    fn bezier(p1: f32, p2: f32, m: f32) -> f32 {
-        3.0 * p1 * (1.0 - m) * (1.0 - m) * m + 3.0 * p2 * (1.0 - m) * m * m + m * m * m
-    }
-
-    if t <= 0.0 {
-        return 0.0;
-    }
-    if t >= 1.0 {
-        return 1.0;
-    }
-
-    let (mut low, mut high) = (0.0_f32, 1.0_f32);
-
-    for _ in 0..32 {
-        let middle = (low + high) / 2.0;
-
-        if bezier(0.42, 0.58, middle) < t {
-            low = middle;
-        } else {
-            high = middle;
-        }
-    }
-
-    bezier(0.0, 1.0, (low + high) / 2.0)
-}
-
 /// `value` clamped to 0 to 1; NaN, such as 0 of 0 items, is no progress.
 fn fraction(value: f32) -> f32 {
     if value.is_nan() {
@@ -161,7 +132,7 @@ fn linear_phase(elapsed: Duration) -> f32 {
     let double = cycle(elapsed, LINEAR_PERIOD * 2) * 2.0;
     let forth = if double <= 1.0 { double } else { 2.0 - double };
 
-    ease_in_out(forth)
+    crate::animation::ease_in_out(forth)
 }
 
 /// The start angle and the sweep, in radians clockwise from the right, of
@@ -577,6 +548,7 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::animation::ease_in_out;
 
     #[test]
     fn nan_is_no_progress() {

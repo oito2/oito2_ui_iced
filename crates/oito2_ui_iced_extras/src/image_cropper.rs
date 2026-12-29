@@ -83,6 +83,7 @@ use std::io::Cursor;
 use std::rc::Rc;
 use std::sync::{Arc, OnceLock};
 
+use crate::pointer::Pointer;
 use iced::advanced::graphics::geometry::{self, Fill, Frame, Path, Stroke, fill};
 use iced::advanced::image::{self as image_core, Renderer as _};
 use iced::advanced::layout::{self, Layout};
@@ -850,13 +851,6 @@ struct AreaState {
     focused: bool,
     /// The pointer moving the image and its last position.
     drag: Option<(Pointer, Point)>,
-}
-
-/// The pointer moving the image.
-#[derive(Debug, Clone, Copy, PartialEq)]
-enum Pointer {
-    Mouse,
-    Finger(touch::Finger),
 }
 
 impl operation::Focusable for AreaState {

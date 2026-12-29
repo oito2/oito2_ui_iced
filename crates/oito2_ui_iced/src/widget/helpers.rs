@@ -14,17 +14,21 @@
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 //! Small helpers shared by the widgets: double-click detection, reading
-//! direction, check box and radio state transitions, and motion durations.
+//! direction, type-ahead, check box and radio state transitions, and motion
+//! durations.
 
 use std::time::{Duration, Instant};
 
 use iced::advanced::Shell;
+use iced::advanced::graphics::geometry::{self, Frame};
 use iced::advanced::layout::Node;
 use iced::keyboard::key::Named;
-use iced::{Event, Point, touch, window};
+use iced::{Color, Event, Point, touch, window};
+
+use crate::l10n::{Locale, Localizations};
+use crate::tokens::motion;
 
 /// How far one line of the mouse wheel scrolls, in pixels.
-#[cfg(feature = "svg")]
 pub(crate) const WHEEL_LINE: f32 = 60.0;
 
 /// How far a finger may move before a touch is a drag, not a tap.
@@ -32,6 +36,105 @@ pub(crate) const TOUCH_SLOP: f32 = 18.0;
 
 /// How long a finger rests on a target before the touch is a long press.
 pub(crate) const LONG_PRESS_TIMEOUT: Duration = Duration::from_millis(500);
+
+/// Copies to `shell` the requests of `local`, but not its messages.
+pub(crate) fn absorb<A, B>(shell: &mut Shell<'_, A>, local: &Shell<'_, B>) {
+    absorb_without_input_method(shell, local);
+    shell.request_input_method(local.input_method());
+}
+
+/// Copies to `shell` the requests of `local`, but neither its messages nor
+/// its input method.
+pub(crate) fn absorb_without_input_method<A, B>(shell: &mut Shell<'_, A>, local: &Shell<'_, B>) {
+    if local.is_event_captured() {
+        shell.capture_event();
+    }
+
+    shell.request_redraw_at(local.redraw_request());
+
+    if local.is_layout_invalid() {
+        shell.invalidate_layout();
+    }
+
+    if local.are_widgets_invalid() {
+        shell.invalidate_widgets();
+    }
+}
+
+/// Draws the geometry of `frame` with its origin at `origin`.
+pub(crate) fn draw_frame<Renderer>(renderer: &mut Renderer, frame: Frame<Renderer>, origin: Point)
+where
+    Renderer: geometry::Renderer,
+{
+    let geometry = frame.into_geometry();
+
+    renderer.with_translation(origin - Point::ORIGIN, |renderer| {
+        renderer.draw_geometry(geometry);
+    });
+}
+
+/// The color `share` of the way from `from` to `to`.
+pub(crate) fn mix(from: Color, to: Color, share: f32) -> Color {
+    let share = share.clamp(0.0, 1.0);
+
+    Color {
+        r: from.r + (to.r - from.r) * share,
+        g: from.g + (to.g - from.g) * share,
+        b: from.b + (to.b - from.b) * share,
+        a: from.a + (to.a - from.a) * share,
+    }
+}
+
+/// `value` with the decimal separator of `localizations`: whole values
+/// without decimals, other values with one.
+pub(crate) fn decimal_text(value: f32, localizations: &Localizations) -> String {
+    if value.fract() == 0.0 {
+        return format!("{value:.0}");
+    }
+
+    let number = format!("{value:.1}");
+
+    if localizations.locale() == Locale::PtBr {
+        number.replace('.', ",")
+    } else {
+        number
+    }
+}
+
+/// The text typed over a list to find an item by the start of its label.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct TypeAhead {
+    text: String,
+    typed_at: Option<Instant>,
+}
+
+impl TypeAhead {
+    /// Adds the `character` typed at `now`, starting over after a pause; the
+    /// same character again keeps the text, to go through its matches.
+    /// Returns whether the search starts after the current item instead of
+    /// at it.
+    pub(crate) fn push(&mut self, character: &str, now: Instant) -> bool {
+        if self
+            .typed_at
+            .is_none_or(|at| now.saturating_duration_since(at) >= motion::DELAY_TYPE_AHEAD)
+        {
+            self.text.clear();
+        }
+        self.typed_at = Some(now);
+
+        let repeat = self.text == character;
+        if !repeat {
+            self.text.push_str(character);
+        }
+
+        repeat || self.text.chars().count() == 1
+    }
+
+    /// The text to search.
+    pub(crate) fn text(&self) -> &str {
+        &self.text
+    }
+}
 
 /// The longest time between two clicks on the same target that still makes
 /// a double click.
@@ -279,6 +382,37 @@ pub fn activate_radio<T: PartialEq>(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn mix_interpolates_every_channel() {
+        let color = mix(Color::BLACK, Color::WHITE, 0.25);
+
+        assert!((color.r - 0.25).abs() < 1e-6);
+        assert!((color.a - 1.0).abs() < 1e-6);
+        assert_eq!(mix(Color::BLACK, Color::WHITE, 2.0), Color::WHITE);
+    }
+
+    #[test]
+    fn decimals_follow_the_language() {
+        assert_eq!(decimal_text(3.0, &Localizations::pt_br()), "3");
+        assert_eq!(decimal_text(3.5, &Localizations::pt_br()), "3,5");
+        assert_eq!(decimal_text(3.5, &Localizations::en()), "3.5");
+    }
+
+    #[test]
+    fn type_ahead_grows_repeats_and_starts_over() {
+        let start = Instant::now();
+        let mut typed = TypeAhead::default();
+
+        assert!(typed.push("s", start));
+        assert!(typed.push("s", start), "the same letter looks further");
+        assert_eq!(typed.text(), "s");
+        assert!(!typed.push("a", start), "a longer text stays at its match");
+        assert_eq!(typed.text(), "sa");
+
+        assert!(typed.push("b", start + motion::DELAY_TYPE_AHEAD));
+        assert_eq!(typed.text(), "b");
+    }
 
     #[test]
     fn two_clicks_on_the_same_target_in_time_make_a_double_click() {

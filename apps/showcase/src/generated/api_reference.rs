@@ -1437,7 +1437,7 @@ pub static ITEMS: &[Item] = &[
         name: "fold_text_with_offsets",
         kind: Kind::Function,
         signature: "pub fn fold_text_with_offsets(text: &str) -> FoldedText",
-        docs: "Folds `text` like [`fold_text`] and returns the folded string together\nwith the offsets of the original character behind each folded byte.\n\nA folded byte range `start..end` covers `starts[start]..starts[end]` of\n`text`, including the combining accents that follow it. Offsets are byte\noffsets in UTF-8.",
+        docs: "Folds `text` like [`fold_text`] and returns the folded string together\nwith the offsets of the original character behind each folded byte.\n\nA folded byte range `start..end` covers the characters of `text` from the\none at `starts[start]` to the one at `starts[end - 1]`, both whole, with\nthe combining accents that follow. That is `starts[start]..starts[end]`,\nunless the range ends inside a letter spelled out as two, such as the\nfirst \"s\" of \"ß\", where both offsets are of the same letter. Offsets are\nbyte offsets in UTF-8.",
         members: &[],
     },
     Item {
@@ -1722,7 +1722,7 @@ pub static ITEMS: &[Item] = &[
                 name: "radius",
                 kind: Kind::Method,
                 signature: "pub fn radius(self, radius: f32) -> Self",
-                summary: "Sets the corner radius of the ring (medium radius by default).",
+                summary: "Sets the corner radius of the ring (small radius by default).",
             },
             Member {
                 name: "focused",
@@ -3472,7 +3472,7 @@ pub static ITEMS: &[Item] = &[
                 name: "radius",
                 kind: Kind::Method,
                 signature: "pub fn radius(self, radius: f32) -> Self",
-                summary: "Sets the corner radius (medium by default).",
+                summary: "Sets the corner radius (small by default).",
             },
         ],
     },
@@ -6482,7 +6482,7 @@ pub static ITEMS: &[Item] = &[
                 name: "Inverse",
                 kind: Kind::Variant,
                 signature: "Inverse",
-                summary: "The inverse surface with the medium radius: toasts and snack bars.",
+                summary: "The inverse surface with the small radius: toasts and snack bars.",
             },
             Member {
                 name: "Custom",
@@ -6591,7 +6591,7 @@ pub static ITEMS: &[Item] = &[
                 name: "Default",
                 kind: Kind::Variant,
                 signature: "Default",
-                summary: "A level-4 shadow with the large radius.",
+                summary: "A level-4 shadow with the medium radius.",
             },
             Member {
                 name: "Custom",
@@ -6614,7 +6614,7 @@ pub static ITEMS: &[Item] = &[
         name: "code_block",
         kind: Kind::Function,
         signature: "pub fn code_block(theme: &Theme) -> container::Style",
-        docs: "A code block: the highest surface container with the medium radius.",
+        docs: "A code block: the highest surface container with the small radius.",
         members: &[],
     },
     Item {
@@ -10957,7 +10957,7 @@ pub static ITEMS: &[Item] = &[
         name: "color_disk",
         kind: Kind::Function,
         signature: "pub fn color_disk<'a, Message>(\n    color: Color,\n    label: impl IntoFragment<'a>,\n) -> ColorDisk<'a, Message>",
-        docs: "A round swatch of `color` named `label`, shown as its tooltip.\n\nA ring in the color itself surrounds the selected disk, and a fainter\none shows while the pointer hovers it or the keyboard focus is on it.\nThe ring keeps the hue of the color, adjusted when needed to reach 3:1\ncontrast with the surface; a disk whose color has less than 3:1 contrast\nwith the surface gets a thin outline in the outline variant, so it does\nnot blend into the background. Without [`ColorDisk::on_press`] the disk\nis disabled and skipped by focus traversal.",
+        docs: "A round swatch of `color` named `label`, shown as its tooltip.\n\nA ring in the color itself surrounds the selected disk, and a fainter\none shows while the pointer hovers it; the keyboard focus draws the focus\nring. The ring keeps the hue of the color, adjusted when needed to reach 3:1\ncontrast with the surface; a disk whose color has less than 3:1 contrast\nwith the surface gets a thin outline in the outline variant, so it does\nnot blend into the background. Without [`ColorDisk::on_press`] the disk\nis disabled and skipped by focus traversal.",
         members: &[],
     },
     Item {
@@ -12315,7 +12315,7 @@ pub static ITEMS: &[Item] = &[
         name: "helpers",
         kind: Kind::Module,
         signature: "pub mod helpers",
-        docs: "Small helpers shared by the widgets: double-click detection, reading\ndirection, check box and radio state transitions, and motion durations.",
+        docs: "Small helpers shared by the widgets: double-click detection, reading\ndirection, type-ahead, check box and radio state transitions, and motion\ndurations.",
         members: &[],
     },
     Item {
@@ -13410,7 +13410,7 @@ pub static ITEMS: &[Item] = &[
                 name: "radius",
                 kind: Kind::Method,
                 signature: "pub fn radius(self, radius: f32) -> Self",
-                summary: "Sets the corner radius of the hover, selection and focus shapes (medium radius by default).",
+                summary: "Sets the corner radius of the hover, selection and focus shapes (small radius by default).",
             },
             Member {
                 name: "padding",
@@ -16321,7 +16321,7 @@ pub static ITEMS: &[Item] = &[
                 name: "radius",
                 kind: Kind::Method,
                 signature: "pub fn radius(self, radius: f32) -> Self",
-                summary: "Sets the corner radius (the large radius by default).",
+                summary: "Sets the corner radius (the medium radius by default).",
             },
             Member {
                 name: "selection_color",

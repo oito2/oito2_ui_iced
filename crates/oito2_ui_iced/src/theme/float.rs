@@ -22,7 +22,7 @@ use super::container::elevation;
 
 /// The style class of a floating element.
 pub enum Class<'a> {
-    /// A level-4 shadow with the large radius.
+    /// A level-4 shadow with the medium radius.
     Default,
     /// A styling closure.
     Custom(StyleFn<'a, Theme>),

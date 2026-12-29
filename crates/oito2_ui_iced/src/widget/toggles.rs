@@ -58,6 +58,7 @@ use iced::keyboard::{self, key};
 use iced::time::Instant;
 use iced::{Border, Color, Event, Length, Point, Rectangle, Size, Vector, mouse, touch, window};
 
+use super::helpers::mix;
 use crate::animation::{Animation, STANDARD};
 use crate::appearance;
 use crate::density::{self, InputDensity};
@@ -207,16 +208,6 @@ impl Colors {
                 Brightness::Light => roles.surface_container_lowest,
             },
         }
-    }
-}
-
-/// The color `t` of the way from `from` to `to`.
-fn mix(from: Color, to: Color, t: f32) -> Color {
-    Color {
-        r: from.r + (to.r - from.r) * t,
-        g: from.g + (to.g - from.g) * t,
-        b: from.b + (to.b - from.b) * t,
-        a: from.a + (to.a - from.a) * t,
     }
 }
 
@@ -1147,12 +1138,5 @@ mod tests {
             vec![Point::ORIGIN, Point::new(3.0, 0.0), Point::new(3.0, 0.5)]
         );
         assert_eq!(partial_polyline(&points, 1.0), points.to_vec());
-    }
-
-    #[test]
-    fn mix_interpolates_every_channel() {
-        let color = mix(Color::BLACK, Color::WHITE, 0.25);
-        assert!((color.r - 0.25).abs() < 1e-6);
-        assert!((color.a - 1.0).abs() < 1e-6);
     }
 }

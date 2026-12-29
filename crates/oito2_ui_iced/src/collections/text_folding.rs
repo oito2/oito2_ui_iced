@@ -78,9 +78,12 @@ pub fn fold_text(text: &str) -> String {
 /// Folds `text` like [`fold_text`] and returns the folded string together
 /// with the offsets of the original character behind each folded byte.
 ///
-/// A folded byte range `start..end` covers `starts[start]..starts[end]` of
-/// `text`, including the combining accents that follow it. Offsets are byte
-/// offsets in UTF-8.
+/// A folded byte range `start..end` covers the characters of `text` from the
+/// one at `starts[start]` to the one at `starts[end - 1]`, both whole, with
+/// the combining accents that follow. That is `starts[start]..starts[end]`,
+/// unless the range ends inside a letter spelled out as two, such as the
+/// first "s" of "ß", where both offsets are of the same letter. Offsets are
+/// byte offsets in UTF-8.
 #[must_use]
 pub fn fold_text_with_offsets(text: &str) -> FoldedText {
     let mut folded = String::with_capacity(text.len());

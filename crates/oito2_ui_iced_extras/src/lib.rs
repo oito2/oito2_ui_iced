@@ -26,5 +26,6 @@
 
 pub mod image_cropper;
 pub mod navigation_menu;
+mod pointer;
 pub mod qr_code;
 pub mod signature_pad;

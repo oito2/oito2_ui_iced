@@ -50,7 +50,7 @@ use iced::widget::text::LineHeight;
 use iced::widget::{container, mouse_area, text_input};
 use iced::{Event, Length, mouse};
 
-use super::search::host::{Effects, Host, Msg, Signal, Target};
+use super::host::{Effects, Host, Msg, Signal, Target};
 use super::{focusable, styled_text};
 use crate::Element;
 use crate::appearance;

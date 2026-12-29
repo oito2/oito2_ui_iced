@@ -88,7 +88,7 @@ use std::collections::{HashMap, HashSet};
 use std::f32::consts::FRAC_PI_2;
 use std::time::Duration;
 
-use iced::advanced::graphics::geometry::{self, Frame, LineCap, LineJoin, Path, Stroke};
+use iced::advanced::graphics::geometry::{Frame, LineCap, LineJoin, Path, Stroke};
 use iced::advanced::layout::{self, Layout};
 use iced::advanced::widget::operation::{self, Operation, TextInput};
 use iced::advanced::widget::{Id, Tree, Widget, tree};
@@ -103,7 +103,9 @@ use iced::{
     Vector, alignment, mouse, touch, window,
 };
 
-use super::helpers::{DoubleClick, LongPress, ReadingDirection, TOUCH_SLOP};
+use super::helpers::{
+    DoubleClick, LongPress, ReadingDirection, TOUCH_SLOP, TypeAhead, WHEEL_LINE, draw_frame,
+};
 use super::highlighted_text::highlighted_text;
 use super::scroll_area::{SCROLLBAR_WIDTH, SCROLLER_WIDTH};
 use super::{progress, styled_text, toggles, tooltip};
@@ -157,9 +159,6 @@ const PENDING_DOT: f32 = 6.0;
 fn list_padding() -> f32 {
     appearance::spacing().xs
 }
-
-/// The distance one line of a mouse wheel scrolls.
-const WHEEL_LINE: f32 = 60.0;
 
 /// A change of the open, selected or checked nodes that a [`TreeView`]
 /// publishes; [`TreeState::apply`] applies it.
@@ -792,8 +791,7 @@ struct State {
     select_input: bool,
     /// The nodes of the rows laid out, in order.
     shown: Vec<String>,
-    typed: String,
-    typed_at: Option<Instant>,
+    typed: TypeAhead,
     clicks: DoubleClick<String>,
     pressed: Option<Press>,
     pan: Option<Pan>,
@@ -1251,32 +1249,12 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
         index: Option<usize>,
         shell: &mut Shell<'_, Message>,
     ) {
-        let now = Instant::now();
-
-        if state
-            .typed_at
-            .is_none_or(|at| now.saturating_duration_since(at) >= TYPE_AHEAD_RESET)
-        {
-            state.typed.clear();
-        }
-        state.typed_at = Some(now);
-
-        let repeat = state.typed == character;
-        if repeat {
-            character.clone_into(&mut state.typed);
-        } else {
-            state.typed.push_str(character);
-        }
-
-        let needle = fold_text(&state.typed);
+        let further = state.typed.push(character, Instant::now());
+        let needle = fold_text(state.typed.text());
         let entries = self.entries();
         let length = entries.len() as isize;
         let index = index.map_or(-1, |index| index as isize);
-        let start = if repeat || state.typed.chars().count() == 1 {
-            index + 1
-        } else {
-            index
-        };
+        let start = if further { index + 1 } else { index };
 
         let found = (0..length)
             .map(|n| entries[(start + n).rem_euclid(length) as usize])
@@ -1771,15 +1749,6 @@ fn pending_dot<'a, Message: 'a>() -> Child<'a, Message> {
             ..container::Style::default()
         })
         .into()
-}
-
-/// Draws the geometry of `frame` with its origin at `origin`.
-fn draw_frame<R: geometry::Renderer>(renderer: &mut R, frame: Frame<R>, origin: Point) {
-    let geometry = frame.into_geometry();
-
-    renderer.with_translation(origin - Point::ORIGIN, |renderer| {
-        renderer.draw_geometry(geometry);
-    });
 }
 
 /// The style of the rename field: the text field style without its fill

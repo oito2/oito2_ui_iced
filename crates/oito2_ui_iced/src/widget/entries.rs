@@ -78,11 +78,11 @@ use iced::widget::text_input::{self, Value, cursor};
 use iced::widget::{Row, container};
 use iced::{Alignment, Event, Length, Padding, Pixels, Rectangle, Size, Vector, alignment, mouse};
 
-use super::helpers::ReadingDirection;
+use super::field_box::{VALUE_STYLE, vertical_padding};
+use super::helpers::{ReadingDirection, absorb};
 use super::styled_text;
 use crate::appearance;
-use crate::tokens::typography;
-use crate::{Element, Theme, density};
+use crate::{Element, Theme};
 
 #[cfg(feature = "svg")]
 pub use parsed::{
@@ -92,33 +92,6 @@ pub use parsed::{
 /// The paragraph of the text of the default renderer.
 type Paragraph = <iced::Renderer as text::Renderer>::Paragraph;
 
-/// The text style of the typed values: body large.
-const VALUE_STYLE: typography::TextStyle = typography::BODY_LARGE;
-
-/// The vertical padding that centers one line of the value in the control
-/// height of the current density.
-fn vertical_padding() -> f32 {
-    ((density::control_height() - VALUE_STYLE.scaled_line_height()) / 2.0).max(0.0)
-}
-
-/// Copies to `shell` everything but the messages of `local`.
-fn absorb<A, B>(shell: &mut Shell<'_, A>, local: &Shell<'_, B>) {
-    if local.is_event_captured() {
-        shell.capture_event();
-    }
-
-    shell.request_redraw_at(local.redraw_request());
-    shell.request_input_method(local.input_method());
-
-    if local.is_layout_invalid() {
-        shell.invalidate_layout();
-    }
-
-    if local.are_widgets_invalid() {
-        shell.invalidate_widgets();
-    }
-}
-
 /// The date, time and date-and-time entries, which need the icons.
 #[cfg(feature = "svg")]
 mod parsed {
@@ -127,23 +100,21 @@ mod parsed {
     use std::rc::Rc;
 
     use iced::advanced::widget::Id;
-    use iced::widget::text::{IntoFragment, LineHeight};
-    use iced::widget::{Column, Row, Space, Stack, container, text_input};
+    use iced::widget::text::IntoFragment;
+    use iced::widget::{Column, Row, container, text_input};
     use iced::{Alignment, Element as IcedElement, Length, Padding, alignment};
 
-    use super::{VALUE_STYLE, vertical_padding};
     use crate::appearance;
     use crate::date::{Date, Time};
     use crate::icon::lucide;
     use crate::l10n::Localizations;
     use crate::theme::text::Class as TextClass;
-    use crate::theme::text_input::Class as InputClass;
     use crate::tokens::typography;
     use crate::widget::calendar::{Pick, calendar};
+    use crate::widget::field_box::{self, VALUE_STYLE};
     use crate::widget::focus_watch::FocusWatch;
     use crate::widget::helpers::ReadingDirection;
-    use crate::widget::search::host::{Effects, Host, Msg, Reconcile, Signal};
-    use crate::widget::touch_target::touch_target;
+    use crate::widget::host::{Effects, Host, Msg, Reconcile, Signal};
     use crate::widget::{button, controls, number_entry, popover, segment_group, styled_text};
     use crate::{Element, density};
 
@@ -687,41 +658,37 @@ mod parsed {
                 input = input.id(id.clone());
             }
 
-            let height = density::control_height();
-            let slot = density::slot_length();
-            let vertical = vertical_padding();
             let toggle = self.open_message(if self.open == Some(part) {
                 None
             } else {
                 Some(part)
             });
 
-            let start = appearance::spacing().md;
-            let end = if toggle.is_some() { slot } else { start };
-            let rtl = self.direction.is_rtl();
-            let (left, right) = if rtl { (end, start) } else { (start, end) };
-
-            if rtl {
+            if self.direction.is_rtl() {
                 input = input.align_x(alignment::Horizontal::Right);
             }
 
-            let input = input
-                .padding(Padding {
-                    top: vertical,
-                    bottom: vertical,
-                    left,
-                    right,
+            let trailing: Vec<_> = toggle
+                .map(|toggle| {
+                    let strings = self.date.localizations;
+                    let button = match part {
+                        Part::Date => {
+                            button::icon_button(lucide::CALENDAR).tooltip(strings.select_date())
+                        }
+                        Part::Time => {
+                            button::icon_button(lucide::CLOCK).tooltip(strings.select_time())
+                        }
+                    };
+
+                    button.on_press(Msg::App(toggle)).into()
                 })
-                .size(VALUE_STYLE.scaled_size())
-                .line_height(LineHeight::Absolute(
-                    VALUE_STYLE.scaled_line_height().into(),
-                ))
-                .width(Length::Fill)
-                .class(if error.is_some() {
-                    InputClass::Error
-                } else {
-                    InputClass::Default
-                });
+                .into_iter()
+                .collect();
+            let input = field_box::sized(
+                input,
+                field_box::sides(0.0, trailing.len(), self.direction),
+                error.is_some(),
+            );
 
             let input: Element<'a, Msg<Message, EntryEvent>> = if enabled {
                 IcedElement::new(FocusWatch {
@@ -732,36 +699,7 @@ mod parsed {
                 controls::exclude_focus(input)
             };
 
-            let mut decorations: Vec<Element<'a, Msg<Message, EntryEvent>>> =
-                vec![Space::new().width(Length::Fill).into()];
-
-            if let Some(toggle) = toggle {
-                let strings = self.date.localizations;
-                let trailing = match part {
-                    Part::Date => {
-                        button::icon_button(lucide::CALENDAR).tooltip(strings.select_date())
-                    }
-                    Part::Time => button::icon_button(lucide::CLOCK).tooltip(strings.select_time()),
-                };
-
-                decorations.push(
-                    container(trailing.on_press(Msg::App(toggle)))
-                        .center_x(Length::Fixed(slot))
-                        .center_y(Length::Fixed(height))
-                        .into(),
-                );
-            }
-
-            let decorations = Row::with_children(self.direction.arrange(decorations))
-                .height(Length::Fixed(height));
-
-            touch_target(
-                Stack::new()
-                    .push(input)
-                    .push(decorations)
-                    .width(Length::Fill),
-            )
-            .into()
+            field_box::framed(input, None, trailing, self.direction)
         }
 
         /// The calendar of the date field.

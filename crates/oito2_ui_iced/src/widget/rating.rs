@@ -53,7 +53,7 @@
 use std::f32::consts::{FRAC_PI_2, PI, TAU};
 use std::time::Duration;
 
-use iced::advanced::graphics::geometry::{self, Frame, LineJoin, Path, Stroke};
+use iced::advanced::graphics::geometry::{Frame, LineJoin, Path, Stroke};
 use iced::advanced::layout::{self, Layout};
 use iced::advanced::widget::operation::{self, Operation};
 use iced::advanced::widget::{Id, Tree, Widget, tree};
@@ -65,9 +65,10 @@ use iced::{
 };
 
 use super::helpers::ReadingDirection;
+use super::helpers::{decimal_text, draw_frame};
 use super::touch_target::touch_target;
 use crate::appearance;
-use crate::l10n::{Locale, Localizations};
+use crate::l10n::Localizations;
 use crate::{Element, Theme};
 
 /// The default side of a star.
@@ -198,18 +199,7 @@ impl<'a, Message> Rating<'a, Message> {
 /// "3.5 of 5 stars" or "3,5 de 5 estrelas": whole values without
 /// decimals, other values with one.
 pub fn value_text(value: f32, max: u32, localizations: &Localizations) -> String {
-    let number = if value.fract() == 0.0 {
-        format!("{value:.0}")
-    } else {
-        format!("{value:.1}")
-    };
-    let number = if localizations.locale() == Locale::PtBr {
-        number.replace('.', ",")
-    } else {
-        number
-    };
-
-    localizations.rating_value(&number, i64::from(max))
+    localizations.rating_value(&decimal_text(value, localizations), i64::from(max))
 }
 
 /// How a star is drawn.
@@ -759,18 +749,6 @@ fn cubic(a: (f32, f32), b: (f32, f32), t: f32) -> f32 {
     }
 
     at(a.1, b.1, (low + high) / 2.0)
-}
-
-/// Draws the geometry of `frame` with its origin at `origin`.
-fn draw_frame<Renderer>(renderer: &mut Renderer, frame: Frame<Renderer>, origin: Point)
-where
-    Renderer: geometry::Renderer,
-{
-    let geometry = frame.into_geometry();
-
-    renderer.with_translation(origin - Point::ORIGIN, |renderer| {
-        renderer.draw_geometry(geometry);
-    });
 }
 
 #[cfg(test)]

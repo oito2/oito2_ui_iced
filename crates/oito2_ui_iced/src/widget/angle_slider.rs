@@ -47,7 +47,7 @@
 
 use std::f32::consts::FRAC_PI_2;
 
-use iced::advanced::graphics::geometry::{self, Frame, LineCap, Path, Stroke};
+use iced::advanced::graphics::geometry::{Frame, LineCap, Path, Stroke};
 use iced::advanced::layout::{self, Layout};
 use iced::advanced::text;
 use iced::advanced::widget::operation::{self, Operation};
@@ -56,7 +56,8 @@ use iced::advanced::{Clipboard, Shell, renderer};
 use iced::keyboard::{self, key};
 use iced::{Element as IcedElement, Event, Length, Pixels, Point, Rectangle, Size, mouse, touch};
 
-use crate::l10n::{Locale, Localizations};
+use super::helpers::{decimal_text, draw_frame};
+use crate::l10n::Localizations;
 use crate::theme::DISABLED_CONTENT_OPACITY;
 use crate::tokens::typography;
 use crate::{Element, Theme};
@@ -217,17 +218,7 @@ impl<'a, Message> AngleSlider<'a, Message> {
 /// such as "90°" or "22,5°": whole angles without decimals, other angles
 /// with one.
 pub fn angle_text(degrees: f32, localizations: &Localizations) -> String {
-    let number = if degrees.fract() == 0.0 {
-        format!("{degrees:.0}")
-    } else {
-        format!("{degrees:.1}")
-    };
-
-    if localizations.locale() == Locale::PtBr {
-        format!("{}°", number.replace('.', ","))
-    } else {
-        format!("{number}°")
-    }
+    format!("{}°", decimal_text(degrees, localizations))
 }
 
 /// `degrees` wrapped into the range 0 to under 360.
@@ -570,18 +561,6 @@ impl<'a, Message: 'a> From<AngleSlider<'a, Message>> for Element<'a, Message> {
     fn from(slider: AngleSlider<'a, Message>) -> Self {
         IcedElement::new(slider)
     }
-}
-
-/// Draws the geometry of `frame` with its origin at `origin`.
-fn draw_frame<Renderer>(renderer: &mut Renderer, frame: Frame<Renderer>, origin: Point)
-where
-    Renderer: geometry::Renderer,
-{
-    let geometry = frame.into_geometry();
-
-    renderer.with_translation(origin - Point::ORIGIN, |renderer| {
-        renderer.draw_geometry(geometry);
-    });
 }
 
 #[cfg(test)]

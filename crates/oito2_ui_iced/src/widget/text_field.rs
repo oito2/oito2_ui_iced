@@ -42,30 +42,20 @@
 
 use std::borrow::Cow;
 
+use iced::Length;
 use iced::advanced::widget::Id;
-use iced::widget::text::{IntoFragment, LineHeight};
-use iced::widget::{Column, Row, Space, Stack, container, text_input};
-use iced::{Length, Padding};
+use iced::widget::text::IntoFragment;
+use iced::widget::{Column, container, text_input};
 
-use super::styled_text;
-use super::touch_target::touch_target;
+use super::helpers::ReadingDirection;
+use super::{field_box, styled_text};
 use crate::appearance;
 use crate::theme::text::Class as TextClass;
-use crate::theme::text_input::Class;
 use crate::tokens::typography;
 use crate::{Element, density};
 
 #[cfg(feature = "svg")]
 use crate::icon::{Icon, icon};
-
-/// The text style of the value: body large.
-const VALUE_STYLE: typography::TextStyle = typography::BODY_LARGE;
-
-/// The vertical padding that centers one line of the value in the control
-/// height of the current density, net of the outline.
-fn vertical_padding() -> f32 {
-    ((density::control_height() - VALUE_STYLE.scaled_line_height()) / 2.0).max(0.0)
-}
 
 /// A single-line text field showing `value`, with `placeholder` while it
 /// is empty. Without [`TextField::on_input`] it is disabled.
@@ -195,72 +185,31 @@ impl<'a, Message: Clone + 'a> TextField<'a, Message> {
 
 impl<'a, Message: Clone + 'a> From<TextField<'a, Message>> for Element<'a, Message> {
     fn from(field: TextField<'a, Message>) -> Self {
-        let height = density::control_height();
-        let slot = density::slot_length();
-        let vertical = vertical_padding();
-
         #[cfg(feature = "svg")]
-        let has_leading = field.leading.is_some();
-        #[cfg(not(feature = "svg"))]
-        let has_leading = false;
-
-        let padding = Padding {
-            top: vertical,
-            bottom: vertical,
-            left: if has_leading {
-                height
-            } else {
-                appearance::spacing().md
-            },
-            right: if field.trailing.is_some() {
-                slot
-            } else {
-                appearance::spacing().md
-            },
-        };
-
-        let input = field
-            .input
-            .padding(padding)
-            .size(VALUE_STYLE.scaled_size())
-            .line_height(LineHeight::Absolute(
-                VALUE_STYLE.scaled_line_height().into(),
-            ))
-            .width(Length::Fill)
-            .class(if field.error.is_some() {
-                Class::Error
-            } else {
-                Class::Default
-            });
-
-        let boxed = |content: Element<'a, Message>, width: f32| -> Element<'a, Message> {
-            container(content)
-                .center_x(Length::Fixed(width))
-                .center_y(Length::Fixed(height))
+        let leading: Option<Element<'a, Message>> = field.leading.map(|leading| {
+            container(icon(leading))
+                .class(crate::theme::container::Class::Custom(Box::new(
+                    |theme: &crate::Theme| {
+                        container::Style::default().color(theme.roles().on_surface_variant)
+                    },
+                )))
                 .into()
+        });
+        #[cfg(not(feature = "svg"))]
+        let leading: Option<Element<'a, Message>> = None;
+
+        let direction = ReadingDirection::LeftToRight;
+        let trailing: Vec<_> = field.trailing.into_iter().collect();
+        let room = if leading.is_some() {
+            density::control_height()
+        } else {
+            0.0
         };
-
-        let mut decorations = Row::new().height(Length::Fixed(height));
-
-        #[cfg(feature = "svg")]
-        if let Some(leading) = field.leading {
-            decorations = decorations.push(boxed(
-                container(icon(leading))
-                    .class(crate::theme::container::Class::Custom(Box::new(
-                        |theme: &crate::Theme| {
-                            container::Style::default().color(theme.roles().on_surface_variant)
-                        },
-                    )))
-                    .into(),
-                height,
-            ));
-        }
-
-        decorations = decorations.push(Space::new().width(Length::Fill));
-
-        if let Some(trailing) = field.trailing {
-            decorations = decorations.push(boxed(trailing, slot));
-        }
+        let input = field_box::sized(
+            field.input,
+            field_box::sides(room, trailing.len(), direction),
+            field.error.is_some(),
+        );
 
         // The native input stays focusable while disabled; a disabled field
         // is kept out of focus traversal.
@@ -270,12 +219,7 @@ impl<'a, Message: Clone + 'a> From<TextField<'a, Message>> for Element<'a, Messa
             super::controls::exclude_focus(input.on_submit_maybe(None))
         };
 
-        let control = touch_target(
-            Stack::new()
-                .push(input)
-                .push(decorations)
-                .width(Length::Fill),
-        );
+        let control = field_box::framed(input, leading, trailing, direction);
 
         let mut column = Column::new()
             .spacing(appearance::spacing().xs)

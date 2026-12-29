@@ -48,13 +48,12 @@ use iced::advanced::layout::{self, Layout};
 use iced::advanced::widget::operation::Operation;
 use iced::advanced::widget::{Tree, Widget, tree};
 use iced::advanced::{Clipboard, Renderer as _, Shell, overlay, renderer};
-use iced::time::Instant;
 use iced::{
     Element as IcedElement, Event, Length, Point, Rectangle, Size, Transformation, Vector, mouse,
     window,
 };
 
-use crate::animation::standard;
+use crate::animation::{Clock, standard};
 use crate::appearance;
 use crate::tokens::motion;
 use crate::{Element, Theme};
@@ -138,8 +137,7 @@ impl<Message> Swap<'_, Message> {
 struct Transition {
     /// The child that leaves.
     from: bool,
-    /// The first frame of the change; `None` until it is drawn.
-    started: Option<Instant>,
+    clock: Clock,
 }
 
 /// The tree state of a [`Swap`].
@@ -148,26 +146,13 @@ struct State {
     /// The child shown at rest.
     shown: bool,
     transition: Option<Transition>,
-    now: Option<Instant>,
 }
 
 impl State {
     /// The linear progress of the change, from 0 to 1.
-    fn progress(&self, duration: Duration) -> f32 {
-        match self.transition {
-            Some(Transition {
-                started: Some(started),
-                ..
-            }) => match self.now {
-                Some(now) if !duration.is_zero() => {
-                    (now.saturating_duration_since(started).as_secs_f32() / duration.as_secs_f32())
-                        .clamp(0.0, 1.0)
-                }
-                _ => 1.0,
-            },
-            Some(_) => 0.0,
-            None => 1.0,
-        }
+    fn progress(&self) -> f32 {
+        self.transition
+            .map_or(1.0, |transition| transition.clock.progress())
     }
 }
 
@@ -235,7 +220,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Swap<'_, Message> {
         if state.shown != self.swapped {
             state.transition = (self.animated && !self.duration.is_zero()).then_some(Transition {
                 from: state.shown,
-                started: None,
+                clock: Clock::default(),
             });
             state.shown = self.swapped;
         }
@@ -357,15 +342,11 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Swap<'_, Message> {
             return;
         };
 
-        if let Event::Window(window::Event::RedrawRequested(now)) = event {
-            let started = *transition.started.get_or_insert(*now);
-
-            state.now = Some(*now);
-
-            if now.saturating_duration_since(started) >= self.duration {
-                state.transition = None;
-                shell.invalidate_layout();
-            }
+        if let Event::Window(window::Event::RedrawRequested(now)) = event
+            && !transition.clock.advance(*now, self.duration)
+        {
+            state.transition = None;
+            shell.invalidate_layout();
         }
 
         shell.request_redraw();
@@ -439,7 +420,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Swap<'_, Message> {
 
         match state.transition {
             Some(transition) if transition.from != self.swapped => {
-                let progress = state.progress(self.duration);
+                let progress = state.progress();
                 let incoming = standard(progress);
                 let outgoing = standard(1.0 - progress);
                 let (look_in, look_out) = looks(self.effect, incoming, outgoing);

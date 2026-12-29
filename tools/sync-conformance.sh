@@ -22,7 +22,8 @@
 # Reads the files of the tag with `git show`, so the checkout may be on any
 # branch. Writes the suites listed below to the tests/vectors/ of the crate
 # that runs them, and index.json and source.json (the repository, tag and
-# commit of the copies) to crates/oito2_ui_iced/tests/vectors/.
+# commit of the copies) to crates/oito2_ui_iced/tests/vectors/. Fails when the
+# release has a suite in neither list, so a new rule is not missed.
 set -euo pipefail
 
 if [[ $# -ne 2 ]]; then
@@ -86,10 +87,35 @@ suites=(
   "oito2_ui_iced_themes schemes/selection"
 )
 
+# The suites that oito2_ui_platform runs, since the crates use its code.
+platform_suites=(
+  color/contrast-ensure
+  color/contrast-ratio
+  color/foreground-for
+  platform/desktop-environment
+  platform/platform-flags
+  platform/system-settings
+  platform/system-settings-fallback
+  window/button-layout-default
+  window/button-layout-gnome
+  window/button-layout-kde
+  window/button-layout-xfwm
+  window/control-style
+)
+
 commit="$(git -C "$product" rev-parse --verify --quiet "refs/tags/$tag^{commit}")" || {
   echo "error: no tag $tag in $product" >&2
   exit 1
 }
+
+unlisted="$(LC_ALL=C comm -23 \
+  <(git -C "$product" show "$commit:conformance/index.json" | jq -r '.suites[]' | LC_ALL=C sort) \
+  <(printf '%s\n' "${suites[@]##* }" "${platform_suites[@]}" | LC_ALL=C sort))"
+if [[ -n "$unlisted" ]]; then
+  echo "error: suites of $tag in neither list of $0:" >&2
+  echo "$unlisted" >&2
+  exit 1
+fi
 
 # copy <target folder> <file>
 copy() {

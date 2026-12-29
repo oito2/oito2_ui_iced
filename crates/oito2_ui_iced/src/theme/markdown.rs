@@ -26,7 +26,7 @@ impl markdown::Catalog for Theme {
     }
 }
 
-/// A code block: the highest surface container with the medium radius.
+/// A code block: the highest surface container with the small radius.
 pub fn code_block(theme: &Theme) -> container::Style {
     let roles = theme.roles();
 

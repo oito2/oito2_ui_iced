@@ -119,6 +119,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Closed autocomplete and tags fields no longer build their options, and moving the pointer over a tags field neither searches the suggestions nor draws the window again.
 - Pasting a long list into a tags field, and `TreeCollection::from_paths` with many files in a folder, take time in proportion to their length.
 - Moving the pointer no longer measures the document of a table of contents or searches focus rings for the focus.
+- The documentation of the corner radii of the focus ring, list tiles, selectable surfaces, code blocks, floating elements, the inverse surface and the image placeholder, of the ring of a color disk and of `fold_text_with_offsets` says what the code does.
 
 ### Added
 

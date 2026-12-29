@@ -14,7 +14,7 @@ OITO2 UI publishes the expected results of its rules as JSON suites in `conforma
 tools/sync-conformance.sh <path to oito2_ui> <tag>
 ```
 
-It reads the files of the tag, so the checkout may be on any branch, and writes the tag and its commit to `crates/oito2_ui_iced/tests/vectors/source.json`. The vectors are never edited by hand, and `tests/` stays out of the published packages.
+It reads the files of the tag, so the checkout may be on any branch, and writes the tag and its commit to `crates/oito2_ui_iced/tests/vectors/source.json`. It fails when the release has a suite that neither this repository nor `oito2_ui_platform` runs. The vectors are never edited by hand, and `tests/` stays out of the published packages.
 
 | Crate | Suites |
 |---|---|

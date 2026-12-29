@@ -59,7 +59,7 @@ use iced::widget::{Column, container, row};
 use iced::{Alignment, Event, Length, window};
 
 #[cfg(feature = "svg")]
-use super::search::host::{Effects, Host, Msg, Reconcile, Signal};
+use super::host::{Effects, Host, Msg, Reconcile, Signal};
 #[cfg(feature = "svg")]
 use super::{button, styled_text, text_field};
 #[cfg(feature = "svg")]

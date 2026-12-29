@@ -59,6 +59,7 @@ use std::cell::RefCell;
 use std::fmt::Write as _;
 use std::rc::Rc;
 
+use crate::pointer::Pointer;
 use iced::advanced::graphics::geometry::{self, Frame, LineCap, Path, Renderer as _, Stroke};
 use iced::advanced::layout::{self, Layout};
 use iced::advanced::widget::{Tree, Widget, tree};
@@ -615,13 +616,6 @@ impl<'a, Message: Clone + 'a> From<SignaturePad<'a, Message>> for Element<'a, Me
             .height(Length::Fixed(pad.height))
             .into()
     }
-}
-
-/// The pointer drawing the current stroke.
-#[derive(Debug, Clone, Copy, PartialEq)]
-enum Pointer {
-    Mouse,
-    Finger(touch::Finger),
 }
 
 /// The tree state of the drawing layer: the stroke being drawn.

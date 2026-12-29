@@ -38,7 +38,7 @@ use iced::{Border, Color, Length, Padding};
 
 use super::focusable;
 use crate::appearance;
-use crate::theme::TRANSPARENT;
+use crate::theme::{TRANSPARENT, state_layer};
 use crate::tokens::{opacity, size};
 use crate::{Element, Theme};
 
@@ -127,7 +127,7 @@ impl<'a, Message> SelectableContainer<'a, Message> {
         self
     }
 
-    /// Sets the corner radius (the large radius by default).
+    /// Sets the corner radius (the medium radius by default).
     #[must_use]
     pub fn radius(mut self, radius: f32) -> Self {
         self.radius = radius;
@@ -241,7 +241,7 @@ impl SurfaceColors {
             SurfaceColors::Banner { color, tint } => {
                 let base = color.unwrap_or(roles.surface);
                 let base = match tint {
-                    Some(tint) => blend(base, tint, BANNER_TINT_OPACITY),
+                    Some(tint) => state_layer(base, tint, BANNER_TINT_OPACITY),
                     None => base,
                 };
 
@@ -252,7 +252,7 @@ impl SurfaceColors {
         let background = if selected {
             let selection = selection.unwrap_or(roles.primary.scale_alpha(SELECTION_TINT_OPACITY));
 
-            blend(base.unwrap_or(roles.surface), selection, 1.0)
+            state_layer(base.unwrap_or(roles.surface), selection, 1.0)
         } else {
             base.unwrap_or(TRANSPARENT)
         };
@@ -260,7 +260,7 @@ impl SurfaceColors {
         let hovered = hovered && interactive;
 
         let background = if hovered {
-            blend(background, roles.on_surface, HOVER_OVERLAY_OPACITY)
+            state_layer(background, roles.on_surface, HOVER_OVERLAY_OPACITY)
         } else {
             background
         };
@@ -277,24 +277,6 @@ impl SurfaceColors {
             background,
             border,
             border_width,
-        }
-    }
-}
-
-/// Paints `layer` at `opacity` (times its own alpha) over `base`. A fully
-/// transparent `base` gives `layer` with the combined alpha.
-pub(crate) fn blend(base: Color, layer: Color, opacity: f32) -> Color {
-    if base.a <= 0.0 {
-        layer.scale_alpha(opacity)
-    } else {
-        let alpha = opacity * layer.a;
-        let a = alpha + base.a * (1.0 - alpha);
-
-        Color {
-            r: (layer.r * alpha + base.r * base.a * (1.0 - alpha)) / a,
-            g: (layer.g * alpha + base.g * base.a * (1.0 - alpha)) / a,
-            b: (layer.b * alpha + base.b * base.a * (1.0 - alpha)) / a,
-            a,
         }
     }
 }
@@ -361,24 +343,6 @@ impl<'a, Message: Clone + 'a> Surface<'a, Message> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn blending_over_a_transparent_base_keeps_the_layer_color() {
-        let layer = Color::from_rgb(0.2, 0.4, 0.6);
-
-        assert_eq!(blend(TRANSPARENT, layer, 0.12), layer.scale_alpha(0.12));
-    }
-
-    #[test]
-    fn blending_over_an_opaque_base_matches_the_state_layer() {
-        let base = Color::from_rgb(1.0, 1.0, 1.0);
-        let layer = Color::from_rgb(0.0, 0.0, 0.0);
-        let blended = blend(base, layer, 0.25);
-        let expected = crate::theme::state_layer(base, layer, 0.25);
-
-        assert!((blended.r - expected.r).abs() < 1e-5);
-        assert!((blended.a - 1.0).abs() < 1e-5);
-    }
 
     #[test]
     fn a_selected_surface_has_the_indicator_border() {

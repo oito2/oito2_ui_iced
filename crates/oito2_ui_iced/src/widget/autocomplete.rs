@@ -64,6 +64,7 @@ use iced::keyboard::{self, key};
 use iced::widget::{button, column, container, scrollable};
 use iced::{Border, Event, Length, Padding, Rectangle, Size, Vector, mouse};
 
+use super::helpers::absorb;
 use super::highlighted_text::highlighted_text;
 use super::popover::run_widget;
 use super::text_field;
@@ -549,24 +550,6 @@ fn pick<Message>(
 
     shell.invalidate_layout();
     shell.request_redraw();
-}
-
-/// Copies to `shell` everything but the messages of `local`.
-fn absorb<A, B>(shell: &mut Shell<'_, A>, local: &Shell<'_, B>) {
-    if local.is_event_captured() {
-        shell.capture_event();
-    }
-
-    shell.request_redraw_at(local.redraw_request());
-    shell.request_input_method(local.input_method());
-
-    if local.is_layout_invalid() {
-        shell.invalidate_layout();
-    }
-
-    if local.are_widgets_invalid() {
-        shell.invalidate_widgets();
-    }
 }
 
 /// Whether the composition has the focus.

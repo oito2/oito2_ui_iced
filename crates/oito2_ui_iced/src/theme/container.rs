@@ -48,7 +48,7 @@ pub enum Class<'a> {
     Menu,
     /// Tooltips: the inverse surface with the small radius.
     Tooltip,
-    /// The inverse surface with the medium radius: toasts and snack bars.
+    /// The inverse surface with the small radius: toasts and snack bars.
     Inverse,
     /// A styling closure.
     Custom(StyleFn<'a, Theme>),

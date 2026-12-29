@@ -64,7 +64,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
 
-use iced::advanced::graphics::geometry::{self, Frame, LineCap, LineJoin, Path, Stroke};
+use iced::advanced::graphics::geometry::{Frame, LineCap, LineJoin, Path, Stroke};
 use iced::advanced::layout::{self, Layout};
 use iced::advanced::widget::operation::scrollable::{AbsoluteOffset, Scrollable};
 use iced::advanced::widget::operation::{self, Operation};
@@ -80,7 +80,7 @@ use iced::{
     Rectangle, Size, Vector, mouse, touch,
 };
 
-use super::helpers::DoubleClick;
+use super::helpers::{DoubleClick, TypeAhead, draw_frame};
 use super::min_size::{Minimum, min_size};
 use super::touch_target::is_touch;
 use super::{scroll_area, styled_text};
@@ -421,9 +421,7 @@ struct State {
     /// The scroll offset when a finger went down on the row.
     touched_at: Option<Vector>,
     modifiers: Modifiers,
-    /// The text typed for type-ahead and when it was last typed.
-    typed: String,
-    typed_at: Option<Instant>,
+    typed: TypeAhead,
     clicks: DoubleClick<String>,
     /// The scroll offset of the rows.
     translation: Vector,
@@ -632,28 +630,14 @@ impl<T: 'static, Message> Inner<'_, T, Message> {
             return KeyOutcome::Ignored;
         }
 
-        let now = Instant::now();
-        if state
-            .typed_at
-            .is_none_or(|at| now.saturating_duration_since(at) >= TYPE_AHEAD_TIMEOUT)
-        {
-            state.typed.clear();
-        }
-        state.typed_at = Some(now);
-
-        let repeat = state.typed == character;
-        if repeat {
-            state.typed = character.to_owned();
-        } else {
-            state.typed.push_str(character);
-        }
-
-        let from = (repeat || state.typed.chars().count() == 1)
+        let from = state
+            .typed
+            .push(character, Instant::now())
             .then_some(active.as_deref())
             .flatten();
         let found = collection
-            .search(&state.typed, from)
-            .or_else(|| from.and_then(|_| collection.search(&state.typed, None)))
+            .search(state.typed.text(), from)
+            .or_else(|| from.and_then(|_| collection.search(state.typed.text(), None)))
             .map(str::to_owned);
 
         match found {
@@ -1260,16 +1244,4 @@ fn draw_check(renderer: &mut iced::Renderer, origin: Point, color: Color) {
     );
 
     draw_frame(renderer, frame, origin);
-}
-
-/// Draws the geometry of `frame` with its origin at `origin`.
-fn draw_frame<Renderer>(renderer: &mut Renderer, frame: Frame<Renderer>, origin: Point)
-where
-    Renderer: geometry::Renderer,
-{
-    let geometry = frame.into_geometry();
-
-    renderer.with_translation(origin - Point::ORIGIN, |renderer| {
-        renderer.draw_geometry(geometry);
-    });
 }

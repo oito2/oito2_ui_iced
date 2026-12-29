@@ -447,7 +447,7 @@ mod enabled {
                 );
 
                 if index == active {
-                    apply(shell, &local);
+                    crate::widget::helpers::absorb(shell, &local);
                     drop(local);
                     pressed |= !messages.is_empty();
                 } else {
@@ -546,26 +546,6 @@ mod enabled {
         }
     }
 
-    /// Applies the requests of `local` (event capture, redraw, layout and
-    /// widget invalidation, input method) to `shell`, without its messages.
-    fn apply<Inner, Message>(shell: &mut Shell<'_, Message>, local: &Shell<'_, Inner>) {
-        if local.is_event_captured() {
-            shell.capture_event();
-        }
-
-        shell.request_redraw_at(local.redraw_request());
-
-        if local.is_layout_invalid() {
-            shell.invalidate_layout();
-        }
-
-        if local.are_widgets_invalid() {
-            shell.invalidate_widgets();
-        }
-
-        shell.request_input_method(local.input_method());
-    }
-
     /// Wraps an overlay of an inner message type, such as a tooltip, in one
     /// that discards its messages.
     fn silent<'b, Inner: 'b, Message: 'b>(
@@ -631,7 +611,7 @@ mod enabled {
                 .as_overlay_mut()
                 .update(event, layout, cursor, renderer, clipboard, &mut local);
 
-            apply(shell, &local);
+            crate::widget::helpers::absorb(shell, &local);
         }
 
         fn mouse_interaction(
@@ -829,7 +809,7 @@ mod enabled {
                 viewport,
             );
 
-            apply(shell, &local);
+            crate::widget::helpers::absorb(shell, &local);
             drop(local);
 
             for message in messages {

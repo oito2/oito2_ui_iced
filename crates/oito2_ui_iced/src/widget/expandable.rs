@@ -60,9 +60,9 @@ use iced::{
     Vector, mouse, window,
 };
 
-use super::selectable::{HOVER_OVERLAY_OPACITY, blend};
+use super::selectable::HOVER_OVERLAY_OPACITY;
 use super::{containers, focusable, styled_text};
-use crate::animation::{Animation, STANDARD, standard};
+use crate::animation::{Animation, Clock, STANDARD, standard};
 use crate::appearance;
 use crate::theme::{DISABLED_CONTENT_OPACITY, TRANSPARENT};
 use crate::tokens::{motion, size, typography};
@@ -230,7 +230,11 @@ impl<'a, Message: Clone + 'a> From<Expandable<'a, Message>> for Element<'a, Mess
                 let roles = theme.roles();
                 let (background, text_color) = match status {
                     button::Status::Hovered | button::Status::Pressed => (
-                        blend(TRANSPARENT, roles.on_surface, HOVER_OVERLAY_OPACITY),
+                        crate::theme::state_layer(
+                            TRANSPARENT,
+                            roles.on_surface,
+                            HOVER_OVERLAY_OPACITY,
+                        ),
                         roles.on_surface,
                     ),
                     button::Status::Active => (TRANSPARENT, roles.on_surface),
@@ -446,8 +450,8 @@ struct RevealState {
     from: f32,
     /// The height laid out last.
     height: f32,
-    /// When the running animation started.
-    started: Option<Instant>,
+    /// The clock of the running animation.
+    clock: Option<Clock>,
 }
 
 impl RevealState {
@@ -457,21 +461,16 @@ impl RevealState {
         if self.expanded != expanded {
             self.expanded = expanded;
             self.from = self.height;
-            self.started = animated.then_some(now);
+            self.clock = animated.then(Clock::default);
         }
 
-        let height = match self.started {
-            Some(start) => {
-                let t = now.saturating_duration_since(start).as_secs_f32() / DURATION.as_secs_f32();
-
-                if t >= 1.0 {
-                    self.started = None;
-                    natural
-                } else {
-                    self.from + (natural - self.from) * standard(t)
-                }
-            }
-            None => natural,
+        let height = if let Some(clock) = &mut self.clock
+            && clock.advance(now, DURATION)
+        {
+            self.from + (natural - self.from) * standard(clock.progress())
+        } else {
+            self.clock = None;
+            natural
         };
 
         self.height = height;
@@ -489,7 +488,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Reveal<'_, Message> {
             expanded: self.expanded,
             from: 0.0,
             height: 0.0,
-            started: None,
+            clock: None,
         })
     }
 
@@ -570,7 +569,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Reveal<'_, Message> {
         let state = tree.state.downcast_ref::<RevealState>();
 
         if matches!(event, Event::Window(window::Event::RedrawRequested(_)))
-            && (state.started.is_some() || state.expanded != self.expanded)
+            && (state.clock.is_some() || state.expanded != self.expanded)
         {
             shell.invalidate_layout();
             shell.request_redraw();
@@ -855,7 +854,7 @@ mod tests {
             expanded: false,
             from: 0.0,
             height: 0.0,
-            started: None,
+            clock: None,
         };
 
         assert_eq!(state.advance(false, true, 0.0, start), 0.0);
@@ -867,7 +866,7 @@ mod tests {
         assert!(middle > 0.0 && middle < 100.0, "{middle}");
 
         assert_eq!(state.advance(true, true, 100.0, start + DURATION), 100.0);
-        assert!(state.started.is_none());
+        assert!(state.clock.is_none());
     }
 
     #[test]
@@ -877,10 +876,10 @@ mod tests {
             expanded: true,
             from: 0.0,
             height: 100.0,
-            started: None,
+            clock: None,
         };
 
         assert_eq!(state.advance(false, false, 20.0, now), 20.0);
-        assert!(state.started.is_none());
+        assert!(state.clock.is_none());
     }
 }

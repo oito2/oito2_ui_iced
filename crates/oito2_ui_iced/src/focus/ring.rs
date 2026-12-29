@@ -55,7 +55,7 @@ pub struct Ring<'a, Message, Renderer = iced::Renderer> {
 }
 
 impl<Message, Renderer> Ring<'_, Message, Renderer> {
-    /// Sets the corner radius of the ring (medium radius by default).
+    /// Sets the corner radius of the ring (small radius by default).
     #[must_use]
     pub fn radius(mut self, radius: f32) -> Self {
         self.radius = radius;

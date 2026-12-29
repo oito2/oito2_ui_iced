@@ -49,6 +49,7 @@ use iced::{
     Background, Color, Event, Gradient, Length, Padding, Rectangle, Size, Vector, mouse, window,
 };
 
+use super::helpers::WHEEL_LINE;
 use crate::animation::{Animation, STANDARD};
 use crate::appearance;
 use crate::tokens::{motion, spacing};
@@ -70,9 +71,6 @@ pub const SCROLLBAR_WIDTH: f32 = 10.0;
 
 /// The thickness of a scroller.
 pub const SCROLLER_WIDTH: f32 = 6.0;
-
-/// The distance one line of a mouse wheel scrolls.
-const WHEEL_LINE: f32 = 60.0;
 
 /// The directions a [`ScrollArea`] scrolls in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

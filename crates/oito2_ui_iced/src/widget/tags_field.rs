@@ -83,7 +83,7 @@ use iced::{
     mouse, touch,
 };
 
-use super::helpers::ReadingDirection;
+use super::helpers::{ReadingDirection, absorb};
 use super::styled_text;
 use super::touch_target::{is_touch, touch_target};
 use crate::appearance;
@@ -934,24 +934,6 @@ impl Operation for CaretToEnd {
 
     fn text_input(&mut self, _id: Option<&Id>, _bounds: Rectangle, state: &mut dyn TextInput) {
         state.move_cursor_to_end();
-    }
-}
-
-/// Copies to `shell` everything but the messages of `local`.
-fn absorb<A, B>(shell: &mut Shell<'_, A>, local: &Shell<'_, B>) {
-    if local.is_event_captured() {
-        shell.capture_event();
-    }
-
-    shell.request_redraw_at(local.redraw_request());
-    shell.request_input_method(local.input_method());
-
-    if local.is_layout_invalid() {
-        shell.invalidate_layout();
-    }
-
-    if local.are_widgets_invalid() {
-        shell.invalidate_widgets();
     }
 }
 

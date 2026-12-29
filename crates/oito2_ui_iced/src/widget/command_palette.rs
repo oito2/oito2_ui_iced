@@ -135,8 +135,8 @@ mod palette {
     use crate::tokens::{spacing, typography};
     use crate::widget::dialog::layer::{Layer, Placement, Surface};
     use crate::widget::highlighted_text::highlighted_text;
+    use crate::widget::host::{Effects, Host, Msg, Reconcile, Signal, Target};
     use crate::widget::list_tile::row_style;
-    use crate::widget::search::host::{Effects, Host, Msg, Reconcile, Signal, Target};
     use crate::widget::search::search_field;
     use crate::widget::{Minimum, min_size, styled_text};
     use crate::{Element, Theme};

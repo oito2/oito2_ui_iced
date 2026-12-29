@@ -17,7 +17,7 @@
 //! for [`iced::animation::Animation`]. The durations are in
 //! [`tokens::motion`](crate::tokens::motion).
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use oito2_ui::tokens::motion;
 
@@ -53,6 +53,44 @@ pub fn standard(t: f32) -> f32 {
 /// The Material ease-out curve: control points (0.25, 0.1) and (0.25, 1).
 pub fn ease_out(t: f32) -> f32 {
     cubic(0.25, 0.1, 0.25, 1.0, t)
+}
+
+/// The ease-in-out curve: control points (0.42, 0) and (0.58, 1).
+pub(crate) fn ease_in_out(t: f32) -> f32 {
+    cubic(0.42, 0.0, 0.58, 1.0, t)
+}
+
+/// The clock of one transition, started by its first frame.
+#[derive(Debug, Clone, Copy, PartialEq, Default)]
+pub(crate) struct Clock {
+    started: Option<Instant>,
+    progress: f32,
+}
+
+impl Clock {
+    /// Moves the clock to the frame at `now` of a transition that takes
+    /// `duration`, and returns whether the transition goes on.
+    pub(crate) fn advance(&mut self, now: Instant, duration: Duration) -> bool {
+        let started = *self.started.get_or_insert(now);
+
+        self.progress = if duration.is_zero() {
+            1.0
+        } else {
+            (now.saturating_duration_since(started).as_secs_f32() / duration.as_secs_f32()).min(1.0)
+        };
+
+        self.progress < 1.0
+    }
+
+    /// The linear progress of the transition at the last frame, from 0 to 1.
+    pub(crate) fn progress(&self) -> f32 {
+        self.progress
+    }
+
+    /// Whether the first frame of the transition is still to come.
+    pub(crate) fn is_waiting(&self) -> bool {
+        self.started.is_none()
+    }
 }
 
 /// The ease-out-back curve: control points (0.175, 0.885) and
@@ -100,8 +138,27 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_clock_starts_at_its_first_frame() {
+        let duration = Duration::from_millis(200);
+        let first = Instant::now();
+        let mut clock = Clock::default();
+        assert!(clock.is_waiting());
+
+        assert!(clock.advance(first, duration));
+        assert_eq!(clock.progress(), 0.0);
+        assert!(!clock.is_waiting());
+
+        assert!(clock.advance(first + duration / 2, duration));
+        assert!((clock.progress() - 0.5).abs() < 1e-6);
+
+        assert!(!clock.advance(first + duration * 2, duration));
+        assert_eq!(clock.progress(), 1.0);
+        assert!(!Clock::default().advance(first, Duration::ZERO));
+    }
+
+    #[test]
     fn curves_start_at_zero_and_end_at_one() {
-        for curve in [standard, ease_out, ease_out_back] {
+        for curve in [standard, ease_out, ease_in_out, ease_out_back] {
             assert_eq!(curve(0.0), 0.0);
             assert_eq!(curve(1.0), 1.0);
         }

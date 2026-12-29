@@ -86,7 +86,7 @@ use iced::{
 
 use super::helpers::{ReadingDirection, TOUCH_SLOP};
 use super::page_indicator::{self, PageIndicatorLayout};
-use crate::animation::standard;
+use crate::animation::{Clock, standard};
 use crate::appearance;
 use crate::l10n::Localizations;
 use crate::tokens::motion;
@@ -546,8 +546,7 @@ struct Inner<'a, Message> {
 struct Slide {
     from: f32,
     to: f32,
-    /// The first frame of the slide; `None` until it is drawn.
-    started: Option<Instant>,
+    clock: Clock,
 }
 
 /// A pointer press on the pages, which becomes a swipe past the slop.
@@ -579,7 +578,6 @@ struct State {
     pending_jump: Option<usize>,
     /// When automatic scrolling moves next.
     next_tick: Option<Instant>,
-    now: Option<Instant>,
 }
 
 impl operation::Focusable for State {
@@ -598,24 +596,13 @@ impl operation::Focusable for State {
 
 impl State {
     /// The page position shown: fractional while sliding or swiping.
-    fn position(&self, duration: Duration) -> f32 {
+    fn position(&self) -> f32 {
         if let Some(swipe) = self.swipe.filter(|swipe| swipe.swiping) {
             return swipe.position;
         }
 
         match self.slide {
-            Some(slide) => {
-                let progress = match (slide.started, self.now) {
-                    (Some(started), Some(now)) if !duration.is_zero() => {
-                        now.saturating_duration_since(started).as_secs_f32()
-                            / duration.as_secs_f32()
-                    }
-                    (Some(_), _) => 1.0,
-                    (None, _) => 0.0,
-                };
-
-                slide.from + (slide.to - slide.from) * standard(progress.clamp(0.0, 1.0))
-            }
+            Some(slide) => slide.from + (slide.to - slide.from) * standard(slide.clock.progress()),
             None => self.page as f32,
         }
     }
@@ -780,9 +767,9 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
             let jump = !self.animated || self.jump || state.pending_jump == Some(self.page);
 
             state.slide = (!jump).then(|| Slide {
-                from: state.position(self.duration),
+                from: state.position(),
                 to: self.page as f32,
-                started: None,
+                clock: Clock::default(),
             });
             state.swipe = None;
             state.page = self.page;
@@ -914,7 +901,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
 
         let bounds = layout.bounds();
         let area = self.pages_area(bounds);
-        let position = tree.state.downcast_ref::<State>().position(self.duration);
+        let position = tree.state.downcast_ref::<State>().position();
         let offset = self.offset(area, position);
         let page_cursor = self.page_cursor(layout, area, offset, cursor);
         let controls_start = self.controls_start();
@@ -983,12 +970,8 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
         }
 
         if let Event::Window(window::Event::RedrawRequested(now)) = event {
-            state.now = Some(*now);
-
             if let Some(slide) = &mut state.slide {
-                let started = *slide.started.get_or_insert(*now);
-
-                if now.saturating_duration_since(started) >= self.duration {
+                if !slide.clock.advance(*now, self.duration) {
                     state.slide = None;
                 }
                 shell.request_redraw();
@@ -1023,7 +1006,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
                 }
                 _ => state.next_tick = None,
             }
-        } else if state.slide.is_some_and(|slide| slide.started.is_none()) {
+        } else if state.slide.is_some_and(|slide| slide.clock.is_waiting()) {
             shell.request_redraw();
         }
 
@@ -1101,7 +1084,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
                     state.slide = Some(Slide {
                         from: swipe.position,
                         to: target as f32,
-                        started: None,
+                        clock: Clock::default(),
                     });
 
                     if target != self.page {
@@ -1148,7 +1131,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
         let state = tree.state.downcast_ref::<State>();
         let bounds = layout.bounds();
         let area = self.pages_area(bounds);
-        let position = state.position(self.duration);
+        let position = state.position();
         let offset = self.offset(area, position);
         let page_cursor = self.page_cursor(layout, area, offset, cursor);
 
@@ -1217,7 +1200,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
     ) -> mouse::Interaction {
         let state = tree.state.downcast_ref::<State>();
         let area = self.pages_area(layout.bounds());
-        let offset = self.offset(area, state.position(self.duration));
+        let offset = self.offset(area, state.position());
 
         for (index, (child, child_layout)) in self
             .children

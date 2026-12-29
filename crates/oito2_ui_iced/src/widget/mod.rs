@@ -93,11 +93,15 @@ pub mod usage_bar;
 pub mod week_schedule;
 
 pub(crate) mod arrange;
+pub(crate) mod field_box;
 pub(crate) mod focus_watch;
 mod focusable;
+#[cfg_attr(not(feature = "svg"), allow(dead_code))]
+pub(crate) mod host;
 mod min_size;
 pub(crate) mod resize_handle;
 mod reveal;
+mod sliding_marker;
 mod tooltip;
 mod typography;
 

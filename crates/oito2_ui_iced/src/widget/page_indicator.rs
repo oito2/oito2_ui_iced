@@ -52,16 +52,14 @@ use iced::advanced::widget::operation::{self, Operation};
 use iced::advanced::widget::{Id, Tree, Widget, tree};
 use iced::advanced::{Clipboard, Shell, renderer};
 use iced::keyboard::{self, key};
-use iced::time::Instant;
 use iced::{
-    Border, Color, Element as IcedElement, Event, Length, Point, Rectangle, Size, mouse, touch,
-    window,
+    Border, Element as IcedElement, Event, Length, Point, Rectangle, Size, mouse, touch, window,
 };
 
-use super::helpers::ReadingDirection;
+use super::helpers::{ReadingDirection, mix};
 use super::styled_text;
 use super::touch_target::touch_target;
-use crate::animation::standard;
+use crate::animation::{Clock, standard};
 use crate::appearance;
 use crate::tokens::{motion, size, typography};
 use crate::{Element, Theme};
@@ -314,8 +312,7 @@ impl<Message> PageIndicator<'_, Message> {
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Change {
     from: usize,
-    /// The first frame of the change; `None` until it is drawn.
-    started: Option<Instant>,
+    clock: Clock,
 }
 
 /// The tree state of a [`PageIndicator`].
@@ -327,7 +324,6 @@ struct State {
     metrics: Option<Metrics>,
     page: usize,
     change: Option<Change>,
-    now: Option<Instant>,
     /// The target the left button was pressed on.
     pressed: Option<usize>,
 }
@@ -349,19 +345,8 @@ impl operation::Focusable for State {
 impl State {
     /// The progress of the page change, from 0 to 1, eased.
     fn progress(&self) -> f32 {
-        match self.change {
-            Some(Change {
-                started: Some(started),
-                ..
-            }) => self.now.map_or(1.0, |now| {
-                standard(
-                    now.saturating_duration_since(started).as_secs_f32()
-                        / CHANGE_DURATION.as_secs_f32(),
-                )
-            }),
-            Some(_) => 0.0,
-            None => 1.0,
-        }
+        self.change
+            .map_or(1.0, |change| standard(change.clock.progress()))
     }
 }
 
@@ -390,7 +375,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for PageIndicator<'_, Messa
         if state.page != self.page {
             state.change = self.animated.then_some(Change {
                 from: state.page,
-                started: None,
+                clock: Clock::default(),
             });
             state.page = self.page;
         }
@@ -480,14 +465,10 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for PageIndicator<'_, Messa
         let state = tree.state.downcast_mut::<State>();
 
         if let Some(change) = &mut state.change {
-            if let Event::Window(window::Event::RedrawRequested(now)) = event {
-                let started = *change.started.get_or_insert(*now);
-
-                state.now = Some(*now);
-
-                if now.saturating_duration_since(started) >= CHANGE_DURATION {
-                    state.change = None;
-                }
+            if let Event::Window(window::Event::RedrawRequested(now)) = event
+                && !change.clock.advance(*now, CHANGE_DURATION)
+            {
+                state.change = None;
             }
             shell.request_redraw();
         }
@@ -660,18 +641,6 @@ impl<'a, Message: 'a> From<PageIndicator<'a, Message>> for Element<'a, Message> 
     }
 }
 
-/// The color `share` of the way from `from` to `to`.
-fn mix(from: Color, to: Color, share: f32) -> Color {
-    let share = share.clamp(0.0, 1.0);
-
-    Color {
-        r: from.r + (to.r - from.r) * share,
-        g: from.g + (to.g - from.g) * share,
-        b: from.b + (to.b - from.b) * share,
-        a: from.a + (to.a - from.a) * share,
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -696,11 +665,5 @@ mod tests {
 
         let fitted = gap(PageIndicatorLayout::Bounded, 10, 150.0);
         assert!((4.0..8.0).contains(&fitted), "{fitted}");
-    }
-
-    #[test]
-    fn colors_mix_by_share() {
-        assert_eq!(mix(Color::BLACK, Color::WHITE, 0.0), Color::BLACK);
-        assert_eq!(mix(Color::BLACK, Color::WHITE, 1.0), Color::WHITE);
     }
 }

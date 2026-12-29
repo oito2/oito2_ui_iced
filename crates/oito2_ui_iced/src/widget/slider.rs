@@ -906,10 +906,7 @@ fn track_colors(theme: &Theme, enabled: bool) -> (Color, Color, Color) {
         (
             roles.on_surface.scale_alpha(DISABLED_CONTENT_OPACITY),
             roles.on_surface.scale_alpha(DISABLED_CONTAINER_OPACITY),
-            blend(
-                roles.surface,
-                roles.on_surface.scale_alpha(DISABLED_CONTENT_OPACITY),
-            ),
+            crate::theme::state_layer(roles.surface, roles.on_surface, DISABLED_CONTENT_OPACITY),
         )
     }
 }
@@ -1545,17 +1542,6 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for RangeTrack<'_, Message>
             mouse::Interaction::default()
         }
     }
-}
-
-/// The color of `top` painted over the opaque `bottom`.
-fn blend(bottom: Color, top: Color) -> Color {
-    let mix = |b: f32, t: f32| b + (t - b) * top.a;
-
-    Color::from_rgb(
-        mix(bottom.r, top.r),
-        mix(bottom.g, top.g),
-        mix(bottom.b, top.b),
-    )
 }
 
 /// Draws the value indicator: `label` in a bubble on the inverse surface

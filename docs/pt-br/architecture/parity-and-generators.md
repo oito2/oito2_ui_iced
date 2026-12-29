@@ -14,7 +14,7 @@ O OITO2 UI publica os resultados esperados das suas regras como suítes JSON em 
 tools/sync-conformance.sh <path to oito2_ui> <tag>
 ```
 
-Ele lê os arquivos da tag, então o checkout pode estar em qualquer branch, e escreve a tag e o commit dela em `crates/oito2_ui_iced/tests/vectors/source.json`. Os vetores nunca são editados à mão, e `tests/` fica fora dos pacotes publicados.
+Ele lê os arquivos da tag, então o checkout pode estar em qualquer branch, e escreve a tag e o commit dela em `crates/oito2_ui_iced/tests/vectors/source.json`. Ele falha quando a release tem uma suíte que nem este repositório nem o `oito2_ui_platform` executa. Os vetores nunca são editados à mão, e `tests/` fica fora dos pacotes publicados.
 
 | Crate | Suítes |
 |---|---|

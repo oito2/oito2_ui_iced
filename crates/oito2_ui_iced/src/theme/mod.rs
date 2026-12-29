@@ -263,7 +263,9 @@ impl Theme {
         &self.inner.roles
     }
 
-    /// Minimum height of buttons and single-line fields.
+    /// Minimum height of buttons and single-line fields at the normal text
+    /// scale; [`density::control_height`](crate::density::control_height)
+    /// follows the text scale.
     pub fn control_height(&self) -> f32 {
         crate::density::control_height_of(self.inner.appearance.input_density)
     }

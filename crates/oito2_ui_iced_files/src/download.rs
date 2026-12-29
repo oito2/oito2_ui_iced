@@ -67,6 +67,7 @@
 
 use std::borrow::Cow;
 use std::fmt;
+use std::io::Write as _;
 use std::path::Path;
 
 use iced::Alignment;
@@ -137,13 +138,50 @@ pub fn save(file_name: impl Into<String>, bytes: impl Into<Vec<u8>>) -> Task<Res
     })
 }
 
-/// Writes `bytes` to `location`; `Ok(false)` without a location.
+/// Writes `bytes` to a new file beside `location` and puts it in its place,
+/// with the permissions of the file it replaces, so a write that fails
+/// leaves that file as it was. Returns `None` when the folder takes no new
+/// file or the file cannot be replaced that way.
+fn replace(location: &Path, bytes: &[u8]) -> Option<std::io::Result<()>> {
+    // A link keeps pointing to the file it names.
+    let target = std::fs::canonicalize(location).unwrap_or_else(|_| location.to_owned());
+    let name = target.file_name()?.to_string_lossy().into_owned();
+    let draft = target.with_file_name(format!(".{name}.{}.part", std::process::id()));
+    let mut file = std::fs::File::create_new(&draft).ok()?;
+
+    let written = file.write_all(bytes).and_then(|()| file.sync_all());
+    drop(file);
+
+    if let Err(error) = written {
+        let _ = std::fs::remove_file(&draft);
+        return Some(Err(error));
+    }
+
+    let kept = std::fs::metadata(&target).map_or(Ok(()), |old| {
+        std::fs::set_permissions(&draft, old.permissions())
+    });
+
+    if kept
+        .and_then(|()| std::fs::rename(&draft, &target))
+        .is_err()
+    {
+        let _ = std::fs::remove_file(&draft);
+        return None;
+    }
+
+    Some(Ok(()))
+}
+
+/// Writes `bytes` to `location`; `Ok(false)` without a location. A write
+/// that fails leaves the file that was there as it was, where the folder
+/// takes a new file.
 pub(crate) fn write_to(location: Option<&Path>, bytes: &[u8]) -> Result<bool, Error> {
     let Some(location) = location else {
         return Ok(false);
     };
 
-    std::fs::write(location, bytes)
+    replace(location, bytes)
+        .unwrap_or_else(|| std::fs::write(location, bytes))
         .map(|()| true)
         .map_err(|error| Error::Write(error.to_string()))
 }
@@ -282,5 +320,41 @@ mod tests {
     #[test]
     fn desktop_platforms_are_supported() {
         assert!(is_supported());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_replaced_file_keeps_its_permissions_and_links() {
+        use std::os::unix::fs::PermissionsExt as _;
+
+        let directory =
+            std::env::temp_dir().join(format!("oito2_download_links_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&directory);
+        std::fs::create_dir_all(&directory).expect("create the directory");
+        let (path, link) = (directory.join("report.txt"), directory.join("link.txt"));
+        std::fs::write(&path, b"a longer old text").expect("write the file");
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o640))
+            .expect("set the permissions");
+        std::os::unix::fs::symlink(&path, &link).expect("create the link");
+        let mut old = std::fs::File::open(&path).expect("open the file");
+
+        assert_eq!(write_to(Some(&link), b"new"), Ok(true));
+
+        assert_eq!(std::fs::read(&path).expect("read the file"), b"new");
+        let mode = std::fs::metadata(&path).expect("metadata").permissions();
+        assert_eq!(mode.mode() & 0o777, 0o640);
+        assert!(
+            std::fs::symlink_metadata(&link)
+                .expect("metadata")
+                .is_symlink()
+        );
+        assert_eq!(std::fs::read_dir(&directory).expect("list").count(), 2);
+
+        // The old content was replaced, never written over.
+        let mut kept = String::new();
+        std::io::Read::read_to_string(&mut old, &mut kept).expect("read the old file");
+        assert_eq!(kept, "a longer old text");
+
+        let _ = std::fs::remove_dir_all(&directory);
     }
 }

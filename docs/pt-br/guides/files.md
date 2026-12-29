@@ -41,7 +41,7 @@ fn update(message: Message) -> Task<Message> {
 }
 ```
 
-`File` guarda o nome, o tamanho, o tipo MIME e o caminho opcionais, e se é um diretório; `TypeGroup`, um rótulo, extensões e tipos MIME.
+`File` guarda o nome, o tamanho, o tipo MIME e o caminho opcionais, e se é um diretório; `TypeGroup`, um rótulo, extensões e tipos MIME. O tipo MIME de um arquivo escolhido ou solto vem da extensão, nos formatos comuns de imagem, áudio, vídeo, texto, documento e compactado; nos outros, informe-o com `File::mime_type`.
 
 ## Área de soltar
 
@@ -114,7 +114,7 @@ impl App {
 
 ## Salvar um arquivo
 
-`download::save(file_name, bytes)` pergunta onde salvar com o diálogo "Salvar como" e grava os bytes; entrega `Ok(true)` depois de gravar, `Ok(false)` quando cancelado, ou um `Error`. `download::download_trigger(&l10n)` é um botão com contorno e um ícone de download; marque-o com `busy(true)` enquanto salva, o que mostra um spinner e ignora cliques.
+`download::save(file_name, bytes)` pergunta onde salvar com o diálogo "Salvar como" e grava os bytes; entrega `Ok(true)` depois de gravar, `Ok(false)` quando cancelado, ou um `Error`. Os bytes vão para um arquivo novo que depois substitui o antigo; assim, uma gravação que falha preserva o arquivo antigo, a menos que a pasta não aceite um arquivo novo. `download::download_trigger(&l10n)` é um botão com contorno e um ícone de download; marque-o com `busy(true)` enquanto salva, o que mostra um spinner e ignora cliques.
 
 ```rust
 Message::Download => {

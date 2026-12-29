@@ -746,19 +746,22 @@ impl<Message> Strip<'_, Message> {
     /// slides.
     fn marker_bounds(&self, state: &State, layout: Layout<'_>) -> Option<Rectangle> {
         let index = self.selected()?;
-        let target = self.marker_target(layout, index)?;
 
-        let Some(Marker {
-            from: Some(from),
-            progress,
-            ..
-        }) = state.marker.filter(|marker| marker.index == index)
-        else {
+        match state.marker.filter(|marker| marker.index == index) {
+            Some(marker) => self.slid(marker, layout),
+            None => self.marker_target(layout, index),
+        }
+    }
+
+    /// The bounds of `marker` at its progress toward its item.
+    fn slid(&self, marker: Marker, layout: Layout<'_>) -> Option<Rectangle> {
+        let target = self.marker_target(layout, marker.index)?;
+        let Some(from) = marker.from else {
             return Some(target);
         };
 
         let origin = layout.position();
-        let t = standard(progress.clamp(0.0, 1.0));
+        let t = standard(marker.progress.clamp(0.0, 1.0));
         let lerp = |a: f32, b: f32| a + (b - a) * t;
 
         Some(Rectangle {
@@ -781,13 +784,11 @@ impl<Message> Strip<'_, Message> {
             Some(marker) if marker.index == target => {}
             Some(marker) if self.look.slide => {
                 let origin = layout.position();
-                let from = self
-                    .marker_target(layout, marker.index)
-                    .map(|bounds| Rectangle {
-                        x: bounds.x - origin.x,
-                        y: bounds.y - origin.y,
-                        ..bounds
-                    });
+                let from = self.slid(marker, layout).map(|bounds| Rectangle {
+                    x: bounds.x - origin.x,
+                    y: bounds.y - origin.y,
+                    ..bounds
+                });
 
                 state.marker = Some(Marker {
                     index: target,
@@ -957,6 +958,7 @@ where
         let selected = self.selected();
         if state.revealed != Some(selected) {
             state.revealed = Some(selected);
+            state.index = None;
             if let Some(index) = selected {
                 state.offset = reveal(state.offset, index);
             }
@@ -1150,9 +1152,10 @@ where
                     x
                 };
                 let before = state.offset;
-                state.offset = (state.offset - amount).max(0.0);
+                state.offset = (state.offset - amount).clamp(0.0, state.max_offset);
 
-                if (state.offset - before).abs() > f32::EPSILON || amount != 0.0 {
+                // A wheel that moves nothing is left to the page.
+                if state.offset != before {
                     shell.invalidate_layout();
                     shell.request_redraw();
                     shell.capture_event();

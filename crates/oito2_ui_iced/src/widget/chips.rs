@@ -66,7 +66,7 @@ use iced::widget::text::{IntoFragment, Wrapping};
 use iced::widget::{Button, Row, container, scrollable};
 use iced::{
     Alignment, Background, Border, Color, Element as IcedElement, Event, Gradient, Length, Padding,
-    Point, Rectangle, Size, Vector, keyboard, mouse, window,
+    Point, Rectangle, Size, Vector, keyboard, mouse, touch, window,
 };
 
 use super::focusable::{control_bounds, is_focused};
@@ -949,7 +949,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Scroller<'_, Message> {
             (false, false)
         } else {
             let can_go_back = state.offset > 0.5;
-            let viewport = width - arrow - if can_go_back { arrow } else { 0.0 };
+            let viewport = width - if can_go_back { arrow } else { 0.0 };
 
             (can_go_back, content_width - state.offset > viewport + 0.5)
         };
@@ -1033,7 +1033,16 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Scroller<'_, Message> {
             let state = tree.state.downcast_ref::<ScrollerState>();
             (state.can_go_back, state.can_go_forward)
         };
-        let visible = [true, can_go_back, can_go_forward];
+        // The scrollable takes the first turn of a vertical wheel without
+        // moving, so it never sees them: they scroll the row below.
+        let vertical_wheel = matches!(
+            event,
+            Event::Mouse(mouse::Event::WheelScrolled {
+                delta: mouse::ScrollDelta::Lines { x: 0.0, .. }
+                    | mouse::ScrollDelta::Pixels { x: 0.0, .. },
+            })
+        );
+        let visible = [!vertical_wheel, can_go_back, can_go_forward];
 
         for (((child, child_tree), child_layout), visible) in self
             .children
@@ -1066,16 +1075,23 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Scroller<'_, Message> {
         let over_forward = can_go_forward && cursor.is_over(forward_layout.bounds());
 
         let mut delta = 0.0;
+        let mut wheel_turned = false;
 
         match event {
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left))
+            | Event::Touch(touch::Event::FingerPressed { .. })
                 if over_back || over_forward =>
             {
                 tree.state.downcast_mut::<ScrollerState>().pressed = Some(over_forward);
                 shell.capture_event();
                 shell.request_redraw();
             }
-            Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left)) => {
+            Event::Touch(touch::Event::FingerLost { .. }) => {
+                tree.state.downcast_mut::<ScrollerState>().pressed = None;
+                shell.request_redraw();
+            }
+            Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left))
+            | Event::Touch(touch::Event::FingerLifted { .. }) => {
                 let state = tree.state.downcast_mut::<ScrollerState>();
 
                 if let Some(forward) = state.pressed.take() {
@@ -1093,10 +1109,8 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Scroller<'_, Message> {
                     mouse::ScrollDelta::Pixels { y, .. } => y,
                 };
 
-                if vertical != 0.0 {
-                    delta = -vertical;
-                    shell.capture_event();
-                }
+                delta = -vertical;
+                wheel_turned = true;
             }
             _ => {}
         }
@@ -1145,6 +1159,11 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Scroller<'_, Message> {
         };
         let scrolled = (offset - state.offset).abs() > 0.01;
         state.offset = offset;
+
+        // A wheel that moves nothing is left to the page.
+        if wheel_turned && scrolled {
+            shell.capture_event();
+        }
 
         let overflows = found.content.width > found.viewport.width + 0.5;
         let back = self.arrows && overflows && offset > 0.5;

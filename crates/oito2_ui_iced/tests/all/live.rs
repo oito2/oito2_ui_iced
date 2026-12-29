@@ -139,6 +139,26 @@ impl<S, M> Live<S, M> {
         }
     }
 
+    /// Sends every event at once; the app answers after the last one.
+    pub fn batch(&mut self, events: impl IntoIterator<Item = Event>) {
+        let events: Vec<Event> = events.into_iter().collect();
+        let mut messages = Vec::new();
+        let _ = self.ui.as_mut().expect("the interface").update(
+            &events,
+            self.cursor,
+            &mut self.renderer,
+            &mut self.clipboard,
+            &mut messages,
+        );
+
+        for message in messages {
+            (self.update)(&mut self.state, &message);
+            self.messages.push(message);
+        }
+
+        self.rebuild();
+    }
+
     /// The bounds of what `selector` finds.
     pub fn find<Q>(&mut self, selector: Q) -> Option<Rectangle>
     where

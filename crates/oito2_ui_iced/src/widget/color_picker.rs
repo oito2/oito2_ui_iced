@@ -73,6 +73,7 @@ use iced::{
 };
 
 use super::controls::{color_disk, exclude_focus};
+use super::focus_watch::FocusWatch;
 use super::helpers::ReadingDirection;
 use super::search::host::{Effects, Host, Msg, Reconcile, Signal};
 use super::segment_group::{segment, segment_group};
@@ -704,7 +705,7 @@ impl<'a, Message: Clone + 'a> From<ColorPicker<'a, Message>> for Element<'a, Mes
             effects.rebuild();
         };
 
-        let reconcile = move |state: &mut PickerState, _input_focused: bool| {
+        let reconcile = move |state: &mut PickerState, _| {
             let mut rebuild = false;
 
             if state.format.is_none() {
@@ -938,7 +939,11 @@ fn text_field<'a, Message: Clone + 'a>(
         input = input
             .on_input(move |text| Msg::Own(Own::Input(field, text)))
             .on_submit(Msg::Own(Own::Submit(field)));
-        input.into()
+
+        IcedElement::new(FocusWatch {
+            content: input.into(),
+            on_blur: Msg::Own(Own::Submit(field)),
+        })
     } else {
         exclude_focus(input)
     };

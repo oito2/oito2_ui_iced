@@ -59,6 +59,8 @@ use iced::{Event, Length, Padding};
 #[cfg(feature = "svg")]
 use self::host::{Effects, Host, Msg, Reconcile, Signal, Target};
 #[cfg(feature = "svg")]
+use super::helpers::ReadingDirection;
+#[cfg(feature = "svg")]
 use super::touch_target::touch_target;
 #[cfg(feature = "svg")]
 use super::{button, text_field};
@@ -252,7 +254,19 @@ impl<'a, Message: Clone + 'a> From<SearchField<'a, Message>> for Element<'a, Mes
                     Signal::Own(Search::Clear) => {
                         clear(on_input.as_ref(), on_clear.as_ref(), effects);
                     }
-                    Signal::After(event, context) if context.input_focused && is_escape(event) => {
+                    Signal::Before(event, context)
+                        if context.input_focused
+                            && is_escape(event)
+                            && !has_text
+                            && on_escape.is_none() =>
+                    {
+                        effects.skip_content();
+                    }
+                    Signal::After(event, context)
+                        if context.input_focused
+                            && is_escape(event)
+                            && (has_text || on_escape.is_some()) =>
+                    {
                         effects.capture();
 
                         if has_text {
@@ -390,7 +404,9 @@ impl<'a, Message: Clone + 'a> From<SearchTitleField<'a, Message>> for Element<'a
                 input = input.on_input(move |text| Msg::App(on_input(text)));
             }
 
-            if let Some(message) = field.on_submit {
+            if field.on_input.is_some()
+                && let Some(message) = field.on_submit
+            {
                 input = input.on_submit(Msg::App(message));
             }
 
@@ -404,7 +420,7 @@ impl<'a, Message: Clone + 'a> From<SearchTitleField<'a, Message>> for Element<'a
                 Vec::new()
             };
 
-            field_control(input, slot, trailing, false)
+            field_control(input, slot, trailing, false, ReadingDirection::LeftToRight)
         } else {
             container(field.title.map(Msg::App))
                 .padding(Padding {
@@ -486,13 +502,14 @@ impl<'a, Message: Clone + 'a> From<SearchTitleField<'a, Message>> for Element<'a
 /// Lays out `input` as the control of a text field: as tall as the control
 /// height of the density, with `leading` pixels of free room at its start
 /// for an element drawn over it and each `trailing` element in a square box
-/// at its end.
+/// at its end, mirrored for `direction`.
 #[cfg(feature = "svg")]
 pub(crate) fn field_control<'a, Message: Clone + 'a>(
     input: text_input::TextInput<'a, Message, Theme>,
     leading: f32,
     trailing: Vec<Element<'a, Message>>,
     error: bool,
+    direction: ReadingDirection,
 ) -> Element<'a, Message> {
     let style = typography::BODY_LARGE;
     let height = density::control_height();
@@ -500,19 +517,26 @@ pub(crate) fn field_control<'a, Message: Clone + 'a>(
     let slot = density::slot_length();
     let count = trailing.len() as f32;
 
+    let start = if leading > 0.0 {
+        leading
+    } else {
+        appearance::spacing().md
+    };
+    let end = if trailing.is_empty() {
+        appearance::spacing().md
+    } else {
+        slot * count
+    };
+    let (left, right) = if direction.is_rtl() {
+        (end, start)
+    } else {
+        (start, end)
+    };
     let padding = Padding {
         top: vertical,
         bottom: vertical,
-        left: if leading > 0.0 {
-            leading
-        } else {
-            appearance::spacing().md
-        },
-        right: if trailing.is_empty() {
-            appearance::spacing().md
-        } else {
-            slot * count
-        },
+        left,
+        right,
     };
 
     let input = input
@@ -526,17 +550,19 @@ pub(crate) fn field_control<'a, Message: Clone + 'a>(
             InputClass::Default
         });
 
-    let mut decorations = Row::new()
-        .height(Length::Fixed(height))
-        .push(Space::new().width(Length::Fill));
+    let mut decorations: Vec<Element<'a, Message>> = vec![Space::new().width(Length::Fill).into()];
 
     for element in trailing {
-        decorations = decorations.push(
+        decorations.push(
             container(element)
                 .center_x(Length::Fixed(slot))
-                .center_y(Length::Fixed(height)),
+                .center_y(Length::Fixed(height))
+                .into(),
         );
     }
+
+    let decorations =
+        Row::with_children(direction.arrange(decorations)).height(Length::Fixed(height));
 
     touch_target(
         Stack::new()
@@ -621,6 +647,7 @@ pub(crate) mod host {
         focus: Option<Target>,
         select_all: bool,
         hide_cursor: bool,
+        skip_content: bool,
     }
 
     impl<Message> Effects<Message> {
@@ -632,6 +659,7 @@ pub(crate) mod host {
                 focus: None,
                 select_all: false,
                 hide_cursor: false,
+                skip_content: false,
             }
         }
 
@@ -666,6 +694,12 @@ pub(crate) mod host {
         pub(crate) fn hide_cursor(&mut self) {
             self.hide_cursor = true;
         }
+
+        /// Keeps the event from the composition, during [`Signal::Before`],
+        /// and leaves it to the rest of the window.
+        pub(crate) fn skip_content(&mut self) {
+            self.skip_content = true;
+        }
     }
 
     /// The result of reconciling the state with the current properties.
@@ -676,10 +710,19 @@ pub(crate) mod host {
         pub(crate) focus: Option<Target>,
     }
 
+    /// What a reconciler knows besides the state.
+    #[derive(Debug, Clone, Copy)]
+    pub(crate) struct Situation {
+        /// Whether the text input has the focus.
+        pub(crate) focused: bool,
+        /// Whether this is the first layout of a new view of the app.
+        pub(crate) fresh: bool,
+    }
+
     type View<'a, S, Message, Own> = Box<dyn Fn(&S) -> Element<'a, Msg<Message, Own>> + 'a>;
     type Handler<'a, S, Message, Own> =
         Box<dyn Fn(&mut S, Signal<'_, Own>, &mut Effects<Message>) + 'a>;
-    type Reconciler<'a, S> = Box<dyn Fn(&mut S, bool) -> Reconcile + 'a>;
+    type Reconciler<'a, S> = Box<dyn Fn(&mut S, Situation) -> Reconcile + 'a>;
 
     /// Hosts a composition and its state `S`. See the module.
     pub(crate) struct Host<'a, S, Message, Own> {
@@ -716,15 +759,15 @@ pub(crate) mod host {
                 view: None,
                 handler: Box::new(handler),
                 reconciler: None,
-                fresh: false,
+                fresh: true,
             }
         }
 
         /// Reconciles the state with the properties before every layout;
-        /// the closure also gets whether the text input has the focus.
+        /// the closure also gets the [`Situation`] of the layout.
         pub(crate) fn reconcile(
             mut self,
-            reconciler: impl Fn(&mut S, bool) -> Reconcile + 'a,
+            reconciler: impl Fn(&mut S, Situation) -> Reconcile + 'a,
         ) -> Self {
             self.reconciler = Some(Box::new(reconciler));
             self
@@ -967,10 +1010,15 @@ pub(crate) mod host {
                 return layout::Node::new(Size::ZERO);
             };
 
-            let mut rebuild = std::mem::take(&mut self.fresh);
+            let fresh = std::mem::take(&mut self.fresh);
+            let mut rebuild = fresh;
 
             if let Some(reconciler) = &self.reconciler {
-                let outcome = reconciler(&mut state.user, state.input_focused);
+                let situation = Situation {
+                    focused: state.input_focused,
+                    fresh,
+                };
+                let outcome = reconciler(&mut state.user, situation);
                 rebuild |= outcome.rebuild;
 
                 if let Some(target) = outcome.focus {
@@ -1074,7 +1122,7 @@ pub(crate) mod host {
             };
 
             let mut messages = Vec::new();
-            {
+            if !std::mem::take(&mut effects.skip_content) {
                 let mut local = Shell::new(&mut messages);
 
                 self.content.as_widget_mut().update(

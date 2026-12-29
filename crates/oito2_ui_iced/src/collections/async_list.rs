@@ -271,9 +271,15 @@ impl<T, C, E> AsyncListController<T, C, E> {
     }
 
     /// Cancels the running load, if any: its result will be ignored and the
-    /// loading flags are cleared.
+    /// loading flags are cleared. After a cancelled reload there is no
+    /// further page to load until the next [`reload`](Self::reload).
     pub fn cancel(&mut self) {
         self.generation += 1;
+        if self.loading {
+            // The cursor belongs to the query before the cancelled reload.
+            self.cursor = None;
+            self.loaded = false;
+        }
         self.loading = false;
         self.loading_more = false;
     }
@@ -320,8 +326,12 @@ where
 
     /// Sets the sort to `descriptor`. When a local sort function exists and
     /// `descriptor` is `Some`, the loaded items are sorted in place and no
-    /// request is returned; otherwise a reload starts.
+    /// request is returned; otherwise a reload starts. `None` and no change
+    /// when `descriptor` is the current sort.
     pub fn set_sort(&mut self, descriptor: Option<SortDescriptor>) -> Option<AsyncListRequest<C>> {
+        if descriptor == self.sort_descriptor {
+            return None;
+        }
         self.sort_descriptor = descriptor;
         if self.local_sort.is_some() && self.sort_descriptor.is_some() {
             self.apply_local_sort();
@@ -585,5 +595,34 @@ mod tests {
         assert_eq!(list.sort_descriptor().map(|s| s.column.as_str()), Some("n"));
         assert!(!list.is_loading());
         assert!(!list.has_more());
+    }
+
+    #[test]
+    fn a_cancelled_reload_leaves_no_page_of_the_old_query() {
+        let mut list = Numbers::new();
+        let request = list.reload();
+        complete(&mut list, &request);
+        assert!(list.has_more());
+
+        assert!(list.set_filter_text("1").is_some());
+        list.cancel();
+
+        assert!(!list.has_more());
+        assert!(list.load_more().is_none());
+        let request = list.reload();
+        complete(&mut list, &request);
+        assert!(list.has_more());
+    }
+
+    #[test]
+    fn the_same_sort_loads_nothing() {
+        let mut list = Numbers::new();
+        let sort = SortDescriptor::new("n");
+        let request = list.set_sort(Some(sort.clone())).expect("a new sort");
+        complete(&mut list, &request);
+
+        assert!(list.set_sort(Some(sort)).is_none());
+        assert!(!list.is_loading());
+        assert!(list.set_sort(None).is_some());
     }
 }

@@ -585,9 +585,8 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Avatar {
                 height: dot,
             };
 
-            renderer.with_layer(
-                dot_bounds.intersection(viewport).unwrap_or(dot_bounds),
-                |renderer| {
+            if let Some(clip) = dot_bounds.intersection(viewport) {
+                renderer.with_layer(clip, |renderer| {
                     renderer.fill_quad(
                         Quad {
                             bounds: dot_bounds,
@@ -599,8 +598,8 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Avatar {
                         },
                         status.color(theme),
                     );
-                },
-            );
+                });
+            }
         }
     }
 }

@@ -426,3 +426,27 @@ fn image_cropper_circle_dark() {
 
     snapshot(&Theme::dark(), "image_cropper_circle_dark", &source, &crop);
 }
+
+#[test]
+fn a_photo_is_turned_as_its_camera_says() {
+    use image::ImageEncoder as _;
+
+    // The Exif block of a picture held a quarter turn to the right.
+    let exif = [
+        b"II*\0".as_slice(),
+        &[8, 0, 0, 0, 1, 0],
+        &[0x12, 0x01, 3, 0, 1, 0, 0, 0, 6, 0, 0, 0],
+        &[0, 0, 0, 0],
+    ]
+    .concat();
+    let mut bytes = Vec::new();
+    let mut encoder = image::codecs::jpeg::JpegEncoder::new(&mut bytes);
+    encoder.set_exif_metadata(exif).expect("Exif is supported");
+    encoder
+        .write_image(&[200; 40 * 20 * 3], 40, 20, image::ExtendedColorType::Rgb8)
+        .expect("a picture");
+
+    let source = Source::decode(&bytes).expect("a picture");
+
+    assert_eq!(source.size(), iced::Size::new(20, 40));
+}

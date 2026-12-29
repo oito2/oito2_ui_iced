@@ -437,3 +437,31 @@ fn signature_pad_signed_dark() {
         &Localizations::en(),
     );
 }
+
+#[test]
+fn a_move_after_an_undo_leaves_the_other_strokes_alone() {
+    let point = |x| StrokePoint::new(Point::new(x, 10.0), 0.0);
+    let mut signature = Signature::new();
+    signature.add_stroke([point(1.0)]);
+    signature.apply(signature_pad::Event::Begin {
+        point: point(2.0),
+        size: Size::new(400.0, 180.0),
+    });
+    signature.apply(signature_pad::Event::Undo);
+    signature.apply(signature_pad::Event::Extend(point(3.0)));
+
+    assert_eq!(signature.strokes(), [vec![point(1.0)]]);
+}
+
+#[test]
+fn an_svg_of_another_size_scales_the_strokes() {
+    let empty = Signature::new();
+    let mut ui = sim(pad(&empty));
+    drag(&mut ui, Point::new(150.0, 90.0), (50.0, 10.0));
+    let mut signature = Signature::new();
+    signed(&mut signature, events(ui));
+
+    let svg = signature.to_svg(Some(Size::new(200.0, 90.0)), Color::BLACK);
+
+    assert!(svg.contains("width=\"200.0\" height=\"90.0\" viewBox=\"0 0 400.0 180.0\""));
+}

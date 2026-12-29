@@ -788,6 +788,10 @@ struct State {
     draft: String,
     /// Whether the rename field takes the focus after the next layout.
     focus_input: bool,
+    /// Whether that focus selects the whole draft, as a new rename does.
+    select_input: bool,
+    /// The nodes of the rows laid out, in order.
+    shown: Vec<String>,
     typed: String,
     typed_at: Option<Instant>,
     clicks: DoubleClick<String>,
@@ -1405,6 +1409,8 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
                     state.renaming = Some(current.node.value.clone());
                     current.node.label().clone_into(&mut state.draft);
                     state.focus_input = true;
+                    state.select_input = true;
+                    state.reveal = Some(current.node.value.clone());
                     state.focused = false;
                     shell.invalidate_layout();
                 }
@@ -1458,6 +1464,67 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
 
         shell.invalidate_layout();
         shell.request_redraw();
+    }
+
+    /// Follows `event` during a rename and returns whether the field takes
+    /// it. The presses that may scroll the rows are kept from the field, so
+    /// they do not end the rename. While the row is out of view, any other
+    /// press and Tab end the rename as leaving the field does, and the other
+    /// keys bring the row back.
+    fn follow_rename(
+        &self,
+        state: &mut State,
+        event: &Event,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        shell: &mut Shell<'_, Message>,
+    ) -> bool {
+        let hidden = state.focus_input;
+
+        match event {
+            Event::Mouse(mouse::Event::ButtonPressed(_))
+            | Event::Touch(touch::Event::FingerPressed { .. }) => {
+                let bounds = layout.bounds();
+                let content = content_height(self.entries().len(), self.row_extent());
+                let on_field = !hidden
+                    && layout
+                        .children()
+                        .next()
+                        .is_some_and(|field| cursor.is_over(field.bounds()));
+
+                if on_field {
+                    return true;
+                }
+
+                let scrolls = cursor.position_over(bounds).is_some_and(|position| {
+                    self.scrollbar(bounds, content, state.offset)
+                        .is_some_and(|(rail, _)| rail.contains(position))
+                        || (matches!(event, Event::Touch(_)) && content > bounds.height)
+                });
+
+                if scrolls {
+                    return false;
+                }
+
+                if hidden {
+                    self.finish_rename(state, true, false, shell);
+                }
+            }
+            Event::Keyboard(keyboard::Event::KeyPressed { key, .. })
+                if hidden && !shell.is_event_captured() =>
+            {
+                if *key == keyboard::Key::Named(key::Named::Tab) {
+                    self.finish_rename(state, true, true, shell);
+                } else {
+                    state.reveal.clone_from(&state.renaming);
+                    shell.invalidate_layout();
+                    shell.request_redraw();
+                }
+            }
+            _ => {}
+        }
+
+        true
     }
 
     /// The bounds of the scrollbar and of its scroller in a tree with
@@ -1767,7 +1834,7 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
             Size::new(limits.max().width, content),
         );
 
-        let (first, last, offset, renaming, focus_input, draft) = {
+        let (first, last, offset, renaming, focus_input, select_input, draft) = {
             let state = tree.state.downcast_mut::<State>();
             self.reconcile(state);
 
@@ -1797,9 +1864,10 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
                 .and_then(|value| self.index_of(value))
                 .filter(|index| (first..last).contains(index));
 
+            // A rename whose row is scrolled out of view keeps its draft, and
+            // its field takes the focus again when the row returns.
             if renaming.is_none() {
-                state.renaming = None;
-                state.focus_input = false;
+                state.focus_input = state.renaming.is_some();
             }
 
             (
@@ -1807,7 +1875,8 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
                 last,
                 state.offset,
                 renaming,
-                std::mem::take(&mut state.focus_input),
+                renaming.is_some() && std::mem::take(&mut state.focus_input),
+                renaming.is_some() && std::mem::take(&mut state.select_input),
                 state.draft.clone(),
             )
         };
@@ -1826,7 +1895,39 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
         }
 
         self.children = children;
-        tree.diff_children(&self.children);
+
+        // The state of a row follows its node, not its place on the screen.
+        let Tree {
+            state,
+            children: trees,
+            ..
+        } = &mut *tree;
+        let values = shown
+            .iter()
+            .map(|entry| entry.node.value.clone())
+            .collect::<Vec<_>>();
+        let before = std::mem::replace(&mut state.downcast_mut::<State>().shown, values.clone());
+
+        if trees.is_empty() {
+            trees.push(Tree::empty());
+        }
+
+        let mut old: HashMap<String, Tree> = before.into_iter().zip(trees.drain(1..)).collect();
+        let mut fresh = self.children.iter();
+
+        if let Some(field) = fresh.next() {
+            trees[0].diff(field);
+        }
+
+        trees.extend(values.iter().zip(fresh).map(|(value, row)| {
+            old.remove(value).map_or_else(
+                || Tree::new(row),
+                |mut row_tree| {
+                    row_tree.diff(row);
+                    row_tree
+                },
+            )
+        }));
 
         let row_limits = layout::Limits::new(Size::ZERO, Size::new(width, row_height));
         let mut rows = Vec::with_capacity(shown.len());
@@ -1880,9 +1981,15 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
             field
                 .as_widget_mut()
                 .operate(field_tree, Layout::new(&slot), renderer, &mut FocusAll);
-            field
-                .as_widget_mut()
-                .operate(field_tree, Layout::new(&slot), renderer, &mut SelectAll);
+
+            if select_input {
+                field.as_widget_mut().operate(
+                    field_tree,
+                    Layout::new(&slot),
+                    renderer,
+                    &mut SelectAll,
+                );
+            }
         }
 
         let mut nodes = Vec::with_capacity(rows.len() + 1);
@@ -1962,6 +2069,10 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
             return;
         }
 
+        // A press that may scroll the rows leaves the focus in the field.
+        let skip_field =
+            state.renaming.is_some() && !self.follow_rename(state, event, layout, cursor, shell);
+
         let inner_cursor = if cursor.is_over(bounds) {
             cursor
         } else {
@@ -1977,6 +2088,7 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
                 .iter_mut()
                 .zip(children.iter_mut())
                 .zip(layout.children())
+                .skip(usize::from(skip_field))
             {
                 child.as_widget_mut().update(
                     child_tree,
@@ -2266,7 +2378,10 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
             }
             Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left))
             | Event::Touch(touch::Event::FingerLifted { .. }) => {
-                state.pan = None;
+                // A tap, unlike a scroll, leaves the rename field.
+                if state.pan.take().is_some_and(|pan| !pan.panning) {
+                    self.finish_rename(state, true, false, shell);
+                }
 
                 match state.pressed.take() {
                     Some(Press::Row(value)) => {
@@ -2657,6 +2772,7 @@ impl<Message> overlay::Overlay<Message, Theme, iced::Renderer> for AppOverlay<'_
                 shell.capture_event();
             }
             shell.request_redraw_at(local.redraw_request());
+            shell.request_input_method(local.input_method());
             if local.is_layout_invalid() {
                 shell.invalidate_layout();
             }
@@ -2685,6 +2801,17 @@ impl<Message> overlay::Overlay<Message, Theme, iced::Renderer> for AppOverlay<'_
 
     fn index(&self) -> f32 {
         self.content.as_overlay().index()
+    }
+
+    fn overlay<'c>(
+        &'c mut self,
+        layout: Layout<'c>,
+        renderer: &iced::Renderer,
+    ) -> Option<overlay::Element<'c, Message, Theme, iced::Renderer>> {
+        self.content
+            .as_overlay_mut()
+            .overlay(layout, renderer)
+            .map(|content| overlay::Element::new(Box::new(AppOverlay { content })))
     }
 }
 

@@ -66,7 +66,9 @@ impl File {
     }
 
     /// Reads the size of the item at `path` and whether it is a directory;
-    /// the name is the last component of the path.
+    /// the name is the last component of the path, and the MIME type is the
+    /// one its extension stands for in the common image, audio, video, text,
+    /// document and archive formats, or `None` for the others.
     ///
     /// # Errors
     ///
@@ -80,13 +82,22 @@ impl File {
             |name| name.to_string_lossy().into_owned(),
         );
 
-        Ok(Self {
+        let mut file = Self {
             size: if metadata.is_dir() { 0 } else { metadata.len() },
             directory: metadata.is_dir(),
             name,
             path,
             mime_type: None,
-        })
+        };
+
+        if !file.directory {
+            file.mime_type = file
+                .extension()
+                .and_then(|extension| mime_of(&extension))
+                .map(str::to_owned);
+        }
+
+        Ok(file)
     }
 
     /// Sets the MIME type.
@@ -133,6 +144,69 @@ impl File {
                 .is_some_and(|extension| IMAGE_EXTENSIONS.contains(&extension.as_str())),
         }
     }
+}
+
+/// The MIME type of the files with the lowercase `extension`, for the common
+/// image, audio, video, text, document and archive formats.
+fn mime_of(extension: &str) -> Option<&'static str> {
+    Some(match extension {
+        "avif" => "image/avif",
+        "bmp" => "image/bmp",
+        "gif" => "image/gif",
+        "heic" => "image/heic",
+        "heif" => "image/heif",
+        "ico" => "image/x-icon",
+        "jpeg" | "jpg" => "image/jpeg",
+        "png" => "image/png",
+        "svg" => "image/svg+xml",
+        "tif" | "tiff" => "image/tiff",
+        "webp" => "image/webp",
+        "aac" => "audio/aac",
+        "flac" => "audio/flac",
+        "m4a" => "audio/mp4",
+        "mid" | "midi" => "audio/midi",
+        "mp3" => "audio/mpeg",
+        "oga" | "ogg" | "opus" => "audio/ogg",
+        "wav" => "audio/wav",
+        "weba" => "audio/webm",
+        "avi" => "video/x-msvideo",
+        "m4v" | "mp4" => "video/mp4",
+        "mkv" => "video/x-matroska",
+        "mov" => "video/quicktime",
+        "mpeg" | "mpg" => "video/mpeg",
+        "ogv" => "video/ogg",
+        "webm" => "video/webm",
+        "css" => "text/css",
+        "csv" => "text/csv",
+        "htm" | "html" => "text/html",
+        "ics" => "text/calendar",
+        "js" | "mjs" => "text/javascript",
+        "log" | "txt" => "text/plain",
+        "markdown" | "md" => "text/markdown",
+        "xml" => "application/xml",
+        "json" => "application/json",
+        "doc" => "application/msword",
+        "docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "epub" => "application/epub+zip",
+        "odp" => "application/vnd.oasis.opendocument.presentation",
+        "ods" => "application/vnd.oasis.opendocument.spreadsheet",
+        "odt" => "application/vnd.oasis.opendocument.text",
+        "pdf" => "application/pdf",
+        "ppt" => "application/vnd.ms-powerpoint",
+        "pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "rtf" => "application/rtf",
+        "xls" => "application/vnd.ms-excel",
+        "xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "7z" => "application/x-7z-compressed",
+        "bz2" => "application/x-bzip2",
+        "gz" | "tgz" => "application/gzip",
+        "rar" => "application/vnd.rar",
+        "tar" => "application/x-tar",
+        "xz" => "application/x-xz",
+        "zip" => "application/zip",
+        "zst" => "application/zstd",
+        _ => return None,
+    })
 }
 
 /// A group of accepted file types: a label for hints and file choosers,
@@ -326,9 +400,15 @@ mod tests {
             (file.name.as_str(), file.size, file.directory),
             ("dot.png", 3, false)
         );
+        assert_eq!(file.mime_type.as_deref(), Some("image/png"));
+        assert!(matches_types(
+            &file,
+            &[TypeGroup::new().mime_types(["image/*"])]
+        ));
 
         let folder = File::from_path(directory.join("photos")).expect("the folder exists");
         assert_eq!((folder.name.as_str(), folder.directory), ("photos", true));
+        assert_eq!(folder.mime_type, None);
 
         assert!(File::from_path(directory.join("missing.txt")).is_err());
 

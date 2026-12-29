@@ -652,3 +652,19 @@ fn navigation_menu_narrow_light() {
 
     support::golden!(&snapshot, "navigation_menu_narrow_light");
 }
+
+#[test]
+fn down_moves_the_focus_into_a_panel_the_pointer_opened() {
+    let mut ui = Harness::new(App::new());
+    ui.key(Named::Tab);
+    let products = ui.bounds("Products").center();
+    ui.move_to(products);
+    ui.redraw(Duration::from_millis(10));
+    ui.redraw(Duration::from_millis(300));
+    assert_eq!(ui.app.menu.open(), Some(0));
+    assert!(ui.focus_is_on("Products"));
+
+    ui.key(Named::ArrowDown);
+
+    assert!(ui.focus_is_on("Products panel"));
+}

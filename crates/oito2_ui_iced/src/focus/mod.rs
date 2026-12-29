@@ -99,6 +99,38 @@ where
     }
 }
 
+/// Takes the focus from the widgets of `content`, which is not shown, so that
+/// it has no focus of its own when it shows again.
+pub(crate) fn release<Message, Theme, Renderer>(
+    content: &mut Element<'_, Message, Theme, Renderer>,
+    tree: &mut Tree,
+    layout: Layout<'_>,
+    renderer: &Renderer,
+) where
+    Renderer: renderer::Renderer,
+{
+    let _ = run(content, tree, layout, renderer, operations::unfocus::<()>());
+}
+
+/// Takes the focus from the widgets of `content` as [`release`] does, when it
+/// has no layout because it is not shown: it is laid out within `max` just
+/// for that.
+pub(crate) fn release_unplaced<Message, Theme, Renderer>(
+    content: &mut Element<'_, Message, Theme, Renderer>,
+    tree: &mut Tree,
+    renderer: &Renderer,
+    max: Size,
+) where
+    Renderer: renderer::Renderer,
+{
+    let node =
+        content
+            .as_widget_mut()
+            .layout(tree, renderer, &layout::Limits::new(Size::ZERO, max));
+
+    release(content, tree, Layout::new(&node), renderer);
+}
+
 /// Whether `event` also reaches a view behind a modal layer: the window
 /// events, and the changes of the modifier keys, whose state widgets keep.
 pub(crate) fn passes_modal(event: &Event) -> bool {
@@ -282,6 +314,9 @@ where
             modifiers,
             ..
         }) = event
+            && !modifiers.control()
+            && !modifiers.alt()
+            && !modifiers.logo()
         {
             let content = &mut self.content;
             let tree = &mut tree.children[0];

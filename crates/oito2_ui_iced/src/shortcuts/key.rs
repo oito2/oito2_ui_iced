@@ -98,11 +98,12 @@ const MODIFIER_NAMES: [&str; 11] = [
 ];
 
 impl KeyChord {
-    /// Creates a chord of `key` with no modifiers.
+    /// Creates a chord of `key` with no modifiers. A character key is
+    /// lower-cased.
     #[must_use]
     pub fn new(key: Key) -> Self {
         Self {
-            key,
+            key: normalized(key),
             primary: false,
             control: false,
             shift: false,
@@ -114,7 +115,7 @@ impl KeyChord {
     /// Creates a chord of the character key `text`, lower-cased.
     #[must_use]
     pub fn character(text: &str) -> Self {
-        Self::new(normalized(Key::Character(text.into())))
+        Self::new(Key::Character(text.into()))
     }
 
     /// Returns the chord with the primary modifier.
@@ -881,5 +882,10 @@ mod tests {
             Some(KeyChord::character("k").with_control())
         );
         assert!(KeyChord::from_keyboard_event(&Event::ModifiersChanged(Modifiers::CTRL)).is_none());
+    }
+
+    #[test]
+    fn a_chord_of_an_uppercase_key_is_the_lowercase_one() {
+        assert_eq!(KeyChord::new(key("K")), KeyChord::character("k"));
     }
 }

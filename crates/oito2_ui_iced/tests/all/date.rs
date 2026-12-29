@@ -60,6 +60,8 @@ fn unix_days_round_trip() {
 
     assert_eq!(Date::from_unix_days(Date::MAX.to_unix_days() + 1), None);
     assert_eq!(Date::from_unix_days(Date::MIN.to_unix_days() - 1), None);
+    assert_eq!(Date::from_unix_days(i64::MAX), None);
+    assert_eq!(Date::from_unix_days(i64::MIN), None);
 }
 
 #[test]

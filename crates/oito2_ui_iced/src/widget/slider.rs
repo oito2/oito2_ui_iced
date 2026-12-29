@@ -827,13 +827,23 @@ impl Run {
 }
 
 /// The position along the range, from 0 to 1, of the point `position` on a
-/// track with `bounds`.
+/// track with `bounds`; the start of the range on a track without length.
 fn locate(bounds: Rectangle, run: Run, position: Point) -> f32 {
     let t = if run.is_vertical() {
         let extent = bounds.height - 2.0 * THUMB_RADIUS;
+
+        if extent <= 0.0 {
+            return 0.0;
+        }
+
         (bounds.y + bounds.height - THUMB_RADIUS - position.y) / extent
     } else {
         let extent = bounds.width - 2.0 * THUMB_RADIUS;
+
+        if extent <= 0.0 {
+            return 0.0;
+        }
+
         let t = (position.x - bounds.x - THUMB_RADIUS) / extent;
 
         if run == Run::Left { 1.0 - t } else { t }
@@ -1880,5 +1890,18 @@ mod tests {
         assert_eq!(fraction(150.0, 0.0, 100.0), 1.0);
         assert_eq!(fraction(25.0, 0.0, 100.0), 0.25);
         assert_eq!(fraction(5.0, 5.0, 5.0), 0.0);
+    }
+
+    #[test]
+    fn a_track_without_length_has_only_its_start() {
+        for (size, run) in [
+            (Size::new(2.0 * THUMB_RADIUS, 40.0), Run::Left),
+            (Size::new(2.0, 40.0), Run::Left),
+            (Size::new(40.0, 2.0 * THUMB_RADIUS), Run::Up),
+        ] {
+            let bounds = Rectangle::new(Point::ORIGIN, size);
+
+            assert_eq!(locate(bounds, run, Point::new(5.0, 5.0)), 0.0);
+        }
     }
 }

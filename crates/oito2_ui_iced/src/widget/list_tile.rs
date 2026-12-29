@@ -356,13 +356,12 @@ impl<'a, Message: Clone + 'a> From<ListTile<'a, Message>> for Element<'a, Messag
 
         // An interactive tile with nothing to publish, such as a selected
         // radio tile, still reads as clickable.
-        let native: Element<'a, Message> = if interactive && on_press.is_none() {
-            iced::widget::mouse_area(native)
-                .interaction(mouse::Interaction::Pointer)
-                .into()
-        } else {
-            native.into()
-        };
+        // Every tile has the same wrapper, so selecting it keeps its state.
+        let mut native = iced::widget::mouse_area(native);
+
+        if interactive && on_press.is_none() {
+            native = native.interaction(mouse::Interaction::Pointer);
+        }
 
         let mut wrapper = focusable(native).radius(radius).enabled(interactive);
 

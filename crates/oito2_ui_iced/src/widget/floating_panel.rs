@@ -185,7 +185,7 @@ impl PanelState {
         }
     }
 
-    /// The state with the rectangle moved by `delta` and clamped; a
+    /// The state with the shown rectangle moved by `delta` and clamped; a
     /// maximized panel does not move.
     #[must_use]
     pub fn moved(self, delta: Vector, bounds: Size, min_size: Size) -> Self {
@@ -194,12 +194,16 @@ impl PanelState {
         }
 
         Self {
-            rect: Self::clamp(self.rect + delta, bounds, min_size),
+            rect: Self::clamp(
+                Self::clamp(self.rect, bounds, min_size) + delta,
+                bounds,
+                min_size,
+            ),
             ..self
         }
     }
 
-    /// The state with the rectangle grown by `delta` and clamped, with its
+    /// The state with the shown rectangle grown by `delta` and clamped, with its
     /// top left corner in place: the panel grows up to the right and bottom
     /// edges of the area. A maximized panel keeps its size.
     #[must_use]
@@ -208,14 +212,15 @@ impl PanelState {
             return self;
         }
 
+        let start = Self::clamp(self.rect, bounds, min_size);
         let rect = Rectangle {
-            width: (self.rect.width + delta.x)
-                .min(bounds.width - self.rect.x)
+            width: (start.width + delta.x)
+                .min(bounds.width - start.x)
                 .max(min_size.width),
-            height: (self.rect.height + delta.y)
-                .min(bounds.height - self.rect.y)
+            height: (start.height + delta.y)
+                .min(bounds.height - start.y)
                 .max(min_size.height),
-            ..self.rect
+            ..start
         };
 
         Self {

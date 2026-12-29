@@ -533,6 +533,8 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Cells<'_, Message> {
     }
 
     fn diff(&self, tree: &mut Tree) {
+        // A new view already carries the answer of the application.
+        tree.state.downcast_mut::<State>().published = None;
         tree.diff_children(std::slice::from_ref(&self.input));
     }
 

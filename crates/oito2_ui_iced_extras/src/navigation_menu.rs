@@ -907,9 +907,7 @@ impl<'a, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer> for Menu<'a
                 });
 
             if let Some(index) = focused {
-                if self.open != Some(index) {
-                    self.publish(shell, Event::Opened { index, focus: true });
-                }
+                self.publish(shell, Event::Opened { index, focus: true });
                 shell.capture_event();
             }
         }

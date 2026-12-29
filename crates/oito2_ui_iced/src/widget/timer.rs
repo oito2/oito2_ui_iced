@@ -193,13 +193,13 @@ impl Timer {
     }
 
     /// The instant a running countdown reaches zero, or `None` for a
-    /// stopwatch or a stopped timer.
+    /// stopwatch, a stopped timer or a countdown too long to ever end.
     #[must_use]
     pub fn completes_at(&self) -> Option<Instant> {
         let started = self.started_at?;
         let length = self.countdown?;
 
-        Some(started + length.saturating_sub(self.offset))
+        started.checked_add(length.saturating_sub(self.offset))
     }
 
     /// Starts or resumes the timer at `now`; does nothing while it runs or
@@ -608,8 +608,8 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for TimerText<'_, Message> 
         .flatten()
         .min();
 
-        if let Some(wait) = wait {
-            shell.request_redraw_at(now + wait);
+        if let Some(at) = wait.and_then(|wait| now.checked_add(wait)) {
+            shell.request_redraw_at(at);
         }
     }
 

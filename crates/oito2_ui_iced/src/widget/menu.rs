@@ -80,6 +80,7 @@ use iced::{
 };
 
 use super::min_size::{Minimum, min_size};
+use super::reveal::{FindScroll, ScrollTo, reveal_offset};
 use super::{focusable, styled_text, toggles, tooltip};
 use crate::appearance;
 use crate::collections::ListCollection;
@@ -709,7 +710,151 @@ impl<'a, Message: Clone + 'a> List<'a, Message> {
 
     /// The list in a vertical scrollable, for menus taller than the window.
     pub(crate) fn into_panel(self) -> Element<'a, Message> {
-        scrollable(Element::new(self)).into()
+        Element::new(Follow {
+            content: scrollable(Element::new(self)).into(),
+        })
+    }
+}
+
+/// Wraps the scrollable list of a menu and scrolls it so that the item the
+/// keyboard highlights shows.
+struct Follow<'a, Message> {
+    content: Element<'a, Message>,
+}
+
+impl<Message> Widget<Message, Theme, iced::Renderer> for Follow<'_, Message> {
+    fn tag(&self) -> tree::Tag {
+        self.content.as_widget().tag()
+    }
+
+    fn state(&self) -> tree::State {
+        self.content.as_widget().state()
+    }
+
+    fn children(&self) -> Vec<Tree> {
+        self.content.as_widget().children()
+    }
+
+    fn diff(&self, tree: &mut Tree) {
+        self.content.as_widget().diff(tree);
+    }
+
+    fn size(&self) -> Size<Length> {
+        self.content.as_widget().size()
+    }
+
+    fn size_hint(&self) -> Size<Length> {
+        self.content.as_widget().size_hint()
+    }
+
+    fn layout(
+        &mut self,
+        tree: &mut Tree,
+        renderer: &iced::Renderer,
+        limits: &layout::Limits,
+    ) -> layout::Node {
+        self.content.as_widget_mut().layout(tree, renderer, limits)
+    }
+
+    fn operate(
+        &mut self,
+        tree: &mut Tree,
+        layout: Layout<'_>,
+        renderer: &iced::Renderer,
+        operation: &mut dyn Operation,
+    ) {
+        self.content
+            .as_widget_mut()
+            .operate(tree, layout, renderer, operation);
+    }
+
+    fn update(
+        &mut self,
+        tree: &mut Tree,
+        event: &Event,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        renderer: &iced::Renderer,
+        clipboard: &mut dyn Clipboard,
+        shell: &mut Shell<'_, Message>,
+        viewport: &Rectangle,
+    ) {
+        let before = list_state(tree).and_then(|state| state.highlight);
+
+        self.content.as_widget_mut().update(
+            tree, event, layout, cursor, renderer, clipboard, shell, viewport,
+        );
+
+        if !matches!(event, Event::Keyboard(_)) {
+            return;
+        }
+
+        let row = list_state(tree).and_then(|state| {
+            let index = state.highlight.filter(|_| state.highlight != before)?;
+
+            state.rows.get(index).copied()
+        });
+        let Some(row) = row else {
+            return;
+        };
+
+        let mut scroll = FindScroll::default();
+        self.content
+            .as_widget_mut()
+            .operate(tree, layout, renderer, &mut scroll);
+
+        if let Some((bounds, _, translation)) = scroll.found
+            && let Some(offset) = reveal_offset(row.y, row.height, translation.y, bounds.height)
+        {
+            self.content.as_widget_mut().operate(
+                tree,
+                layout,
+                renderer,
+                &mut ScrollTo::new(offset),
+            );
+            shell.request_redraw();
+        }
+    }
+
+    fn draw(
+        &self,
+        tree: &Tree,
+        renderer: &mut iced::Renderer,
+        theme: &Theme,
+        style: &renderer::Style,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        viewport: &Rectangle,
+    ) {
+        self.content
+            .as_widget()
+            .draw(tree, renderer, theme, style, layout, cursor, viewport);
+    }
+
+    fn mouse_interaction(
+        &self,
+        tree: &Tree,
+        layout: Layout<'_>,
+        cursor: mouse::Cursor,
+        viewport: &Rectangle,
+        renderer: &iced::Renderer,
+    ) -> mouse::Interaction {
+        self.content
+            .as_widget()
+            .mouse_interaction(tree, layout, cursor, viewport, renderer)
+    }
+
+    fn overlay<'b>(
+        &'b mut self,
+        tree: &'b mut Tree,
+        layout: Layout<'b>,
+        renderer: &iced::Renderer,
+        viewport: &Rectangle,
+        translation: Vector,
+    ) -> Option<overlay::Element<'b, Message, Theme, iced::Renderer>> {
+        self.content
+            .as_widget_mut()
+            .overlay(tree, layout, renderer, viewport, translation)
     }
 }
 

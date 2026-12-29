@@ -64,16 +64,34 @@ impl Catalog for Theme {
         }
         .rounded(self.shape().s);
 
+        let disabled = roles.on_surface.scale_alpha(DISABLED_CONTENT_OPACITY);
+        let (value, placeholder) = if status == Status::Disabled {
+            (disabled, disabled)
+        } else {
+            (roles.on_surface, roles.on_surface_variant)
+        };
+
         Style {
             background: Background::Color(roles.surface_container_high),
             border,
-            placeholder: roles.on_surface_variant,
-            value: if status == Status::Disabled {
-                roles.on_surface.scale_alpha(DISABLED_CONTENT_OPACITY)
-            } else {
-                roles.on_surface
-            },
+            placeholder,
+            value,
             selection: roles.primary.scale_alpha(SELECTION_OPACITY),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_hint_of_a_disabled_editor_fades_like_its_text() {
+        let theme = Theme::light();
+        let style = Catalog::style(&theme, &Class::Default, Status::Disabled);
+        let active = Catalog::style(&theme, &Class::Default, Status::Active);
+
+        assert_eq!(style.placeholder, style.value);
+        assert_ne!(active.placeholder, style.placeholder);
     }
 }

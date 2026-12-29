@@ -201,8 +201,6 @@ struct PasswordState {
     focused: bool,
     /// The text last typed, until the app shows a new value.
     typed: Option<String>,
-    /// The value of the app the field last showed.
-    shown: Option<String>,
 }
 
 /// Returns whether Caps Lock is on after a key press, or `None` when the
@@ -267,7 +265,6 @@ impl<'a, Message: Clone + 'a> From<PasswordField<'a, Message>> for Element<'a, M
 
         let enabled = on_input.is_some();
         let has_error = error.is_some();
-        let app_value = value.clone();
 
         let view = move |state: &PasswordState| -> Element<'a, Msg<Message, Password>> {
             let text = state.typed.as_deref().unwrap_or(&value);
@@ -368,17 +365,10 @@ impl<'a, Message: Clone + 'a> From<PasswordField<'a, Message>> for Element<'a, M
                 }
             },
         )
-        .reconcile(move |state: &mut PasswordState, _| {
-            let changed = state.shown.as_deref() != Some(app_value.as_str());
-
-            if changed {
-                state.shown = Some(app_value.clone());
-            }
-
-            Reconcile {
-                rebuild: changed && state.typed.take().is_some(),
-                focus: None,
-            }
+        .reconcile(|state: &mut PasswordState, situation| Reconcile {
+            // A new view already shows what the application made of the text.
+            rebuild: situation.fresh && state.typed.take().is_some(),
+            focus: None,
         })
         .into()
     }

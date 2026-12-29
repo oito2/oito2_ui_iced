@@ -604,6 +604,15 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Adaptive<'_, Message> {
                 }
             }
         });
+
+        for index in 0..layouts.len() {
+            if !visible.contains(&index)
+                && let (Some(child), Some(state)) =
+                    (self.children.get_mut(index), tree.children.get_mut(index))
+            {
+                crate::focus::release_unplaced(child, state, renderer, layout.bounds().size());
+            }
+        }
     }
 
     fn update(

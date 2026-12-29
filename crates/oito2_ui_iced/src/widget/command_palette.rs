@@ -69,6 +69,7 @@ use iced::advanced::{Clipboard, Shell, overlay, renderer};
 use iced::keyboard::{self, key};
 use iced::{Event, Length, Rectangle, Size, Vector, mouse};
 
+use super::reveal::{ScrollTo, reveal_offset};
 use crate::{Element, Theme};
 
 pub use crate::shortcuts::matching_commands;
@@ -631,48 +632,6 @@ impl Operation for FindRow {
     }
 }
 
-/// Scrolls the first scrollable of a composition to a vertical offset.
-struct ScrollTo {
-    offset: f32,
-    done: bool,
-}
-
-impl Operation for ScrollTo {
-    fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation)) {
-        operate(self);
-    }
-
-    fn scrollable(
-        &mut self,
-        _id: Option<&iced::advanced::widget::Id>,
-        _bounds: Rectangle,
-        _content_bounds: Rectangle,
-        _translation: Vector,
-        state: &mut dyn operation::Scrollable,
-    ) {
-        if !self.done {
-            self.done = true;
-            state.scroll_to(operation::scrollable::AbsoluteOffset {
-                x: None,
-                y: Some(self.offset),
-            });
-        }
-    }
-}
-
-/// The offset that shows the row at `row` (relative to the list content)
-/// inside a viewport `height` tall scrolled to `scrolled`, or `None` when
-/// the row is already visible.
-fn reveal_offset(row_top: f32, row_height: f32, scrolled: f32, height: f32) -> Option<f32> {
-    if row_top < scrolled {
-        Some(row_top)
-    } else if row_top + row_height > scrolled + height {
-        Some(row_top + row_height - height)
-    } else {
-        None
-    }
-}
-
 impl<Message> Widget<Message, Theme, iced::Renderer> for Reveal<'_, Message> {
     fn tag(&self) -> tree::Tag {
         tree::Tag::of::<RevealState>()
@@ -737,10 +696,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Reveal<'_, Message> {
                 };
 
                 if let Some(offset) = offset {
-                    let mut scroll = ScrollTo {
-                        offset: offset.clamp(0.0, overflow),
-                        done: false,
-                    };
+                    let mut scroll = ScrollTo::new(offset.clamp(0.0, overflow));
                     self.content.as_widget_mut().operate(
                         child,
                         Layout::new(&node),

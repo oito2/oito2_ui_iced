@@ -77,7 +77,8 @@ use iced::widget::text::{IntoFragment, LineHeight};
 use iced::widget::text_input::{self, Catalog as _, Status};
 use iced::widget::{Column, Row, Space, container};
 use iced::{
-    Alignment, Border, Color, Event, Length, Padding, Pixels, Point, Rectangle, Size, Vector, mouse,
+    Alignment, Border, Color, Event, Length, Padding, Pixels, Point, Rectangle, Size, Vector,
+    mouse, touch,
 };
 
 use super::helpers::ReadingDirection;
@@ -1172,7 +1173,15 @@ impl<'a, Message: 'a> Widget<Message, Theme, iced::Renderer> for Field<'a, Messa
         let Tree {
             state, children, ..
         } = tree;
-        let state = state.downcast_ref::<State>();
+        let state = state.downcast_mut::<State>();
+
+        // A new view already carries the answer of the application: the tags
+        // it did not take, and the focus waiting for them, are dropped.
+        state.published = None;
+        state
+            .pending
+            .take_if(|pending| pending.count != self.field.tags.len());
+
         let content = view(&self.field, &self.field.key(state));
 
         if let [content_tree, trailing_tree] = children.as_mut_slice() {
@@ -1394,7 +1403,8 @@ impl<'a, Message: 'a> Widget<Message, Theme, iced::Renderer> for Field<'a, Messa
                     );
                 }
 
-                if let Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) = event
+                if let Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left))
+                | Event::Touch(touch::Event::FingerPressed { .. }) = event
                     && !local.is_event_captured()
                     && self.field.enabled()
                     && cursor.is_over(layout.bounds())
@@ -1725,7 +1735,7 @@ struct Chip<'a> {
 #[derive(Debug, Clone, Copy, Default)]
 struct ChipState {
     focused: bool,
-    /// Whether the left button was pressed on the "x".
+    /// Whether the left button or a finger was pressed on the "x".
     pressed: bool,
 }
 
@@ -1898,11 +1908,18 @@ impl Widget<Inner, Theme, iced::Renderer> for Chip<'_> {
             && remove_layout.is_some_and(|remove_layout| cursor.is_over(remove_layout.bounds()));
 
         match event {
-            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) if over_remove => {
+            Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left))
+            | Event::Touch(touch::Event::FingerPressed { .. })
+                if over_remove =>
+            {
                 state.pressed = true;
                 shell.capture_event();
             }
-            Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left)) if state.pressed => {
+            Event::Touch(touch::Event::FingerLost { .. }) => state.pressed = false,
+            Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left))
+            | Event::Touch(touch::Event::FingerLifted { .. })
+                if state.pressed =>
+            {
                 state.pressed = false;
 
                 if over_remove {

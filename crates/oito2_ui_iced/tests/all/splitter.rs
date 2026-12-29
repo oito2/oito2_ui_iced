@@ -62,18 +62,21 @@ fn focused(ui: &mut Simulator<'_>) -> Option<Rectangle> {
         .map(|target| target.bounds())
 }
 
+/// Moves the pointer to `position`.
+fn move_to(ui: &mut Simulator<'_>, position: Point) {
+    ui.point_at(position);
+    let _ = ui.simulate([Event::Mouse(mouse::Event::CursorMoved { position })]);
+}
+
 /// Presses at `from`, moves by `delta` and releases.
 fn drag(ui: &mut Simulator<'_>, from: Point, delta: iced::Vector) {
     ui.point_at(from);
     let to = from + delta;
-    let _ = ui.simulate([
-        Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)),
-        Event::Mouse(mouse::Event::CursorMoved {
-            position: from + delta * 0.5,
-        }),
-        Event::Mouse(mouse::Event::CursorMoved { position: to }),
-    ]);
-    ui.point_at(to);
+    let _ = ui.simulate([Event::Mouse(mouse::Event::ButtonPressed(
+        mouse::Button::Left,
+    ))]);
+    move_to(ui, from + delta * 0.5);
+    move_to(ui, to);
     let _ = ui.simulate([Event::Mouse(mouse::Event::ButtonReleased(
         mouse::Button::Left,
     ))]);
@@ -172,16 +175,14 @@ fn the_drag_continues_outside_the_splitter_until_release() {
     let state = splitter::State::new();
     let mut ui = three_ui(&state);
     ui.point_at(Point::new(150.5, 150.0));
-    let _ = ui.simulate([
-        Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)),
-        Event::Mouse(mouse::Event::CursorMoved {
-            position: Point::new(200.0, 900.0),
-        }),
-        Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left)),
-        Event::Mouse(mouse::Event::CursorMoved {
-            position: Point::new(260.0, 150.0),
-        }),
-    ]);
+    let _ = ui.simulate([Event::Mouse(mouse::Event::ButtonPressed(
+        mouse::Button::Left,
+    ))]);
+    move_to(&mut ui, Point::new(200.0, 900.0));
+    let _ = ui.simulate([Event::Mouse(mouse::Event::ButtonReleased(
+        mouse::Button::Left,
+    ))]);
+    move_to(&mut ui, Point::new(260.0, 150.0));
     let messages = messages(ui);
 
     assert_eq!(messages.len(), 1);

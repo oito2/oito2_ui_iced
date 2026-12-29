@@ -79,6 +79,7 @@
 //! ```
 
 use std::f32::consts::FRAC_PI_2;
+use std::io::Cursor;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -95,6 +96,8 @@ use iced::{
     Alignment, Color, Element as IcedElement, Event as IcedEvent, Length, Point, Radians,
     Rectangle, Size, Vector, mouse, touch,
 };
+use image::metadata::Orientation;
+use image::{DynamicImage, ImageDecoder as _};
 use oito2_ui_iced::appearance;
 use oito2_ui_iced::icon::lucide;
 use oito2_ui_iced::l10n::Localizations;
@@ -184,14 +187,21 @@ impl Source {
         }
     }
 
-    /// Decodes a PNG or JPEG picture from `bytes`, scaled down as in
-    /// [`Source::new`].
+    /// Decodes a PNG or JPEG picture from `bytes`, turned as its Exif
+    /// orientation says and scaled down as in [`Source::new`].
     ///
     /// # Errors
     ///
     /// Fails when the bytes are not a picture in a supported format.
     pub fn decode(bytes: &[u8]) -> Result<Self, image::ImageError> {
-        image::load_from_memory(bytes).map(Self::new)
+        let mut decoder = image::ImageReader::new(Cursor::new(bytes))
+            .with_guessed_format()?
+            .into_decoder()?;
+        let orientation = decoder.orientation().unwrap_or(Orientation::NoTransforms);
+        let mut picture = DynamicImage::from_decoder(decoder)?;
+        picture.apply_orientation(orientation);
+
+        Ok(Self::new(picture))
     }
 
     /// The size of the picture, in pixels.
@@ -1203,19 +1213,21 @@ impl Preview<'_> {
         Size::new(self.width, self.width / self.crop.box_aspect())
     }
 
-    /// What the cut pixels depend on: the crop, the pixel width and the
-    /// picture.
+    /// What the cut pixels depend on: the crop, the pixel width, the
+    /// picture and the corner radius.
     fn key(&self) -> PreviewKey {
         (
             self.crop,
             at_least_one(self.width * PREVIEW_SCALE),
             Arc::as_ptr(&self.source.pixels) as usize,
+            (appearance::shape().s * PREVIEW_SCALE).to_bits(),
         )
     }
 }
 
-/// The crop, pixel width and picture address a preview was cut for.
-type PreviewKey = (Crop, u32, usize);
+/// The crop, pixel width, picture address and bits of the corner radius a
+/// preview was cut for.
+type PreviewKey = (Crop, u32, usize, u32);
 
 /// The tree state of a [`Preview`]: the last cut and what it was cut for.
 #[derive(Debug, Clone, Default)]
@@ -1519,5 +1531,25 @@ mod tests {
             Rectangle::new(Point::new(64.0, 24.0), Size::new(272.0, 272.0))
         );
         assert_eq!(crop_box(area, 4.0).size(), Size::new(352.0, 88.0));
+    }
+
+    #[test]
+    fn a_preview_is_cut_again_for_another_corner_radius() {
+        use oito2_ui_iced::appearance::{Appearance, Roundness};
+
+        let source = Source::new(halves(40, 20).into());
+        let crop = Crop::new(source.size());
+        let shown = preview(&source, &crop);
+        let before = shown.key();
+        assert!(before == shown.key());
+
+        appearance::set(Appearance {
+            roundness: Roundness::Square,
+            ..Appearance::default()
+        });
+        let after = shown.key();
+        appearance::set(Appearance::default());
+
+        assert!(before != after);
     }
 }

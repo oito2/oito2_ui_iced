@@ -1107,13 +1107,16 @@ impl<T: 'static, Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, T
     ) {
         let state = tree.state.downcast_ref::<State>();
         let roles = theme.roles();
-        let clip = Self::viewport(layout);
         let translation = state.translation;
 
         let active = (state.focused && crate::focus::keyboard_modality() && self.enabled())
             .then(|| self.active(state))
             .flatten();
         self.focus.borrow_mut().clone_from(&active);
+
+        let Some(clip) = Self::viewport(layout).intersection(viewport) else {
+            return;
+        };
 
         if self.enabled()
             && let Some(hovered) = self.row_at(layout, state, cursor)

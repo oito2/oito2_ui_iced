@@ -267,7 +267,7 @@ impl<'a, Message: Clone + 'a> From<TextField<'a, Message>> for Element<'a, Messa
         let input: Element<'a, Message> = if field.enabled {
             input.into()
         } else {
-            super::controls::exclude_focus(input)
+            super::controls::exclude_focus(input.on_submit_maybe(None))
         };
 
         let control = touch_target(

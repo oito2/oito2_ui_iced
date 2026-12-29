@@ -21,7 +21,7 @@ use iced::widget::{Space, column, container, scrollable};
 use iced::{Color, Event, Length, Point, mouse};
 use oito2_ui_iced::widget::diagonal_clip::{DiagonalCorner, diagonal_clip};
 use oito2_ui_iced::widget::swap::SwapEffect;
-use oito2_ui_iced::widget::{carousel, draggable, expandable, splitter, swap};
+use oito2_ui_iced::widget::{avatar, carousel, draggable, expandable, splitter, swap};
 use oito2_ui_iced::{Element, Theme};
 
 use crate::live::Live;
@@ -143,4 +143,35 @@ fn a_flipping_swap_stays_inside() {
     };
 
     assert_clipped(item, Duration::from_millis(100));
+}
+
+#[test]
+fn the_status_of_a_cut_avatar_stays_inside() {
+    let mut ui: Live<(), ()> = Live::new(
+        (200.0, 200.0),
+        (),
+        |()| {
+            column![
+                scrollable(column![
+                    avatar::avatar()
+                        .name("Ada")
+                        .size(100.0)
+                        .status(avatar::Status::Online),
+                    Space::new().height(300.0),
+                ])
+                .height(50.0),
+            ]
+            .into()
+        },
+        |(), ()| {},
+    );
+    let theme = Theme::light();
+    let color = ui.screenshot(&theme);
+    let [r, g, b, _] = theme.roles().surface.into_rgba8();
+
+    for y in 52..104 {
+        for x in 0..110 {
+            assert_eq!(color(Point::new(x as f32, y as f32)), [r, g, b], "{x} {y}");
+        }
+    }
 }

@@ -368,11 +368,23 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Draggable<'_, Me
             return;
         };
 
+        // The part of the content outside the area does not show, so a press
+        // there belongs to what is under it.
+        let pressed_outside = matches!(
+            event,
+            Event::Mouse(mouse::Event::ButtonPressed(_))
+                | Event::Touch(touch::Event::FingerPressed { .. })
+        ) && !cursor.is_over(layout.bounds());
+
         self.content.as_widget_mut().update(
             &mut tree.children[0],
             event,
             content_layout,
-            cursor,
+            if pressed_outside {
+                mouse::Cursor::Unavailable
+            } else {
+                cursor
+            },
             renderer,
             clipboard,
             shell,
@@ -393,7 +405,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Draggable<'_, Me
             | Event::Touch(touch::Event::FingerPressed { .. }) => {
                 let touch = matches!(event, Event::Touch(_));
 
-                match cursor.position_over(content) {
+                match cursor.position_over(content).filter(|_| !pressed_outside) {
                     Some(origin) if !shell.is_event_captured() => {
                         state.drag = Some(Drag {
                             origin,
@@ -499,7 +511,11 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Draggable<'_, Me
                 theme,
                 style,
                 content_layout,
-                cursor,
+                if cursor.is_over(clip) {
+                    cursor
+                } else {
+                    mouse::Cursor::Unavailable
+                },
                 &clip,
             );
 
@@ -531,7 +547,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Draggable<'_, Me
             return mouse::Interaction::Grabbing;
         }
 
-        if !cursor.is_over(content_layout.bounds()) {
+        if !cursor.is_over(content_layout.bounds()) || !cursor.is_over(layout.bounds()) {
             return mouse::Interaction::None;
         }
 

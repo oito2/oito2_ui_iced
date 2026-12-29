@@ -19,8 +19,8 @@
 //!
 //! A modal surface keeps the input: the view below receives only window
 //! events, Tab and Shift+Tab cycle the focus inside the surface, a press on
-//! the scrim publishes the dismiss message when allowed and the focus of the
-//! view below is cleared when the surface opens. A non-modal surface leaves
+//! the scrim publishes the dismiss message when allowed. The focus of the view
+//! below is cleared when the surface opens and returns when it closes. A non-modal surface leaves
 //! the view below usable beside it. Escape publishes the dismiss message,
 //! for a non-modal surface only while the focus is inside it.
 //!
@@ -39,7 +39,7 @@ use iced::keyboard::{self, key};
 use iced::{Event, Length, Padding, Point, Rectangle, Size, Vector, mouse, touch, window};
 
 use crate::animation::standard;
-use crate::focus::operations::{focus_first, focus_last, has_focus};
+use crate::focus::operations::{cycle, focus_index, has_focus};
 use crate::{Element, Theme};
 
 /// Distance a press travels along the drag axis before it drags the
@@ -233,6 +233,11 @@ struct State {
     entrance: Option<Tween>,
     /// Whether the focus moves into the surface at the next event.
     focus_pending: bool,
+    /// The index of the widget of the view below that had the focus when a
+    /// modal surface opened.
+    saved_focus: Option<usize>,
+    /// The index of the widget that takes the focus back at the next event.
+    restore: Option<usize>,
     /// Drag distance toward the edge, in pixels, from the current resting
     /// height.
     drag: f32,
@@ -411,6 +416,8 @@ where
             open,
             entrance: None,
             focus_pending: self.surface.as_ref().is_some_and(|surface| surface.modal),
+            saved_focus: None,
+            restore: None,
             drag: 0.0,
             settle: None,
             snap_seen: None,
@@ -440,6 +447,7 @@ where
             Some(surface) if !state.open => {
                 state.open = true;
                 state.focus_pending = surface.modal;
+                state.restore = None;
                 state.drag = 0.0;
                 state.settle = None;
                 state.snap_seen = None;
@@ -450,6 +458,9 @@ where
             }
             Some(_) => {}
             None => {
+                if state.open {
+                    state.restore = state.saved_focus.take();
+                }
                 state.open = false;
                 state.entrance = None;
                 state.focus_pending = false;
@@ -637,6 +648,31 @@ where
         };
 
         let (Some(surface), Some(surface_layout)) = (self.surface.as_mut(), surface_layout) else {
+            let state = tree.state.downcast_mut::<State>();
+
+            if let Some(target) = state.restore.take() {
+                let base_tree = &mut tree.children[0];
+                // The application may have moved the focus meanwhile.
+                let focused = crate::focus::run(
+                    &mut self.base,
+                    base_tree,
+                    base_layout,
+                    renderer,
+                    has_focus(),
+                );
+
+                if focused != Some(true) {
+                    let _ = crate::focus::run(
+                        &mut self.base,
+                        base_tree,
+                        base_layout,
+                        renderer,
+                        focus_index::<()>(target),
+                    );
+                    shell.request_redraw();
+                }
+            }
+
             self.base.as_widget_mut().update(
                 &mut tree.children[0],
                 event,
@@ -695,6 +731,14 @@ where
 
         if state.focus_pending {
             state.focus_pending = false;
+            state.saved_focus = crate::focus::run(
+                &mut self.base,
+                base_tree,
+                base_layout,
+                renderer,
+                operation::focusable::count(),
+            )
+            .and_then(|count| count.focused);
 
             let _ = crate::focus::run(
                 &mut self.base,
@@ -771,6 +815,8 @@ where
                                 if let Some(message) = surface.on_dismiss.clone() {
                                     shell.publish(message);
                                 }
+                                // In place again if the app keeps it open.
+                                state.settle = Some(Tween::new(state.drag, surface.settle));
                             }
                             Release::Snap(index) => {
                                 if let Some(snaps) = surface.snaps.as_ref()
@@ -861,12 +907,12 @@ where
                     modifiers,
                     ..
                 }) if surface.modal => {
-                    cycle(
+                    let _ = crate::focus::run(
                         &mut surface.content,
                         surface_tree,
                         surface_layout,
                         renderer,
-                        !modifiers.shift(),
+                        cycle::<()>(modifiers.shift()),
                     );
                     shell.capture_event();
                     shell.request_redraw();
@@ -1094,51 +1140,6 @@ where
 
         (!overlays.is_empty()).then(|| overlay::Group::with_children(overlays).overlay())
     }
-}
-
-/// Moves the focus to the next focusable widget of `content`, or the
-/// previous one when not `forward`, wrapping around at the ends.
-fn cycle<Message>(
-    content: &mut Element<'_, Message>,
-    tree: &mut Tree,
-    layout: Layout<'_>,
-    renderer: &iced::Renderer,
-    forward: bool,
-) {
-    let Some(count) = crate::focus::run(
-        content,
-        tree,
-        layout,
-        renderer,
-        operation::focusable::count(),
-    ) else {
-        return;
-    };
-
-    let wrap = match (count.focused, forward) {
-        (None, _) => true,
-        (Some(focused), true) => focused + 1 >= count.total,
-        (Some(focused), false) => focused == 0,
-    };
-
-    let _ = match (wrap, forward) {
-        (true, true) => crate::focus::run(content, tree, layout, renderer, focus_first::<()>()),
-        (true, false) => crate::focus::run(content, tree, layout, renderer, focus_last::<()>()),
-        (false, true) => crate::focus::run(
-            content,
-            tree,
-            layout,
-            renderer,
-            operation::focusable::focus_next::<()>(),
-        ),
-        (false, false) => crate::focus::run(
-            content,
-            tree,
-            layout,
-            renderer,
-            operation::focusable::focus_previous::<()>(),
-        ),
-    };
 }
 
 impl<'a, Message> From<Layer<'a, Message>> for Element<'a, Message>

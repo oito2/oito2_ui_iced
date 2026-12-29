@@ -126,15 +126,10 @@ mod parsed {
     use std::cell::Cell;
     use std::rc::Rc;
 
-    use iced::advanced::layout::{self, Layout};
-    use iced::advanced::widget::operation::Operation;
-    use iced::advanced::widget::{Id, Tree, Widget, tree};
-    use iced::advanced::{Clipboard, Shell, overlay, renderer};
+    use iced::advanced::widget::Id;
     use iced::widget::text::{IntoFragment, LineHeight};
     use iced::widget::{Column, Row, Space, Stack, container, text_input};
-    use iced::{
-        Alignment, Element as IcedElement, Event, Length, Padding, Rectangle, Size, Vector, mouse,
-    };
+    use iced::{Alignment, Element as IcedElement, Length, Padding, alignment};
 
     use super::{VALUE_STYLE, vertical_padding};
     use crate::appearance;
@@ -145,10 +140,12 @@ mod parsed {
     use crate::theme::text_input::Class as InputClass;
     use crate::tokens::typography;
     use crate::widget::calendar::{Pick, calendar};
+    use crate::widget::focus_watch::FocusWatch;
+    use crate::widget::helpers::ReadingDirection;
     use crate::widget::search::host::{Effects, Host, Msg, Reconcile, Signal};
     use crate::widget::touch_target::touch_target;
     use crate::widget::{button, controls, number_entry, popover, segment_group, styled_text};
-    use crate::{Element, Theme, density};
+    use crate::{Element, density};
 
     /// The width of the hour and minute entries of the time popover.
     const NUMBER_WIDTH: f32 = 112.0;
@@ -338,6 +335,18 @@ mod parsed {
             self.draft = text;
         }
 
+        /// Writes the last valid text again in the format of `rules`.
+        /// Returns whether the field changed.
+        fn reformat<R: Rules<Value = T>>(&mut self, rules: &R) -> bool {
+            match (self.error, self.valid) {
+                (None, Some(value)) => {
+                    self.set(rules, value);
+                    true
+                }
+                _ => false,
+            }
+        }
+
         /// The error to show, once the field lost the focus or was
         /// submitted.
         fn visible_error(&self) -> Option<&'static str> {
@@ -414,6 +423,8 @@ mod parsed {
         /// Whether the error changed outside an edit and is published on
         /// the next event.
         pending: bool,
+        /// The language the texts are written in.
+        locale: Option<&'static str>,
     }
 
     /// The own events of an entry.
@@ -454,6 +465,7 @@ mod parsed {
         date_id: Option<Id>,
         time_id: Option<Id>,
         width: Length,
+        direction: ReadingDirection,
     }
 
     impl<'a, Message: Clone + 'a> Spec<'a, Message> {
@@ -486,6 +498,7 @@ mod parsed {
                 date_id: None,
                 time_id: None,
                 width: Length::Fill,
+                direction: ReadingDirection::default(),
             }
         }
 
@@ -616,6 +629,16 @@ mod parsed {
         fn reconcile(&self, state: &mut EntryState) -> Reconcile {
             let (date, time) = self.value;
             let mut rebuild = false;
+            let tag = self.date.localizations.locale().tag();
+
+            if state
+                .locale
+                .replace(tag)
+                .is_some_and(|previous| previous != tag)
+            {
+                rebuild |= state.date.reformat(&self.date);
+                rebuild |= state.time.reformat(&self.time);
+            }
 
             if self.kind.has_date() {
                 rebuild |= state.date.sync(&self.date, Some(date), None);
@@ -673,16 +696,21 @@ mod parsed {
                 Some(part)
             });
 
+            let start = appearance::spacing().md;
+            let end = if toggle.is_some() { slot } else { start };
+            let rtl = self.direction.is_rtl();
+            let (left, right) = if rtl { (end, start) } else { (start, end) };
+
+            if rtl {
+                input = input.align_x(alignment::Horizontal::Right);
+            }
+
             let input = input
                 .padding(Padding {
                     top: vertical,
                     bottom: vertical,
-                    left: appearance::spacing().md,
-                    right: if toggle.is_some() {
-                        slot
-                    } else {
-                        appearance::spacing().md
-                    },
+                    left,
+                    right,
                 })
                 .size(VALUE_STYLE.scaled_size())
                 .line_height(LineHeight::Absolute(
@@ -704,9 +732,8 @@ mod parsed {
                 controls::exclude_focus(input)
             };
 
-            let mut decorations = Row::new()
-                .height(Length::Fixed(height))
-                .push(Space::new().width(Length::Fill));
+            let mut decorations: Vec<Element<'a, Msg<Message, EntryEvent>>> =
+                vec![Space::new().width(Length::Fill).into()];
 
             if let Some(toggle) = toggle {
                 let strings = self.date.localizations;
@@ -717,12 +744,16 @@ mod parsed {
                     Part::Time => button::icon_button(lucide::CLOCK).tooltip(strings.select_time()),
                 };
 
-                decorations = decorations.push(
+                decorations.push(
                     container(trailing.on_press(Msg::App(toggle)))
                         .center_x(Length::Fixed(slot))
-                        .center_y(Length::Fixed(height)),
+                        .center_y(Length::Fixed(height))
+                        .into(),
                 );
             }
+
+            let decorations = Row::with_children(self.direction.arrange(decorations))
+                .height(Length::Fixed(height));
 
             touch_target(
                 Stack::new()
@@ -745,6 +776,7 @@ mod parsed {
                 .limits(self.date.first, self.date.last)
                 .selected(selected)
                 .autofocus(true)
+                .direction(self.direction)
                 .localizations(&self.date.localizations);
 
             if let Some(selectable) = self.date.selectable.clone() {
@@ -830,17 +862,21 @@ mod parsed {
                     .on_change(move |value| pick(Time::new(hour, value as u32)))
             };
 
-            let mut row = Row::new()
-                .spacing(appearance::spacing().xs)
-                .align_y(Alignment::Center)
-                .push(hour_entry)
-                .push(styled_text(":", VALUE_STYLE))
-                .push(minute_entry);
+            // Hours come before minutes in every reading direction.
+            let mut row = vec![
+                Row::new()
+                    .spacing(appearance::spacing().xs)
+                    .align_y(Alignment::Center)
+                    .push(hour_entry)
+                    .push(styled_text(":", VALUE_STYLE))
+                    .push(minute_entry)
+                    .into(),
+            ];
 
             if twelve {
                 let strings = rules.localizations;
 
-                row = row.push(
+                row.push(
                     container(
                         segment_group::segment_group(
                             [
@@ -853,13 +889,22 @@ mod parsed {
                             let hour = hour % 12 + if to_pm { 12 } else { 0 };
 
                             pick(Time::new(hour, minute))
-                        }),
+                        })
+                        .direction(self.direction),
                     )
-                    .padding(Padding::ZERO.left(appearance::spacing().sm)),
+                    .padding(if self.direction.is_rtl() {
+                        Padding::ZERO.right(appearance::spacing().sm)
+                    } else {
+                        Padding::ZERO.left(appearance::spacing().sm)
+                    })
+                    .into(),
                 );
             }
 
-            row.into()
+            Row::with_children(self.direction.arrange(row))
+                .spacing(appearance::spacing().xs)
+                .align_y(Alignment::Center)
+                .into()
         }
 
         /// The label, field, popover and error of `part`.
@@ -893,6 +938,7 @@ mod parsed {
                 };
                 let mut anchor = popover(control, panel)
                     .open(self.open == Some(part))
+                    .direction(self.direction)
                     .max_width(popover::MAX_WIDTH + 2.0 * (number_width() - NUMBER_WIDTH))
                     .padding(appearance::spacing().sm);
 
@@ -907,6 +953,7 @@ mod parsed {
 
             let mut column = Column::new()
                 .spacing(appearance::spacing().xs)
+                .align_x(self.direction.start())
                 .push(styled_text(label, typography::BODY_MEDIUM).class(TextClass::Variant))
                 .push(field);
 
@@ -925,16 +972,17 @@ mod parsed {
             let content: Element<'a, Msg<Message, EntryEvent>> = match self.kind {
                 Kind::Date => self.part_view(state, Part::Date),
                 Kind::Time => self.part_view(state, Part::Time),
-                Kind::DateTime => Row::new()
-                    .spacing(appearance::spacing().sm)
-                    .align_y(Alignment::Start)
-                    .push(
-                        container(self.part_view(state, Part::Date)).width(Length::FillPortion(3)),
-                    )
-                    .push(
-                        container(self.part_view(state, Part::Time)).width(Length::FillPortion(2)),
-                    )
-                    .into(),
+                Kind::DateTime => Row::with_children(self.direction.arrange(vec![
+                    container(self.part_view(state, Part::Date))
+                        .width(Length::FillPortion(3))
+                        .into(),
+                    container(self.part_view(state, Part::Time))
+                        .width(Length::FillPortion(2))
+                        .into(),
+                ]))
+                .spacing(appearance::spacing().sm)
+                .align_y(Alignment::Start)
+                .into(),
             };
 
             container(content).width(self.width).into()
@@ -1060,6 +1108,14 @@ mod parsed {
             self
         }
 
+        /// Sets the reading direction, which mirrors the fields and their
+        /// popovers.
+        #[must_use]
+        pub fn direction(mut self, direction: ReadingDirection) -> Self {
+            self.spec.direction = direction;
+            self
+        }
+
         /// Sets the width (the available width by default).
         #[must_use]
         pub fn width(mut self, width: impl Into<Length>) -> Self {
@@ -1159,6 +1215,14 @@ mod parsed {
         #[must_use]
         pub fn id(mut self, id: impl Into<Id>) -> Self {
             self.spec.time_id = Some(id.into());
+            self
+        }
+
+        /// Sets the reading direction, which mirrors the fields and their
+        /// popovers.
+        #[must_use]
+        pub fn direction(mut self, direction: ReadingDirection) -> Self {
+            self.spec.direction = direction;
             self
         }
 
@@ -1295,6 +1359,14 @@ mod parsed {
             self
         }
 
+        /// Sets the reading direction, which mirrors the fields and their
+        /// popovers.
+        #[must_use]
+        pub fn direction(mut self, direction: ReadingDirection) -> Self {
+            self.spec.direction = direction;
+            self
+        }
+
         /// Sets the width (the available width by default).
         #[must_use]
         pub fn width(mut self, width: impl Into<Length>) -> Self {
@@ -1306,159 +1378,6 @@ mod parsed {
     impl<'a, Message: Clone + 'a> From<DateTimeEntry<'a, Message>> for Element<'a, Message> {
         fn from(entry: DateTimeEntry<'a, Message>) -> Self {
             entry.spec.build()
-        }
-    }
-
-    /// Publishes `on_blur` when the focus leaves `content`, observed on the
-    /// next event after it moves.
-    struct FocusWatch<'a, Message> {
-        content: Element<'a, Message>,
-        on_blur: Message,
-    }
-
-    impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for FocusWatch<'_, Message> {
-        fn tag(&self) -> tree::Tag {
-            tree::Tag::of::<bool>()
-        }
-
-        fn state(&self) -> tree::State {
-            tree::State::new(false)
-        }
-
-        fn children(&self) -> Vec<Tree> {
-            vec![Tree::new(&self.content)]
-        }
-
-        fn diff(&self, tree: &mut Tree) {
-            tree.diff_children(std::slice::from_ref(&self.content));
-        }
-
-        fn size(&self) -> Size<Length> {
-            self.content.as_widget().size()
-        }
-
-        fn size_hint(&self) -> Size<Length> {
-            self.content.as_widget().size_hint()
-        }
-
-        fn layout(
-            &mut self,
-            tree: &mut Tree,
-            renderer: &iced::Renderer,
-            limits: &layout::Limits,
-        ) -> layout::Node {
-            self.content
-                .as_widget_mut()
-                .layout(&mut tree.children[0], renderer, limits)
-        }
-
-        fn operate(
-            &mut self,
-            tree: &mut Tree,
-            layout: Layout<'_>,
-            renderer: &iced::Renderer,
-            operation: &mut dyn Operation,
-        ) {
-            self.content.as_widget_mut().operate(
-                &mut tree.children[0],
-                layout,
-                renderer,
-                operation,
-            );
-        }
-
-        fn update(
-            &mut self,
-            tree: &mut Tree,
-            event: &Event,
-            layout: Layout<'_>,
-            cursor: mouse::Cursor,
-            renderer: &iced::Renderer,
-            clipboard: &mut dyn Clipboard,
-            shell: &mut Shell<'_, Message>,
-            viewport: &Rectangle,
-        ) {
-            let Tree {
-                state, children, ..
-            } = tree;
-            let Some(child) = children.first_mut() else {
-                return;
-            };
-
-            self.content.as_widget_mut().update(
-                child, event, layout, cursor, renderer, clipboard, shell, viewport,
-            );
-
-            let focused = crate::focus::run(
-                &mut self.content,
-                child,
-                layout,
-                renderer,
-                crate::focus::operations::has_focus(),
-            )
-            .unwrap_or(false);
-            let was_focused = state.downcast_mut::<bool>();
-
-            if *was_focused && !focused {
-                shell.publish(self.on_blur.clone());
-            }
-
-            *was_focused = focused;
-        }
-
-        fn draw(
-            &self,
-            tree: &Tree,
-            renderer: &mut iced::Renderer,
-            theme: &Theme,
-            style: &renderer::Style,
-            layout: Layout<'_>,
-            cursor: mouse::Cursor,
-            viewport: &Rectangle,
-        ) {
-            self.content.as_widget().draw(
-                &tree.children[0],
-                renderer,
-                theme,
-                style,
-                layout,
-                cursor,
-                viewport,
-            );
-        }
-
-        fn mouse_interaction(
-            &self,
-            tree: &Tree,
-            layout: Layout<'_>,
-            cursor: mouse::Cursor,
-            viewport: &Rectangle,
-            renderer: &iced::Renderer,
-        ) -> mouse::Interaction {
-            self.content.as_widget().mouse_interaction(
-                &tree.children[0],
-                layout,
-                cursor,
-                viewport,
-                renderer,
-            )
-        }
-
-        fn overlay<'b>(
-            &'b mut self,
-            tree: &'b mut Tree,
-            layout: Layout<'b>,
-            renderer: &iced::Renderer,
-            viewport: &Rectangle,
-            translation: Vector,
-        ) -> Option<overlay::Element<'b, Message, Theme, iced::Renderer>> {
-            self.content.as_widget_mut().overlay(
-                &mut tree.children[0],
-                layout,
-                renderer,
-                viewport,
-                translation,
-            )
         }
     }
 

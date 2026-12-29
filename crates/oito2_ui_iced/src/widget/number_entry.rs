@@ -64,9 +64,11 @@ use iced::widget::{Column, text_input};
 use iced::{Event, Length, Point, Rectangle, alignment, mouse};
 
 #[cfg(feature = "svg")]
+use super::helpers::{ReadingDirection, WHEEL_LINE};
+#[cfg(feature = "svg")]
 use super::search::field_control;
 #[cfg(feature = "svg")]
-use super::search::host::{Context, Effects, Host, Msg, Reconcile, Signal};
+use super::search::host::{Context, Effects, Host, Msg, Reconcile, Signal, Situation};
 #[cfg(feature = "svg")]
 use super::{button, styled_text};
 #[cfg(feature = "svg")]
@@ -116,6 +118,7 @@ pub fn number_entry<'a, Message: Clone + 'a>(
             page_step: None,
             decimals: 0,
             format: Format::new(localizations.locale().tag()),
+            direction: ReadingDirection::default(),
         },
         on_change: None,
         decrease_label: localizations.decrease(),
@@ -138,6 +141,7 @@ struct Config {
     page_step: Option<f64>,
     decimals: usize,
     format: Format,
+    direction: ReadingDirection,
 }
 
 #[cfg(feature = "svg")]
@@ -236,6 +240,14 @@ impl<'a, Message: Clone + 'a> NumberEntry<'a, Message> {
         self
     }
 
+    /// Sets the reading direction, which mirrors the field and the drag on
+    /// its buttons.
+    #[must_use]
+    pub fn direction(mut self, direction: ReadingDirection) -> Self {
+        self.config.direction = direction;
+        self
+    }
+
     /// Sets the width (the available width by default).
     #[must_use]
     pub fn width(mut self, width: impl Into<Length>) -> Self {
@@ -278,6 +290,15 @@ struct EntryState {
     shown: Option<(u64, usize, &'static str)>,
     /// The drag on the buttons, while the left button is held on them.
     scrub: Option<Scrub>,
+    /// The value last published since the last view of the app.
+    published: Option<f64>,
+    /// The limits the field was shown for.
+    limits: Option<(f64, f64)>,
+    /// Whether new limits left the value outside them, to be moved on the
+    /// next event.
+    outside: bool,
+    /// The pixels scrolled since the last step of the wheel.
+    wheel: f32,
 }
 
 /// The behaviour of a number entry, shared by its view and its handler.
@@ -321,9 +342,10 @@ impl<Message> Logic<'_, Message> {
         state.draft = Some(config.format(next));
         state.edited = false;
 
-        if next != config.value
+        if next != state.published.unwrap_or(config.value)
             && let Some(on_change) = &self.on_change
         {
+            state.published = Some(next);
             effects.publish(on_change(next));
         }
 
@@ -379,12 +401,16 @@ impl<Message> Logic<'_, Message> {
     }
 
     /// The area of the buttons at the end of the input.
-    fn buttons(context: &Context) -> Option<Rectangle> {
+    fn buttons(&self, context: &Context) -> Option<Rectangle> {
         let input = context.input_bounds?;
         let width = (density::slot_length() * 2.0).min(input.width);
 
         Some(Rectangle {
-            x: input.x + input.width - width,
+            x: if self.config.direction.is_rtl() {
+                input.x
+            } else {
+                input.x + input.width - width
+            },
             width,
             ..input
         })
@@ -400,8 +426,9 @@ impl<Message> Logic<'_, Message> {
     ) {
         match event {
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) if self.enabled() => {
-                if let Some(position) =
-                    Self::buttons(context).and_then(|buttons| context.cursor.position_over(buttons))
+                if let Some(position) = self
+                    .buttons(context)
+                    .and_then(|buttons| context.cursor.position_over(buttons))
                 {
                     state.scrub = Some(Scrub {
                         x: position.x,
@@ -417,7 +444,12 @@ impl<Message> Logic<'_, Message> {
                     return;
                 };
 
-                scrub.distance += x - scrub.x;
+                let moved = x - scrub.x;
+                scrub.distance += if self.config.direction.is_rtl() {
+                    -moved
+                } else {
+                    moved
+                };
                 scrub.x = *x;
 
                 while scrub.distance.abs() >= SCRUB_DISTANCE {
@@ -470,7 +502,13 @@ impl<Message> Logic<'_, Message> {
             }
             Signal::Focus(false) => self.commit(state, effects),
             Signal::Focus(true) => {}
-            Signal::Before(event, context) => self.scrub(state, event, context, effects),
+            Signal::Before(event, context) => {
+                if std::mem::take(&mut state.outside) && self.enabled() {
+                    self.set(state, self.config.value, effects);
+                }
+
+                self.scrub(state, event, context, effects);
+            }
             Signal::After(
                 Event::Keyboard(keyboard::Event::KeyPressed {
                     key: keyboard::Key::Named(key),
@@ -486,19 +524,23 @@ impl<Message> Logic<'_, Message> {
             Signal::After(Event::Mouse(mouse::Event::WheelScrolled { delta }), context)
                 if context.input_focused && context.cursor.is_over(context.bounds) =>
             {
-                let y = match delta {
-                    mouse::ScrollDelta::Lines { y, .. } | mouse::ScrollDelta::Pixels { y, .. } => {
-                        *y
+                let (y, steps) = match *delta {
+                    mouse::ScrollDelta::Lines { y, .. } if y == 0.0 => (y, 0.0),
+                    mouse::ScrollDelta::Lines { y, .. } => (y, y.signum()),
+                    mouse::ScrollDelta::Pixels { y, .. } => {
+                        state.wheel += y;
+                        let steps = (state.wheel / WHEEL_LINE).trunc();
+                        state.wheel -= steps * WHEEL_LINE;
+
+                        (y, steps)
                     }
                 };
 
+                if steps != 0.0 {
+                    self.step_by(state, f64::from(steps) * self.config.step, effects);
+                }
+
                 if y != 0.0 {
-                    let step = if y > 0.0 {
-                        self.config.step
-                    } else {
-                        -self.config.step
-                    };
-                    self.step_by(state, step, effects);
                     effects.capture();
                 }
             }
@@ -508,10 +550,32 @@ impl<Message> Logic<'_, Message> {
 
     /// Reconciles the state with the value, the decimals and the format:
     /// a new value or number of decimals replaces the text of the field,
-    /// except while the user is typing in it, and so does a new format while
-    /// the field has no focus.
-    fn reconcile(&self, state: &mut EntryState, focused: bool) -> Reconcile {
+    /// except while the user is typing in it, and so do a published value the
+    /// app did not take and, while the field has no focus, a new format. New
+    /// limits move a value outside them on the next event.
+    fn reconcile(&self, state: &mut EntryState, situation: Situation) -> Reconcile {
         let config = &self.config;
+        let Situation { focused, fresh } = situation;
+        let editing = focused && state.edited;
+
+        // A new view already carries the answer to the last published value.
+        let refused = fresh
+            && state
+                .published
+                .take()
+                .is_some_and(|published| published != config.value);
+
+        let limits = (config.min, config.max);
+
+        if state
+            .limits
+            .replace(limits)
+            .is_some_and(|previous| previous != limits)
+            && !editing
+        {
+            state.outside = config.value < config.min || config.value > config.max;
+        }
+
         let shown = (
             config.value.to_bits(),
             config.decimals,
@@ -526,9 +590,7 @@ impl<Message> Logic<'_, Message> {
             None => false,
         };
 
-        let editing = focused && state.edited;
-
-        if replace && !editing && state.draft.is_some() {
+        if (replace || refused) && !editing && state.draft.is_some() {
             state.draft = None;
             state.edited = false;
 
@@ -564,13 +626,18 @@ impl<'a, Message: Clone + 'a> From<NumberEntry<'a, Message>> for Element<'a, Mes
         let view = move |state: &EntryState| -> Element<'a, Msg<Message, Entry>> {
             let logic = &view_logic;
             let config = &logic.config;
+            let direction = config.direction;
             let text = logic.text(state);
             let current = logic.current(state);
 
             let mut input = text_input(&placeholder, &text)
                 .on_input(|text| Msg::Own(Entry::Input(text)))
                 .on_submit(Msg::Own(Entry::Submit))
-                .align_x(alignment::Horizontal::Right);
+                .align_x(if direction.is_rtl() {
+                    alignment::Horizontal::Left
+                } else {
+                    alignment::Horizontal::Right
+                });
 
             if let Some(id) = &id {
                 input = input.id(id.clone());
@@ -589,7 +656,10 @@ impl<'a, Message: Clone + 'a> From<NumberEntry<'a, Message>> for Element<'a, Mes
                         .then_some(Msg::Own(Entry::Step(true))),
                 );
 
-            let mut column = Column::new().spacing(appearance::spacing().xs).width(width);
+            let mut column = Column::new()
+                .spacing(appearance::spacing().xs)
+                .width(width)
+                .align_x(direction.start());
 
             if let Some(label) = &label {
                 column = column.push(
@@ -603,6 +673,7 @@ impl<'a, Message: Clone + 'a> From<NumberEntry<'a, Message>> for Element<'a, Mes
                     0.0,
                     vec![decrease.into(), increase.into()],
                     false,
+                    direction,
                 ))
                 .into()
         };
@@ -612,7 +683,7 @@ impl<'a, Message: Clone + 'a> From<NumberEntry<'a, Message>> for Element<'a, Mes
         Host::new(view, move |state, signal, effects| {
             handler_logic.handle(state, signal, effects);
         })
-        .reconcile(move |state, focused| logic.reconcile(state, focused))
+        .reconcile(move |state, situation| logic.reconcile(state, situation))
         .into()
     }
 }

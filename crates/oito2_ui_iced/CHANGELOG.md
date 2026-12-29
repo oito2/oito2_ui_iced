@@ -44,6 +44,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `steps::description` takes the current step and whether the step has an error, in place of its state: a current step with an error says both.
 - An `option_button` is as tall as the control height of the density.
 - A text segment of a `segmented_entry` is wide enough for wide letters.
+- `AsyncListController::set_sort` returns no request when the sort is the current one, and after a cancelled reload there is no further page until the next `reload`.
+- `KeyChord::new` lower-cases a character key, as `KeyChord::character` does.
+- In a tree view, a name being edited is kept while its row is out of view; scrolling no longer ends it, and F2 brings the row into view.
 
 ### Fixed
 
@@ -84,6 +87,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The page numbers of a pagination have the group separator of the locale.
 - `Localizations::parse_time` refuses a text longer than 32 characters.
 - A PIN entry asks the keyboard not to learn the code.
+- `Date::from_unix_days` returns `None` for any number of days out of range, and `Format::parse_number` for a number too large.
+- Control, Alt or Command with Tab are left to the application by `focus::navigation`.
+- The placeholder of a disabled text editor is dimmed.
+- After a dialog, sheet or command palette closes, the focus returns to the widget that had it.
+- A sheet or dialog that the application keeps open after a dismissing drag goes back to its place.
+- A press outside a popover that stays open moves the keyboard to the widget pressed.
+- The highlighted item of a menu taller than the window scrolls into view.
+- A floating panel shown inside a smaller area drags and resizes from where it shows.
+- Pane dividers follow the pointer inside a scrolled page, and a double click opens a middle pane collapsed to nothing.
+- Content hidden by a pane, page, swap or alternative arrangement gives up the focus, and so does a disabled `focusable`.
+- Tags fields, PIN entries, password fields and number entries follow the value of the application when it refuses, clears or limits a change.
+- The "x" of a tag answers to touch.
+- A disabled text, password, search or autocomplete field no longer submits.
+- A date typed in a date entry is written again when the language changes, in place of being read with the day and month swapped.
+- Leaving a channel field of the color picker applies its value.
+- Escape on an empty search field is left to the dialog around it.
+- A touchpad over a number entry steps once per line, not once per event.
+- Picking an option of an autocomplete field closes its list whatever text the application shows.
+- Tab and chip bars leave the wheel to the page when they cannot move, and the first turn of the wheel over them scrolls.
+- The arrows of a scrolling chip bar answer to touch, and the forward arrow is gone at the end.
+- The arrow keys of a tab bar start at the tab the application selected.
+- The focus of a widget inside a tree row follows its row while the tree scrolls, and popovers inside such popovers show.
+- Selecting a radio list tile keeps its animation and focus.
+- A slider without length has only its start in place of an invalid value.
+- A press on the part of a draggable cut off by its container goes to what shows there.
+- The status dot of an avatar partly scrolled out of view stays inside the scrollable.
+- A timer or an automatic carousel with a very long time no longer ends the application.
 
 ### Added
 
@@ -137,3 +167,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `CopyButton::clear_after`: clears the clipboard some time after a copy.
 - `PinEntry::paste_label`: a menu with the paste action.
 - A marquee pauses and resumes with a click, Enter or Space, and `Marquee::id`.
+- `direction` on date, time, date and time, and number entries; the bar of a detail page follows its direction too.

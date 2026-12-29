@@ -93,9 +93,11 @@ pub mod usage_bar;
 pub mod week_schedule;
 
 pub(crate) mod arrange;
+pub(crate) mod focus_watch;
 mod focusable;
 mod min_size;
 pub(crate) mod resize_handle;
+mod reveal;
 mod tooltip;
 mod typography;
 

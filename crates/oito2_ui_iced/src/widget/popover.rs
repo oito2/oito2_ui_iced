@@ -55,15 +55,15 @@
 //! ```
 
 use iced::advanced::layout::{self, Layout};
-use iced::advanced::widget::operation::focusable::{Count, count};
-use iced::advanced::widget::operation::{self, Focusable, Operation, Outcome};
-use iced::advanced::widget::{Id, Tree, Widget, tree};
+use iced::advanced::widget::operation::{self, Operation, Outcome};
+use iced::advanced::widget::{Tree, Widget, tree};
 use iced::advanced::{Clipboard, Shell, overlay, renderer};
 use iced::keyboard::{self, key};
 use iced::{Element, Event, Length, Padding, Rectangle, Size, Vector, mouse, touch};
 
 use crate::Theme;
 use crate::appearance;
+use crate::focus::operations::{cycle, focus_first, has_focus, unfocus};
 pub use crate::overlay::anchored::{Alignment, Anchored, Placement};
 use crate::widget::helpers::ReadingDirection;
 
@@ -216,6 +216,8 @@ struct State {
     open: bool,
     change: Option<Change>,
     focus_inside: bool,
+    /// Whether the last view asked for the focus in the panel.
+    focus_on_open: bool,
 }
 
 impl<Message, Renderer> Popover<'_, Message, Renderer>
@@ -242,6 +244,7 @@ where
             open: self.open,
             change: self.open.then_some(Change::Opened),
             focus_inside: false,
+            focus_on_open: self.focus_on_open,
         })
     }
 
@@ -259,7 +262,11 @@ where
             } else {
                 Change::Closed
             });
+        } else if self.open && self.focus_on_open && !state.focus_on_open {
+            // The open panel is asked to take the focus after all.
+            state.change = Some(Change::Opened);
         }
+        state.focus_on_open = self.focus_on_open;
 
         if let Some(child) = tree.children.first_mut() {
             child.diff(self.inner());
@@ -302,7 +309,7 @@ where
                         child,
                         layout,
                         renderer,
-                        crate::focus::operations::focus_first::<()>(),
+                        focus_first::<()>(),
                     );
                 }
 
@@ -444,19 +451,9 @@ where
             let layout = Layout::new(&node);
 
             if self.focus_on_open {
-                let _ = run_overlay(
-                    &mut self.inner,
-                    layout,
-                    renderer,
-                    crate::focus::operations::focus_first::<()>(),
-                );
-                self.state.focus_inside = run_overlay(
-                    &mut self.inner,
-                    layout,
-                    renderer,
-                    crate::focus::operations::has_focus(),
-                )
-                .unwrap_or(false);
+                let _ = run_overlay(&mut self.inner, layout, renderer, focus_first::<()>());
+                self.state.focus_inside =
+                    run_overlay(&mut self.inner, layout, renderer, has_focus()).unwrap_or(false);
             } else {
                 let _ = run_overlay(&mut self.inner, layout, renderer, unfocus::<()>());
                 self.state.focus_inside = false;
@@ -501,6 +498,11 @@ where
                 !layout.bounds().contains(point) && !self.anchor.contains(point)
             })
         {
+            // The press may focus a widget of the view, so the panel gives
+            // up the keyboard.
+            let _ = run_overlay(&mut self.inner, layout, renderer, unfocus::<()>());
+            self.state.focus_inside = false;
+            shell.request_redraw();
             return;
         }
 
@@ -526,13 +528,8 @@ where
             .as_overlay_mut()
             .update(event, layout, cursor, renderer, clipboard, shell);
 
-        self.state.focus_inside = run_overlay(
-            &mut self.inner,
-            layout,
-            renderer,
-            crate::focus::operations::has_focus(),
-        )
-        .unwrap_or(false);
+        self.state.focus_inside =
+            run_overlay(&mut self.inner, layout, renderer, has_focus()).unwrap_or(false);
     }
 
     fn mouse_interaction(
@@ -615,62 +612,4 @@ where
             Outcome::None => return None,
         }
     }
-}
-
-/// Focuses the focusable widget at `target`, in layout order, and
-/// unfocuses every other one.
-struct FocusAt {
-    target: usize,
-    current: usize,
-}
-
-impl<T> Operation<T> for FocusAt {
-    fn focusable(&mut self, _id: Option<&Id>, _bounds: Rectangle, state: &mut dyn Focusable) {
-        if self.current == self.target {
-            state.focus();
-        } else {
-            state.unfocus();
-        }
-
-        self.current += 1;
-    }
-
-    fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation<T>)) {
-        operate(self);
-    }
-}
-
-/// Unfocuses every focusable widget.
-pub(crate) fn unfocus<T>() -> impl Operation<T> {
-    FocusAt {
-        target: usize::MAX,
-        current: 0,
-    }
-}
-
-/// Moves the focus to the next focusable widget, or to the previous one
-/// when `backward` is true, wrapping around at the ends.
-fn cycle<T>(backward: bool) -> impl Operation<T>
-where
-    T: Send + 'static,
-{
-    let choose: fn(Count) -> FocusAt = if backward {
-        |count| FocusAt {
-            target: match count.focused {
-                Some(focused) => (focused + count.total - 1) % count.total.max(1),
-                None => count.total.saturating_sub(1),
-            },
-            current: 0,
-        }
-    } else {
-        |count| FocusAt {
-            target: match count.focused {
-                Some(focused) => (focused + 1) % count.total.max(1),
-                None => 0,
-            },
-            current: 0,
-        }
-    };
-
-    operation::then(count(), choose)
 }

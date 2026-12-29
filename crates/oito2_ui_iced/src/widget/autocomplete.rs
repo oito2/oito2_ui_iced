@@ -452,6 +452,8 @@ struct State {
     /// The label of the last picked option, which keeps the panel closed
     /// while the text equals it.
     picked: Option<String>,
+    /// Whether the next change of the text answers a pick.
+    picking: bool,
     /// The index of the highlighted option.
     highlight: usize,
     /// Whether the highlighted option must be scrolled into view.
@@ -466,7 +468,7 @@ impl State {
         }
 
         if self.value.is_some() {
-            self.hidden = false;
+            self.hidden = std::mem::take(&mut self.picking);
             self.highlight = 0;
         }
 
@@ -534,6 +536,8 @@ fn pick<Message>(
     shell: &mut Shell<'_, Message>,
 ) {
     state.picked = labels.get(index).cloned();
+    state.hidden = true;
+    state.picking = true;
 
     for message in pick(index) {
         shell.publish(message);
@@ -597,6 +601,8 @@ impl<'a, Message: 'a> Widget<Message, Theme, iced::Renderer> for Combo<'a, Messa
         } = tree;
         let state = state.downcast_mut::<State>();
         state.reconcile(&self.value);
+        // The new view is the answer to a pick, even with the same text.
+        state.picking = false;
         let content = (self.view)(state.key(self.labels.len()));
 
         if let Some(child) = children.first_mut() {

@@ -22,10 +22,12 @@ use oito2_ui_iced_test_utils as support;
 
 use std::path::PathBuf;
 
+use iced::advanced::renderer::Headless;
 use iced::keyboard::key::Named;
 use iced::time::Instant;
-use iced::widget::container;
+use iced::widget::{Space, container};
 use iced::{Event, Point, Size, mouse, window};
+use iced_test::runtime::user_interface::{Cache, UserInterface};
 use iced_test::{selector, simulator};
 use oito2_ui_iced::l10n::Localizations;
 use oito2_ui_iced::{Element, Theme, focus};
@@ -272,4 +274,69 @@ fn drop_zone_disabled_dark() {
 
     let snapshot = ui.snapshot(&Theme::dark()).expect("snapshot");
     support::golden!(&snapshot, "drop_zone_disabled_dark");
+}
+
+/// The color inside the top start corner of a zone after showing each view
+/// of `rounds` and sending it its events.
+fn fill_after(rounds: Vec<(DropZone<'static, Message>, Vec<window::Event>)>) -> [u8; 3] {
+    let settings = support::settings();
+    let _fonts = simulator::Simulator::<()>::with_settings(support::settings(), Space::new());
+    let mut renderer =
+        iced_test::futures::futures::executor::block_on(<iced::Renderer as Headless>::new(
+            settings.default_font,
+            settings.default_text_size,
+            Some("tiny-skia"),
+        ))
+        .expect("the software renderer");
+    let theme = Theme::light();
+    let mut cache = Cache::new();
+
+    for (zone, events) in rounds {
+        let mut ui = UserInterface::build(view(zone), SIZE, cache, &mut renderer);
+        let events: Vec<Event> = events.into_iter().map(Event::Window).collect();
+        let _ = ui.update(
+            &events,
+            mouse::Cursor::Unavailable,
+            &mut renderer,
+            &mut iced::advanced::clipboard::Null,
+            &mut Vec::new(),
+        );
+        ui.draw(
+            &mut renderer,
+            &theme,
+            &iced::advanced::renderer::Style {
+                text_color: theme.roles().on_surface,
+            },
+            mouse::Cursor::Unavailable,
+        );
+        cache = ui.into_cache();
+    }
+
+    let pixels = renderer.screenshot(Size::new(400, 240), 1.0, theme.roles().surface);
+    let index = (40 * 400 + 40) * 4;
+
+    [pixels[index], pixels[index + 1], pixels[index + 2]]
+}
+
+#[test]
+fn a_drop_untints_a_zone_that_stopped_taking_files() {
+    let closed = || {
+        drop_zone(&Localizations::en())
+            .accepts_drops(true)
+            .on_choose(Message::Choose)
+            .id("zone")
+    };
+    let hover = || window::Event::FileHovered(PathBuf::from("a.png"));
+    let drop = || window::Event::FileDropped(PathBuf::from("a.png"));
+    let idle = fill_after(vec![(zone(), Vec::new())]);
+
+    assert_ne!(fill_after(vec![(zone(), vec![hover()])]), idle);
+    assert_eq!(
+        fill_after(vec![
+            (zone(), vec![hover()]),
+            (closed(), vec![drop()]),
+            (zone(), Vec::new()),
+        ]),
+        idle
+    );
 }

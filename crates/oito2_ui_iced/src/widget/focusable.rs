@@ -225,6 +225,10 @@ where
 
         let state = tree.state.downcast_mut::<State>();
 
+        if !self.enabled {
+            state.is_focused = false;
+        }
+
         match event {
             Event::Mouse(mouse::Event::ButtonPressed(_))
                 if state.is_focused && !cursor.is_over(layout.bounds()) =>

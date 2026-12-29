@@ -85,7 +85,7 @@ use std::time::Duration;
 
 use iced::advanced::graphics::geometry::{self, Frame, Path, fill};
 use iced::advanced::layout::{self, Layout};
-use iced::advanced::widget::operation::focusable::{Count, count};
+use iced::advanced::widget::operation::focusable::count;
 use iced::advanced::widget::operation::scrollable::{AbsoluteOffset, Scrollable};
 use iced::advanced::widget::operation::{self, Focusable, Operation, TextInput};
 use iced::advanced::widget::{Id, Tree, Widget, tree};
@@ -103,7 +103,7 @@ use super::button;
 use super::typography::styled_text;
 use crate::animation::standard;
 use crate::appearance;
-use crate::focus::operations::{focus_first, focus_last, has_focus};
+use crate::focus::operations::{cycle, focus_first, focus_index, focus_last, has_focus};
 use crate::l10n::Localizations;
 use crate::overlay::anchored::{self, Geometry, Placement, Side, place};
 use crate::theme::container::Class as ContainerClass;
@@ -920,28 +920,6 @@ impl Operation for ScrollAt {
     }
 }
 
-/// An operation that focuses the focusable widget at `target`, in
-/// traversal order, and unfocuses every other one.
-struct FocusAt {
-    target: usize,
-    current: usize,
-}
-
-impl Operation for FocusAt {
-    fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation)) {
-        operate(self);
-    }
-
-    fn focusable(&mut self, _id: Option<&Id>, _bounds: Rectangle, state: &mut dyn Focusable) {
-        if self.current == self.target {
-            state.focus();
-        } else {
-            state.unfocus();
-        }
-        self.current += 1;
-    }
-}
-
 /// Finds the widget with the `target` id in `content`, laid out at
 /// `layout`.
 fn locate<Message>(
@@ -994,46 +972,6 @@ fn geometry(placement: Placement, direction: ReadingDirection) -> Geometry {
         arrow: Some(ARROW),
         radius: appearance::shape().m,
     }
-}
-
-/// Moves the focus to the next focusable widget of `card`, or the previous
-/// one when not `forward`, wrapping around at the ends.
-fn cycle<Message>(
-    card: &mut Element<'_, Message>,
-    tree: &mut Tree,
-    layout: Layout<'_>,
-    renderer: &iced::Renderer,
-    forward: bool,
-) {
-    let Some(Count { focused, total }) = crate::focus::run(card, tree, layout, renderer, count())
-    else {
-        return;
-    };
-
-    let wrap = match (focused, forward) {
-        (None, _) => true,
-        (Some(focused), true) => focused + 1 >= total,
-        (Some(focused), false) => focused == 0,
-    };
-
-    let _ = match (wrap, forward) {
-        (true, true) => crate::focus::run(card, tree, layout, renderer, focus_first::<()>()),
-        (true, false) => crate::focus::run(card, tree, layout, renderer, focus_last::<()>()),
-        (false, true) => crate::focus::run(
-            card,
-            tree,
-            layout,
-            renderer,
-            operation::focusable::focus_next::<()>(),
-        ),
-        (false, false) => crate::focus::run(
-            card,
-            tree,
-            layout,
-            renderer,
-            operation::focusable::focus_previous::<()>(),
-        ),
-    };
 }
 
 impl<Message> Layer<'_, Message> {
@@ -1269,7 +1207,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Layer<'_, Messag
                     content_tree,
                     content_layout,
                     renderer,
-                    FocusAt { target, current: 0 },
+                    focus_index::<()>(target),
                 );
                 shell.request_redraw();
             }
@@ -1416,7 +1354,13 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Layer<'_, Messag
                     })
                 }
                 keyboard::Key::Named(key::Named::Tab) => {
-                    cycle(card, card_tree, card_layout, renderer, !modifiers.shift());
+                    let _ = crate::focus::run(
+                        card,
+                        card_tree,
+                        card_layout,
+                        renderer,
+                        cycle::<()>(modifiers.shift()),
+                    );
                     shell.capture_event();
                     shell.request_redraw();
                     None

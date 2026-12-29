@@ -160,7 +160,7 @@ pub static ITEMS: &[Item] = &[
                 name: "control_height",
                 kind: Kind::Method,
                 signature: "pub fn control_height(&self) -> f32",
-                summary: "Minimum height of buttons and single-line fields.",
+                summary: "Minimum height of buttons and single-line fields at the normal text scale; [`density::control_height`](crate::density::control_height) follows the text scale.",
             },
             Member {
                 name: "icon_size",
@@ -536,7 +536,7 @@ pub static ITEMS: &[Item] = &[
                 name: "cancel",
                 kind: Kind::Method,
                 signature: "pub fn cancel(&mut self)",
-                summary: "Cancels the running load, if any: its result will be ignored and the loading flags are cleared.",
+                summary: "Cancels the running load, if any: its result will be ignored and the loading flags are cleared. After a cancelled reload there is no further page to load until the next [`reload`](Self::reload).",
             },
             Member {
                 name: "reload",
@@ -560,7 +560,7 @@ pub static ITEMS: &[Item] = &[
                 name: "set_sort",
                 kind: Kind::Method,
                 signature: "pub fn set_sort(\n    &mut self,\n    descriptor: Option<SortDescriptor>,\n) -> Option<AsyncListRequest<C>>",
-                summary: "Sets the sort to `descriptor`. When a local sort function exists and `descriptor` is `Some`, the loaded items are sorted in place and no request is returned; otherwise a reload starts.",
+                summary: "Sets the sort to `descriptor`. When a local sort function exists and `descriptor` is `Some`, the loaded items are sorted in place and no request is returned; otherwise a reload starts. `None` and no change when `descriptor` is the current sort.",
             },
             Member {
                 name: "finish",
@@ -4903,7 +4903,7 @@ pub static ITEMS: &[Item] = &[
                 name: "new",
                 kind: Kind::Method,
                 signature: "pub fn new(key: Key) -> Self",
-                summary: "Creates a chord of `key` with no modifiers.",
+                summary: "Creates a chord of `key` with no modifiers. A character key is lower-cased.",
             },
             Member {
                 name: "character",
@@ -6263,7 +6263,7 @@ pub static ITEMS: &[Item] = &[
                 name: "control_height",
                 kind: Kind::Method,
                 signature: "pub fn control_height(&self) -> f32",
-                summary: "Minimum height of buttons and single-line fields.",
+                summary: "Minimum height of buttons and single-line fields at the normal text scale; [`density::control_height`](crate::density::control_height) follows the text scale.",
             },
             Member {
                 name: "icon_size",
@@ -11687,6 +11687,12 @@ pub static ITEMS: &[Item] = &[
                 summary: "Sets the widget [`Id`] of the text input.",
             },
             Member {
+                name: "direction",
+                kind: Kind::Method,
+                signature: "pub fn direction(self, direction: ReadingDirection) -> Self",
+                summary: "Sets the reading direction, which mirrors the fields and their popovers.",
+            },
+            Member {
                 name: "width",
                 kind: Kind::Method,
                 signature: "pub fn width(self, width: impl Into<Length>) -> Self",
@@ -11766,6 +11772,12 @@ pub static ITEMS: &[Item] = &[
                 kind: Kind::Method,
                 signature: "pub fn time_id(self, id: impl Into<Id>) -> Self",
                 summary: "Sets the widget [`Id`] of the time text input.",
+            },
+            Member {
+                name: "direction",
+                kind: Kind::Method,
+                signature: "pub fn direction(self, direction: ReadingDirection) -> Self",
+                summary: "Sets the reading direction, which mirrors the fields and their popovers.",
             },
             Member {
                 name: "width",
@@ -11910,6 +11922,12 @@ pub static ITEMS: &[Item] = &[
                 kind: Kind::Method,
                 signature: "pub fn id(self, id: impl Into<Id>) -> Self",
                 summary: "Sets the widget [`Id`] of the text input.",
+            },
+            Member {
+                name: "direction",
+                kind: Kind::Method,
+                signature: "pub fn direction(self, direction: ReadingDirection) -> Self",
+                summary: "Sets the reading direction, which mirrors the fields and their popovers.",
             },
             Member {
                 name: "width",
@@ -12260,13 +12278,13 @@ pub static ITEMS: &[Item] = &[
                 name: "moved",
                 kind: Kind::Method,
                 signature: "pub fn moved(self, delta: Vector, bounds: Size, min_size: Size) -> Self",
-                summary: "The state with the rectangle moved by `delta` and clamped; a maximized panel does not move.",
+                summary: "The state with the shown rectangle moved by `delta` and clamped; a maximized panel does not move.",
             },
             Member {
                 name: "resized",
                 kind: Kind::Method,
                 signature: "pub fn resized(self, delta: Vector, bounds: Size, min_size: Size) -> Self",
-                summary: "The state with the rectangle grown by `delta` and clamped, with its top left corner in place: the panel grows up to the right and bottom edges of the area. A maximized panel keeps its size.",
+                summary: "The state with the shown rectangle grown by `delta` and clamped, with its top left corner in place: the panel grows up to the right and bottom edges of the area. A maximized panel keeps its size.",
             },
             Member {
                 name: "toggle_minimized",
@@ -13722,7 +13740,7 @@ pub static ITEMS: &[Item] = &[
                 name: "direction",
                 kind: Kind::Method,
                 signature: "pub fn direction(self, direction: ReadingDirection) -> Self",
-                summary: "The reading direction of the back chevron and the button corner.",
+                summary: "The reading direction of the default bar and the button corner.",
             },
         ],
     },
@@ -14546,6 +14564,12 @@ pub static ITEMS: &[Item] = &[
                 kind: Kind::Method,
                 signature: "pub fn id(self, id: impl Into<Id>) -> Self",
                 summary: "Sets the widget [`Id`] of the input.",
+            },
+            Member {
+                name: "direction",
+                kind: Kind::Method,
+                signature: "pub fn direction(self, direction: ReadingDirection) -> Self",
+                summary: "Sets the reading direction, which mirrors the field and the drag on its buttons.",
             },
             Member {
                 name: "width",
@@ -18329,7 +18353,7 @@ pub static ITEMS: &[Item] = &[
                 name: "completes_at",
                 kind: Kind::Method,
                 signature: "pub fn completes_at(&self) -> Option<Instant>",
-                summary: "The instant a running countdown reaches zero, or `None` for a stopwatch or a stopped timer.",
+                summary: "The instant a running countdown reaches zero, or `None` for a stopwatch, a stopped timer or a countdown too long to ever end.",
             },
             Member {
                 name: "start",
@@ -20690,7 +20714,7 @@ pub static ITEMS: &[Item] = &[
                 name: "decode",
                 kind: Kind::Method,
                 signature: "pub fn decode(bytes: &[u8]) -> Result<Self, image::ImageError>",
-                summary: "Decodes a PNG or JPEG picture from `bytes`, scaled down as in [`Source::new`].",
+                summary: "Decodes a PNG or JPEG picture from `bytes`, turned as its Exif orientation says and scaled down as in [`Source::new`].",
             },
             Member {
                 name: "size",
@@ -21195,7 +21219,7 @@ pub static ITEMS: &[Item] = &[
                 name: "Extend",
                 kind: Kind::Variant,
                 signature: "Extend(StrokePoint)",
-                summary: "The last stroke goes on to the point.",
+                summary: "The stroke being drawn goes on to the point; ignored when an undo or a clear removed it.",
             },
             Member {
                 name: "Undo",
@@ -21276,7 +21300,7 @@ pub static ITEMS: &[Item] = &[
                 name: "to_svg",
                 kind: Kind::Method,
                 signature: "pub fn to_svg(&self, size: Option<Size>, color: Color) -> String",
-                summary: "The strokes as an SVG document of `size` (the pad size with `None`), one path per stroke segment so the width can vary.",
+                summary: "The strokes as an SVG document of `size` (the pad size with `None`), scaled to fit it and centered, one path per stroke segment so the width can vary.",
             },
             Member {
                 name: "to_image",
@@ -21662,7 +21686,7 @@ pub static ITEMS: &[Item] = &[
                 name: "from_path",
                 kind: Kind::Method,
                 signature: "pub fn from_path(path: impl Into<PathBuf>) -> io::Result<Self>",
-                summary: "Reads the size of the item at `path` and whether it is a directory; the name is the last component of the path.",
+                summary: "Reads the size of the item at `path` and whether it is a directory; the name is the last component of the path, and the MIME type is the one its extension stands for in the common image, audio, video, text, document and archive formats, or `None` for the others.",
             },
             Member {
                 name: "mime_type",

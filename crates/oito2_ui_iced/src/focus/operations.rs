@@ -28,7 +28,7 @@ use iced::advanced::widget::operation::{self, Focusable, Operation, Outcome};
 
 /// Focuses the focusable widget at `target` (in layout order) and
 /// unfocuses every other one.
-fn focus_index<T>(target: usize) -> impl Operation<T> {
+pub(crate) fn focus_index<T>(target: usize) -> impl Operation<T> {
     struct FocusIndex {
         target: usize,
         current: usize,
@@ -139,6 +139,25 @@ where
     focus_chosen(|count| match count.focused {
         Some(focused) => focused.checked_sub(1),
         None => count.total.checked_sub(1),
+    })
+}
+
+/// Moves the focus to the next focusable widget, or to the previous one
+/// when `backward`, wrapping around at the ends.
+pub(crate) fn cycle<T>(backward: bool) -> impl Operation<T>
+where
+    T: Send + 'static,
+{
+    focus_chosen(if backward {
+        |count| match count.focused {
+            Some(focused) if focused > 0 => Some(focused - 1),
+            _ => count.total.checked_sub(1),
+        }
+    } else {
+        |count| match count.focused {
+            Some(focused) if focused + 1 < count.total => Some(focused + 1),
+            _ => (count.total > 0).then_some(0),
+        }
     })
 }
 

@@ -484,7 +484,7 @@ impl<'a, Message> DetailPage<'a, Message> {
         self
     }
 
-    /// The reading direction of the back chevron and the button corner.
+    /// The reading direction of the default bar and the button corner.
     #[must_use]
     pub fn direction(mut self, direction: ReadingDirection) -> Self {
         self.direction = direction;
@@ -521,23 +521,32 @@ fn detail_bar<'a, Message: Clone + 'a>(
     title: Option<text::Fragment<'a>>,
     actions: Vec<Element<'a, Message>>,
     back: Option<Element<'a, Message>>,
+    direction: ReadingDirection,
 ) -> Element<'a, Message> {
     let edge = || Space::new().width(appearance::spacing().sm);
 
-    let mut leading = Row::new().push(edge()).align_y(Alignment::Center);
+    let row = |children: Vec<Element<'a, Message>>| {
+        Row::with_children(direction.arrange(children)).align_y(Alignment::Center)
+    };
+
+    let mut leading = vec![edge().into()];
     if let Some(back) = back {
-        leading = leading
-            .push(Space::new().width(appearance::spacing().xs))
-            .push(back);
+        leading.push(Space::new().width(appearance::spacing().xs).into());
+        leading.push(back);
     }
 
-    let mut trailing = Row::new().align_y(Alignment::Center);
+    let mut trailing = Vec::new();
     for action in actions {
-        trailing = trailing
-            .push(action)
-            .push(Space::new().width(appearance::spacing().xs));
+        trailing.push(action);
+        trailing.push(Space::new().width(appearance::spacing().xs).into());
     }
-    trailing = trailing.push(edge());
+    trailing.push(edge().into());
+
+    let (left, right) = if direction.is_rtl() {
+        (row(trailing), row(leading))
+    } else {
+        (row(leading), row(trailing))
+    };
 
     let style = typography::TITLE_MEDIUM;
     let title = title.map(|title| {
@@ -555,13 +564,9 @@ fn detail_bar<'a, Message: Clone + 'a>(
     });
 
     let content = Row::new()
-        .push(container(leading).width(Length::Fill))
+        .push(container(left).width(Length::Fill))
         .push(title)
-        .push(
-            container(trailing)
-                .width(Length::Fill)
-                .align_x(Alignment::End),
-        )
+        .push(container(right).width(Length::Fill).align_x(Alignment::End))
         .align_y(Alignment::Center);
 
     container(column![
@@ -600,7 +605,7 @@ impl<'a, Message: Clone + 'a> From<DetailPage<'a, Message>> for Element<'a, Mess
         let bar = bar.or_else(|| {
             (title.is_some() || !actions.is_empty() || back.is_some()).then(|| {
                 let back = back.map(|message| back_button(message, &localizations, direction));
-                detail_bar(title, actions, back)
+                detail_bar(title, actions, back, direction)
             })
         });
 

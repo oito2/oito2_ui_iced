@@ -124,7 +124,8 @@ pub enum Event {
         /// The size of the pad drawing it.
         size: Size,
     },
-    /// The last stroke goes on to the point.
+    /// The stroke being drawn goes on to the point; ignored when an undo or
+    /// a clear removed it.
     Extend(StrokePoint),
     /// The last stroke is removed.
     Undo,
@@ -136,10 +137,19 @@ pub enum Event {
 ///
 /// Positions are in the pad's logical pixels; [`Signature::size`] is the
 /// size of the pad the last stroke was started in, which the exports use.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default)]
 pub struct Signature {
     strokes: Vec<Vec<StrokePoint>>,
     size: Size,
+    /// Whether the last stroke is still being drawn.
+    drawing: bool,
+}
+
+impl PartialEq for Signature {
+    /// Whether both have the same strokes and size.
+    fn eq(&self, other: &Self) -> bool {
+        self.strokes == other.strokes && self.size == other.size
+    }
 }
 
 impl Signature {
@@ -171,11 +181,13 @@ impl Signature {
     /// Removes the last stroke, if any.
     pub fn undo(&mut self) {
         self.strokes.pop();
+        self.drawing = false;
     }
 
     /// Removes every stroke.
     pub fn clear(&mut self) {
         self.strokes.clear();
+        self.drawing = false;
     }
 
     /// Adds a whole stroke, such as one of a saved signature; an empty
@@ -185,6 +197,7 @@ impl Signature {
 
         if !stroke.is_empty() {
             self.strokes.push(stroke);
+            self.drawing = false;
         }
     }
 
@@ -194,9 +207,12 @@ impl Signature {
             Event::Begin { point, size } => {
                 self.size = size;
                 self.strokes.push(vec![point]);
+                self.drawing = true;
             }
             Event::Extend(point) => {
-                if let Some(stroke) = self.strokes.last_mut() {
+                if self.drawing
+                    && let Some(stroke) = self.strokes.last_mut()
+                {
                     stroke.push(point);
                 }
             }
@@ -206,20 +222,28 @@ impl Signature {
     }
 
     /// The strokes as an SVG document of `size` (the pad size with
-    /// `None`), one path per stroke segment so the width can vary.
+    /// `None`), scaled to fit it and centered, one path per stroke segment
+    /// so the width can vary.
     ///
     /// Strokes use the opaque RGB value of `color`; its alpha is ignored.
     /// A single-point stroke becomes a filled circle.
     pub fn to_svg(&self, size: Option<Size>, color: Color) -> String {
         let size = size.unwrap_or(self.size);
+        let pad = if self.size.width > 0.0 && self.size.height > 0.0 {
+            self.size
+        } else {
+            size
+        };
         let [r, g, b, _] = color.into_rgba8();
         let hex = format!("#{r:02x}{g:02x}{b:02x}");
         let mut svg = format!(
             "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w:.1}\" height=\"{h:.1}\" \
-             viewBox=\"0 0 {w:.1} {h:.1}\"><g fill=\"none\" stroke=\"{hex}\" \
+             viewBox=\"0 0 {pad_w:.1} {pad_h:.1}\"><g fill=\"none\" stroke=\"{hex}\" \
              stroke-linecap=\"round\" stroke-linejoin=\"round\">",
             w = size.width,
             h = size.height,
+            pad_w = pad.width,
+            pad_h = pad.height,
         );
 
         for stroke in &self.strokes {

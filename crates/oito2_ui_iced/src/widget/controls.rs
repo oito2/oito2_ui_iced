@@ -256,13 +256,12 @@ impl<'a, Message: Clone + 'a> From<ToggleButton<'a, Message>> for Element<'a, Me
 
         // An enabled row with nothing to publish, such as a selected radio,
         // still reads as clickable.
-        let native: Element<'a, Message> = if enabled && button.on_toggle.is_none() {
-            iced::widget::mouse_area(native)
-                .interaction(mouse::Interaction::Pointer)
-                .into()
-        } else {
-            native.into()
-        };
+        // Every row has the same wrapper, so selecting it keeps its state.
+        let mut native = iced::widget::mouse_area(native);
+
+        if enabled && button.on_toggle.is_none() {
+            native = native.interaction(mouse::Interaction::Pointer);
+        }
 
         let mut wrapper = focusable(native)
             .radius(appearance::shape().s)

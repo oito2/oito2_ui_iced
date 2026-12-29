@@ -467,9 +467,12 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Zone<'_, Message
                     shell.request_redraw();
                 }
             }
-            Event::Window(window::Event::FileDropped(path)) if self.on_drop.is_some() => {
+            Event::Window(window::Event::FileDropped(path)) => {
                 state.dragging = false;
-                state.pending.push(path.clone());
+
+                if self.on_drop.is_some() {
+                    state.pending.push(path.clone());
+                }
                 shell.request_redraw();
             }
             Event::Window(window::Event::RedrawRequested(_)) if !state.pending.is_empty() => {

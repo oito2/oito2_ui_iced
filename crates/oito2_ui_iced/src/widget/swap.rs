@@ -297,11 +297,16 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Swap<'_, Message> {
         let Some(child_layout) = layout.children().nth(shown) else {
             return;
         };
-        let child = if self.swapped {
-            &mut self.on
+        let (child, other) = if self.swapped {
+            (&mut self.on, &mut self.off)
         } else {
-            &mut self.off
+            (&mut self.off, &mut self.on)
         };
+        let hidden = Self::index(!self.swapped);
+
+        if let Some(other_layout) = layout.children().nth(hidden) {
+            crate::focus::release(other, &mut tree.children[hidden], other_layout, renderer);
+        }
 
         operation.container(None, layout.bounds());
         operation.traverse(&mut |operation| {

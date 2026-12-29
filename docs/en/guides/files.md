@@ -41,7 +41,7 @@ fn update(message: Message) -> Task<Message> {
 }
 ```
 
-`File` holds the name, size, optional MIME type and path, and whether it is a directory; `TypeGroup` a label, extensions and MIME types.
+`File` holds the name, size, optional MIME type and path, and whether it is a directory; `TypeGroup` a label, extensions and MIME types. The MIME type of a chosen or dropped file comes from its extension, for the common image, audio, video, text, document and archive formats; for others, set it with `File::mime_type`.
 
 ## Drop zone
 
@@ -114,7 +114,7 @@ impl App {
 
 ## Save a file
 
-`download::save(file_name, bytes)` asks where to save with the "Save as" dialog and writes the bytes; it yields `Ok(true)` once written, `Ok(false)` when canceled, or an `Error`. `download::download_trigger(&l10n)` is an outlined button with a download icon; mark it `busy(true)` while saving, which shows a spinner and ignores presses.
+`download::save(file_name, bytes)` asks where to save with the "Save as" dialog and writes the bytes; it yields `Ok(true)` once written, `Ok(false)` when canceled, or an `Error`. The bytes go to a new file that then replaces the old one, so a failed write keeps the old file, unless the folder takes no new file. `download::download_trigger(&l10n)` is an outlined button with a download icon; mark it `busy(true)` while saving, which shows a spinner and ignores presses.
 
 ```rust
 Message::Download => {

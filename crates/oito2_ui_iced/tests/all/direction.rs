@@ -28,7 +28,9 @@ use oito2_ui_iced::l10n::Localizations;
 use oito2_ui_iced::widget::chips::{self, BarStyle};
 use oito2_ui_iced::widget::helpers::ReadingDirection;
 use oito2_ui_iced::widget::toast::{self, Toast, Toasts};
-use oito2_ui_iced::widget::{segment_group, slider, tab_bar, tags_field, toggle_group};
+use oito2_ui_iced::widget::{
+    master_detail, segment_group, slider, tab_bar, tags_field, toggle_group,
+};
 use oito2_ui_iced::{Element, Theme, focus};
 
 use crate::live::Live;
@@ -420,4 +422,21 @@ fn right_to_left_light() {
     let snapshot = ui.snapshot(&Theme::light()).expect("snapshot");
 
     support::golden!(&snapshot, "right_to_left_light");
+}
+
+#[test]
+fn the_bar_of_a_detail_page_runs_from_the_right() {
+    let mut live = indexed((400.0, 200.0), 0, |_| {
+        master_detail::detail_page(text("Body"))
+            .title("Title")
+            .action(text("Share"))
+            .action(text("Delete"))
+            .direction(RTL)
+            .into()
+    });
+    let (share, delete) = (bounds(&mut live, "Share"), bounds(&mut live, "Delete"));
+    let title = bounds(&mut live, "Title");
+
+    assert!(delete.x < share.x);
+    assert!(share.x < title.x);
 }

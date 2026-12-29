@@ -210,6 +210,8 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Arrange<'_, Message> {
         renderer: &iced::Renderer,
         operation: &mut dyn Operation,
     ) {
+        let max = layout.bounds().size();
+
         operation.container(None, layout.bounds());
         operation.traverse(&mut |operation| {
             for ((child, tree), layout) in self
@@ -217,11 +219,14 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Arrange<'_, Message> {
                 .iter_mut()
                 .zip(&mut tree.children)
                 .zip(layout.children())
-                .filter(|(_, layout)| is_shown(*layout))
             {
-                child
-                    .as_widget_mut()
-                    .operate(tree, layout, renderer, operation);
+                if is_shown(layout) {
+                    child
+                        .as_widget_mut()
+                        .operate(tree, layout, renderer, operation);
+                } else {
+                    crate::focus::release_unplaced(child, tree, renderer, max);
+                }
             }
         });
     }

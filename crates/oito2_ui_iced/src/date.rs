@@ -125,7 +125,7 @@ impl Date {
     /// `None` outside [`Date::MIN`]..=[`Date::MAX`].
     #[must_use]
     pub fn from_unix_days(days: i64) -> Option<Self> {
-        let days = days + 719_468;
+        let days = days.checked_add(719_468)?;
         let era = days.div_euclid(146_097);
         let day_of_era = days - era * 146_097;
         let year_of_era =

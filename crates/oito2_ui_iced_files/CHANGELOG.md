@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Accepted extensions may have several parts, such as `tar.gz`, and an empty extension accepts no file.
 - An image that can't be decoded shows the file icon in place of ending the application. Previews are decoded in the background, at most 20 MiB and 64 megapixels each, kept at a small size and turned as their metadata says.
+- Files that are chosen or dropped have the MIME type of their extension, for the common formats, so accepting only `image/*` takes `photo.png`.
+- A failed `download::save` leaves the file that was there as it was, where the folder takes a new file.
+- A drop zone that stops taking files while one is over it loses its tint on the drop.
+- The hint of an upload leaves out accepted types without a name.
 
 ### Added
 

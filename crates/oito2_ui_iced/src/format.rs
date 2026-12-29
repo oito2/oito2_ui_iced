@@ -159,7 +159,8 @@ impl Format {
     /// `None` when it is not a number.
     ///
     /// Group separators and white space are ignored, a leading `+`, `-` or
-    /// minus sign (U+2212) is read, and exponents are not.
+    /// minus sign (U+2212) is read, and exponents are not. A number too
+    /// large for an `f64` gives `None`.
     #[must_use]
     pub fn parse_number(&self, text: &str) -> Option<f64> {
         let mut plain = String::new();
@@ -179,7 +180,7 @@ impl Format {
             && digits.chars().all(|c| c.is_ascii_digit() || c == '.');
 
         if well_formed {
-            plain.parse().ok()
+            plain.parse().ok().filter(|value: &f64| value.is_finite())
         } else {
             None
         }
@@ -486,5 +487,10 @@ mod tests {
         assert!(en().accepts_number("-1,234.5"));
         assert!(en().accepts_number("1\u{a0}234"));
         assert!(!en().accepts_number("12a"));
+    }
+
+    #[test]
+    fn a_number_too_large_is_no_number() {
+        assert_eq!(en().parse_number(&"9".repeat(400)), None);
     }
 }

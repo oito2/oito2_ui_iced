@@ -157,8 +157,11 @@ fn the_breakpoint_is_620_pixels() {
 fn dragging_the_divider_resizes_the_master() {
     let mut ui = ui(None, WIDE);
     ui.point_at(Point::new(280.5, 200.0));
+    let _ = ui.simulate([Event::Mouse(mouse::Event::ButtonPressed(
+        mouse::Button::Left,
+    ))]);
+    ui.point_at(Point::new(320.5, 200.0));
     let _ = ui.simulate([
-        Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)),
         Event::Mouse(mouse::Event::CursorMoved {
             position: Point::new(320.5, 200.0),
         }),

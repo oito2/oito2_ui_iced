@@ -23,6 +23,10 @@ use iced::advanced::layout::Node;
 use iced::keyboard::key::Named;
 use iced::{Event, Point, touch, window};
 
+/// How far one line of the mouse wheel scrolls, in pixels.
+#[cfg(feature = "svg")]
+pub(crate) const WHEEL_LINE: f32 = 60.0;
+
 /// How far a finger may move before a touch is a drag, not a tap.
 pub(crate) const TOUCH_SLOP: f32 = 18.0;
 
@@ -197,11 +201,21 @@ impl ReadingDirection {
         self == ReadingDirection::RightToLeft
     }
 
+    /// The horizontal alignment of the start of the reading direction.
+    #[cfg(feature = "svg")]
+    pub(crate) fn start(self) -> iced::Alignment {
+        if self.is_rtl() {
+            iced::Alignment::End
+        } else {
+            iced::Alignment::Start
+        }
+    }
+
     /// `children`, given from the start to the end of a row, in the order
     /// they stand from left to right.
-    pub(crate) fn arrange<T, const N: usize>(self, mut children: [T; N]) -> [T; N] {
+    pub(crate) fn arrange<T, C: AsMut<[T]>>(self, mut children: C) -> C {
         if self.is_rtl() {
-            children.reverse();
+            children.as_mut().reverse();
         }
 
         children

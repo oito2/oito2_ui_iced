@@ -151,7 +151,10 @@ impl Handle {
     ) -> Option<Request> {
         let request = match event {
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) => {
-                if let Some(position) = cursor.position_over(bounds) {
+                if let Some(position) = cursor
+                    .position_over(bounds)
+                    .filter(|_| !shell.is_event_captured())
+                {
                     self.drag = Some(along(axis, position));
                     self.dragged = None;
                     let click = click::Click::new(position, mouse::Button::Left, self.last_click);
@@ -170,23 +173,27 @@ impl Handle {
                 }
                 None
             }
-            Event::Mouse(mouse::Event::CursorMoved { position }) => match self.drag {
-                Some(last) => {
-                    let current = along(axis, *position);
-                    if self
-                        .last_click
-                        .is_some_and(|click| click.position().distance(*position) > TOUCH_SLOP)
-                    {
-                        // A drag is not the first click of a double click.
-                        self.last_click = None;
-                    }
-                    self.drag = Some(current);
-                    shell.capture_event();
+            // The cursor follows the scrolling around the handle, as the
+            // position of the press did.
+            Event::Mouse(mouse::Event::CursorMoved { .. }) => {
+                match (self.drag, cursor.land().position()) {
+                    (Some(last), Some(position)) => {
+                        let current = along(axis, position);
+                        if self
+                            .last_click
+                            .is_some_and(|click| click.position().distance(position) > TOUCH_SLOP)
+                        {
+                            // A drag is not the first click of a double click.
+                            self.last_click = None;
+                        }
+                        self.drag = Some(current);
+                        shell.capture_event();
 
-                    (current != last).then_some(Request::Move(current - last))
+                        (current != last).then_some(Request::Move(current - last))
+                    }
+                    _ => None,
                 }
-                None => None,
-            },
+            }
             Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left)) => {
                 self.dragged = None;
                 if self.drag.take().is_some() {
@@ -651,6 +658,8 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Split<'_, Message> {
                     child
                         .as_widget_mut()
                         .operate(child_tree, child_layout, renderer, operation);
+                } else {
+                    crate::focus::release(child, child_tree, child_layout, renderer);
                 }
             }
 

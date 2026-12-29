@@ -331,7 +331,9 @@ impl Controller {
                 .filter_map(TypeGroup::display_name)
                 .collect();
 
-            parts.push(localizations.accepted_file_types(&names.join(", ")));
+            if !names.is_empty() {
+                parts.push(localizations.accepted_file_types(&names.join(", ")));
+            }
         }
 
         if let Some(max) = self.max_file_size {
@@ -809,6 +811,18 @@ mod tests {
         assert_eq!(
             reason("photos", Rejection::Directory),
             "photos: folders are not accepted"
+        );
+    }
+
+    #[test]
+    fn types_without_a_name_are_left_out_of_the_hint() {
+        let controller = Controller::new()
+            .accept([TypeGroup::new()])
+            .max_file_size(1000);
+
+        assert_eq!(
+            controller.hint(&Localizations::en()).as_deref(),
+            Some("Up to 1 kB each")
         );
     }
 }

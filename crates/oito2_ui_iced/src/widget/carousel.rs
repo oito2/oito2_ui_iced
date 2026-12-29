@@ -1004,10 +1004,13 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, Message> {
 
             match self.auto_scroll {
                 Some(interval) if scrolling => {
-                    let tick = *state.next_tick.get_or_insert(*now + interval);
+                    // An interval too long to add to the clock never ends.
+                    if state.next_tick.is_none() {
+                        state.next_tick = now.checked_add(interval);
+                    }
 
-                    if *now >= tick {
-                        state.next_tick = Some(*now + interval);
+                    if state.next_tick.is_some_and(|tick| *now >= tick) {
+                        state.next_tick = now.checked_add(interval);
 
                         if let Some(target) = step(self.page, self.count, 1, true) {
                             self.request(state, shell, target);

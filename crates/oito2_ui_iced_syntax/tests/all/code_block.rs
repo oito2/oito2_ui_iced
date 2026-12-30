@@ -27,6 +27,7 @@ use iced_test::runtime::user_interface::{self, UserInterface};
 use iced_test::simulator::Simulator;
 use oito2_ui_iced::l10n::Localizations;
 use oito2_ui_iced::tokens::{size, spacing};
+use oito2_ui_iced::widget::helpers::ReadingDirection;
 use oito2_ui_iced::{Element, Theme};
 use oito2_ui_iced_syntax::code_block::{self, CodeBlock};
 use oito2_ui_iced_syntax::font;
@@ -257,6 +258,39 @@ fn the_block_is_as_wide_as_its_code_up_to_the_available_width() {
     }
 }
 
+#[test]
+fn highlighted_lines_outside_the_code_are_ignored() {
+    let theme = Theme::light();
+    let lines = |lines: &[usize]| {
+        pixels(
+            block("a\nb").highlighted_lines(lines.to_vec()).into(),
+            &theme,
+            "lines",
+        )
+    };
+    let none = lines(&[]);
+
+    assert!(support::difference(&none, &lines(&[0, 3])) == 0.0);
+    assert!(support::difference(&none, &lines(&[2])) > 0.0);
+    assert!(support::difference(&lines(&[2]), &lines(&[2, 0, 2, 9])) == 0.0);
+}
+
+#[test]
+fn highlighted_lines_keep_the_size_of_the_block() {
+    let bounds = |lines: Vec<usize>| {
+        let framed: Element<'_, Message> =
+            iced::widget::container(block("a\nb\nc").highlighted_lines(lines))
+                .id("block")
+                .into();
+        let mut ui = Simulator::with_settings(settings(), framed);
+        ui.find(iced::widget::Id::new("block"))
+            .expect("block")
+            .bounds()
+    };
+
+    assert_eq!(bounds(vec![]), bounds(vec![1, 3]));
+}
+
 /// A golden snapshot of `element` in a window of `size`.
 fn snapshot(element: Element<'_, Message>, size: (f32, f32), theme: &Theme, name: &str) {
     let mut ui = Simulator::with_size(settings(), size, element);
@@ -288,6 +322,34 @@ fn code_block_dark() {
         &Theme::dark(),
         "code_block_dark",
     );
+}
+
+/// Highlighted lines: the first and the third, and right to left.
+fn highlighted() -> Element<'static, Message> {
+    iced::widget::column![
+        block(CODE)
+            .language("dart")
+            .line_numbers(true)
+            .highlighted_lines([1, 3])
+            .width(Length::Fill),
+        block("first\nsecond")
+            .highlighted_lines([2])
+            .direction(ReadingDirection::RightToLeft)
+            .width(Length::Fill),
+    ]
+    .spacing(12)
+    .padding(12)
+    .into()
+}
+
+#[test]
+fn code_block_highlighted_lines() {
+    for (theme, name) in [
+        (Theme::light(), "code_block_highlighted_light"),
+        (Theme::dark(), "code_block_highlighted_dark"),
+    ] {
+        snapshot(highlighted(), (460.0, 230.0), &theme, name);
+    }
 }
 
 #[test]

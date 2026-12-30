@@ -210,6 +210,25 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
         .spacing(spacing::MD),
     );
 
+    let lines = doc::example(
+        ctx,
+        SOURCE,
+        &["lines"],
+        container(
+            // #region lines
+            code_block(
+                l10n,
+                "[dependencies]\noito2_ui_iced = \"0.9\"\niced = \"0.14\"",
+            )
+            .language("toml")
+            .line_numbers(true)
+            .highlighted_lines([2])
+            .width(Length::Fill),
+            // #endregion
+        )
+        .width(Length::Fixed(420.0)),
+    );
+
     let copies = match state.copies {
         0 => "Not copied yet.".to_owned(),
         1 => "Copied once.".to_owned(),
@@ -296,6 +315,12 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             languages,
             doc::caption(copies),
+            doc::subheading("Highlighted lines"),
+            doc::prose(
+                "`highlighted_lines` draws lines, counted from 1, on a tint of the primary \
+                 color with a bar along their leading edge.",
+            ),
+            lines,
             doc::subheading("Plain text, without the copy button"),
             doc::prose(
                 "Without a language the code keeps the foreground color. \

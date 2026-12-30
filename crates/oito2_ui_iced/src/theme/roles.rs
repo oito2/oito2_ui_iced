@@ -173,9 +173,6 @@ pub struct ChromeColors {
     pub island_outline: Color,
 }
 
-/// Opacity of the primary color behind a highlighted line of code.
-const HIGHLIGHTED_LINE_OPACITY: f64 = 0.14;
-
 impl ChromeColors {
     /// The smallest contrast ratio between adjacent chrome surfaces: the
     /// page background, the sidebar and the main bar.
@@ -227,6 +224,9 @@ pub struct SyntaxColors {
 }
 
 impl SyntaxColors {
+    /// Opacity of the primary color behind a highlighted line of code.
+    pub const HIGHLIGHTED_LINE_OPACITY: f64 = 0.14;
+
     /// Syntax colors of the light base theme.
     pub const LIGHT: SyntaxColors = SyntaxColors {
         foreground: convert(color::SYNTAX_LIGHT_FOREGROUND),
@@ -541,7 +541,7 @@ impl ColorRoles {
 
         let highlighted_line = over(
             palette.primary,
-            HIGHLIGHTED_LINE_OPACITY,
+            SyntaxColors::HIGHLIGHTED_LINE_OPACITY,
             palette.surface_container,
         );
         let code_backgrounds: Vec<Color> =

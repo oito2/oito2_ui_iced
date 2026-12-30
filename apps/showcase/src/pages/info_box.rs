@@ -156,7 +156,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::prose(
                 "Each `InfoType` has its own icon and color: `Information`, `Success`, \
                  `Warning`, `Danger`, and `Important` in the accent color. `label` gives the \
-                 localized name of a kind, such as \"Warning\".",
+                 localized name of a kind, such as \"Warning\", and `severity` how urgent it \
+                 is, from 0 for `Success` to 4 for `Danger`, to sort messages by.",
             ),
             types,
             doc::subheading("Actions and custom icon"),

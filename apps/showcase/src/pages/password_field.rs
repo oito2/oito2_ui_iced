@@ -43,6 +43,7 @@ pub struct State {
     password: String,
     new_password: String,
     wrong: String,
+    rated: String,
 }
 
 /// A message of the page.
@@ -54,6 +55,8 @@ pub enum Message {
     LogIn,
     /// The new password changed.
     NewPassword(String),
+    /// The password of the strength example changed.
+    Rated(String),
     /// The password of the error example changed.
     Wrong(String),
 }
@@ -66,6 +69,7 @@ pub fn update(state: &mut State, message: Message, shell: &mut Shell) -> Task<Me
         Message::LogIn => shell.toast("Signed in", InfoType::Success),
         // #endregion
         Message::NewPassword(password) => state.new_password = password,
+        Message::Rated(password) => state.rated = password,
         Message::Wrong(password) => state.wrong = password,
     }
 
@@ -106,6 +110,22 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                         .then_some("Use at least 8 characters"),
                 )
                 .on_input(Message::NewPassword),
+            // #endregion
+        )
+        .width(Length::Fixed(WIDTH)),
+    );
+
+    let strength = doc::example(
+        ctx,
+        SOURCE,
+        &["strength"],
+        container(
+            // #region strength
+            password_field(l10n, &state.rated)
+                .label("New password")
+                .show_strength(true)
+                .strength_user_inputs(["Ana Souza", "ana@example.com"])
+                .on_input(Message::Rated),
             // #endregion
         )
         .width(Length::Fixed(WIDTH)),
@@ -161,6 +181,15 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  typed.",
             ),
             new_password,
+            doc::subheading("Strength"),
+            doc::prose(
+                "`show_strength(true)` rates the password below the field while it is not \
+                 empty, with the name of the level and the first hint to make it stronger. \
+                 The estimate runs on the device; `strength_user_inputs` are data that make a \
+                 password easy to guess, here \"Ana Souza\" and \"ana@example.com\". \
+                 `strength_estimator` rates it with another function.",
+            ),
+            strength,
             doc::subheading("Caps Lock warning"),
             doc::prose(
                 "While the field has the focus and Caps Lock is on, a warning shows below it, \
@@ -182,6 +211,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                 &[
                     "oito2_ui_iced::widget::password::password_field",
                     "oito2_ui_iced::widget::password::PasswordField",
+                    "oito2_ui_iced::password::PasswordStrength",
+                    "oito2_ui_iced::password::PasswordHint",
                 ],
             ),
         ],

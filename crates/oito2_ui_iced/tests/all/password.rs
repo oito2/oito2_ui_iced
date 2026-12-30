@@ -31,6 +31,7 @@ use iced_test::runtime::user_interface::{Cache, UserInterface};
 use iced_test::{selector, simulator};
 use oito2_ui_iced::density::{self, InputDensity};
 use oito2_ui_iced::l10n::Localizations;
+use oito2_ui_iced::password::{PasswordHint, PasswordStrength};
 use oito2_ui_iced::theme::{Brightness, Contrast};
 use oito2_ui_iced::tokens::Accent;
 use oito2_ui_iced::widget::password;
@@ -329,6 +330,141 @@ fn password_fields_are_as_tall_as_the_controls_of_the_density() {
     }
 
     density::set(InputDensity::Pointer);
+}
+
+/// A password field with a strength meter.
+#[derive(Default)]
+struct NewPassword {
+    password: String,
+    user_inputs: Vec<&'static str>,
+    custom: bool,
+}
+
+impl Model for NewPassword {
+    type Message = Message;
+
+    fn view(&self) -> Element<'_, Message> {
+        let mut field = password::password_field(&Localizations::en(), &self.password)
+            .id("password")
+            .show_strength(true)
+            .strength_user_inputs(self.user_inputs.iter().copied())
+            .on_input(Message::Password);
+
+        if self.custom {
+            field = field.strength_estimator(|password| {
+                assert!(!password.is_empty());
+
+                PasswordStrength {
+                    level: 3,
+                    hints: vec![PasswordHint::AvoidDates, PasswordHint::AddLength],
+                }
+            });
+        }
+
+        column![field].into()
+    }
+
+    fn update(&mut self, message: Message) {
+        if let Message::Password(password) = message {
+            self.password = password;
+        }
+    }
+}
+
+fn shows(ui: &mut Harness<NewPassword>, text: &'static str) -> bool {
+    ui.find(text).is_some()
+}
+
+#[test]
+fn the_strength_meter_follows_the_typed_password() {
+    let en = Localizations::en();
+    let mut ui = Harness::new(NewPassword::default());
+    let field = ui.bounds("password");
+
+    assert!(!shows(&mut ui, en.password_very_weak()), "empty");
+
+    ui.click_at(field.center());
+    ui.type_text("password");
+    assert_eq!(ui.model.password, "password", "keeps the focus");
+    assert!(shows(&mut ui, en.password_very_weak()));
+    assert!(shows(&mut ui, en.password_avoid_common()));
+    assert!(!shows(&mut ui, en.password_add_length()), "one hint only");
+
+    ui.model.password = "vK7#qz!Lw2@pXe9&".into();
+    assert!(shows(&mut ui, en.password_strong()));
+    assert!(!shows(&mut ui, en.password_very_weak()));
+
+    ui.model.password.clear();
+    assert!(!shows(&mut ui, en.password_strong()));
+}
+
+#[test]
+fn the_strength_meter_rates_again_with_other_user_inputs() {
+    let hint = Localizations::en().password_avoid_personal_info();
+    let mut ui = Harness::new(NewPassword {
+        password: "velmorin".into(),
+        ..NewPassword::default()
+    });
+    assert!(!shows(&mut ui, hint));
+
+    ui.model.user_inputs = vec!["Velmorin"];
+    assert!(shows(&mut ui, hint));
+}
+
+#[test]
+fn an_estimator_replaces_the_strength() {
+    let en = Localizations::en();
+    let mut ui = Harness::new(NewPassword {
+        custom: true,
+        ..NewPassword::default()
+    });
+    assert!(!shows(&mut ui, en.password_good()));
+
+    ui.model.password = "password".into();
+    assert!(shows(&mut ui, en.password_good()));
+    assert!(shows(&mut ui, en.password_avoid_dates()));
+    assert!(!shows(&mut ui, en.password_very_weak()));
+}
+
+fn strengths() -> Element<'static, Message> {
+    let en = Localizations::en();
+    let levels = (0..=4).map(|level| {
+        password::password_field(&en, "secret")
+            .show_strength(true)
+            .strength_estimator(move |_| PasswordStrength {
+                level,
+                hints: if level == 4 {
+                    Vec::new()
+                } else {
+                    vec![PasswordHint::MixCharacters]
+                },
+            })
+            .on_input(Message::Password)
+            .into()
+    });
+
+    iced::widget::Column::with_children(levels)
+        .spacing(12)
+        .padding(12)
+        .width(360)
+        .into()
+}
+
+#[test]
+fn password_strengths() {
+    let high = Theme::base(Brightness::Light, Accent::default().color(), Contrast::High);
+
+    for (theme, name) in [
+        (Theme::light(), "password_strength_light"),
+        (Theme::dark(), "password_strength_dark"),
+        (high, "password_strength_light_high_contrast"),
+    ] {
+        let mut ui =
+            simulator::Simulator::with_size(support::settings(), (360.0, 440.0), strengths());
+        let snapshot = ui.snapshot(&theme).expect("snapshot");
+
+        support::golden!(&snapshot, name);
+    }
 }
 
 fn catalog() -> Element<'static, Message> {

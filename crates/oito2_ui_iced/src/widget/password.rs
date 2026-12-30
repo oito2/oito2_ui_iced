@@ -23,6 +23,11 @@
 //! it again, as a capital typed without Shift (or a small letter typed
 //! with it) means Caps Lock is on.
 //!
+//! With [`PasswordField::show_strength`], a meter below the field rates the
+//! password while it is not empty: four segments from the danger to the
+//! success tone, the name of the level and the first hint to make the
+//! password stronger.
+//!
 //! ```no_run
 //! use oito2_ui_iced::l10n::Localizations;
 //! use oito2_ui_iced::widget::password;
@@ -45,6 +50,8 @@
 #[cfg(feature = "svg")]
 use std::borrow::Cow;
 #[cfg(feature = "svg")]
+use std::cell::RefCell;
+#[cfg(feature = "svg")]
 use std::rc::Rc;
 
 #[cfg(feature = "svg")]
@@ -54,12 +61,14 @@ use iced::keyboard::{self, key};
 #[cfg(feature = "svg")]
 use iced::widget::text::IntoFragment;
 #[cfg(feature = "svg")]
-use iced::widget::{Column, container, row};
+use iced::widget::{Column, Row, container, row, space};
 #[cfg(feature = "svg")]
-use iced::{Alignment, Event, Length, window};
+use iced::{Alignment, Border, Event, Length, Padding, window};
 
 #[cfg(feature = "svg")]
 use super::host::{Effects, Host, Msg, Reconcile, Signal};
+#[cfg(feature = "svg")]
+use super::info::InfoType;
 #[cfg(feature = "svg")]
 use super::{button, styled_text, text_field};
 #[cfg(feature = "svg")]
@@ -69,12 +78,29 @@ use crate::icon::{icon, lucide};
 #[cfg(feature = "svg")]
 use crate::l10n::Localizations;
 #[cfg(feature = "svg")]
+use crate::password::PasswordStrength;
+#[cfg(feature = "svg")]
 use crate::tokens::{spacing, typography};
 #[cfg(feature = "svg")]
 use crate::{Element, Theme};
 
 /// The size of the warning icon next to the Caps Lock warning.
 pub const WARNING_ICON_SIZE: f32 = 14.0;
+
+/// The height of the segments of the strength meter.
+pub const METER_HEIGHT: f32 = 4.0;
+
+/// The space between the field and its strength meter.
+#[cfg(feature = "svg")]
+const METER_GAP: f32 = 6.0;
+
+/// How many segments the strength meter has.
+#[cfg(feature = "svg")]
+const METER_SEGMENTS: u8 = 4;
+
+/// Rates a password.
+#[cfg(feature = "svg")]
+type Estimator<'a> = Box<dyn Fn(&str) -> PasswordStrength + 'a>;
 
 /// A password field showing `value` hidden, with the localized tooltips
 /// and Caps Lock warning of `localizations`. Without
@@ -93,6 +119,10 @@ pub fn password_field<'a, Message: Clone + 'a>(
         hide_label: localizations.hide_password(),
         caps_lock_label: localizations.caps_lock_on(),
         caps_lock_warning: true,
+        localizations: *localizations,
+        show_strength: false,
+        user_inputs: Vec::new(),
+        estimator: None,
         on_input: None,
         on_submit: None,
         id: None,
@@ -111,6 +141,10 @@ pub struct PasswordField<'a, Message> {
     hide_label: &'static str,
     caps_lock_label: &'static str,
     caps_lock_warning: bool,
+    localizations: Localizations,
+    show_strength: bool,
+    user_inputs: Vec<String>,
+    estimator: Option<Estimator<'a>>,
     on_input: Option<Rc<dyn Fn(String) -> Message + 'a>>,
     on_submit: Option<Message>,
     id: Option<Id>,
@@ -164,6 +198,36 @@ impl<'a, Message: Clone + 'a> PasswordField<'a, Message> {
         self
     }
 
+    /// Sets whether a strength meter shows below the field while it is not
+    /// empty (false by default). [`PasswordStrength::estimate`] rates the
+    /// password.
+    #[must_use]
+    pub fn show_strength(mut self, show: bool) -> Self {
+        self.show_strength = show;
+        self
+    }
+
+    /// Sets data of the user that make a password easy to guess, such as
+    /// the name and the email address, for the default estimate of the
+    /// strength meter.
+    #[must_use]
+    pub fn strength_user_inputs(
+        mut self,
+        inputs: impl IntoIterator<Item = impl Into<String>>,
+    ) -> Self {
+        self.user_inputs = inputs.into_iter().map(Into::into).collect();
+        self
+    }
+
+    /// Rates the password of the strength meter with `estimator`, in place
+    /// of [`PasswordStrength::estimate`]. It runs each time the field is
+    /// built, and only with a password that is not empty.
+    #[must_use]
+    pub fn strength_estimator(mut self, estimator: impl Fn(&str) -> PasswordStrength + 'a) -> Self {
+        self.estimator = Some(Box::new(estimator));
+        self
+    }
+
     /// Sets the widget [`Id`] of the input.
     #[must_use]
     pub fn id(mut self, id: impl Into<Id>) -> Self {
@@ -201,6 +265,100 @@ struct PasswordState {
     focused: bool,
     /// The text last typed, until the app shows a new value.
     typed: Option<String>,
+    /// The last password rated by the default estimate.
+    rated: RefCell<Option<Rated>>,
+}
+
+/// A password and its strength.
+#[cfg(feature = "svg")]
+#[derive(Debug)]
+struct Rated {
+    text: String,
+    user_inputs: Vec<String>,
+    strength: PasswordStrength,
+}
+
+/// The strength of `text`, estimated again only when the text or the user
+/// inputs differ from those in `rated`.
+#[cfg(feature = "svg")]
+fn rate(rated: &RefCell<Option<Rated>>, text: &str, user_inputs: &[String]) -> PasswordStrength {
+    let mut rated = rated.borrow_mut();
+
+    if let Some(last) = rated.as_ref()
+        && last.text == text
+        && last.user_inputs == user_inputs
+    {
+        return last.strength.clone();
+    }
+
+    let inputs: Vec<&str> = user_inputs.iter().map(String::as_str).collect();
+    let strength = PasswordStrength::estimate(text, &inputs);
+
+    *rated = Some(Rated {
+        text: text.to_owned(),
+        user_inputs: user_inputs.to_vec(),
+        strength: strength.clone(),
+    });
+
+    strength
+}
+
+/// The tone of a strength level.
+#[cfg(feature = "svg")]
+fn strength_kind(level: u8) -> InfoType {
+    match level {
+        0 | 1 => InfoType::Danger,
+        2 => InfoType::Warning,
+        _ => InfoType::Success,
+    }
+}
+
+/// The meter of `strength`: the segments above the name of the level and
+/// the first hint.
+#[cfg(feature = "svg")]
+fn meter<'a, M: 'a>(strength: &PasswordStrength, localizations: &Localizations) -> Element<'a, M> {
+    let kind = strength_kind(strength.level);
+    let filled = strength.level.max(1);
+
+    let segments = (0..METER_SEGMENTS).map(|index| {
+        container(space().width(Length::Fill).height(METER_HEIGHT))
+            .width(Length::Fill)
+            .style(move |theme: &Theme| {
+                let roles = theme.roles();
+                let color = if index < filled {
+                    kind.color(roles)
+                } else {
+                    roles.surface_container_highest
+                };
+
+                container::Style::default()
+                    .background(color)
+                    .border(Border::default().rounded(METER_HEIGHT / 2.0))
+            })
+            .into()
+    });
+
+    let level = styled_text(strength.label(localizations), typography::LABEL_MEDIUM)
+        .font(crate::font::inter(typography::FONT_WEIGHT_EMPHASIS))
+        .style(move |theme: &Theme| iced::widget::text::Style {
+            color: Some(kind.colors(theme.roles(), 0.0).1),
+        });
+    let hint = strength.hints.first().map(|hint| {
+        styled_text(hint.label(localizations), typography::BODY_SMALL)
+            .class(crate::theme::text::Class::Variant)
+            .width(Length::Fill)
+    });
+
+    Column::new()
+        .push(Row::with_children(segments).spacing(spacing::XS))
+        .push(
+            Row::new()
+                .push(level)
+                .push(hint)
+                .spacing(appearance::spacing().sm),
+        )
+        .spacing(spacing::XS)
+        .into()
 }
 
 /// Returns whether Caps Lock is on after a key press, or `None` when the
@@ -257,6 +415,10 @@ impl<'a, Message: Clone + 'a> From<PasswordField<'a, Message>> for Element<'a, M
             hide_label,
             caps_lock_label,
             caps_lock_warning,
+            localizations,
+            show_strength,
+            user_inputs,
+            estimator,
             on_input,
             on_submit,
             id,
@@ -315,7 +477,25 @@ impl<'a, Message: Clone + 'a> From<PasswordField<'a, Message>> for Element<'a, M
                 column = column.push(warning(caps_lock_label));
             }
 
-            column.into()
+            let rated = show_strength && !text.is_empty();
+
+            if !rated || estimator.is_some() {
+                state.rated.replace(None);
+            }
+
+            let meter = rated.then(|| {
+                let strength = match &estimator {
+                    Some(estimator) => estimator(text),
+                    None => rate(&state.rated, text, &user_inputs),
+                };
+
+                container(meter(&strength, &localizations)).padding(Padding {
+                    top: METER_GAP,
+                    ..Padding::ZERO
+                })
+            });
+
+            Column::new().push(column).push(meter).width(width).into()
         };
 
         Host::new(

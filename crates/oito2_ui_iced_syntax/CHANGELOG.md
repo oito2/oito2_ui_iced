@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `code_block`: code with the syntax colors of the theme, line numbers, a copy button, horizontal scrolling and right-to-left support; recolors on theme changes without highlighting again.
+- `CodeBlock::highlighted_lines`: lines on a tint of the primary color, with a bar along their leading edge.
 - `Highlighter` for Iced's `text_editor`, resuming from the changed line.
 - `highlight` and `highlight_cached` return runs of tokens with their role.
 - `gitignore::Gitignore`: the rules of a gitignore text and the rule that decides a path.

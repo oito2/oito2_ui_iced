@@ -19,7 +19,8 @@
 //! 18-pixel lines, colored with the syntax colors of the theme, on the
 //! `surface_container` color inside a 1-pixel divider border with the
 //! medium radius and 16 pixels of padding. Long lines scroll sideways
-//! instead of wrapping. Line numbers, in the comment color, are optional;
+//! instead of wrapping. Line numbers, in the comment color, are optional,
+//! and [`CodeBlock::highlighted_lines`] tints lines to call attention to;
 //! the copy button in the top end corner copies the whole code and can be
 //! hidden.
 //!
@@ -86,6 +87,9 @@ pub const LINE_HEIGHT: f32 = typography::CODE_LINE_HEIGHT / typography::FONT_SIZ
 /// highlighting.
 pub const MAX_HIGHLIGHT_LENGTH: usize = 20_000;
 
+/// The width of the bar on the leading edge of a highlighted line.
+pub const LINE_BAR_WIDTH: f32 = 3.0;
+
 /// The width of the outline of a block.
 const OUTLINE_WIDTH: f32 = 1.0;
 
@@ -105,6 +109,7 @@ pub fn code_block<'a, Message>(
         language: None,
         localizations: *localizations,
         line_numbers: false,
+        highlighted_lines: Vec::new(),
         copy_button: true,
         on_copied: None,
         max_highlight_length: MAX_HIGHLIGHT_LENGTH,
@@ -122,6 +127,7 @@ pub struct CodeBlock<'a, Message> {
     language: Option<String>,
     localizations: Localizations,
     line_numbers: bool,
+    highlighted_lines: Vec<usize>,
     copy_button: bool,
     on_copied: Option<Message>,
     max_highlight_length: usize,
@@ -147,6 +153,17 @@ impl<'a, Message> CodeBlock<'a, Message> {
     #[must_use]
     pub fn line_numbers(mut self, line_numbers: bool) -> Self {
         self.line_numbers = line_numbers;
+        self
+    }
+
+    /// Draws `lines`, counted from 1, on a tint of the primary color across
+    /// the block, with a bar along their leading edge. Numbers outside the
+    /// code are ignored.
+    #[must_use]
+    pub fn highlighted_lines(mut self, lines: impl IntoIterator<Item = usize>) -> Self {
+        self.highlighted_lines = lines.into_iter().collect();
+        self.highlighted_lines.sort_unstable();
+        self.highlighted_lines.dedup();
         self
     }
 
@@ -224,12 +241,23 @@ impl<'a, Message: Clone + 'a> From<CodeBlock<'a, Message>> for Element<'a, Messa
             .filter(|_| !longer_than(block.code, block.max_highlight_length))
             .unwrap_or("plaintext");
         let runs = highlight_cached(block.code, language);
+        let line_count = block.code.matches('\n').count() + 1;
+        let highlight = LineHighlight {
+            lines: block
+                .highlighted_lines
+                .into_iter()
+                .filter(|line| (1..=line_count).contains(line))
+                .collect(),
+            top: block.padding.top,
+            line_height: block.line_height * size,
+            radius: appearance::shape().m,
+            rtl,
+        };
 
         let mut items: Vec<Element<'a, Message>> = Vec::new();
 
         if block.line_numbers {
-            let count = block.code.matches('\n').count() + 1;
-            let numbers = (1..=count)
+            let numbers = (1..=line_count)
                 .map(|line| line.to_string())
                 .collect::<Vec<_>>()
                 .join("\n");
@@ -292,7 +320,9 @@ impl<'a, Message: Clone + 'a> From<CodeBlock<'a, Message>> for Element<'a, Messa
             .padding(Padding::ZERO.horizontal(inset))
             .width(block.width);
 
-        let mut stack = Stack::new().push(content);
+        let mut stack = Stack::new()
+            .push(content)
+            .push_under(IcedElement::new(highlight));
 
         if block.copy_button {
             let button = copy::copy_button(&block.localizations, block.code)
@@ -347,6 +377,100 @@ fn scrollbar_inset(radius: f32) -> f32 {
 fn longer_than(code: &str, length: usize) -> bool {
     // A text never has more code units than bytes.
     code.len() > length && code.encode_utf16().nth(length).is_some()
+}
+
+/// The highlighted lines of a [`CodeBlock`], drawn behind its code.
+struct LineHighlight {
+    /// The numbers of the lines, counted from 1.
+    lines: Vec<usize>,
+    /// The distance from the top of the block to the first line.
+    top: f32,
+    /// The height of every line.
+    line_height: f32,
+    /// The radius of the corners of the block.
+    radius: f32,
+    /// Whether the bar is on the right.
+    rtl: bool,
+}
+
+impl LineHighlight {
+    /// The area of `line` in a block with `bounds`, inside its outline and
+    /// its rounded corners.
+    #[allow(clippy::cast_precision_loss)]
+    fn area(&self, line: usize, bounds: Rectangle) -> Rectangle {
+        let top = self.top + (line - 1) as f32 * self.line_height;
+        let edge = top.min(bounds.height - top - self.line_height).max(0.0);
+        let rise = (self.radius - edge).max(0.0);
+        let inset = self.radius - (self.radius * self.radius - rise * rise).max(0.0).sqrt();
+        let inset = inset.max(OUTLINE_WIDTH);
+
+        Rectangle {
+            x: bounds.x + inset,
+            y: bounds.y + top,
+            width: (bounds.width - 2.0 * inset).max(0.0),
+            height: self.line_height,
+        }
+    }
+}
+
+impl<Message> Widget<Message, Theme, Renderer> for LineHighlight {
+    fn size(&self) -> Size<Length> {
+        Size::new(Length::Fill, Length::Fill)
+    }
+
+    fn layout(
+        &mut self,
+        _tree: &mut Tree,
+        _renderer: &Renderer,
+        limits: &layout::Limits,
+    ) -> layout::Node {
+        layout::Node::new(limits.max())
+    }
+
+    fn draw(
+        &self,
+        _tree: &Tree,
+        renderer: &mut Renderer,
+        theme: &Theme,
+        _style: &renderer::Style,
+        layout: Layout<'_>,
+        _cursor: mouse::Cursor,
+        viewport: &Rectangle,
+    ) {
+        let roles = theme.roles();
+        let tint = roles
+            .primary
+            .scale_alpha(SyntaxColors::HIGHLIGHTED_LINE_OPACITY as f32);
+        let bar = roles.semantic.primary_text;
+
+        for line in &self.lines {
+            let area = self.area(*line, layout.bounds());
+
+            if !area.intersects(viewport) {
+                continue;
+            }
+
+            let edge = Rectangle {
+                x: if self.rtl {
+                    area.x + area.width - LINE_BAR_WIDTH
+                } else {
+                    area.x
+                },
+                width: LINE_BAR_WIDTH,
+                ..area
+            };
+
+            for (bounds, color) in [(area, tint), (edge, bar)] {
+                renderer.fill_quad(
+                    renderer::Quad {
+                        bounds,
+                        ..renderer::Quad::default()
+                    },
+                    color,
+                );
+            }
+        }
+    }
 }
 
 /// The highlighted code of a [`CodeBlock`]: one paragraph of spans, one

@@ -6111,6 +6111,12 @@ pub static ITEMS: &[Item] = &[
                 summary: "Invalid code.",
             },
             Member {
+                name: "HIGHLIGHTED_LINE_OPACITY",
+                kind: Kind::Constant,
+                signature: "pub const HIGHLIGHTED_LINE_OPACITY: f64 = 0.14;",
+                summary: "Opacity of the primary color behind a highlighted line of code.",
+            },
+            Member {
                 name: "LIGHT",
                 kind: Kind::Constant,
                 signature: "pub const LIGHT: SyntaxColors = ...;",
@@ -15347,7 +15353,15 @@ pub static ITEMS: &[Item] = &[
         name: "password",
         kind: Kind::Module,
         signature: "pub mod password",
-        docs: "Password fields: a [text field](super::text_field) that hides its text\nbehind bullets, with a button that shows or hides it and a warning\nbelow the focused field while Caps Lock is on.\n\nWhether the text shows lives in the field. Iced reports no lock keys,\nso the field follows Caps Lock from the key presses it sees: a press of\nCaps Lock toggles it, starting from off, and every typed letter tells\nit again, as a capital typed without Shift (or a small letter typed\nwith it) means Caps Lock is on.\n\n```no_run\nuse oito2_ui_iced::l10n::Localizations;\nuse oito2_ui_iced::widget::password;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Password(String),\n    LogIn,\n}\n\npassword::password_field(&Localizations::en(), password)\n    .label(\"Password\")\n    .on_input(Message::Password)\n    .on_submit(Message::LogIn)\n    .into()\n```",
+        docs: "Password fields: a [text field](super::text_field) that hides its text\nbehind bullets, with a button that shows or hides it and a warning\nbelow the focused field while Caps Lock is on.\n\nWhether the text shows lives in the field. Iced reports no lock keys,\nso the field follows Caps Lock from the key presses it sees: a press of\nCaps Lock toggles it, starting from off, and every typed letter tells\nit again, as a capital typed without Shift (or a small letter typed\nwith it) means Caps Lock is on.\n\nWith [`PasswordField::show_strength`], a meter below the field rates the\npassword while it is not empty: four segments from the danger to the\nsuccess tone, the name of the level and the first hint to make the\npassword stronger.\n\n```no_run\nuse oito2_ui_iced::l10n::Localizations;\nuse oito2_ui_iced::widget::password;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Password(String),\n    LogIn,\n}\n\npassword::password_field(&Localizations::en(), password)\n    .label(\"Password\")\n    .on_input(Message::Password)\n    .on_submit(Message::LogIn)\n    .into()\n```",
+        members: &[],
+    },
+    Item {
+        path: "oito2_ui_iced::widget::password::METER_HEIGHT",
+        name: "METER_HEIGHT",
+        kind: Kind::Constant,
+        signature: "pub const METER_HEIGHT: f32 = 4.0;",
+        docs: "The height of the segments of the strength meter.",
         members: &[],
     },
     Item {
@@ -15392,6 +15406,24 @@ pub static ITEMS: &[Item] = &[
                 kind: Kind::Method,
                 signature: "pub fn caps_lock_warning(self, warning: bool) -> Self",
                 summary: "Sets whether the warning shows below the focused field while Caps Lock is on (true by default).",
+            },
+            Member {
+                name: "show_strength",
+                kind: Kind::Method,
+                signature: "pub fn show_strength(self, show: bool) -> Self",
+                summary: "Sets whether a strength meter shows below the field while it is not empty (false by default). [`PasswordStrength::estimate`] rates the password.",
+            },
+            Member {
+                name: "strength_user_inputs",
+                kind: Kind::Method,
+                signature: "pub fn strength_user_inputs(\n    self,\n    inputs: impl IntoIterator<Item = impl Into<String>>,\n) -> Self",
+                summary: "Sets data of the user that make a password easy to guess, such as the name and the email address, for the default estimate of the strength meter.",
+            },
+            Member {
+                name: "strength_estimator",
+                kind: Kind::Method,
+                signature: "pub fn strength_estimator(\n    self,\n    estimator: impl Fn(&str) -> PasswordStrength + 'a,\n) -> Self",
+                summary: "Rates the password of the strength meter with `estimator`, in place of [`PasswordStrength::estimate`]. It runs each time the field is built, and only with a password that is not empty.",
             },
             Member {
                 name: "id",
@@ -23336,7 +23368,7 @@ pub static ITEMS: &[Item] = &[
         name: "code_block",
         kind: Kind::Module,
         signature: "pub mod code_block",
-        docs: "Code blocks: highlighted, read-only code on the container surface.\n\nA [`code_block`] shows code in JetBrains Mono, 12 pixels with\n18-pixel lines, colored with the syntax colors of the theme, on the\n`surface_container` color inside a 1-pixel divider border with the\nmedium radius and 16 pixels of padding. Long lines scroll sideways\ninstead of wrapping. Line numbers, in the comment color, are optional;\nthe copy button in the top end corner copies the whole code and can be\nhidden.\n\nThe code is tokenized once and kept in a cache shared by every block\n(see [`highlight_cached`]), so building the view again costs one cache\nlookup, which compares the code with the cached texts. Code longer than\n[`MAX_HIGHLIGHT_LENGTH`] shows without highlighting. The colors are\napplied when the block is drawn, so a theme change recolors it without\ntokenizing again.\n\nRegister the fonts of [`JETBRAINS_MONO_FONTS`](crate::font::JETBRAINS_MONO_FONTS) with\nthe application, or the code falls back to a system font.\n\n```no_run\nuse oito2_ui_iced::l10n::Localizations;\nuse oito2_ui_iced_syntax::code_block;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Copied,\n}\n\ncode_block::code_block(localizations, code)\n    .language(\"rust\")\n    .line_numbers(true)\n    .on_copied(Message::Copied)\n    .into()\n```",
+        docs: "Code blocks: highlighted, read-only code on the container surface.\n\nA [`code_block`] shows code in JetBrains Mono, 12 pixels with\n18-pixel lines, colored with the syntax colors of the theme, on the\n`surface_container` color inside a 1-pixel divider border with the\nmedium radius and 16 pixels of padding. Long lines scroll sideways\ninstead of wrapping. Line numbers, in the comment color, are optional,\nand [`CodeBlock::highlighted_lines`] tints lines to call attention to;\nthe copy button in the top end corner copies the whole code and can be\nhidden.\n\nThe code is tokenized once and kept in a cache shared by every block\n(see [`highlight_cached`]), so building the view again costs one cache\nlookup, which compares the code with the cached texts. Code longer than\n[`MAX_HIGHLIGHT_LENGTH`] shows without highlighting. The colors are\napplied when the block is drawn, so a theme change recolors it without\ntokenizing again.\n\nRegister the fonts of [`JETBRAINS_MONO_FONTS`](crate::font::JETBRAINS_MONO_FONTS) with\nthe application, or the code falls back to a system font.\n\n```no_run\nuse oito2_ui_iced::l10n::Localizations;\nuse oito2_ui_iced_syntax::code_block;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Copied,\n}\n\ncode_block::code_block(localizations, code)\n    .language(\"rust\")\n    .line_numbers(true)\n    .on_copied(Message::Copied)\n    .into()\n```",
         members: &[],
     },
     Item {
@@ -23357,6 +23389,12 @@ pub static ITEMS: &[Item] = &[
                 kind: Kind::Method,
                 signature: "pub fn line_numbers(self, line_numbers: bool) -> Self",
                 summary: "Shows a column of line numbers in the comment color before the code (off by default).",
+            },
+            Member {
+                name: "highlighted_lines",
+                kind: Kind::Method,
+                signature: "pub fn highlighted_lines(self, lines: impl IntoIterator<Item = usize>) -> Self",
+                summary: "Draws `lines`, counted from 1, on a tint of the primary color across the block, with a bar along their leading edge. Numbers outside the code are ignored.",
             },
             Member {
                 name: "copy_button",
@@ -23407,6 +23445,14 @@ pub static ITEMS: &[Item] = &[
                 summary: "Sets the reading direction: right to left puts the copy button in the top left corner and lays the line numbers out after the code.",
             },
         ],
+    },
+    Item {
+        path: "oito2_ui_iced_syntax::code_block::LINE_BAR_WIDTH",
+        name: "LINE_BAR_WIDTH",
+        kind: Kind::Constant,
+        signature: "pub const LINE_BAR_WIDTH: f32 = 3.0;",
+        docs: "The width of the bar on the leading edge of a highlighted line.",
+        members: &[],
     },
     Item {
         path: "oito2_ui_iced_syntax::code_block::LINE_HEIGHT",

@@ -34,7 +34,7 @@ The patterns every component shares, from `apps/showcase/assets/docs/guides/`.
 
 ## Components, Extras and Files
 
-95 component pages for `oito2_ui_iced`, four for `oito2_ui_iced_extras` and two for `oito2_ui_iced_files`. [Components](./components.md) lists them all with their Rust modules.
+98 component pages for `oito2_ui_iced`, four for `oito2_ui_iced_extras` and two for `oito2_ui_iced_files`. [Components](./components.md) lists them all with their Rust modules.
 
 ## Utilities
 

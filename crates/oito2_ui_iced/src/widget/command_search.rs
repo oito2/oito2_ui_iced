@@ -56,7 +56,7 @@ mod button {
     use crate::tokens::typography;
     use crate::widget::arrange::adaptive;
     use crate::widget::button::icon_button;
-    use crate::widget::command_palette::shortcut_label;
+    use crate::widget::shortcut_label::shortcut_label;
     use crate::widget::{focusable, styled_text};
     use crate::{Element, Theme};
 
@@ -177,7 +177,7 @@ mod button {
                     search
                         .shortcut
                         .as_ref()
-                        .map(|shortcut| shortcut_label(shortcut, search.os)),
+                        .map(|shortcut| shortcut_label(shortcut).os(search.os)),
                 )
                 .spacing(spacing.sm)
                 .align_y(Alignment::Center);

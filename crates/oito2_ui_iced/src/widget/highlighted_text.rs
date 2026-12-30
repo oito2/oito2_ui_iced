@@ -191,6 +191,7 @@ pub fn highlighted_text<'a>(text: impl IntoFragment<'a>, query: &str) -> Highlig
         style: typography::BODY_MEDIUM,
         class: Class::Default,
         highlight_color: None,
+        highlight_class: Class::Primary,
         highlight_weight: Weight::Bold,
         width: Length::Shrink,
         align_x: text::Alignment::Default,
@@ -208,6 +209,7 @@ pub struct HighlightedText<'a> {
     style: TextStyle,
     class: Class<'a>,
     highlight_color: Option<Color>,
+    highlight_class: Class<'a>,
     highlight_weight: Weight,
     width: Length,
     align_x: text::Alignment,
@@ -279,6 +281,14 @@ impl<'a> HighlightedText<'a> {
     #[must_use]
     pub fn highlight_color(mut self, color: Color) -> Self {
         self.highlight_color = Some(color);
+        self
+    }
+
+    /// Sets the color class of the matches, used while they have no color of
+    /// their own (the text-safe primary tone by default).
+    #[must_use]
+    pub fn highlight_class(mut self, class: impl Into<Class<'a>>) -> Self {
+        self.highlight_class = class.into();
         self
     }
 
@@ -418,7 +428,7 @@ impl<'a, Message: 'a> From<HighlightedText<'a>> for Element<'a, Message> {
                 .into(),
             // The highlight tone comes from the theme, known only while
             // drawing, so the matches are drawn by a second, identical
-            // layer in the primary class; each layer hides the pieces of
+            // layer in the class of the matches; each layer hides the pieces of
             // the other with transparent text.
             (true, None) => Stack::new()
                 .push(
@@ -427,7 +437,7 @@ impl<'a, Message: 'a> From<HighlightedText<'a>> for Element<'a, Message> {
                 )
                 .push(
                     layer(&|matched| (!matched).then_some(Color::TRANSPARENT))
-                        .class(Class::Primary),
+                        .class(highlighted.highlight_class),
                 )
                 .width(width)
                 .into(),

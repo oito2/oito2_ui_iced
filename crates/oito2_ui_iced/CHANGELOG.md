@@ -125,6 +125,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `widget::alert`: `alert`, a message box with actions and a dismiss button, and `alert_stack`, which shows the most urgent ones and animates those added and removed.
 - `widget::busy` and the `busy` method of the buttons: a spinner in place of the icon or the label, while presses do nothing and the button keeps its size and its focus.
+- `widget::shortcut_label`: a keyboard shortcut as key caps, in the notation of the system.
+- `widget::shortcut_recorder`: a field that records a keyboard shortcut.
+- `widget::shortcuts_help`: a searchable list of the keyboard shortcuts of the commands, in a page or in a dialog.
+- `HighlightedText::highlight_class` sets the color class of the matches.
 - `widget::status_pill`, `widget::status_page` and `widget::skeleton`, with `skeleton::switcher` to change from the placeholders to the content.
 - `progress::Circular::text_color` draws the arc in the color of the text around it, and `Swap::top_left` places its children at the top left.
 - `direction` for right-to-left text on `tab_bar`, `vertical_tab_bar`, `vertical_tabs`, `toggle_group`, `segment_group`, `choice_chip_bar`, `slider`, `range_slider` and `tags_field`, and `Toasts::with_direction`.

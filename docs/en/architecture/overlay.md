@@ -58,5 +58,6 @@ Surfaces that cover the window don't anchor to an element; they wrap the root of
 | `sheet::host(view, Option<Sheet>)` | Side or bottom sheet, modal or not, with snap points | Whether it is open, its resting height |
 | `tour::host(view, &tour)` | Scrim with a spotlight on the target and a card | The `Tour` value |
 | `command_palette::command_palette(view, …)` | Searchable command list | Whether it is open, the query |
+| `shortcuts_help::shortcuts_help_dialog(view, …)` | Searchable list of keyboard shortcuts | Whether it is open, the query |
 
 While a modal host is open, the view below receives no input and Tab cycles inside the surface.

@@ -75,8 +75,6 @@ use crate::{Element, Theme};
 pub use crate::shortcuts::matching_commands;
 
 #[cfg(feature = "svg")]
-pub(crate) use self::palette::shortcut_label;
-#[cfg(feature = "svg")]
 pub use self::palette::{CommandPalette, command_palette};
 
 /// The largest width of the palette panel, in logical pixels.
@@ -99,7 +97,7 @@ fn step_highlight(current: usize, step: isize, count: usize) -> usize {
 }
 
 /// Returns the step of an arrow key press: one row down or up.
-fn arrow_step(event: &Event) -> Option<isize> {
+pub(super) fn arrow_step(event: &Event) -> Option<isize> {
     match event {
         Event::Keyboard(keyboard::Event::KeyPressed {
             key: keyboard::Key::Named(named),
@@ -122,13 +120,13 @@ mod palette {
     use iced::advanced::widget::Id;
     use iced::widget::text::{self, LineHeight};
     use iced::widget::{Column, Row, container, scrollable};
-    use iced::{Alignment, Background, Border, Length, Padding};
+    use iced::{Alignment, Length, Padding};
 
     use super::{MAX_HEIGHT, MAX_WIDTH, Reveal, arrow_step, matching_commands, step_highlight};
     use crate::appearance;
     use crate::density::{self, InputDensity};
     use crate::l10n::Localizations;
-    use crate::shortcuts::{Command, OperatingSystem, Shortcut, uses_command_key};
+    use crate::shortcuts::{Command, OperatingSystem, Shortcut};
     use crate::theme::SelectionColors;
     use crate::theme::text::Class as TextClass;
     use crate::tokens::typography::TextStyle;
@@ -138,6 +136,7 @@ mod palette {
     use crate::widget::host::{Effects, Host, Msg, Reconcile, Signal, Target};
     use crate::widget::list_tile::row_style;
     use crate::widget::search::search_field;
+    use crate::widget::shortcut_label::shortcut_label;
     use crate::widget::{Minimum, min_size, styled_text};
     use crate::{Element, Theme};
 
@@ -151,9 +150,6 @@ mod palette {
         bottom: spacing::XL,
         left: 40.0,
     };
-
-    /// The smallest width of a key cap of a shortcut label.
-    const KEY_CAP_MIN_WIDTH: f32 = 20.0;
 
     /// The widget id of the highlighted command row.
     const HIGHLIGHT_ID: &str = "oito2-command-palette-highlight";
@@ -256,57 +252,6 @@ mod palette {
         }
     }
 
-    /// The label of `shortcut` on `os`: one key cap per chord on Apple
-    /// systems, one per key elsewhere.
-    pub(crate) fn shortcut_label<'a, M: 'a>(
-        shortcut: &Shortcut,
-        os: OperatingSystem,
-    ) -> Element<'a, M> {
-        let apple = uses_command_key(os);
-        let cap = |label: String| -> Element<'a, M> {
-            container(min_size(
-                styled_text(label, typography::LABEL_SMALL).style(|theme: &Theme| text::Style {
-                    color: Some(theme.roles().on_surface_variant),
-                }),
-                Minimum::Fixed(KEY_CAP_MIN_WIDTH - 2.0 * appearance::spacing().xs),
-                Minimum::None,
-            ))
-            .padding(Padding::from([1.0, appearance::spacing().xs]))
-            .style(|theme: &Theme| {
-                let roles = theme.roles();
-                container::Style {
-                    background: Some(Background::Color(roles.surface_container_high)),
-                    border: Border::default()
-                        .color(roles.outline_variant)
-                        .width(1.0)
-                        .rounded(appearance::shape().s),
-                    ..container::Style::default()
-                }
-            })
-            .into()
-        };
-
-        let mut chords = Row::new()
-            .spacing(appearance::spacing().sm)
-            .align_y(Alignment::Center);
-
-        for chord in shortcut.chords() {
-            let parts = if apple {
-                vec![chord.label(os)]
-            } else {
-                chord.parts(os)
-            };
-
-            chords = chords.push(
-                Row::with_children(parts.into_iter().map(cap))
-                    .spacing(spacing::XXS)
-                    .align_y(Alignment::Center),
-            );
-        }
-
-        chords.into()
-    }
-
     /// The row of the command `entry` at `index`, highlighted when
     /// `highlighted`.
     fn command_row<'a, M: Clone + 'a>(
@@ -369,7 +314,7 @@ mod palette {
             .width(Length::Fill);
 
         if let Some(shortcut) = &entry.shortcut {
-            content = content.push(shortcut_label(shortcut, os));
+            content = content.push(shortcut_label(shortcut).os(os));
         }
 
         let density = density::get();

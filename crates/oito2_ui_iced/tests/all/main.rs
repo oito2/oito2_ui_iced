@@ -74,6 +74,7 @@ mod rating;
 mod scroll_area;
 mod search;
 mod sheet;
+mod shortcut_widgets;
 mod slider;
 mod snapshot;
 mod splitter;

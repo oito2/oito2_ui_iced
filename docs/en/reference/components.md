@@ -78,6 +78,9 @@ Every component page of the showcase catalog (`apps/showcase/src/catalog.rs`) an
 | SegmentedEntry | `widget::entries` | `segmented_entry`, `segment` |
 | SelectableContainer | `widget::selectable` | `selectable_container` |
 | Sheet | `widget::sheet` | `sheet`, `content`, `host` |
+| ShortcutLabel | `widget::shortcut_label` | `shortcut_label` |
+| ShortcutRecorder | `widget::shortcut_recorder` | `shortcut_recorder` |
+| ShortcutsHelp | `widget::shortcuts_help` | `shortcuts_help`, `shortcuts_help_dialog` |
 | Sidebar | `widget::sidebar` | `sidebar`, `section`, `item`, `sidebar_toggle` |
 | Skeleton | `widget::skeleton` | `text`, `circle`, `rectangle`, `switcher` |
 | Slider | `widget::slider` | `slider`, `range_slider`, `mark` |

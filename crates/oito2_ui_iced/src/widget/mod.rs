@@ -70,6 +70,9 @@ pub mod search;
 pub mod segment_group;
 pub mod selectable;
 pub mod sheet;
+pub mod shortcut_label;
+pub mod shortcut_recorder;
+pub mod shortcuts_help;
 #[cfg(feature = "svg")]
 pub mod sidebar;
 pub mod skeleton;

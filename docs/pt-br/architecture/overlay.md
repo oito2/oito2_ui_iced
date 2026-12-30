@@ -58,5 +58,6 @@ Superfícies que cobrem a janela não se ancoram a um elemento; elas envolvem a 
 | `sheet::host(view, Option<Sheet>)` | Sheet lateral ou inferior, modal ou não, com pontos de encaixe | Se está aberto, sua altura de repouso |
 | `tour::host(view, &tour)` | Scrim com um holofote sobre o alvo e um cartão | O valor `Tour` |
 | `command_palette::command_palette(view, …)` | Lista de comandos com busca | Se está aberta, a consulta |
+| `shortcuts_help::shortcuts_help_dialog(view, …)` | Lista de atalhos de teclado com busca | Se está aberta, a consulta |
 
 Enquanto um host modal está aberto, a view abaixo não recebe entrada e o Tab circula dentro da superfície.

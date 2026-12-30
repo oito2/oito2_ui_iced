@@ -1211,10 +1211,12 @@ mod tests {
             // A carousel takes the focus as a whole for its keys; only its
             // buttons and dots are clickable, and they are checked apart.
             // A floating panel title bar drags the panel and shows the arrow,
-            // as a window title bar does.
+            // as a window title bar does. The rows of the shortcuts help take
+            // the focus to be read, not clicked.
             let carousel = iced::widget::Id::new(pages::carousel::CAROUSEL);
             let panel_bar = iced::widget::Id::new(pages::floating_panel::PANEL_BAR);
-            let mut carousels = Vec::new();
+            let help_row = iced::widget::Id::new("oito2-shortcuts-help-row");
+            let mut not_clickable = Vec::new();
             let _ = ui.find(
                 |candidate: iced_test::selector::Candidate<'_>| -> Option<()> {
                     if let iced_test::selector::Candidate::Focusable {
@@ -1222,9 +1224,9 @@ mod tests {
                         bounds,
                         ..
                     } = candidate
-                        && (*id == carousel || *id == panel_bar)
+                        && [&carousel, &panel_bar, &help_row].contains(&id)
                     {
-                        carousels.push(bounds);
+                        not_clickable.push(bounds);
                     }
                     None
                 },
@@ -1232,7 +1234,7 @@ mod tests {
 
             for (bounds, text_input, _) in focusables(&mut ui)
                 .into_iter()
-                .filter(|(bounds, _, visible)| *visible && !carousels.contains(bounds))
+                .filter(|(bounds, _, visible)| *visible && !not_clickable.contains(bounds))
             {
                 let interaction = oito2_ui_iced_test_utils::mouse_interaction(
                     content(&app),

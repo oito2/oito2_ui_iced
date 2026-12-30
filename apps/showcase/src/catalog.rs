@@ -308,6 +308,9 @@ catalog! {
         segmented_entry => SegmentedEntry, "SegmentedEntry";
         selectable_container => SelectableContainer, "SelectableContainer";
         sheet => Sheet, "Sheet";
+        shortcut_label => ShortcutLabel, "ShortcutLabel";
+        shortcut_recorder => ShortcutRecorder, "ShortcutRecorder";
+        shortcuts_help => ShortcutsHelp, "ShortcutsHelp";
         sidebar => Sidebar, "Sidebar";
         skeleton => Skeleton, "Skeleton";
         slider => Slider, "Slider";

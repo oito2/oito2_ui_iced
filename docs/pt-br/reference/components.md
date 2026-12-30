@@ -10,6 +10,7 @@ Todas as páginas de componentes do catálogo do showcase (`apps/showcase/src/ca
 
 | Página do showcase | Módulo | Itens principais |
 |---|---|---|
+| Alert | `widget::alert` | `alert`, `alert_stack` |
 | AngleSlider | `widget::angle_slider` | `angle_slider`, `angle_text` |
 | AnimatedIcon | `icon::animated` | `icon`, `Mode`, `OK`, `HEART`, `STAR`, `COMPASS`, `NO_NETWORK`… |
 | AppearancePanel | `widget::preferences` | `appearance_panel`, `preferences_group`, `preferences_row`, `switch_row` |
@@ -17,6 +18,7 @@ Todas as páginas de componentes do catálogo do showcase (`apps/showcase/src/ca
 | Avatar | `widget::avatar` | `avatar`, `group`, `Status`, `Shape` |
 | Banner | `widget::info` | `banner`, `banner_tile` |
 | BorderContainer | `widget::containers` | `border_container` |
+| BusyButton | `widget::busy` | `busy_button`, `busy_label`, `Button::busy` |
 | Button | `widget::button` | `filled`, `tonal`, `elevated`, `outlined`, `text`, `danger`, `fab`, `button` |
 | Calendar | `widget::calendar` | `calendar`, `date_picker`, `DateRange` |
 | Carousel | `widget::carousel` | `carousel`, `Controller`, `PageController` |
@@ -77,10 +79,13 @@ Todas as páginas de componentes do catálogo do showcase (`apps/showcase/src/ca
 | SelectableContainer | `widget::selectable` | `selectable_container` |
 | Sheet | `widget::sheet` | `sheet`, `content`, `host` |
 | Sidebar | `widget::sidebar` | `sidebar`, `section`, `item`, `sidebar_toggle` |
+| Skeleton | `widget::skeleton` | `text`, `circle`, `rectangle`, `switcher` |
 | Slider | `widget::slider` | `slider`, `range_slider`, `mark` |
 | SplitButton | `widget::split_button` | `split_button` |
 | Splitter | `widget::splitter` | `splitter`, `pane`, `State` |
 | StatusBar | `widget::status_bar` | `status_bar` |
+| StatusPage | `widget::status_page` | `status_page` |
+| StatusPill | `widget::status_pill` | `status_pill` |
 | Steps | `widget::steps` | `steps`, `step` |
 | Swap | `widget::swap` | `swap`, `SwapEffect` |
 | Switch | `widget::toggles` | `switch` |

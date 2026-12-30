@@ -48,6 +48,7 @@ use iced::widget::text::IntoFragment;
 use iced::widget::{container, row};
 use iced::{Alignment, Length, Padding};
 
+use super::busy::{busy_button, busy_label};
 use super::min_size::{Minimum, min_size};
 use super::{focusable, styled_text, tooltip};
 use crate::Element;
@@ -83,6 +84,7 @@ pub struct Button<'a, Message> {
     min_height: Minimum,
     ring_radius: f32,
     tooltip: Option<Cow<'a, str>>,
+    busy: bool,
 }
 
 /// A filled button showing any `content`, laid out like a text button.
@@ -100,6 +102,7 @@ pub fn button<'a, Message>(content: impl Into<Element<'a, Message>>) -> Button<'
         min_height: Minimum::Control(0.0),
         ring_radius: appearance::shape().full,
         tooltip: None,
+        busy: false,
     }
 }
 
@@ -164,6 +167,7 @@ pub fn fab<'a, Message: 'a>(icon: Icon) -> Button<'a, Message> {
         min_height: Minimum::Fixed(FAB_SIZE),
         ring_radius: appearance::shape().m,
         tooltip: None,
+        busy: false,
     }
 }
 
@@ -216,6 +220,21 @@ impl<'a, Message> Button<'a, Message> {
     #[must_use]
     pub fn tooltip(mut self, label: impl IntoFragment<'a>) -> Self {
         self.tooltip = Some(label.into_fragment());
+        self
+    }
+
+    /// Sets whether the action of the button is running: a spinner takes the
+    /// place of its icon, or of its content without one, and presses do
+    /// nothing. The button keeps its look, its size and its focus.
+    #[must_use]
+    pub fn busy(mut self, busy: bool) -> Self {
+        self.busy = busy;
+        self
+    }
+
+    /// Takes only the width of the content, without a minimum.
+    pub(crate) fn no_min_width(mut self) -> Self {
+        self.min_width = Minimum::None;
         self
     }
 
@@ -295,18 +314,19 @@ fn finish<'a, Message: Clone + 'a>(
 
 impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message> {
     fn from(button: Button<'a, Message>) -> Self {
+        let busy = button.busy;
         #[cfg(feature = "svg")]
         let content = match button.icon {
-            Some(leading) => row![icon(leading), button.content]
+            Some(leading) => row![busy_label(busy, icon(leading)), button.content]
                 .spacing(appearance::spacing().sm)
                 .align_y(Alignment::Center)
                 .into(),
-            None => button.content,
+            None => busy_label(busy, button.content).into(),
         };
         #[cfg(not(feature = "svg"))]
-        let content = button.content;
+        let content = busy_label(busy, button.content).into();
 
-        finish(
+        let button = finish(
             content,
             button.class,
             button.on_press,
@@ -316,7 +336,9 @@ impl<'a, Message: Clone + 'a> From<Button<'a, Message>> for Element<'a, Message>
             (button.min_width, button.min_height),
             button.ring_radius,
             button.tooltip,
-        )
+        );
+
+        busy_button(busy, button).into()
     }
 }
 
@@ -334,6 +356,7 @@ pub fn icon_button<'a, Message>(icon: Icon) -> IconButton<'a, Message> {
         id: None,
         tooltip: None,
         in_title_bar: false,
+        busy: false,
     }
 }
 
@@ -368,6 +391,7 @@ pub struct IconButton<'a, Message> {
     id: Option<Id>,
     tooltip: Option<Cow<'a, str>>,
     in_title_bar: bool,
+    busy: bool,
 }
 
 #[cfg(feature = "svg")]
@@ -399,6 +423,15 @@ impl<'a, Message> IconButton<'a, Message> {
     #[must_use]
     pub fn in_title_bar(mut self) -> Self {
         self.in_title_bar = true;
+        self
+    }
+
+    /// Sets whether the action of the button is running: a spinner takes the
+    /// place of the icon and presses do nothing. The button keeps its look
+    /// and its focus.
+    #[must_use]
+    pub fn busy(mut self, busy: bool) -> Self {
+        self.busy = busy;
         self
     }
 
@@ -443,8 +476,9 @@ impl<'a, Message: Clone + 'a> From<IconButton<'a, Message>> for Element<'a, Mess
             Minimum::Control(0.0)
         };
 
-        finish(
-            icon(glyph).into(),
+        let busy = button.busy;
+        let button = finish(
+            busy_label(busy, icon(glyph)).into(),
             class,
             button.on_press,
             button.id,
@@ -453,6 +487,8 @@ impl<'a, Message: Clone + 'a> From<IconButton<'a, Message>> for Element<'a, Mess
             (side, side),
             appearance::shape().full,
             button.tooltip,
-        )
+        );
+
+        busy_button(busy, button).into()
     }
 }

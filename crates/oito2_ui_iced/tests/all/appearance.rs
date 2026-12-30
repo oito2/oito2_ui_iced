@@ -24,7 +24,7 @@ use oito2_ui_iced_test_utils as support;
 
 use iced::advanced::clipboard;
 use iced::advanced::renderer::Headless;
-use iced::widget::{column, row};
+use iced::widget::{Space, column, row};
 use iced::{Event, Length, Size, mouse, window};
 use iced_test::runtime::{UserInterface, user_interface};
 use iced_test::{selector, simulator};
@@ -36,9 +36,9 @@ use oito2_ui_iced::l10n::Localizations;
 use oito2_ui_iced::tokens::{motion, typography};
 use oito2_ui_iced::widget::info::InfoType;
 use oito2_ui_iced::widget::{
-    button, calendar, chips, containers, controls, dialog, expandable, info, list_tile,
+    alert, button, calendar, chips, containers, controls, dialog, expandable, info, list_tile,
     navigation_rail, number_entry, pagination, pin_entry, progress, search, segment_group, sidebar,
-    slider, steps, tab_bar, text_field, toggle_group, toggles,
+    skeleton, slider, steps, tab_bar, text_field, toggle_group, toggles,
 };
 use oito2_ui_iced::window::header_bar;
 use oito2_ui_iced::{Element, Theme, density};
@@ -187,7 +187,7 @@ fn reduced_motion_drops_the_durations() {
 /// its second state.
 type Moving = (&'static str, fn(bool) -> Element<'static, ()>);
 
-const MOVING: [Moving; 9] = [
+const MOVING: [Moving; 12] = [
     ("checkbox", |on| {
         toggles::checkbox(on).on_change(|_| ()).into()
     }),
@@ -224,6 +224,17 @@ const MOVING: [Moving; 9] = [
     }),
     ("linear progress", |_| {
         progress::linear_indeterminate().into()
+    }),
+    ("skeleton", |_| skeleton::text(1).into()),
+    ("skeleton switcher", |on| {
+        skeleton::switcher(!on, Space::new().height(12), "Content").into()
+    }),
+    ("alert stack", |on| {
+        alert::alert_stack(
+            &Localizations::en(),
+            on.then(|| (0, alert::alert(InfoType::Danger).title("Failed"))),
+        )
+        .into()
     }),
     ("circular progress", |_| {
         progress::circular_indeterminate().into()

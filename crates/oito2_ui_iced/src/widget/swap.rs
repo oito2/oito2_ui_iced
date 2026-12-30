@@ -84,6 +84,7 @@ pub struct Swap<'a, Message> {
     effect: SwapEffect,
     duration: Duration,
     animated: bool,
+    top_left: bool,
 }
 
 /// A swap showing `on` while `swapped` is true and `off` otherwise.
@@ -99,6 +100,7 @@ pub fn swap<'a, Message>(
         effect: SwapEffect::default(),
         duration: DURATION,
         animated: !appearance::reduce_motion(),
+        top_left: false,
     }
 }
 
@@ -122,6 +124,14 @@ impl<Message> Swap<'_, Message> {
     #[must_use]
     pub fn animated(mut self, animated: bool) -> Self {
         self.animated = animated && !appearance::reduce_motion();
+        self
+    }
+
+    /// Places the children at the top left, in place of the center, and lets
+    /// the one that shows fill the space there is.
+    #[must_use]
+    pub fn top_left(mut self) -> Self {
+        self.top_left = true;
         self
     }
 
@@ -227,7 +237,14 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Swap<'_, Message> {
     }
 
     fn size(&self) -> Size<Length> {
-        Size::new(Length::Shrink, Length::Shrink)
+        if !self.top_left {
+            return Size::new(Length::Shrink, Length::Shrink);
+        }
+
+        let shown = if self.swapped { &self.on } else { &self.off };
+        let size = shown.as_widget().size();
+
+        Size::new(size.width.fluid(), size.height.fluid())
     }
 
     fn layout(
@@ -259,7 +276,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Swap<'_, Message> {
             size = Size::new(size.width.max(other.width), size.height.max(other.height));
         }
 
-        for node in &mut nodes {
+        for node in nodes.iter_mut().filter(|_| !self.top_left) {
             let child = node.size();
 
             node.move_to_mut(Point::new(

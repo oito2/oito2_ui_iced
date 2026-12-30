@@ -210,31 +210,13 @@ impl<'a, Message> InfoBox<'a, Message> {
 impl<'a, Message: 'a> From<InfoBox<'a, Message>> for Element<'a, Message> {
     fn from(info: InfoBox<'a, Message>) -> Self {
         let kind = info.kind;
-        let foreground = move |theme: &Theme| kind.colors(theme.roles(), BOX_TINT_OPACITY).1;
-
-        #[cfg(feature = "svg")]
-        let leading: Option<Element<'a, Message>> = Some(info.icon.unwrap_or_else(|| {
-            icon(kind.icon())
-                .size(crate::tokens::size::ICON_SIZE)
-                .into()
-        }));
-        #[cfg(not(feature = "svg"))]
-        let leading = info.icon;
-
         let mut row = Row::new().align_y(Alignment::Start).width(Length::Fill);
 
-        if let Some(leading) = leading {
-            row = row.push(
-                container(leading)
-                    .padding(Padding {
-                        right: appearance::spacing().md,
-                        ..Padding::ZERO
-                    })
-                    .style(move |theme: &Theme| container::Style {
-                        text_color: Some(foreground(theme)),
-                        ..container::Style::default()
-                    }),
-            );
+        if let Some(leading) = kind_icon(kind, info.icon) {
+            row = row.push(container(leading).padding(Padding {
+                right: appearance::spacing().md,
+                ..Padding::ZERO
+            }));
         }
 
         let mut text = Column::new()
@@ -242,11 +224,7 @@ impl<'a, Message: 'a> From<InfoBox<'a, Message>> for Element<'a, Message> {
             .width(Length::Fill);
 
         if let Some(title) = info.title {
-            text = text.push(styled_text(title, typography::TITLE_SMALL).style(
-                move |theme: &Theme| iced::widget::text::Style {
-                    color: Some(foreground(theme)),
-                },
-            ));
+            text = text.push(kind_title(kind, title));
         }
 
         if let Some(subtitle) = info.subtitle {
@@ -266,25 +244,70 @@ impl<'a, Message: 'a> From<InfoBox<'a, Message>> for Element<'a, Message> {
             }));
         }
 
-        container(row)
-            .padding(appearance::spacing().md)
-            .width(Length::Fill)
-            .style(move |theme: &Theme| {
-                let roles = theme.roles();
-                let (background, foreground) = kind.colors(roles, BOX_TINT_OPACITY);
+        frame(kind, row, Padding::new(appearance::spacing().md))
+    }
+}
 
-                container::Style {
-                    text_color: Some(roles.on_surface),
-                    background: Some(background.into()),
-                    border: Border::default()
-                        .color(foreground.scale_alpha(BOX_BORDER_OPACITY))
-                        .width(1.0)
-                        .rounded(appearance::shape().m),
-                    ..container::Style::default()
-                }
+/// `custom`, or the icon of `kind`, in the readable color of the kind.
+pub(super) fn kind_icon<'a, Message: 'a>(
+    kind: InfoType,
+    custom: Option<Element<'a, Message>>,
+) -> Option<Element<'a, Message>> {
+    #[cfg(feature = "svg")]
+    let custom = custom.or_else(|| {
+        Some(
+            icon(kind.icon())
+                .size(crate::tokens::size::ICON_SIZE)
+                .into(),
+        )
+    });
+
+    custom.map(|leading| {
+        container(leading)
+            .style(move |theme: &Theme| container::Style {
+                text_color: Some(kind.colors(theme.roles(), BOX_TINT_OPACITY).1),
+                ..container::Style::default()
             })
             .into()
-    }
+    })
+}
+
+/// `title` in the readable color of `kind`.
+pub(super) fn kind_title<'a, Message: 'a>(
+    kind: InfoType,
+    title: Cow<'a, str>,
+) -> Element<'a, Message> {
+    styled_text(title, typography::TITLE_SMALL)
+        .style(move |theme: &Theme| iced::widget::text::Style {
+            color: Some(kind.colors(theme.roles(), BOX_TINT_OPACITY).1),
+        })
+        .into()
+}
+
+/// The box around `content` tinted by `kind`, filling the width.
+pub(super) fn frame<'a, Message: 'a>(
+    kind: InfoType,
+    content: impl Into<Element<'a, Message>>,
+    padding: Padding,
+) -> Element<'a, Message> {
+    container(content)
+        .padding(padding)
+        .width(Length::Fill)
+        .style(move |theme: &Theme| {
+            let roles = theme.roles();
+            let (background, foreground) = kind.colors(roles, BOX_TINT_OPACITY);
+
+            container::Style {
+                text_color: Some(roles.on_surface),
+                background: Some(background.into()),
+                border: Border::default()
+                    .color(foreground.scale_alpha(BOX_BORDER_OPACITY))
+                    .width(1.0)
+                    .rounded(appearance::shape().m),
+                ..container::Style::default()
+            }
+        })
+        .into()
 }
 
 /// A small pill-shaped label tinted by `kind`, for statuses and counters:

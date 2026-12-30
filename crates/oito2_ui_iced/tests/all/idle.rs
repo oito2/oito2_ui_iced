@@ -27,7 +27,7 @@ use iced::{Event, Point, mouse};
 use oito2_ui_iced::collections::ListCollection;
 use oito2_ui_iced::icon::animated::{self, Mode};
 use oito2_ui_iced::widget::autocomplete::autocomplete;
-use oito2_ui_iced::widget::{marquee, progress, tags_field};
+use oito2_ui_iced::widget::{marquee, progress, skeleton, tags_field};
 use oito2_ui_iced::{Element, focus};
 
 use crate::live::Live;
@@ -64,6 +64,7 @@ fn assert_rests_out_of_view(item: fn() -> Element<'static, ()>) {
 fn moving_widgets_rest_out_of_view() {
     assert_rests_out_of_view(|| progress::linear_indeterminate().into());
     assert_rests_out_of_view(|| progress::circular_indeterminate().into());
+    assert_rests_out_of_view(|| skeleton::text(2).into());
     assert_rests_out_of_view(|| animated::icon(animated::COMPASS).mode(Mode::Repeat).into());
     assert_rests_out_of_view(|| marquee::marquee(text("A long text ".repeat(20))).into());
 }

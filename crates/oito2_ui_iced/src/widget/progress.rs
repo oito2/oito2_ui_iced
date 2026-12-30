@@ -376,6 +376,7 @@ pub struct Circular<'a> {
     stroke_width: f32,
     class: Class<'a>,
     animated: bool,
+    text_color: bool,
 }
 
 /// A ring showing `value`, from 0 to 1, as an arc with round ends going
@@ -398,6 +399,7 @@ pub fn circular_indeterminate<'a>() -> Circular<'a> {
         stroke_width: STROKE_WIDTH,
         class: Class::Default,
         animated: !appearance::reduce_motion(),
+        text_color: false,
     }
 }
 
@@ -420,6 +422,14 @@ impl<'a> Circular<'a> {
     #[must_use]
     pub fn class(mut self, class: impl Into<Class<'a>>) -> Self {
         self.class = class.into();
+        self
+    }
+
+    /// Sets whether the arc takes the color of the text around it, such as
+    /// the label of a button, in place of the color of its class.
+    #[must_use]
+    pub fn text_color(mut self, text_color: bool) -> Self {
+        self.text_color = text_color;
         self
     }
 
@@ -482,7 +492,7 @@ where
         tree: &Tree,
         renderer: &mut Renderer,
         theme: &Theme,
-        _style: &renderer::Style,
+        defaults: &renderer::Style,
         layout: Layout<'_>,
         _cursor: mouse::Cursor,
         _viewport: &Rectangle,
@@ -511,7 +521,11 @@ where
             None => circular_arc(Duration::ZERO),
         };
 
-        let bar = ring(solid(style.bar));
+        let bar = ring(if self.text_color {
+            defaults.text_color
+        } else {
+            solid(style.bar)
+        });
 
         if sweep >= TAU {
             frame.stroke(&Path::circle(center, radius), bar);

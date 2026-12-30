@@ -4,7 +4,7 @@
 
 ---
 
-OITO2 UI for Iced is the Rust SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system for native desktop apps built on Iced 0.14, Linux first, with Windows and macOS on a best-effort basis. It implements version 0.9 of the OITO2 UI specification: the same colors, sizes, texts and behavior as the Flutter and Svelte SDKs, in apps without a webview. The core crate has 90 components that all work from the keyboard, and window chrome in six styles; satellite crates add system settings, presets, syntax highlighting, extras and files.
+OITO2 UI for Iced is the Rust SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system for native desktop apps built on Iced 0.14, Linux first, with Windows and macOS on a best-effort basis. It implements version 0.9 of the OITO2 UI specification: the same colors, sizes, texts and behavior as the Flutter and Svelte SDKs, in apps without a webview. The core crate has 95 components that all work from the keyboard, and window chrome in six styles; satellite crates add system settings, presets, syntax highlighting, extras and files.
 
 ---
 

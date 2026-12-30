@@ -123,6 +123,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `widget::alert`: `alert`, a message box with actions and a dismiss button, and `alert_stack`, which shows the most urgent ones and animates those added and removed.
+- `widget::busy` and the `busy` method of the buttons: a spinner in place of the icon or the label, while presses do nothing and the button keeps its size and its focus.
+- `widget::status_pill`, `widget::status_page` and `widget::skeleton`, with `skeleton::switcher` to change from the placeholders to the content.
+- `progress::Circular::text_color` draws the arc in the color of the text around it, and `Swap::top_left` places its children at the top left.
 - `direction` for right-to-left text on `tab_bar`, `vertical_tab_bar`, `vertical_tabs`, `toggle_group`, `segment_group`, `choice_chip_bar`, `slider`, `range_slider` and `tags_field`, and `Toasts::with_direction`.
 - `scroll_area::edge_shadow` draws the shadow of a scroll view for widgets that scroll their own content.
 - `OptionButton::in_title_bar`: an option button as tall as the items of a title bar.

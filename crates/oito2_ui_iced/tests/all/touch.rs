@@ -23,9 +23,10 @@ use iced_test::selector;
 use oito2_ui_iced::collections::{
     ListCollection, SelectionController, SelectionMode, SelectionOptions, TreeCollection, TreeNode,
 };
+use oito2_ui_iced::widget::info::InfoType;
 use oito2_ui_iced::widget::segment_group::{segment, segment_group};
 use oito2_ui_iced::widget::{
-    button, chips, controls, expandable, pagination, rating, steps, toggles,
+    alert, button, chips, controls, expandable, pagination, rating, steps, toggles,
 };
 use oito2_ui_iced::widget::{
     hover_card, list_box, menu, popover, sheet, slider, tab_bar, tree_view,
@@ -352,10 +353,18 @@ fn dragging_a_slider_does_not_drag_its_sheet() {
 type Control = fn(bool) -> Element<'static, ()>;
 
 /// The controls, each with the text to tap, or `None` for its middle.
-const CONTROLS: [(&str, Option<&str>, Control); 14] = [
+const CONTROLS: [(&str, Option<&str>, Control); 15] = [
     ("button", None, |enabled| {
         button::filled("Save")
             .on_press_maybe(enabled.then_some(()))
+            .into()
+    }),
+    ("alert action", Some("Retry"), |enabled| {
+        let action = button::text("Retry").on_press_maybe(enabled.then_some(()));
+
+        alert::alert(InfoType::Danger)
+            .title("Failed")
+            .action_element(action)
             .into()
     }),
     ("check box", None, |enabled| {

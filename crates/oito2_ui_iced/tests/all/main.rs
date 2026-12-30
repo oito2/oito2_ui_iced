@@ -77,6 +77,7 @@ mod sheet;
 mod slider;
 mod snapshot;
 mod splitter;
+mod status;
 mod steps;
 mod swap;
 mod tab_bar;

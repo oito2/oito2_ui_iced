@@ -1249,10 +1249,12 @@ mod tests {
                             // An editable label shows the text cursor, as text
                             // it can be edited in place; a divider handle shows
                             // the resize cursor of its axis; the crop area of an
-                            // image cropper shows the move cursor of its drag.
+                            // image cropper shows the move cursor of its drag; a
+                            // busy button shows progress.
                             iced::mouse::Interaction::Pointer
                                 | iced::mouse::Interaction::Grab
                                 | iced::mouse::Interaction::Move
+                                | iced::mouse::Interaction::Progress
                                 | iced::mouse::Interaction::Text
                                 | iced::mouse::Interaction::ResizingHorizontally
                                 | iced::mouse::Interaction::ResizingVertically

@@ -240,6 +240,7 @@ catalog! {
         refs => Refs, "Refs";
     }
     Components {
+        alert => Alert, "Alert";
         angle_slider => AngleSlider, "AngleSlider";
         animated_icon => AnimatedIcon, "AnimatedIcon";
         appearance_panel => AppearancePanel, "AppearancePanel";
@@ -247,6 +248,7 @@ catalog! {
         avatar => Avatar, "Avatar";
         banner => Banner, "Banner";
         border_container => BorderContainer, "BorderContainer";
+        busy_button => BusyButton, "BusyButton";
         button => Button, "Button";
         calendar => Calendar, "Calendar";
         carousel => Carousel, "Carousel";
@@ -307,10 +309,13 @@ catalog! {
         selectable_container => SelectableContainer, "SelectableContainer";
         sheet => Sheet, "Sheet";
         sidebar => Sidebar, "Sidebar";
+        skeleton => Skeleton, "Skeleton";
         slider => Slider, "Slider";
         split_button => SplitButton, "SplitButton";
         splitter => Splitter, "Splitter";
         status_bar => StatusBar, "StatusBar";
+        status_page => StatusPage, "StatusPage";
+        status_pill => StatusPill, "StatusPill";
         steps => Steps, "Steps";
         swap => Swap, "Swap";
         switch => Switch, "Switch";

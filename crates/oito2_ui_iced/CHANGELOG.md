@@ -125,6 +125,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `widget::alert`: `alert`, a message box with actions and a dismiss button, and `alert_stack`, which shows the most urgent ones and animates those added and removed.
 - `widget::busy` and the `busy` method of the buttons: a spinner in place of the icon or the label, while presses do nothing and the button keeps its size and its focus.
+- `widget::usage_bar`: a bar of the part of a quota in use, with a title and the amounts.
+- `widget::sparkline::sparkline`: a small static chart of a series, as a line, an area or bars.
+- `widget::property_list`: labels and values in two aligned columns, with buttons that copy the values.
 - `widget::shortcut_label`: a keyboard shortcut as key caps, in the notation of the system.
 - `widget::shortcut_recorder`: a field that records a keyboard shortcut.
 - `widget::shortcuts_help`: a searchable list of the keyboard shortcuts of the commands, in a page or in a dialog.
@@ -144,7 +147,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Freedesktop::for_mime_type`: the icon of a file type.
 - `l10n::first_day_of_week`: the first day of the week of a language tag.
 - `widget::touch_target`: the touch area of a control.
-- The rules of widgets to come: `widget::alert`, `breadcrumb`, `data_table`, `sparkline`, `usage_bar` and `week_schedule`; and `InfoType::severity`.
+- The rules of widgets to come: `widget::breadcrumb`, `data_table` and `week_schedule`; and `InfoType::severity`.
 - `appearance`: the roundness, density, pointer or touch sizes, reduced motion and text scale of every widget, set per thread with `appearance::set` and carried by the theme.
 - `density::title_bar_height`, and `scaled_size` and `scaled_line_height` of the type styles.
 - `tokens::density`, `layout`, `motion` and `opacity`, and `density::navigation_icon_size`.

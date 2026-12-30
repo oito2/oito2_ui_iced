@@ -64,6 +64,8 @@ pub mod pin_entry;
 pub mod popover;
 pub mod preferences;
 pub mod progress;
+#[cfg(feature = "svg")]
+pub mod property_list;
 pub mod rating;
 pub mod scroll_area;
 pub mod search;

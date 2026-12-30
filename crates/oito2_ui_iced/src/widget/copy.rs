@@ -106,6 +106,7 @@ mod enabled {
             feedback: FEEDBACK_DURATION,
             clear_after: None,
             id: None,
+            side: Minimum::Control(0.0),
         }
     }
 
@@ -118,9 +119,17 @@ mod enabled {
         feedback: Duration,
         clear_after: Option<Duration>,
         id: Option<Id>,
+        side: Minimum,
     }
 
     impl<'a, Message> CopyButton<'a, Message> {
+        /// Sets the side of the button (the control height of the density by
+        /// default).
+        pub(crate) fn side(mut self, side: f32) -> Self {
+            self.side = Minimum::Fixed(side);
+            self
+        }
+
         /// Sets the tooltip shown before a copy, instead of the localized
         /// "Copy".
         #[must_use]
@@ -178,6 +187,7 @@ mod enabled {
         color: Option<fn(&Theme) -> iced::Color>,
         tooltip: Cow<'a, str>,
         id: Option<Id>,
+        side: Minimum,
     ) -> Element<'a, Press> {
         let mut glyph = container(icon(glyph));
 
@@ -187,15 +197,11 @@ mod enabled {
             )));
         }
 
-        let mut button = button::button(min_size(
-            glyph,
-            Minimum::Control(0.0),
-            Minimum::Control(0.0),
-        ))
-        .class(Class::Icon)
-        .padding(Padding::ZERO)
-        .tooltip(tooltip)
-        .on_press(Press);
+        let mut button = button::button(min_size(glyph, side, side))
+            .class(Class::Icon)
+            .padding(Padding::ZERO)
+            .tooltip(tooltip)
+            .on_press(Press);
 
         if let Some(id) = id {
             button = button.id(id);
@@ -206,12 +212,19 @@ mod enabled {
 
     impl<'a, Message: Clone + 'a> From<CopyButton<'a, Message>> for Element<'a, Message> {
         fn from(button: CopyButton<'a, Message>) -> Self {
-            let idle = press_button(lucide::COPY, None, button.tooltip, button.id.clone());
+            let idle = press_button(
+                lucide::COPY,
+                None,
+                button.tooltip,
+                button.id.clone(),
+                button.side,
+            );
             let copied = press_button(
                 lucide::CHECK,
                 Some(|theme: &Theme| theme.roles().semantic.success),
                 Cow::Borrowed(button.copied),
                 button.id,
+                button.side,
             );
 
             Element::new(Copier {

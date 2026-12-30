@@ -5,7 +5,7 @@
 
 # OITO2 UI for Iced
 
-O SDK Rust do [OITO2 UI](https://github.com/oito2/oito2_ui) para apps desktop nativos feitos com [Iced](https://iced.rs) 0.14, com o Linux em primeiro lugar: um tema para cada widget do Iced, 98 componentes com uso completo pelo teclado, 13 presets de cor, contraste verificado pela WCAG e chrome da janela em seis estilos.
+O SDK Rust do [OITO2 UI](https://github.com/oito2/oito2_ui) para apps desktop nativos feitos com [Iced](https://iced.rs) 0.14, com o Linux em primeiro lugar: um tema para cada widget do Iced, 101 componentes com uso completo pelo teclado, 13 presets de cor, contraste verificado pela WCAG e chrome da janela em seis estilos.
 
 [![CI](https://github.com/oito2/oito2_ui_iced/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui_iced/actions/workflows/ci.yml)
 [![crates.io](https://img.shields.io/crates/v/oito2_ui_iced?label=crates.io)](https://crates.io/crates/oito2_ui_iced)
@@ -33,7 +33,7 @@ Ele implementa a versão 0.9 da [especificação do OITO2 UI](https://github.com
 O que ele oferece:
 
 - **Um tema para cada widget do Iced** — `oito2_ui_iced::Theme` implementa o catálogo de estilos de todos os widgets nativos do Iced, com os papéis de cor do Material 3, as superfícies da janela, as cores de status e as cores de sintaxe do OITO2 UI, claro e escuro, seis cores de destaque, contraste padrão e alto.
-- **98 componentes no crate principal** — botões, alternadores, campos, seletores, menus com submenus, popovers, diálogos, painéis, toasts, abas, barra lateral, trilho de navegação, barra de menus, barra de status, paleta de comandos, mestre-detalhe, caixa de lista, árvore, carrossel, tour, painel flutuante e mais; todos os interativos têm foco de teclado, navegação com Tab e anel de foco.
+- **101 componentes no crate principal** — botões, alternadores, campos, seletores, menus com submenus, popovers, diálogos, painéis, toasts, abas, barra lateral, trilho de navegação, barra de menus, barra de status, paleta de comandos, mestre-detalhe, caixa de lista, árvore, carrossel, tour, painel flutuante e mais; todos os interativos têm foco de teclado, navegação com Tab e anel de foco.
 - **Chrome da janela** — barra de título, barra de cabeçalho e controles da janela nos estilos GNOME, Breeze, Xfwm, COSMIC, Windows e macOS, e alças de redimensionamento. Cada janela é decorada pelo app ou pelo sistema, conforme o desktop ou a escolha do app.
 - **Layout de moldura e ilhas** — barra de título, barra lateral e barra de status na moldura, conteúdo em ilhas, até em janelas estreitas e telas de toque.
 - **Configurações do sistema** — cor de destaque, preferência por claro ou escuro, alto contraste, movimento reduzido, escala do texto, estilo dos controles da janela e layout dos botões, lidos do desktop e acompanhados enquanto o app roda.

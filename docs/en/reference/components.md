@@ -67,6 +67,7 @@ Every component page of the showcase catalog (`apps/showcase/src/catalog.rs`) an
 | Popover | `widget::popover` | `popover` |
 | PopupMenuButton | `widget::menu` | `popup_menu_button`, `item`, `checked_item`, `multi_select_item`, `header`, `separator`, `submenu`, `anchor`, `select` |
 | ProgressIndicator | `widget::progress` | `linear`, `linear_indeterminate`, `circular`, `circular_indeterminate` |
+| PropertyList | `widget::property_list` | `property_list`, `grouped_property_list`, `property`, `property_element`, `group` |
 | Radio | `widget::toggles` | `radio` |
 | RadioButton | `widget::controls` | `radio_button` |
 | Rating | `widget::rating` | `rating` |
@@ -84,6 +85,7 @@ Every component page of the showcase catalog (`apps/showcase/src/catalog.rs`) an
 | Sidebar | `widget::sidebar` | `sidebar`, `section`, `item`, `sidebar_toggle` |
 | Skeleton | `widget::skeleton` | `text`, `circle`, `rectangle`, `switcher` |
 | Slider | `widget::slider` | `slider`, `range_slider`, `mark` |
+| Sparkline | `widget::sparkline` | `sparkline`, `SparklineStats`, `describe` |
 | SplitButton | `widget::split_button` | `split_button` |
 | Splitter | `widget::splitter` | `splitter`, `pane`, `State` |
 | StatusBar | `widget::status_bar` | `status_bar` |
@@ -106,6 +108,7 @@ Every component page of the showcase catalog (`apps/showcase/src/catalog.rs`) an
 | Tooltip | `widget` | `tooltip` |
 | Tour | `widget::tour` | `host`, `Tour`, `Step` |
 | TreeView | `widget::tree_view` | `tree_view`, `TreeState` |
+| UsageBar | `widget::usage_bar` | `usage_bar`, `usage_bar_bytes` |
 | VerticalTabs | `widget::tab_bar` | `vertical_tabs`, `vertical_tab_bar` |
 | Watermark | `widget::containers` | `watermark` |
 

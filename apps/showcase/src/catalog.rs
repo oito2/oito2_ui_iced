@@ -297,6 +297,7 @@ catalog! {
         popover => Popover, "Popover";
         popup_menu_button => PopupMenuButton, "PopupMenuButton";
         progress_indicator => ProgressIndicator, "ProgressIndicator";
+        property_list => PropertyList, "PropertyList";
         radio => Radio, "Radio";
         radio_button => RadioButton, "RadioButton";
         rating => Rating, "Rating";
@@ -314,6 +315,7 @@ catalog! {
         sidebar => Sidebar, "Sidebar";
         skeleton => Skeleton, "Skeleton";
         slider => Slider, "Slider";
+        sparkline => Sparkline, "Sparkline";
         split_button => SplitButton, "SplitButton";
         splitter => Splitter, "Splitter";
         status_bar => StatusBar, "StatusBar";
@@ -336,6 +338,7 @@ catalog! {
         tooltip => Tooltip, "Tooltip";
         tour => Tour, "Tour";
         tree_view => TreeView, "TreeView";
+        usage_bar => UsageBar, "UsageBar";
         vertical_tabs => VerticalTabs, "VerticalTabs";
         watermark => Watermark, "Watermark";
     }

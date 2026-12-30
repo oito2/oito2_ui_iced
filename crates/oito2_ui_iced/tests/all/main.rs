@@ -33,6 +33,7 @@ mod containers;
 mod contrast;
 mod controls;
 mod copy;
+mod data_widgets;
 mod date;
 mod diagonal_clip;
 mod dialog;

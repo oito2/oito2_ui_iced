@@ -2,7 +2,7 @@
 
 # oito2_ui_iced
 
-The core of the OITO2 UI design system for [Iced](https://iced.rs) 0.14: a Material 3 theme for every Iced widget, 98 components with keyboard focus, and window chrome in the style of GNOME, KDE, Xfce, COSMIC, Windows and macOS.
+The core of the OITO2 UI design system for [Iced](https://iced.rs) 0.14: a Material 3 theme for every Iced widget, 101 components with keyboard focus, and window chrome in the style of GNOME, KDE, Xfce, COSMIC, Windows and macOS.
 
 Part of [OITO2 UI for Iced](https://github.com/oito2/oito2_ui_iced), the Rust SDK of the [OITO2 UI](https://github.com/oito2/oito2_ui) design system for native desktop apps, Linux first.
 

@@ -60,22 +60,20 @@
 use iced::advanced::graphics::geometry::{self, Frame, Path};
 use iced::advanced::graphics::gradient::Linear;
 use iced::advanced::layout::{self, Layout};
-use iced::advanced::text::Paragraph as _;
 use iced::advanced::widget::operation::{self, Operation};
 use iced::advanced::widget::{Tree, Widget, tree};
 use iced::advanced::{Clipboard, Shell, renderer};
 use iced::keyboard::{self, key};
-use iced::widget::text::LineHeight;
 use iced::widget::{Column, Row, Stack, container, text_input};
 use iced::{
-    Alignment, Border, Color, Element as IcedElement, Event, Length, Padding, Pixels, Point,
-    Rectangle, Size, mouse, touch,
+    Alignment, Border, Color, Element as IcedElement, Event, Length, Padding, Point, Rectangle,
+    Size, mouse, touch,
 };
 
 use super::controls::{color_disk, exclude_focus};
 use super::field_box;
 use super::focus_watch::FocusWatch;
-use super::helpers::{ReadingDirection, draw_frame};
+use super::helpers::{ReadingDirection, draw_frame, text_width};
 use super::host::{Effects, Host, Msg, Reconcile, Signal};
 use super::segment_group::{segment, segment_group};
 use super::touch_target::touch_target;
@@ -883,29 +881,6 @@ fn fields<'a, Message: Clone + 'a>(
             .spacing(appearance::spacing().xs)
             .into(),
     }
-}
-
-/// The width of `content` in the text style `style`.
-fn text_width<Renderer>(content: &str, style: typography::TextStyle) -> f32
-where
-    Renderer: iced::advanced::text::Renderer<Font = iced::Font>,
-{
-    use iced::advanced::text;
-
-    Renderer::Paragraph::with_text(text::Text {
-        content,
-        bounds: Size::INFINITE,
-        size: Pixels(style.scaled_size()),
-        line_height: LineHeight::Absolute(Pixels(style.scaled_line_height())),
-        font: crate::font::inter(style.weight),
-        align_x: text::Alignment::Default,
-        align_y: iced::alignment::Vertical::Top,
-        shaping: text::Shaping::Advanced,
-        wrapping: text::Wrapping::None,
-    })
-    .min_bounds()
-    .width
-    .ceil()
 }
 
 /// A field of the picker with `label` before its text, which applies on

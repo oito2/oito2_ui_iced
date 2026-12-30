@@ -240,6 +240,7 @@ catalog! {
         refs => Refs, "Refs";
     }
     Components {
+        account_switcher => AccountSwitcher, "AccountSwitcher";
         alert => Alert, "Alert";
         angle_slider => AngleSlider, "AngleSlider";
         animated_icon => AnimatedIcon, "AnimatedIcon";
@@ -248,6 +249,7 @@ catalog! {
         avatar => Avatar, "Avatar";
         banner => Banner, "Banner";
         border_container => BorderContainer, "BorderContainer";
+        breadcrumb => Breadcrumb, "Breadcrumb";
         busy_button => BusyButton, "BusyButton";
         button => Button, "Button";
         calendar => Calendar, "Calendar";

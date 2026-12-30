@@ -5,7 +5,7 @@
 
 # OITO2 UI for Iced
 
-The Rust SDK of [OITO2 UI](https://github.com/oito2/oito2_ui) for native desktop apps built on [Iced](https://iced.rs) 0.14, Linux first: a theme for every Iced widget, 101 components with full keyboard use, 13 color presets, WCAG-checked contrast and window chrome in six styles.
+The Rust SDK of [OITO2 UI](https://github.com/oito2/oito2_ui) for native desktop apps built on [Iced](https://iced.rs) 0.14, Linux first: a theme for every Iced widget, 103 components with full keyboard use, 13 color presets, WCAG-checked contrast and window chrome in six styles.
 
 [![CI](https://github.com/oito2/oito2_ui_iced/actions/workflows/ci.yml/badge.svg)](https://github.com/oito2/oito2_ui_iced/actions/workflows/ci.yml)
 [![crates.io](https://img.shields.io/crates/v/oito2_ui_iced?label=crates.io)](https://crates.io/crates/oito2_ui_iced)
@@ -33,7 +33,7 @@ It implements version 0.9 of the [OITO2 UI specification](https://github.com/oit
 What it offers:
 
 - **A theme for every Iced widget** — `oito2_ui_iced::Theme` implements the style catalog of every native Iced widget, with the Material 3 color roles, the window surfaces, status colors and syntax colors of OITO2 UI, light and dark, six accents, standard and high contrast.
-- **101 components in the core crate** — buttons, toggles, entries, pickers, menus with submenus, popovers, dialogs, sheets, toasts, tabs, sidebar, navigation rail, menu bar, status bar, command palette, master-detail, list box, tree view, carousel, tour, floating panel and more; every interactive one has keyboard focus, Tab traversal and a focus ring.
+- **103 components in the core crate** — buttons, toggles, entries, pickers, menus with submenus, popovers, dialogs, sheets, toasts, tabs, sidebar, navigation rail, menu bar, status bar, command palette, master-detail, list box, tree view, carousel, tour, floating panel and more; every interactive one has keyboard focus, Tab traversal and a focus ring.
 - **Window chrome** — title bar, header bar, window controls in the GNOME, Breeze, Xfwm, COSMIC, Windows and macOS styles, and resize handles. Each window is decorated by the app or by the system, chosen by desktop or by the app.
 - **Frame and islands layout** — title bar, sidebar and status bar on the frame, content on islands, down to narrow windows and touch screens.
 - **System settings** — accent color, light or dark preference, high contrast, reduced motion, text scale, window control style and button layout, read from the desktop and followed while the app runs.

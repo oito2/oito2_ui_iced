@@ -64,6 +64,7 @@ mod marquee;
 mod master_detail;
 mod menu;
 mod navigation;
+mod navigation_widgets;
 mod number_entry;
 mod page_indicator;
 mod pagination;

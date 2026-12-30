@@ -23,6 +23,9 @@ use iced_test::selector;
 use oito2_ui_iced::collections::{
     ListCollection, SelectionController, SelectionMode, SelectionOptions, TreeCollection, TreeNode,
 };
+use oito2_ui_iced::l10n::Localizations;
+use oito2_ui_iced::widget::account_switcher::{account, account_switcher};
+use oito2_ui_iced::widget::breadcrumb::{breadcrumb, item};
 use oito2_ui_iced::widget::info::InfoType;
 use oito2_ui_iced::widget::segment_group::{segment, segment_group};
 use oito2_ui_iced::widget::{
@@ -353,7 +356,25 @@ fn dragging_a_slider_does_not_drag_its_sheet() {
 type Control = fn(bool) -> Element<'static, ()>;
 
 /// The controls, each with the text to tap, or `None` for its middle.
-const CONTROLS: [(&str, Option<&str>, Control); 15] = [
+const CONTROLS: [(&str, Option<&str>, Control); 17] = [
+    ("account switcher", Some("Ana"), |enabled| {
+        let switcher = account_switcher(&Localizations::en(), [account("Ana")], 0).compact(false);
+
+        if enabled {
+            switcher.on_open_change(|_| ()).into()
+        } else {
+            switcher.into()
+        }
+    }),
+    ("breadcrumb", Some("Home"), |enabled| {
+        let bar = breadcrumb(&Localizations::en(), ["Home", "Documents"].map(item));
+
+        if enabled {
+            bar.on_select(|_| ()).into()
+        } else {
+            bar.into()
+        }
+    }),
     ("button", None, |enabled| {
         button::filled("Save")
             .on_press_maybe(enabled.then_some(()))

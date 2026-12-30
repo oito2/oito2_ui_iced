@@ -20,7 +20,7 @@ Path `crates/oito2_ui_iced`. The core crate.
 | `density` | `set`, `get`, `control_height`, `title_bar_height`, `icon_size` and the `InputDensity` re-export |
 | `focus` | `navigation`, `focusable`, `ring`, `edge_interceptor`, `operations` |
 | `overlay` | `anchored`, `place`, `Placement`, `Alignment`, `Side` |
-| `widget` | Every OITO2 widget, one module per family; see [Components](./components.md). `breadcrumb`, `data_table` and `week_schedule` have only the rules of their widgets so far; `touch_target` gives a control its touch area |
+| `widget` | Every OITO2 widget, one module per family; see [Components](./components.md). `data_table` and `week_schedule` have only the rules of their widgets so far; `touch_target` gives a control its touch area |
 | `window` | `title_bar`, `header_bar`, `header_search`, `controls`, `window_control`, `resize_handles`, `Action`, `perform`, `perform_latest`, `WindowState`, `Labels` |
 | `animation` | Material easing curves and durations over Iced's `Animation` |
 | `collections` | `ListCollection`, `SelectionController`, `TreeCollection`, `AsyncListController`, `fold_text` |

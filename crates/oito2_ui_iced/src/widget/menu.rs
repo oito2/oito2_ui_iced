@@ -109,7 +109,7 @@ const BUTTON_LABEL: TextStyle = TextStyle {
 
 /// Space between the leading mark of an item and its label: 10 pixels for
 /// a pointer and 12 for touch.
-fn label_gap() -> f32 {
+pub(super) fn label_gap() -> f32 {
     match density::get() {
         InputDensity::Pointer => appearance::spacing().md - 2.0,
         InputDensity::Touch => appearance::spacing().md,
@@ -139,6 +139,9 @@ enum Kind<'a, Message> {
         leading: Leading,
         closes: bool,
     },
+    /// An item that shows elements of its own, and closes the menu.
+    #[cfg(feature = "svg")]
+    Custom(Rc<dyn Fn() -> CustomItem<'a, Message> + 'a>),
     /// An item that opens a menu beside it.
     Submenu {
         label: Fragment<'a>,
@@ -149,6 +152,14 @@ enum Kind<'a, Message> {
     Header(Fragment<'a>),
     /// A line between groups.
     Separator,
+}
+
+/// The elements of a [`custom_item`].
+#[cfg(feature = "svg")]
+pub(crate) struct CustomItem<'a, Message> {
+    pub(crate) leading: Element<'a, Message>,
+    pub(crate) label: Element<'a, Message>,
+    pub(crate) trailing: Element<'a, Message>,
 }
 
 /// An entry of a menu. Built by [`item`], [`checked_item`],
@@ -169,6 +180,20 @@ pub fn item<'a, Message>(label: impl IntoFragment<'a>) -> Item<'a, Message> {
             leading: Leading::None,
             closes: true,
         },
+        checked: false,
+        on_press: None,
+        shortcut: None,
+    }
+}
+
+/// An item that shows the elements `build` returns; it closes the menu when
+/// activated.
+#[cfg(feature = "svg")]
+pub(crate) fn custom_item<'a, Message>(
+    build: impl Fn() -> CustomItem<'a, Message> + 'a,
+) -> Item<'a, Message> {
+    Item {
+        kind: Kind::Custom(Rc::new(build)),
         checked: false,
         on_press: None,
         shortcut: None,
@@ -643,6 +668,24 @@ impl<'a, Message: Clone + 'a> List<'a, Message> {
                         shortcut,
                         on_press,
                         closes,
+                    });
+                }
+                #[cfg(feature = "svg")]
+                Kind::Custom(build) => {
+                    let CustomItem {
+                        leading,
+                        label,
+                        trailing,
+                    } = build();
+                    let leading_index = elements.len();
+
+                    elements.extend([leading, label, trailing]);
+                    entries.push(Entry::Action {
+                        leading: Some(leading_index),
+                        label: leading_index + 1,
+                        shortcut: Some(leading_index + 2),
+                        on_press,
+                        closes: true,
                     });
                 }
                 Kind::Submenu {
@@ -1796,9 +1839,9 @@ impl<'a, Message: Clone + 'a> From<PopupMenuButton<'a, Message>> for Element<'a,
 
 /// Publishes `message` on the Down arrow while a widget inside `content`
 /// has the focus.
-struct KeyOpener<'a, Message> {
-    content: Element<'a, Message>,
-    message: Option<Message>,
+pub(super) struct KeyOpener<'a, Message> {
+    pub(super) content: Element<'a, Message>,
+    pub(super) message: Option<Message>,
 }
 
 impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for KeyOpener<'_, Message> {

@@ -73,6 +73,58 @@ where
     });
 }
 
+/// The width of `content` on one line in the text style `style`, rounded up.
+pub(crate) fn text_width<Renderer>(
+    content: &str,
+    style: crate::tokens::typography::TextStyle,
+) -> f32
+where
+    Renderer: iced::advanced::text::Renderer<Font = iced::Font>,
+{
+    use iced::advanced::text::{self, Paragraph as _};
+
+    Renderer::Paragraph::with_text(text::Text {
+        content,
+        bounds: iced::Size::INFINITE,
+        size: iced::Pixels(style.scaled_size()),
+        line_height: text::LineHeight::Absolute(iced::Pixels(style.scaled_line_height())),
+        font: crate::font::inter(style.weight),
+        align_x: text::Alignment::Default,
+        align_y: iced::alignment::Vertical::Top,
+        shaping: text::Shaping::Advanced,
+        wrapping: text::Wrapping::None,
+    })
+    .min_bounds()
+    .width
+    .ceil()
+}
+
+/// The style of a button without a background of its own, in the variant
+/// text color, with corners of `radius`.
+#[cfg(feature = "svg")]
+pub(crate) fn flat_button(
+    theme: &crate::Theme,
+    status: iced::widget::button::Status,
+    radius: f32,
+) -> iced::widget::button::Style {
+    use crate::theme::{HOVER_OPACITY, PRESSED_OPACITY};
+    use iced::widget::button::{Status, Style};
+
+    let roles = theme.roles();
+    let layer = match status {
+        Status::Hovered => Some(HOVER_OPACITY),
+        Status::Pressed => Some(PRESSED_OPACITY),
+        Status::Active | Status::Disabled => None,
+    };
+
+    Style {
+        background: layer.map(|opacity| roles.on_surface.scale_alpha(opacity).into()),
+        text_color: roles.on_surface_variant,
+        border: iced::Border::default().rounded(radius),
+        ..Style::default()
+    }
+}
+
 /// The color `share` of the way from `from` to `to`.
 pub(crate) fn mix(from: Color, to: Color, share: f32) -> Color {
     let share = share.clamp(0.0, 1.0);

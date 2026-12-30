@@ -426,7 +426,7 @@ impl<'a, T: Clone + PartialEq, Message: Clone + 'a> Entries<'a, T, Message> {
 }
 
 /// A count in the error color, over the corner of an icon.
-fn count_badge<'a, Message: 'a>(count: String) -> Element<'a, Message> {
+pub(super) fn count_badge<'a, Message: 'a>(count: String) -> Element<'a, Message> {
     container(styled_text(count, typography::LABEL_SMALL))
         .padding(Padding::from([0.0, spacing::XS]))
         .style(|theme: &Theme| {

@@ -15,6 +15,8 @@
 
 //! OITO2 widgets.
 
+#[cfg(feature = "svg")]
+pub mod account_switcher;
 pub mod alert;
 pub mod angle_slider;
 pub mod autocomplete;

@@ -17,6 +17,7 @@
 //! [`crate::catalog`] for the shape every page follows.
 
 pub mod about;
+pub mod account_switcher;
 pub mod alert;
 pub mod angle_slider;
 pub mod animated_icon;
@@ -27,6 +28,7 @@ pub mod autocomplete;
 pub mod avatar;
 pub mod banner;
 pub mod border_container;
+pub mod breadcrumb;
 pub mod busy_button;
 pub mod button;
 pub mod calendar;

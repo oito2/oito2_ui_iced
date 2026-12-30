@@ -46,6 +46,9 @@ pub(crate) enum Target {
     Input,
     /// The first focusable element that is not the text input.
     Button,
+    /// The last focusable element.
+    #[cfg(feature = "svg")]
+    Last,
 }
 
 /// The situation of the composition when an event arrives, before the
@@ -85,6 +88,8 @@ pub(crate) struct Effects<Message> {
     capture: bool,
     rebuild: bool,
     focus: Option<Target>,
+    #[cfg(feature = "svg")]
+    step: Option<bool>,
     select_all: bool,
     hide_cursor: bool,
     skip_content: bool,
@@ -97,6 +102,8 @@ impl<Message> Effects<Message> {
             capture: false,
             rebuild: false,
             focus: None,
+            #[cfg(feature = "svg")]
+            step: None,
             select_all: false,
             hide_cursor: false,
             skip_content: false,
@@ -122,6 +129,13 @@ impl<Message> Effects<Message> {
     /// composition.
     pub(crate) fn focus(&mut self, target: Target) {
         self.focus = Some(target);
+    }
+
+    /// Moves the focus to the next focusable element of the composition when
+    /// `forward`, to the previous one otherwise, and stays at the ends.
+    #[cfg(feature = "svg")]
+    pub(crate) fn step_focus(&mut self, forward: bool) {
+        self.step = Some(forward);
     }
 
     /// Selects the whole text of the input after focusing it.
@@ -284,6 +298,8 @@ impl Operation for Focus {
         let is_target = match self.target {
             Target::Input => is_input,
             Target::Button => !is_input,
+            #[cfg(feature = "svg")]
+            Target::Last => false,
         };
 
         if is_target && !self.done {
@@ -349,6 +365,13 @@ fn focus<Message>(
     target: Target,
     select_all: bool,
 ) {
+    #[cfg(feature = "svg")]
+    if target == Target::Last {
+        let last = crate::focus::operations::focus_last::<()>();
+        let _ = crate::focus::run(content, tree, layout, renderer, last);
+        return;
+    }
+
     let mut operation = Focus {
         target,
         after_input: false,
@@ -602,6 +625,32 @@ where
             self.content = view(&state.user);
             child.diff(self.content.as_widget());
             shell.invalidate_layout();
+            shell.request_redraw();
+        }
+
+        #[cfg(feature = "svg")]
+        if let Some(forward) = effects.step {
+            use crate::focus::operations::{focus_next_clamped, focus_previous_clamped};
+            use crate::focus::run;
+
+            let content = &mut self.content;
+            let _ = if forward {
+                run(
+                    content,
+                    child,
+                    content_layout,
+                    renderer,
+                    focus_next_clamped::<()>(),
+                )
+            } else {
+                run(
+                    content,
+                    child,
+                    content_layout,
+                    renderer,
+                    focus_previous_clamped::<()>(),
+                )
+            };
             shell.request_redraw();
         }
 

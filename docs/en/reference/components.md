@@ -10,6 +10,7 @@ Every component page of the showcase catalog (`apps/showcase/src/catalog.rs`) an
 
 | Showcase page | Module | Main items |
 |---|---|---|
+| AccountSwitcher | `widget::account_switcher` | `account_switcher`, `account` |
 | Alert | `widget::alert` | `alert`, `alert_stack` |
 | AngleSlider | `widget::angle_slider` | `angle_slider`, `angle_text` |
 | AnimatedIcon | `icon::animated` | `icon`, `Mode`, `OK`, `HEART`, `STAR`, `COMPASS`, `NO_NETWORK`… |
@@ -18,6 +19,7 @@ Every component page of the showcase catalog (`apps/showcase/src/catalog.rs`) an
 | Avatar | `widget::avatar` | `avatar`, `group`, `Status`, `Shape` |
 | Banner | `widget::info` | `banner`, `banner_tile` |
 | BorderContainer | `widget::containers` | `border_container` |
+| Breadcrumb | `widget::breadcrumb` | `breadcrumb`, `item` |
 | BusyButton | `widget::busy` | `busy_button`, `busy_label`, `Button::busy` |
 | Button | `widget::button` | `filled`, `tonal`, `elevated`, `outlined`, `text`, `danger`, `fab`, `button` |
 | Calendar | `widget::calendar` | `calendar`, `date_picker`, `DateRange` |

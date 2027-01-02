@@ -112,7 +112,7 @@ fn last_size(messages: &[Message]) -> f32 {
 
 /// Three panes: a quarter of at least 100 pixels that collapses, a nested
 /// vertical splitter, and a pane of at least 100 pixels.
-fn three(state: &splitter::State) -> Element<'_, Message> {
+fn three(state: &splitter::State) -> Element<'static, Message> {
     focus::navigation(
         splitter::splitter(
             state,
@@ -168,6 +168,33 @@ fn dragging_a_divider_resizes_both_panes_within_their_limits() {
     );
     let state = last_state(&messages(ui));
     assert_eq!(state.sizes()[0], 100.0);
+}
+
+#[test]
+fn a_divider_waits_at_its_limit_for_the_pointer() {
+    let mut live = Live::new(
+        (600.0, 300.0),
+        splitter::State::new(),
+        three,
+        |state, message: &Message| *state = last_state(std::slice::from_ref(message)),
+    );
+    let pointer = |x: f32| {
+        Event::Mouse(mouse::Event::CursorMoved {
+            position: Point::new(x, 150.0),
+        })
+    };
+
+    live.point_at(Point::new(150.5, 150.0));
+    live.send([Event::Mouse(mouse::Event::ButtonPressed(
+        mouse::Button::Left,
+    ))]);
+
+    // The first pane, 149.5 pixels wide, stops at 100, before the pointer.
+    for (x, size) in [(50.5, 100.0), (90.5, 100.0), (121.0, 120.0)] {
+        live.point_at(Point::new(x, 150.0));
+        live.send([pointer(x)]);
+        assert_eq!(live.state.sizes()[0], size, "the pointer at {x}");
+    }
 }
 
 #[test]

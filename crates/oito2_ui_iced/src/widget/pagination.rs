@@ -19,7 +19,8 @@
 //! with ellipses ([`items`] picks the numbers), and an optional page size
 //! selector, wrapped below the buttons when the row is too narrow.
 //! Narrower than [`Pagination::compact_width`] it shows only the buttons
-//! around "Page 3 of 10". Pages count from 1.
+//! around "Page 3 of 10". Pages count from 1. The focus stays on the button
+//! of the page it activates, wherever that button moves to.
 //!
 //! The page lives in the application: the pagination shows `page` and
 //! publishes the page to show through [`Pagination::on_change`]; without
@@ -55,6 +56,7 @@ use iced::widget::{Row, container, responsive};
 use iced::{Alignment, Background, Border, Length};
 
 use super::helpers::{ReadingDirection, Side};
+use super::keyed::keyed;
 use super::min_size::{Minimum, min_size};
 use super::{button, focusable, menu, styled_text};
 use crate::appearance;
@@ -283,6 +285,18 @@ impl<Message> Clone for Pagination<'_, Message> {
     }
 }
 
+/// What a child of the row of buttons is, which its state follows: the focus
+/// stays on the button of a page while the buttons around it change.
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Part {
+    Previous,
+    Next,
+    Counter,
+    Page(u32),
+    /// An ellipsis, with its position in the row.
+    Ellipsis(usize),
+}
+
 impl<'a, Message: Clone + 'a> Pagination<'a, Message> {
     /// The message that shows `page`, when the pagination is enabled.
     fn go(&self, page: u32) -> Option<Message> {
@@ -301,9 +315,11 @@ impl<'a, Message: Clone + 'a> Pagination<'a, Message> {
             .tooltip(strings.next_page())
             .on_press_maybe((page < count).then(|| self.go(page + 1)).flatten());
 
+        let mut keys = vec![Part::Previous];
         let mut buttons: Vec<Element<'a, Message>> = vec![previous.into()];
 
         if width < self.compact_width {
+            keys.push(Part::Counter);
             buttons.push(
                 container(styled_text(
                     strings.page_of(i64::from(page), i64::from(count)),
@@ -316,6 +332,7 @@ impl<'a, Message: Clone + 'a> Pagination<'a, Message> {
             let format = Format::new(self.localizations.locale().tag());
 
             for item in items(page, count, self.sibling_count, self.boundary_count) {
+                keys.push(item.map_or(Part::Ellipsis(keys.len()), Part::Page));
                 buttons.push(match item {
                     Some(number) => {
                         let label = format.number(f64::from(number), 0);
@@ -329,18 +346,20 @@ impl<'a, Message: Clone + 'a> Pagination<'a, Message> {
             }
         }
 
+        keys.push(Part::Next);
         buttons.push(next.into());
 
         if self.direction == ReadingDirection::RightToLeft {
+            keys.reverse();
             buttons.reverse();
         }
 
-        let mut parts: Vec<Element<'a, Message>> = vec![
+        let mut parts: Vec<Element<'a, Message>> = vec![keyed(
+            keys,
             Row::with_children(buttons)
                 .spacing(spacing::XXS)
-                .align_y(Alignment::Center)
-                .into(),
-        ];
+                .align_y(Alignment::Center),
+        )];
 
         if let Some(selector) = self.page_size_selector() {
             parts.push(selector);

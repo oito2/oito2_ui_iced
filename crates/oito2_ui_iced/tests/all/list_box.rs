@@ -248,16 +248,16 @@ fn single_the_arrows_select_skipping_disabled_items() {
     assert!(ui.selected().is_empty());
 
     ui.key(Named::ArrowDown);
-    assert_eq!(ui.selected(), ["Banana"]);
-    ui.key(Named::End);
     assert_eq!(ui.selected(), ["Date"]);
-    ui.key(Named::ArrowUp);
+    ui.key(Named::End);
     assert_eq!(ui.selected(), ["Blueberry"]);
+    ui.key(Named::ArrowUp);
+    assert_eq!(ui.selected(), ["Banana"]);
     ui.key(Named::Home);
     assert_eq!(ui.selected(), ["Apple"]);
     ui.key(Named::ArrowDown);
     ui.key(Named::Enter);
-    assert_eq!(ui.model.activated, ["Banana"]);
+    assert_eq!(ui.model.activated, ["Date"]);
 
     assert!(ui.find("B").is_some(), "the group heading shows");
 }
@@ -273,6 +273,68 @@ fn a_double_click_activates_and_two_slow_clicks_do_not() {
 
     ui.click("Date");
     assert_eq!(ui.model.activated, ["Date"]);
+}
+
+#[test]
+fn a_double_click_leaves_the_item_selected() {
+    let mut ui = app(SelectionMode::Single);
+
+    // The first click of the second pair deselects the item.
+    for count in 1..=2 {
+        ui.click("Date");
+        ui.click("Date");
+        assert_eq!(ui.selected(), ["Date"]);
+        assert_eq!(ui.model.activated.len(), count);
+    }
+
+    let mut ui = app(SelectionMode::Multiple);
+
+    ui.click("Apple");
+    ui.modifiers(Modifiers::CTRL);
+    for count in 1..=2 {
+        ui.click("Date");
+        ui.click("Date");
+        assert_eq!(ui.selected(), ["Apple", "Date"]);
+        assert_eq!(ui.model.activated.len(), count);
+    }
+}
+
+#[test]
+fn a_key_between_two_clicks_keeps_them_apart() {
+    let mut ui = app(SelectionMode::Multiple);
+
+    ui.click("Date");
+    ui.key(Named::ArrowUp);
+    ui.click("Date");
+    assert!(ui.model.activated.is_empty());
+
+    ui.key(Named::Control);
+    ui.click("Date");
+    assert_eq!(ui.model.activated, ["Date"]);
+}
+
+#[test]
+fn the_keyboard_follows_the_order_of_the_groups() {
+    let mut ui = app(SelectionMode::Multiple);
+    let fruits = ListCollection::new(["Apple", "Banana", "Apricot", "Blueberry"])
+        .expect("unique fruits")
+        .with_group_of(|fruit| fruit.get(..1).map(str::to_owned));
+    ui.model.selection = SelectionController::new(
+        fruits,
+        SelectionOptions {
+            mode: SelectionMode::Multiple,
+            ..SelectionOptions::default()
+        },
+    );
+
+    ui.click("Apple");
+    ui.key_with(Named::ArrowDown.into(), Modifiers::SHIFT);
+    assert_eq!(ui.selected(), ["Apple", "Apricot"]);
+
+    ui.modifiers(Modifiers::SHIFT);
+    ui.click("Banana");
+    ui.modifiers(Modifiers::empty());
+    assert_eq!(ui.selected(), ["Apple", "Apricot", "Banana"]);
 }
 
 #[test]
@@ -310,27 +372,27 @@ fn multiple_space_shift_arrows_control_a_and_clicks() {
     assert_eq!(ui.selected(), ["Apple"]);
 
     ui.key_with(Named::ArrowDown.into(), Modifiers::SHIFT);
-    assert_eq!(ui.selected(), ["Apple", "Banana"]);
+    assert_eq!(ui.selected(), ["Apple", "Date"]);
 
     ui.key(Named::ArrowDown);
     ui.key(Named::Space);
-    assert_eq!(ui.selected(), ["Apple", "Banana", "Blueberry"]);
+    assert_eq!(ui.selected(), ["Apple", "Date", "Banana"]);
 
     ui.modifiers(Modifiers::CTRL);
-    ui.click("Banana");
+    ui.click("Date");
     ui.modifiers(Modifiers::empty());
-    assert_eq!(ui.selected(), ["Apple", "Blueberry"]);
+    assert_eq!(ui.selected(), ["Apple", "Banana"]);
 
     ui.key_with(keyboard::Key::Character("a".into()), Modifiers::CTRL);
-    assert_eq!(ui.selected(), ["Apple", "Banana", "Blueberry", "Date"]);
+    assert_eq!(ui.selected(), ["Apple", "Date", "Banana", "Blueberry"]);
 
-    // Control+click made Banana the anchor.
+    // Control+click made Date the anchor.
     ui.modifiers(Modifiers::SHIFT);
-    ui.click("Date");
+    ui.click("Blueberry");
     ui.modifiers(Modifiers::empty());
     assert_eq!(
         ui.selected(),
-        ["Banana", "Blueberry", "Date"],
+        ["Date", "Banana", "Blueberry"],
         "Shift selects the range from the anchor"
     );
 }

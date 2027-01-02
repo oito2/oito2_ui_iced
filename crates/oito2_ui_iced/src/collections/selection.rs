@@ -426,7 +426,7 @@ mod tests {
         selection.click("apple", true, false);
         assert_eq!(
             selection.selected_values(),
-            ["apple", "cherry", "pear", "plum"]
+            ["apple", "pear", "cherry", "plum"]
         );
         assert_eq!(selection.anchor_value(), Some("plum"));
         selection.click("pear", false, true);
@@ -553,7 +553,7 @@ mod tests {
         selection.click("apple", true, false);
         assert_eq!(
             selection.selected_values(),
-            ["apple", "cherry", "pear", "plum"]
+            ["apple", "pear", "cherry", "plum"]
         );
     }
 

@@ -380,6 +380,44 @@ fn enter_activates_and_a_double_click_on_a_branch_toggles_it() {
 }
 
 #[test]
+fn a_double_click_with_control_leaves_the_node_selected() {
+    let mut ui = Harness::new(Files {
+        activate: true,
+        ..Files::new(SelectionMode::Multiple)
+    });
+
+    ui.click_text("src");
+    for count in 1..=2 {
+        ui.click_with("README.md", Modifiers::CTRL);
+        ui.click_with("README.md", Modifiers::CTRL);
+        assert_eq!(ui.selected(), sorted(&["README.md", "src"]));
+
+        let activated = ui
+            .messages
+            .iter()
+            .filter(|message| matches!(message, Message::Activate(_)));
+        assert_eq!(activated.count(), count);
+    }
+}
+
+#[test]
+fn a_key_between_two_clicks_on_a_node_keeps_them_apart() {
+    let mut ui = Harness::new(Files {
+        activate: true,
+        ..Files::new(SelectionMode::Single)
+    });
+
+    ui.click_text("README.md");
+    ui.key(Named::ArrowUp);
+    ui.click_text("README.md");
+    assert!(
+        !ui.messages
+            .iter()
+            .any(|message| matches!(message, Message::Activate(_)))
+    );
+}
+
+#[test]
 fn two_slow_clicks_are_not_a_double_click() {
     let mut ui = Harness::new(Files {
         activate: true,

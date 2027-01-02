@@ -1239,6 +1239,27 @@ impl<'a, T, Message: Clone + 'a> TreeView<'a, T, Message> {
         shell.request_redraw();
     }
 
+    /// Applies the second click of a double click on `node`: selects it
+    /// again when the first click deselected it, keeping the rest of the
+    /// selection, and runs its primary action.
+    fn double_tap(&self, state: &mut State, node: &TreeNode<T>, shell: &mut Shell<'_, Message>) {
+        state.focused = true;
+        state.active = Some(node.value.clone());
+
+        if !self.state.is_selected(&node.value) {
+            match self.state.selection_mode() {
+                SelectionMode::None => {}
+                SelectionMode::Single => self.select(shell, vec![node.value.clone()]),
+                SelectionMode::Multiple => {
+                    self.publish(shell, TreeEvent::ToggleSelected(node.value.clone()));
+                }
+            }
+        }
+
+        self.primary(node, shell);
+        shell.request_redraw();
+    }
+
     /// Adds `character` to the typed prefix, which resets after a pause,
     /// and activates the next enabled row after `index` whose label starts
     /// with it; repeating one character cycles through its matches.
@@ -2023,6 +2044,8 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
             state.modifiers = *modifiers;
         }
 
+        state.clicks.follow_keys(event);
+
         // Escape cancels a rename before the field sees it.
         if state.renaming.is_some()
             && let Event::Keyboard(keyboard::Event::KeyPressed {
@@ -2359,10 +2382,10 @@ impl<'a, T, Message: Clone + 'a> Widget<Message, Theme, iced::Renderer>
                             && let node = self.entries()[index].node
                             && node.value == value
                         {
-                            self.tap(state, node, shell);
-
                             if !node.disabled && state.clicks.click(value, Instant::now()) {
-                                self.primary(node, shell);
+                                self.double_tap(state, node, shell);
+                            } else {
+                                self.tap(state, node, shell);
                             }
                             shell.capture_event();
                         }

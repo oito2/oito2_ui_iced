@@ -49,7 +49,7 @@
 //! # }
 //! ```
 
-mod fit_column;
+pub(super) mod fit_column;
 pub(crate) mod layer;
 
 use std::time::Duration;

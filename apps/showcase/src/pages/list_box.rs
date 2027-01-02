@@ -280,7 +280,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::subheading("Activation"),
             doc::prose(
                 "`on_activate` publishes a message on `Enter` or a double click on an enabled \
-                 item, for example to open it. The two lists at the top report here.",
+                 item, for example to open it. The double click leaves the item selected. The \
+                 two lists at the top report here.",
             ),
             activated,
             doc::heading("Keyboard"),

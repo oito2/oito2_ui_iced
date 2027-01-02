@@ -21,9 +21,21 @@ use std::fmt;
 use std::sync::Arc;
 
 use super::CollectionError;
+use super::order::group_order;
 use super::text_folding::fold_text;
 
 type Accessor<T, R> = Arc<dyn Fn(&T) -> R + Send + Sync>;
+
+/// Puts `list` in the order of the indexes `order`, which has each one once.
+fn permute<T>(list: &mut Vec<T>, order: &[usize]) {
+    let mut left: Vec<Option<T>> = list.drain(..).map(Some).collect();
+
+    list.extend(
+        order
+            .iter()
+            .filter_map(|&index| left.get_mut(index).and_then(Option::take)),
+    );
+}
 
 /// A group of consecutive-by-first-appearance items of a
 /// [`ListCollection`].
@@ -38,6 +50,9 @@ pub struct ListGroup<'a, T> {
 /// An immutable list of items with the accessors a list, select or
 /// autocomplete needs: a unique string value, a display label, a disabled
 /// flag and an optional group per item.
+///
+/// The items of a group are together, whatever the order they are given in,
+/// so the keyboard, the search and the ranges follow the order a list shows.
 ///
 /// Navigation methods skip disabled items. Methods that change the list
 /// return a new collection that shares the accessors.
@@ -141,7 +156,32 @@ impl<T: 'static> ListCollection<T> {
             group_of,
         };
         collection.refresh_labels();
+        collection.arrange();
         Ok(collection)
+    }
+
+    /// Puts the items of each group together, the groups by their first
+    /// item.
+    fn arrange(&mut self) {
+        let Some(group_of) = &self.group_of else {
+            return;
+        };
+        let groups: Vec<Option<String>> = self.items.iter().map(|item| group_of(item)).collect();
+        let order = group_order(&groups);
+
+        if order.is_sorted() {
+            return;
+        }
+
+        permute(&mut self.items, &order);
+        permute(&mut self.values, &order);
+        permute(&mut self.folded_labels, &order);
+        self.indexes = self
+            .values
+            .iter()
+            .enumerate()
+            .map(|(index, value)| (value.clone(), index))
+            .collect();
     }
 
     /// Recomputes the folded labels from the current label accessor.
@@ -177,13 +217,15 @@ impl<T: 'static> ListCollection<T> {
     }
 
     /// Returns the collection with the group of each item given by
-    /// `group_of`.
+    /// `group_of`. The items of a group come together, in the order of
+    /// [`group_order`].
     #[must_use]
     pub fn with_group_of(
         mut self,
         group_of: impl Fn(&T) -> Option<String> + Send + Sync + 'static,
     ) -> Self {
         self.group_of = Some(Arc::new(group_of));
+        self.arrange();
         self
     }
 
@@ -445,7 +487,8 @@ where
         }
     }
 
-    /// Returns the collection with the item at `from` moved to `to`.
+    /// Returns the collection with the item at `from` moved to `to`. In a
+    /// grouped collection the items of each group stay together.
     ///
     /// # Errors
     ///
@@ -513,10 +556,10 @@ pub(super) mod tests {
         assert_eq!(fruits.len(), 5);
         assert_eq!(
             fruits.values(),
-            ["apple", "banana", "cherry", "pear", "plum"]
+            ["apple", "pear", "banana", "cherry", "plum"]
         );
         assert_eq!(fruits.find("cherry").map(|f| f.name), Some("Cherry"));
-        assert_eq!(fruits.index_of("pear"), Some(3));
+        assert_eq!(fruits.index_of("pear"), Some(1));
         assert!(!fruits.has("kiwi"));
         assert_eq!(fruits.label_of(&fruits.items()[0]), "Apple");
         assert!(!fruits.is_enabled("banana"));
@@ -536,8 +579,8 @@ pub(super) mod tests {
         let fruits = fruits();
         assert_eq!(fruits.first_value(), Some("apple"));
         assert_eq!(fruits.last_value(), Some("plum"));
-        assert_eq!(fruits.next_value("apple", false), Some("cherry"));
-        assert_eq!(fruits.previous_value("cherry", false), Some("apple"));
+        assert_eq!(fruits.next_value("pear", false), Some("cherry"));
+        assert_eq!(fruits.previous_value("cherry", false), Some("pear"));
         assert_eq!(fruits.next_value("plum", false), None);
         assert_eq!(fruits.next_value("plum", true), Some("apple"));
         assert_eq!(fruits.previous_value("apple", false), None);
@@ -596,17 +639,17 @@ pub(super) mod tests {
     #[test]
     fn filters_and_reorders_into_new_collections() {
         let fruits = fruits();
-        assert_eq!(fruits.filter("er").values(), ["cherry", "pear"]);
+        assert_eq!(fruits.filter("er").values(), ["pear", "cherry"]);
         assert_eq!(
             fruits.reorder(0, 4).expect("in range").values(),
-            ["banana", "cherry", "pear", "plum", "apple"]
+            ["pear", "apple", "banana", "cherry", "plum"]
         );
         assert_eq!(fruits.values()[0], "apple");
         assert_eq!(
             fruits.filter_by(|f| f.group == "Pome").values(),
             ["apple", "pear"]
         );
-        assert_eq!(fruits.filter("er").index_of("pear"), Some(1));
+        assert_eq!(fruits.filter("er").index_of("pear"), Some(0));
         assert!(fruits.filter("er").is_enabled("cherry"));
     }
 

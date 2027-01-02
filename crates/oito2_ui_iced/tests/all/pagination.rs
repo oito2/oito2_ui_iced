@@ -227,6 +227,29 @@ fn page_buttons_and_arrows_change_the_page() {
 }
 
 #[test]
+fn the_focus_stays_on_the_page_it_activates() {
+    for direction in [ReadingDirection::LeftToRight, ReadingDirection::RightToLeft] {
+        let mut ui = app(5, 10, 600.0);
+        ui.model.direction = direction;
+
+        // The pages after the current one move when page 6 shows.
+        let button = ui.find("6").expect("page 6").bounds().center();
+        while !ui.focused().is_some_and(|focus| focus.contains(button)) {
+            ui.key(Named::Tab);
+        }
+
+        for _ in 0..2 {
+            ui.key(Named::Enter);
+            assert_eq!(ui.model.page, 6);
+
+            let page = ui.find("6").expect("page 6").bounds();
+            let focus = ui.focused().expect("a focused button");
+            assert!(focus.contains(page.center()), "{focus:?} is not on page 6");
+        }
+    }
+}
+
+#[test]
 fn page_buttons_are_as_tall_and_wide_as_the_control_height() {
     let mut ui = app(5, 10, 600.0);
 

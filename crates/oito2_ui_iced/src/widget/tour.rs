@@ -27,8 +27,10 @@
 //! [`container`](iced::widget::container())), scrolls the innermost
 //! scrollable that holds the target so the target sits in its middle, and
 //! shows a card next to the target with the step title, its description,
-//! its position, and back, next and skip buttons; the card is centered when
-//! the step has no target or the target isn't in the view. The spotlight
+//! its position, and back, next and skip buttons. The card goes where
+//! [`place_card`] puts it, and a long description scrolls; the card is
+//! centered when the step has no target or the target isn't in the view. The
+//! spotlight
 //! moves from one target to the next over [`MOVE_DURATION`].
 //!
 //! Pointer input outside the spotlight is blocked; input inside it reaches
@@ -93,19 +95,21 @@ use iced::advanced::{Clipboard, Shell, overlay, renderer};
 use iced::keyboard::{self, key};
 use iced::time::Instant;
 use iced::widget::text::Alignment as TextAlignment;
-use iced::widget::{Column, Row, Space, container, text};
+use iced::widget::{Row, container, text};
 use iced::{
     Alignment, Element as IcedElement, Event as IcedEvent, Length, Padding, Point, Rectangle, Size,
     Vector, mouse, touch, window,
 };
 
 use super::button;
+use super::dialog::fit_column::FitColumn;
+use super::scroll_area::scroll_area;
 use super::typography::styled_text;
 use crate::animation::standard;
 use crate::appearance;
 use crate::focus::operations::{cycle, focus_first, focus_index, focus_last, has_focus};
 use crate::l10n::Localizations;
-use crate::overlay::anchored::{self, Geometry, Placement, Side, place};
+use crate::overlay::anchored::{self, Placed, Placement, Side};
 use crate::theme::container::Class as ContainerClass;
 use crate::tokens::{motion, opacity, typography};
 use crate::widget::helpers::ReadingDirection;
@@ -607,7 +611,8 @@ fn card<'a, Message: Clone + 'a>(
     ]))
     .align_y(Alignment::Center);
 
-    let mut column = Column::new().spacing(appearance::spacing().xs).push(header);
+    let gap = appearance::spacing().xs;
+    let mut children: Vec<Element<'a, Message>> = vec![header.into()];
 
     if let Some(description) = &step.description {
         let end = Padding {
@@ -616,13 +621,19 @@ fn card<'a, Message: Clone + 'a>(
             ..Padding::ZERO
         };
 
-        column = column.push(
+        // A long description scrolls, so the buttons stay in view.
+        children.push(
             container(
-                styled_text(description.as_str(), typography::BODY_MEDIUM)
-                    .width(Length::Fill)
-                    .align_x(align),
+                scroll_area(
+                    styled_text(description.as_str(), typography::BODY_MEDIUM)
+                        .width(Length::Fill)
+                        .align_x(align),
+                )
+                .padding(end)
+                .height(Length::Shrink),
             )
-            .padding(end),
+            .padding(Padding::ZERO.top(gap))
+            .into(),
         );
     }
 
@@ -658,13 +669,17 @@ fn card<'a, Message: Clone + 'a>(
         );
     }
 
-    column = column
-        .push(Space::new().height(appearance::spacing().xs))
-        .push(
+    let flexible = children.len() - 1;
+
+    children.push(
+        container(
             Row::with_children(mirrored(footer))
                 .spacing(appearance::spacing().sm)
                 .align_y(Alignment::Center),
-        );
+        )
+        .padding(Padding::ZERO.top(3.0 * gap))
+        .into(),
+    );
 
     let padding = Padding {
         top: appearance::spacing().sm,
@@ -681,7 +696,7 @@ fn card<'a, Message: Clone + 'a>(
         },
     };
 
-    container(column)
+    container(Element::new(FitColumn::new(children, flexible)))
         .padding(padding)
         .width(Length::Fill)
         .into()
@@ -729,6 +744,8 @@ struct State {
     target: Option<Rectangle>,
     /// The card in use: 0 with the next button, 1 without it.
     card: usize,
+    /// The side of the target the card is on, which its arrow points from.
+    side: Option<Side>,
     moving: Option<Move>,
     now: Option<Instant>,
     /// Whether the focus moves into the card at the next event.
@@ -1035,17 +1052,18 @@ fn spotlight<Message>(
     )
 }
 
-/// The placement options of the card next to a target.
-fn geometry(placement: Placement, direction: ReadingDirection) -> Geometry {
-    Geometry {
-        side: Side::of(placement, direction),
-        alignment: anchored::Alignment::Center,
-        direction,
-        gap: CARD_GAP,
-        margin: appearance::spacing().sm,
-        arrow: Some(ARROW),
-        radius: appearance::shape().m,
-    }
+/// The center of the arrow of a card on the `side` of `target`, along the
+/// edge of the card that faces it: as close to the center of the target as
+/// the corners of the card allow.
+fn arrow_center(side: Side, target: Rectangle, card: Rectangle) -> f32 {
+    let (center, extent) = if side.is_vertical() {
+        (target.center_x() - card.x, card.width)
+    } else {
+        (target.center_y() - card.y, card.height)
+    };
+    let corner = appearance::shape().m + ARROW.width / 2.0;
+
+    center.min(extent - corner).max(corner)
 }
 
 impl<Message> Layer<'_, Message> {
@@ -1178,41 +1196,30 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Layer<'_, Messag
             return layout::Node::with_children(window, vec![content]);
         };
 
-        let geometry = geometry(active.placement, self.direction);
-        let margin = geometry.margin;
-        let width = CARD_MAX_WIDTH.min(window.width - 2.0 * margin).max(0.0);
-        let mut layout_card = |height: f32| {
-            card.as_widget_mut().layout(
-                card_tree,
-                renderer,
-                &layout::Limits::new(Size::new(width, 0.0), Size::new(width, height.max(0.0))),
-            )
-        };
+        let room = |extent: f32| (extent - 2.0 * CARD_MARGIN).max(0.0);
+        let width = CARD_MAX_WIDTH.min(room(window.width));
+        let node = card.as_widget_mut().layout(
+            card_tree,
+            renderer,
+            &layout::Limits::new(Size::new(width, 0.0), Size::new(width, room(window.height))),
+        );
+        let size = node.size();
+        let position = match state.target {
+            Some(target) => {
+                let placed = place_card(window, target, size, active.placement, self.direction);
 
-        let node = match state.target {
-            Some(anchor) => {
-                let node = layout_card(window.height - 2.0 * margin);
-                let side = geometry.side_for(node.size(), anchor, window);
-                let space = geometry.space(side, anchor, window);
-                let node = if side.is_vertical() && node.size().height > space {
-                    layout_card(space)
-                } else {
-                    node
-                };
-                let placed = place(anchor, node.size(), window, side, &geometry);
-
-                node.move_to(placed.position)
+                state.side = placed.side;
+                placed.position
             }
             None => {
-                let node = layout_card(window.height);
-                let size = node.size();
-
-                node.move_to(Point::new(
+                state.side = None;
+                Point::new(
                     (window.width - size.width) / 2.0,
                     (window.height - size.height) / 2.0,
-                ))
+                )
             }
         };
+        let node = node.move_to(position);
 
         layout::Node::with_children(window, vec![content, node])
     }
@@ -1618,10 +1625,12 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Layer<'_, Messag
 
             container::draw_background(renderer, &surface, card_bounds);
 
-            if let Some(target) = state.target {
-                let anchor = target + origin;
-                let geometry = geometry(active.placement, self.direction);
-                let placed = geometry.placed_at(anchor, card_bounds);
+            if let (Some(target), Some(side)) = (state.target, state.side) {
+                let placed = Placed {
+                    position: card_bounds.position(),
+                    side,
+                    arrow_center: arrow_center(side, target + origin, card_bounds),
+                };
 
                 anchored::draw_arrow(renderer, card_bounds, placed, ARROW, &surface);
             }

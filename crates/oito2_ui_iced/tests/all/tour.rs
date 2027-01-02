@@ -348,6 +348,61 @@ fn the_card_follows_the_placement_and_the_reading_direction() {
     );
 }
 
+/// The bounds of the title and of the next button of the only step of a tour
+/// in a window of `size`, whose target is `target` tall after `above`.
+fn card_in(size: (f32, f32), above: f32, target: f32, description: &str) -> (Rectangle, Rectangle) {
+    let tour = at(
+        Tour::new(vec![
+            Step::new("Only").target("only").description(description),
+        ]),
+        0,
+    );
+    let page: Element<'_, Message> = column![
+        Space::new().height(above),
+        container(Space::new().width(60).height(target)).id("only"),
+    ]
+    .width(Length::Fill)
+    .height(Length::Fill)
+    .into();
+    let mut ui = simulator::Simulator::with_size(
+        support::settings(),
+        size,
+        tour::host(page, &tour).on_event(Message::Tour),
+    );
+
+    (
+        ui.find("Only").expect("title").bounds(),
+        ui.find("Done").expect("done").bounds(),
+    )
+}
+
+#[test]
+fn the_card_goes_beside_a_target_without_room_above_or_below() {
+    let (title, done) = card_in((640.0, 300.0), 60.0, 180.0, "One");
+
+    assert!(title.x > 60.0, "after the target");
+    assert!(title.y >= 8.0 && done.y + done.height <= 292.0);
+}
+
+#[test]
+fn a_card_that_fits_on_no_side_goes_to_the_middle() {
+    let (title, done) = card_in((360.0, 300.0), 60.0, 180.0, "One");
+    let (left, right) = card_edges(title);
+    let middle = (title.y + done.y + done.height) / 2.0;
+
+    assert!(((left + right) / 2.0 - 180.0).abs() < 1.0);
+    assert!((middle - 150.0).abs() < 20.0, "centered at {middle}");
+}
+
+#[test]
+fn a_long_description_scrolls_and_the_buttons_stay_in_view() {
+    let (title, done) = card_in((360.0, 300.0), 20.0, 30.0, &"Many words. ".repeat(200));
+
+    assert!(title.y >= 8.0, "the title is at {}", title.y);
+    assert!(done.y + done.height <= 292.0, "the button is at {}", done.y);
+    assert!(done.height >= 16.0, "the button is whole: {}", done.height);
+}
+
 #[test]
 fn a_step_without_a_target_centers_the_card() {
     let tour = at(three_steps(false), 2);
@@ -653,6 +708,22 @@ fn golden_centered() {
         &Theme::light(),
         ReadingDirection::LeftToRight,
         "tour_centered_light",
+    );
+}
+
+#[test]
+fn golden_long_description() {
+    let tour = Tour::new(vec![
+        Step::new("First")
+            .description("A long description scrolls in its card. ".repeat(30))
+            .target("first"),
+    ]);
+
+    snapshot(
+        &at(tour, 0),
+        &Theme::light(),
+        ReadingDirection::LeftToRight,
+        "tour_long_light",
     );
 }
 

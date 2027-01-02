@@ -48,6 +48,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `KeyChord::new` lower-cases a character key, as `KeyChord::character` does.
 - In a tree view, a name being edited is kept while its row is out of view; scrolling no longer ends it, and F2 brings the row into view.
 - `command_palette` takes whether it is open as its third argument, in place of `CommandPalette::open`, and searches the commands only while open.
+- A `ListCollection` keeps the items of each group together, the groups by their first item: `items`, `values` and the indexes follow the order a list shows, and so do the arrow keys, the search by typing and the ranges.
+- The second click of a double click on a list item or a tree node only activates it, and the item ends selected, with or without Control. A key pressed between the two clicks keeps them apart.
+- The card of a tour goes to the first side of the target where it fits whole, or to the middle of the window without its arrow. It no longer shrinks: a long description scrolls, and the buttons stay in view.
 
 ### Fixed
 
@@ -73,6 +76,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A number entry keeps the text being typed when the application rebuilds the view.
 - Resizing a floating panel at the edge of its area keeps its top left corner.
 - A progress of `NaN` shows as 0%.
+- After a page of a pagination is activated with the keyboard, the focus stays on the button of that page, not on the position it had.
+- A strip that scrolls sideways leaves the vertical wheel to the page around it at its end, or when its content fits.
+- The divider of a splitter waits at its limit until the pointer comes back to it.
 - Views with a search host handle the events of their overlays.
 - A drag of a pane divider no longer counts as the first click of a double click.
 - A tree view that takes the focus makes the first enabled row active, and the keys and the arrow of a disabled branch do nothing on disabled nodes.

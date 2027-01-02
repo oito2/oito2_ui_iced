@@ -772,7 +772,7 @@ pub static ITEMS: &[Item] = &[
         name: "ListCollection",
         kind: Kind::Struct,
         signature: "pub struct ListCollection<T> { .. }",
-        docs: "An immutable list of items with the accessors a list, select or\nautocomplete needs: a unique string value, a display label, a disabled\nflag and an optional group per item.\n\nNavigation methods skip disabled items. Methods that change the list\nreturn a new collection that shares the accessors.",
+        docs: "An immutable list of items with the accessors a list, select or\nautocomplete needs: a unique string value, a display label, a disabled\nflag and an optional group per item.\n\nThe items of a group are together, whatever the order they are given in,\nso the keyboard, the search and the ranges follow the order a list shows.\n\nNavigation methods skip disabled items. Methods that change the list\nreturn a new collection that shares the accessors.",
         members: &[
             Member {
                 name: "new",
@@ -802,7 +802,7 @@ pub static ITEMS: &[Item] = &[
                 name: "with_group_of",
                 kind: Kind::Method,
                 signature: "pub fn with_group_of(\n    self,\n    group_of: impl Fn(&T) -> Option<String> + Send + Sync + 'static,\n) -> Self",
-                summary: "Returns the collection with the group of each item given by `group_of`.",
+                summary: "Returns the collection with the group of each item given by `group_of`. The items of a group come together, in the order of [`group_order`].",
             },
             Member {
                 name: "items",
@@ -940,7 +940,7 @@ pub static ITEMS: &[Item] = &[
                 name: "reorder",
                 kind: Kind::Method,
                 signature: "pub fn reorder(&self, from: usize, to: usize) -> Result<Self, CollectionError>",
-                summary: "Returns the collection with the item at `from` moved to `to`.",
+                summary: "Returns the collection with the item at `from` moved to `to`. In a grouped collection the items of each group stay together.",
             },
         ],
     },
@@ -13886,7 +13886,7 @@ pub static ITEMS: &[Item] = &[
         name: "list_box",
         kind: Kind::Module,
         signature: "pub mod list_box",
-        docs: "List boxes with single or multiple selection and type-ahead.\n\nA list box shows the items of the\n[`ListCollection`](crate::collections::ListCollection) of a\n[`SelectionController`] and lets the user select from them. The list\ntakes the focus as a whole and marks its active row. The arrow keys,\nHome and End move the active row, which a single-selection list also\nselects. In a multiple-selection list Space toggles the active row,\nShift with the arrows extends the selection and Control (or the logo\nkey) with A selects all; clicks follow the desktop conventions of\n[`SelectionController::click`]. Typing letters jumps to the next\nmatching label. Enter or a double click (two clicks on the same row\nwithin [`DOUBLE_CLICK_TIMEOUT`]) activates an item. Grouped items show\nunder their group headings; disabled items can't be selected or\nactivated.\n\nThe selection lives in the application: the list box shows the\ncontroller and publishes each gesture as a [`SelectionChange`], which\nthe application applies to its controller with\n[`SelectionChange::apply`]. Without [`ListBox::on_change`] the list is\nread-only and skipped by Tab.\n\nEvery row is built, so it suits lists of up to a few hundred items.\n\n```no_run\nuse oito2_ui_iced::collections::SelectionController;\nuse oito2_ui_iced::widget::list_box::{self, SelectionChange};\n\n#[derive(Debug, Clone)]\nenum Message {\n    Selection(SelectionChange),\n    Open(String),\n}\n\nlist_box::list_box(fruits)\n    .on_change(Message::Selection)\n    .on_activate(|fruit| Message::Open(fruit.to_string()))\n    .max_height(240.0)\n    .into()\n```\n\n[`DOUBLE_CLICK_TIMEOUT`]: super::helpers::DOUBLE_CLICK_TIMEOUT",
+        docs: "List boxes with single or multiple selection and type-ahead.\n\nA list box shows the items of the\n[`ListCollection`](crate::collections::ListCollection) of a\n[`SelectionController`] and lets the user select from them. The list\ntakes the focus as a whole and marks its active row. The arrow keys,\nHome and End move the active row, which a single-selection list also\nselects. In a multiple-selection list Space toggles the active row,\nShift with the arrows extends the selection and Control (or the logo\nkey) with A selects all; clicks follow the desktop conventions of\n[`SelectionController::click`]. Typing letters jumps to the next\nmatching label. Enter or a double click (two clicks on the same row\nwithin [`DOUBLE_CLICK_TIMEOUT`]) activates an item, which ends\nselected. Grouped items show\nunder their group headings; disabled items can't be selected or\nactivated.\n\nThe selection lives in the application: the list box shows the\ncontroller and publishes each gesture as a [`SelectionChange`], which\nthe application applies to its controller with\n[`SelectionChange::apply`]. Without [`ListBox::on_change`] the list is\nread-only and skipped by Tab.\n\nEvery row is built, so it suits lists of up to a few hundred items.\n\n```no_run\nuse oito2_ui_iced::collections::SelectionController;\nuse oito2_ui_iced::widget::list_box::{self, SelectionChange};\n\n#[derive(Debug, Clone)]\nenum Message {\n    Selection(SelectionChange),\n    Open(String),\n}\n\nlist_box::list_box(fruits)\n    .on_change(Message::Selection)\n    .on_activate(|fruit| Message::Open(fruit.to_string()))\n    .max_height(240.0)\n    .into()\n```\n\n[`DOUBLE_CLICK_TIMEOUT`]: super::helpers::DOUBLE_CLICK_TIMEOUT",
         members: &[],
     },
     Item {
@@ -13959,7 +13959,7 @@ pub static ITEMS: &[Item] = &[
                 name: "Replace",
                 kind: Kind::Variant,
                 signature: "Replace(String)",
-                summary: "Makes `value` the only selected item: the arrows of a single selection list.",
+                summary: "Makes `value` the only selected item: the arrows of a single selection list, or a double click whose first click deselected the item.",
             },
             Member {
                 name: "Extend",
@@ -13971,7 +13971,7 @@ pub static ITEMS: &[Item] = &[
                 name: "Toggle",
                 kind: Kind::Variant,
                 signature: "Toggle(String)",
-                summary: "Toggles `value`: Space in a multiple-selection list.",
+                summary: "Toggles `value`: Space in a multiple-selection list, or a double click whose first click deselected the item.",
             },
             Member {
                 name: "SelectAll",
@@ -15423,7 +15423,7 @@ pub static ITEMS: &[Item] = &[
         name: "pagination",
         kind: Kind::Module,
         signature: "pub mod pagination",
-        docs: "Page navigation for paged content.\n\nA pagination shows previous and next buttons around page number buttons\nwith ellipses ([`items`] picks the numbers), and an optional page size\nselector, wrapped below the buttons when the row is too narrow.\nNarrower than [`Pagination::compact_width`] it shows only the buttons\naround \"Page 3 of 10\". Pages count from 1.\n\nThe page lives in the application: the pagination shows `page` and\npublishes the page to show through [`Pagination::on_change`]; without\nit every button is disabled. The page size selector is a\n[`select`](super::menu::select), whose open state lives in the\napplication too ([`Pagination::page_size_menu`]).\n\n```no_run\nuse oito2_ui_iced::widget::pagination;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Page(u32),\n    PageSize(u32),\n    PageSizeMenu(bool),\n}\n\npagination::pagination(page, 10)\n    .on_change(Message::Page)\n    .page_sizes([10, 20, 50], size, Message::PageSize)\n    .page_size_menu(open, Message::PageSizeMenu)\n    .into()\n```",
+        docs: "Page navigation for paged content.\n\nA pagination shows previous and next buttons around page number buttons\nwith ellipses ([`items`] picks the numbers), and an optional page size\nselector, wrapped below the buttons when the row is too narrow.\nNarrower than [`Pagination::compact_width`] it shows only the buttons\naround \"Page 3 of 10\". Pages count from 1. The focus stays on the button\nof the page it activates, wherever that button moves to.\n\nThe page lives in the application: the pagination shows `page` and\npublishes the page to show through [`Pagination::on_change`]; without\nit every button is disabled. The page size selector is a\n[`select`](super::menu::select), whose open state lives in the\napplication too ([`Pagination::page_size_menu`]).\n\n```no_run\nuse oito2_ui_iced::widget::pagination;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Page(u32),\n    PageSize(u32),\n    PageSizeMenu(bool),\n}\n\npagination::pagination(page, 10)\n    .on_change(Message::Page)\n    .page_sizes([10, 20, 50], size, Message::PageSize)\n    .page_size_menu(open, Message::PageSizeMenu)\n    .into()\n```",
         members: &[],
     },
     Item {
@@ -16905,7 +16905,7 @@ pub static ITEMS: &[Item] = &[
         name: "undershoot",
         kind: Kind::Function,
         signature: "pub fn undershoot<'a, Message>(\n    content: impl Into<Element<'a, Message>>,\n) -> Undershoot<'a, Message>",
-        docs: "Fades a soft shadow in at the start and end edges of the scroll view in\n`content` while there is more content beyond them.\n\nThe shadows follow the first [`scrollable()`] found in `content`, not the\nscroll views nested in it, along the vertical axis unless set with\n[`Undershoot::axis`]. Along the horizontal axis, the vertical mouse\nwheel scrolls the content sideways, unless turned off with\n[`Undershoot::pointer_scrolling`].",
+        docs: "Fades a soft shadow in at the start and end edges of the scroll view in\n`content` while there is more content beyond them.\n\nThe shadows follow the first [`scrollable()`] found in `content`, not the\nscroll views nested in it, along the vertical axis unless set with\n[`Undershoot::axis`]. Along the horizontal axis, the vertical mouse\nwheel scrolls the content sideways, unless turned off with\n[`Undershoot::pointer_scrolling`]; where the content cannot move, the\nwheel scrolls the area around it.",
         members: &[],
     },
     Item {
@@ -20519,7 +20519,7 @@ pub static ITEMS: &[Item] = &[
         name: "tour",
         kind: Kind::Module,
         signature: "pub mod tour",
-        docs: "A guided tour that spotlights targets one step at a time.\n\nA [`Tour`] is a plain value the application owns: its [`Step`]s and the\nindex of the current one. The application starts it with\n[`Tour::start`] and applies the [`Event`]s the tour publishes with\n[`Tour::apply`], which reports when the tour ends and whether it was\ncompleted or skipped.\n\n[`host`] wraps the root of the view. While the tour runs, it dims\neverything but a rounded spotlight around the target of the current\nstep (an element with an [`Id`], such as a\n[`container`](iced::widget::container())), scrolls the innermost\nscrollable that holds the target so the target sits in its middle, and\nshows a card next to the target with the step title, its description,\nits position, and back, next and skip buttons; the card is centered when\nthe step has no target or the target isn't in the view. The spotlight\nmoves from one target to the next over [`MOVE_DURATION`].\n\nPointer input outside the spotlight is blocked; input inside it reaches\nthe target, and a release inside the target of a [`Step::wait_for_tap`]\nstep publishes [`Event::Next`] after the target has received it. The\ncard takes the focus on each step; while it has the focus, Escape skips\nthe tour, the arrow keys move between steps and Tab cycles inside it.\nWhen the tour ends, the focus returns to the widget that had it before.\n\n```no_run\nuse iced::widget::{button, column, container};\nuse oito2_ui_iced::widget::tour::{self, Step, Tour};\n\n#[derive(Debug, Clone)]\nenum Message {\n    Start,\n    Tour(tour::Event),\n}\n\nfn new_tour() -> Tour {\n    Tour::new(vec![\n        Step::new(\"Welcome\").description(\"This short tour shows the toolbar.\"),\n        Step::new(\"Search\")\n            .description(\"Find any file by name.\")\n            .target(\"search\"),\n    ])\n}\n\nfn update(tour: &mut Tour, message: Message) {\n    match message {\n        Message::Start => tour.start(),\n        Message::Tour(event) => {\n            if let Some(completed) = tour.apply(event) {\n                println!(\"finished, completed: {completed}\");\n            }\n        }\n    }\n}\n\nfn view(tour: &Tour) -> oito2_ui_iced::Element<'_, Message> {\n    tour::host(\n        column![\n            container(\"Search files\").id(\"search\"),\n            button(\"Start the tour\").on_press(Message::Start),\n        ],\n        tour,\n    )\n    .on_event(Message::Tour)\n    .into()\n}\n```",
+        docs: "A guided tour that spotlights targets one step at a time.\n\nA [`Tour`] is a plain value the application owns: its [`Step`]s and the\nindex of the current one. The application starts it with\n[`Tour::start`] and applies the [`Event`]s the tour publishes with\n[`Tour::apply`], which reports when the tour ends and whether it was\ncompleted or skipped.\n\n[`host`] wraps the root of the view. While the tour runs, it dims\neverything but a rounded spotlight around the target of the current\nstep (an element with an [`Id`], such as a\n[`container`](iced::widget::container())), scrolls the innermost\nscrollable that holds the target so the target sits in its middle, and\nshows a card next to the target with the step title, its description,\nits position, and back, next and skip buttons. The card goes where\n[`place_card`] puts it, and a long description scrolls; the card is\ncentered when the step has no target or the target isn't in the view. The\nspotlight\nmoves from one target to the next over [`MOVE_DURATION`].\n\nPointer input outside the spotlight is blocked; input inside it reaches\nthe target, and a release inside the target of a [`Step::wait_for_tap`]\nstep publishes [`Event::Next`] after the target has received it. The\ncard takes the focus on each step; while it has the focus, Escape skips\nthe tour, the arrow keys move between steps and Tab cycles inside it.\nWhen the tour ends, the focus returns to the widget that had it before.\n\n```no_run\nuse iced::widget::{button, column, container};\nuse oito2_ui_iced::widget::tour::{self, Step, Tour};\n\n#[derive(Debug, Clone)]\nenum Message {\n    Start,\n    Tour(tour::Event),\n}\n\nfn new_tour() -> Tour {\n    Tour::new(vec![\n        Step::new(\"Welcome\").description(\"This short tour shows the toolbar.\"),\n        Step::new(\"Search\")\n            .description(\"Find any file by name.\")\n            .target(\"search\"),\n    ])\n}\n\nfn update(tour: &mut Tour, message: Message) {\n    match message {\n        Message::Start => tour.start(),\n        Message::Tour(event) => {\n            if let Some(completed) = tour.apply(event) {\n                println!(\"finished, completed: {completed}\");\n            }\n        }\n    }\n}\n\nfn view(tour: &Tour) -> oito2_ui_iced::Element<'_, Message> {\n    tour::host(\n        column![\n            container(\"Search files\").id(\"search\"),\n            button(\"Start the tour\").on_press(Message::Start),\n        ],\n        tour,\n    )\n    .on_event(Message::Tour)\n    .into()\n}\n```",
         members: &[],
     },
     Item {

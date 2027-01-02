@@ -50,7 +50,7 @@
 //! # }
 //! ```
 
-use super::helpers::ReadingDirection;
+use super::helpers::{ReadingDirection, drag_divider};
 use super::resize_handle::{DIVIDER, Outcome, Request, Sizing, Split};
 use crate::Element;
 
@@ -291,25 +291,30 @@ impl State {
     }
 
     /// Moves the divider after pane `i` by `delta` pixels toward the end,
-    /// within the limits of both panes. Returns whether a size changed.
-    fn move_divider(&mut self, limits: &[Limits], i: usize, delta: f32) -> bool {
+    /// within the limits of both panes. `dragged` is the size of the pane
+    /// before the limits. Returns whether a size changed.
+    fn move_divider(&mut self, limits: &[Limits], i: usize, dragged: &mut f32, delta: f32) -> bool {
         let (a, b) = (self.sizes[i], self.sizes[i + 1]);
         let total = a + b;
-        let (min, max) = (self.min(limits, i), self.max(limits, i));
-        let mut next = (a + delta).clamp(min, max);
-        let low = total - self.max(limits, i + 1);
-        let high = total - self.min(limits, i + 1);
-        if low <= high {
-            next = next.clamp(low, high);
-        }
+        let low = self.min(limits, i).max(total - self.max(limits, i + 1));
+        let high = self.max(limits, i).min(total - self.min(limits, i + 1));
+        let next = drag_divider(dragged, delta, low, Some(high));
 
-        if next < min || next > max || next == a {
+        if low > high || next == a {
             return false;
         }
 
         self.sizes[i] = next;
         self.sizes[i + 1] = total - next;
         true
+    }
+
+    /// Moves the divider after pane `i` by `delta` pixels from where it is.
+    /// Returns whether a size changed.
+    fn step_divider(&mut self, limits: &[Limits], i: usize, delta: f32) -> bool {
+        let mut size = self.sizes[i];
+
+        self.move_divider(limits, i, &mut size, delta)
     }
 
     /// Collapses or restores the collapsible pane next to divider `i`,
@@ -431,7 +436,7 @@ impl<Message> Sizing<Message> for SplitterSizing<'_, Message> {
         &mut self,
         divider: usize,
         request: Request,
-        _dragged: &mut Option<f32>,
+        dragged: &mut Option<f32>,
     ) -> Outcome<Message> {
         let Some(on_change) = &self.on_change else {
             return Outcome::Ignored;
@@ -443,17 +448,19 @@ impl<Message> Sizing<Message> for SplitterSizing<'_, Message> {
         let limits = &self.limits;
         let state = &mut self.state;
         let changed = match request {
-            Request::Move(delta) | Request::Step(delta) => {
-                state.move_divider(limits, divider, delta)
+            Request::Move(delta) => {
+                let dragged = dragged.get_or_insert(state.sizes[divider]);
+                state.move_divider(limits, divider, dragged, delta)
             }
+            Request::Step(delta) => state.step_divider(limits, divider, delta),
             Request::Toggle => state.toggle(limits, divider),
             Request::Home => {
                 let delta = state.min(limits, divider) - state.sizes[divider];
-                state.move_divider(limits, divider, delta)
+                state.step_divider(limits, divider, delta)
             }
             Request::End => {
                 let delta = state.sizes[divider + 1] - state.min(limits, divider + 1);
-                state.move_divider(limits, divider, delta)
+                state.step_divider(limits, divider, delta)
             }
         };
 
@@ -526,12 +533,12 @@ mod tests {
         let mut state = State::new();
         state.prepare(&limits, 600.0);
 
-        assert!(state.move_divider(&limits, 0, 30.0));
+        assert!(state.step_divider(&limits, 0, 30.0));
         assert_eq!(state.sizes()[0], 180.0);
-        assert!(state.move_divider(&limits, 0, -200.0));
+        assert!(state.step_divider(&limits, 0, -200.0));
         assert_eq!(state.sizes()[0], 100.0);
-        assert!(!state.move_divider(&limits, 0, -10.0));
-        assert!(state.move_divider(&limits, 1, 1000.0));
+        assert!(!state.step_divider(&limits, 0, -10.0));
+        assert!(state.step_divider(&limits, 1, 1000.0));
         assert_eq!(state.sizes()[2], 100.0);
     }
 
@@ -540,7 +547,7 @@ mod tests {
         let limits = three();
         let mut state = State::new();
         state.prepare(&limits, 600.0);
-        state.move_divider(&limits, 0, 16.0);
+        state.step_divider(&limits, 0, 16.0);
 
         assert!(state.toggle(&limits, 0));
         assert!(state.is_collapsed(0));

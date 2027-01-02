@@ -199,7 +199,9 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                 "Each step dims the window around its `target`, scrolls the innermost \
                  scrollable that holds it so the target sits in its middle, and shows a card \
                  with the `title`, the `description`, its position and back, next and skip \
-                 buttons. Pointer input outside the spotlight is blocked; input inside reaches \
+                 buttons. The card goes to the first side of the target where it fits, from the \
+                 `placement` of the step on, or to the middle of the window; a long description \
+                 scrolls. Pointer input outside the spotlight is blocked; input inside reaches \
                  the target. The spotlight moves from one target to the next over \
                  `MOVE_DURATION`.",
             ),

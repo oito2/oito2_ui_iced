@@ -109,6 +109,8 @@ pub(crate) mod focus_watch;
 mod focusable;
 #[cfg_attr(not(feature = "svg"), allow(dead_code))]
 pub(crate) mod host;
+#[cfg(feature = "svg")]
+pub(crate) mod keyed;
 mod min_size;
 pub(crate) mod resize_handle;
 mod reveal;

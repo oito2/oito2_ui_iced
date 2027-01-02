@@ -24,7 +24,7 @@ use crate::{Element, Theme};
 
 /// A column that lays out every child but the flexible one first and gives
 /// the flexible child the height left, so the children after it always show.
-pub(super) struct FitColumn<'a, Message> {
+pub(in crate::widget) struct FitColumn<'a, Message> {
     children: Vec<Element<'a, Message>>,
     flexible: usize,
 }
@@ -32,7 +32,7 @@ pub(super) struct FitColumn<'a, Message> {
 impl<'a, Message> FitColumn<'a, Message> {
     /// A column of `children`, where the one at `flexible` takes the height
     /// left by the others.
-    pub(super) fn new(children: Vec<Element<'a, Message>>, flexible: usize) -> Self {
+    pub(in crate::widget) fn new(children: Vec<Element<'a, Message>>, flexible: usize) -> Self {
         Self { children, flexible }
     }
 }

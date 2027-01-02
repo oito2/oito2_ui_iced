@@ -22,7 +22,7 @@ use std::time::{Duration, Instant};
 use iced::advanced::Shell;
 use iced::advanced::graphics::geometry::{self, Frame};
 use iced::advanced::layout::Node;
-use iced::keyboard::key::Named;
+use iced::keyboard::{self, key::Named};
 use iced::{Color, Event, Point, touch, window};
 
 use crate::l10n::{Locale, Localizations};
@@ -240,6 +240,39 @@ impl<T: PartialEq> DoubleClick<T> {
     pub fn cancel(&mut self) {
         self.pending = None;
     }
+
+    /// Forgets the pending click when `event` presses a key between the two
+    /// clicks. A modifier key keeps it.
+    pub(crate) fn follow_keys(&mut self, event: &Event) {
+        if let Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) = event
+            && !is_modifier(key)
+        {
+            self.cancel();
+        }
+    }
+}
+
+/// Whether `key` is a modifier key, such as Control or Shift.
+fn is_modifier(key: &keyboard::Key) -> bool {
+    matches!(
+        key,
+        keyboard::Key::Named(
+            Named::Alt
+                | Named::AltGraph
+                | Named::CapsLock
+                | Named::Control
+                | Named::Fn
+                | Named::FnLock
+                | Named::Hyper
+                | Named::Meta
+                | Named::NumLock
+                | Named::ScrollLock
+                | Named::Shift
+                | Named::Super
+                | Named::Symbol
+                | Named::SymbolLock
+        )
+    )
 }
 
 /// Tells a long press of one finger from a tap and from a drag, timed by the

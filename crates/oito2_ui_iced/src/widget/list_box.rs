@@ -25,7 +25,8 @@
 //! key) with A selects all; clicks follow the desktop conventions of
 //! [`SelectionController::click`]. Typing letters jumps to the next
 //! matching label. Enter or a double click (two clicks on the same row
-//! within [`DOUBLE_CLICK_TIMEOUT`]) activates an item. Grouped items show
+//! within [`DOUBLE_CLICK_TIMEOUT`]) activates an item, which ends
+//! selected. Grouped items show
 //! under their group headings; disabled items can't be selected or
 //! activated.
 //!
@@ -130,7 +131,8 @@ pub enum SelectionChange {
         toggle: bool,
     },
     /// Makes `value` the only selected item: the arrows of a single
-    /// selection list.
+    /// selection list, or a double click whose first click deselected the
+    /// item.
     Replace(String),
     /// Selects the range from `anchor` to `target`: Shift with the arrows.
     Extend {
@@ -139,7 +141,8 @@ pub enum SelectionChange {
         /// The item the range ends at.
         target: String,
     },
-    /// Toggles `value`: Space in a multiple-selection list.
+    /// Toggles `value`: Space in a multiple-selection list, or a double
+    /// click whose first click deselected the item.
     Toggle(String),
     /// Selects every enabled item: Control+A in a multiple-selection list.
     SelectAll,
@@ -503,6 +506,23 @@ impl<T: 'static, Message> Inner<'_, T, Message> {
         if let Some(on_change) = &self.on_change {
             shell.publish(on_change(change));
         }
+    }
+
+    /// Selects `value` again when the first click of a double click
+    /// deselected it, and keeps the rest of the selection.
+    fn reselect(&self, shell: &mut Shell<'_, Message>, value: &str) {
+        if self.controller.is_selected(value) || !self.controller.can_select(value) {
+            return;
+        }
+
+        self.publish(
+            shell,
+            if self.multiple {
+                SelectionChange::Toggle(value.to_owned())
+            } else {
+                SelectionChange::Replace(value.to_owned())
+            },
+        );
     }
 
     /// Publishes the activation of `value` when it is an enabled item.
@@ -977,6 +997,7 @@ impl<T: 'static, Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, T
         if let Event::Keyboard(keyboard::Event::ModifiersChanged(modifiers)) = event {
             state.modifiers = *modifiers;
         }
+        state.clicks.follow_keys(event);
 
         if !self.enabled() {
             state.focused = false;
@@ -1024,16 +1045,18 @@ impl<T: 'static, Message> Widget<Message, Theme, iced::Renderer> for Inner<'_, T
                     if self.row_at(layout, state, cursor).as_ref() == Some(&pressed) {
                         state.focused = true;
                         state.active = Some(pressed.clone());
-                        self.publish(
-                            shell,
-                            SelectionChange::Click {
-                                value: pressed.clone(),
-                                extend: state.modifiers.shift(),
-                                toggle: state.modifiers.control() || state.modifiers.logo(),
-                            },
-                        );
                         if state.clicks.click(pressed.clone(), Instant::now()) {
+                            self.reselect(shell, &pressed);
                             let _ = self.activate(shell, &pressed);
+                        } else {
+                            self.publish(
+                                shell,
+                                SelectionChange::Click {
+                                    value: pressed,
+                                    extend: state.modifiers.shift(),
+                                    toggle: state.modifiers.control() || state.modifiers.logo(),
+                                },
+                            );
                         }
                         shell.capture_event();
                     }

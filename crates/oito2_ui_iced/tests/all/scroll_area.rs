@@ -20,8 +20,9 @@
 
 use oito2_ui_iced_test_utils as support;
 
+use iced::time::Instant;
 use iced::widget::{Space, column, container, row, text};
-use iced::{Event, Length, Point, mouse};
+use iced::{Event, Length, Point, mouse, window};
 use iced_test::simulator;
 use oito2_ui_iced::theme::{Brightness, Contrast};
 use oito2_ui_iced::tokens::Accent;
@@ -117,6 +118,52 @@ fn the_vertical_wheel_scrolls_a_horizontal_area_with_undershoot() {
     // The scroll made for the vertical wheel publishes no viewport; the
     // next horizontal step, taken by the scroll view, reports the total.
     assert_eq!(last(ui), Some(Scrolled { x: 310.0, y: 0.0 }));
+}
+
+#[test]
+fn a_strip_at_its_end_leaves_the_wheel_to_the_page() {
+    let strip = |width| {
+        container(
+            scroll_area::scroll_area(Space::new().width(width).height(50))
+                .direction(Direction::Horizontal)
+                .undershoot(true),
+        )
+        .height(60)
+    };
+    let page = |width| -> Element<'static, Scrolled> {
+        container(
+            scroll_area::scroll_area(column![
+                Space::new().height(80),
+                strip(width),
+                Space::new().height(1000)
+            ])
+            .on_scroll(|viewport| {
+                let offset = viewport.absolute_offset();
+                Scrolled {
+                    x: offset.x,
+                    y: offset.y,
+                }
+            }),
+        )
+        .width(200)
+        .height(200)
+        .into()
+    };
+
+    // The content fits: the page moves at once.
+    let mut ui = simulator::Simulator::with_settings(support::settings(), page(100.0));
+    wheel(&mut ui, 0.0, -30.0);
+    assert_eq!(last(ui), Some(Scrolled { x: 0.0, y: 30.0 }));
+
+    // The strip moves until its end, and then the page does.
+    let mut ui = simulator::Simulator::with_settings(support::settings(), page(300.0));
+    for y in [-90.0, -90.0, -30.0] {
+        wheel(&mut ui, 0.0, y);
+        let _ = ui.simulate([Event::Window(
+            window::Event::RedrawRequested(Instant::now()),
+        )]);
+    }
+    assert_eq!(last(ui), Some(Scrolled { x: 0.0, y: 30.0 }));
 }
 
 /// A tall column of rows, to scroll.

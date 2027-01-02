@@ -261,7 +261,8 @@ pub struct Undershoot<'a, Message> {
 /// scroll views nested in it, along the vertical axis unless set with
 /// [`Undershoot::axis`]. Along the horizontal axis, the vertical mouse
 /// wheel scrolls the content sideways, unless turned off with
-/// [`Undershoot::pointer_scrolling`].
+/// [`Undershoot::pointer_scrolling`]; where the content cannot move, the
+/// wheel scrolls the area around it.
 pub fn undershoot<'a, Message>(
     content: impl Into<Element<'a, Message>>,
 ) -> Undershoot<'a, Message> {
@@ -689,41 +690,36 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Undershoot<'_, Message>
             return;
         };
 
-        let delta = self.wheel_delta(event, cursor.is_over(layout.bounds()));
-        let before = delta
-            .and_then(|_| self.probe(&mut tree.children[0], content_layout, renderer, None))
-            .map(|(translation, _)| translation);
+        // The vertical wheel scrolls the view sideways, without reaching it.
+        // At the end of its content the view leaves the wheel to the areas
+        // around it.
+        let turned = self
+            .wheel_delta(event, cursor.is_over(layout.bounds()))
+            .and_then(|delta| {
+                self.probe(&mut tree.children[0], content_layout, renderer, Some(delta))
+            })
+            .map(|(before, _)| before);
 
-        self.content.as_widget_mut().update(
-            &mut tree.children[0],
-            event,
-            content_layout,
-            cursor,
-            renderer,
-            clipboard,
-            shell,
-            viewport,
-        );
+        if turned.is_none() {
+            self.content.as_widget_mut().update(
+                &mut tree.children[0],
+                event,
+                content_layout,
+                cursor,
+                renderer,
+                clipboard,
+                shell,
+                viewport,
+            );
+        }
 
-        let Some((translation, mut edges)) =
+        let Some((translation, edges)) =
             self.probe(&mut tree.children[0], content_layout, renderer, None)
         else {
             return;
         };
 
-        // The scroll view leaves a vertical wheel it cannot use unscrolled;
-        // the wheel then scrolls it sideways.
-        if let Some(delta) = delta
-            && before == Some(translation)
-        {
-            let _ = self.probe(&mut tree.children[0], content_layout, renderer, Some(delta));
-
-            if let Some((_, after)) =
-                self.probe(&mut tree.children[0], content_layout, renderer, None)
-            {
-                edges = after;
-            }
-
+        if turned.is_some_and(|before| before != translation) {
             shell.capture_event();
             shell.request_redraw();
         }

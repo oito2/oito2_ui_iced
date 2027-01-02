@@ -35,7 +35,19 @@ pub(crate) const WHEEL_LINE: f32 = 60.0;
 pub(crate) const TOUCH_SLOP: f32 = 18.0;
 
 /// How long a finger rests on a target before the touch is a long press.
-pub(crate) const LONG_PRESS_TIMEOUT: Duration = Duration::from_millis(500);
+pub(crate) const LONG_PRESS_TIMEOUT: Duration = motion::DELAY_LONG_PRESS;
+
+/// Moves a divider by `delta` pixels and returns the size to show, between
+/// `min` and `max`, if there is a largest one.
+///
+/// `dragged` is the size before the limits: the size shown when the drag
+/// starts, which the same drag passes again on each movement. The divider
+/// therefore waits at a limit until the pointer comes back to it.
+#[must_use]
+pub fn drag_divider(dragged: &mut f32, delta: f32, min: f32, max: Option<f32>) -> f32 {
+    *dragged += delta;
+    dragged.min(max.unwrap_or(f32::INFINITY)).max(min)
+}
 
 /// Copies to `shell` the requests of `local`, but not its messages.
 pub(crate) fn absorb<A, B>(shell: &mut Shell<'_, A>, local: &Shell<'_, B>) {

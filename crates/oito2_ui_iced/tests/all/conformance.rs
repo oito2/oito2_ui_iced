@@ -23,15 +23,17 @@ use std::time::Instant;
 
 use iced::keyboard::key::{Code, Named, NativeCode, Physical};
 use iced::keyboard::{Key, Modifiers};
-use iced::{Color, Size};
+use iced::{Color, Rectangle, Size};
 use oito2_ui_iced::Theme;
-use oito2_ui_iced::collections::{SortDescriptor, SortDirection, fold_text};
+use oito2_ui_iced::adaptation::AdaptiveComponent;
+use oito2_ui_iced::collections::{self, SortDescriptor, SortDirection, fold_text};
 use oito2_ui_iced::date::{Date, Time};
 use oito2_ui_iced::format::{ByteUnits, Format};
 use oito2_ui_iced::icon::Freedesktop;
 use oito2_ui_iced::l10n::{
     AccentColor, Localizations, Month, TimeUnit, Weekday, first_day_of_week,
 };
+use oito2_ui_iced::overlay::anchored::{Placement, Side};
 use oito2_ui_iced::password::{PasswordHint, PasswordStrength};
 use oito2_ui_iced::shortcuts::{
     Command, CommandRegistry, KeyChord, KeyMatch, OperatingSystem, ParseShortcutError,
@@ -41,15 +43,17 @@ use oito2_ui_iced::theme::{Brightness, Contrast};
 use oito2_ui_iced::tokens::Accent;
 use oito2_ui_iced::widget::breadcrumb::{self, BreadcrumbMetrics};
 use oito2_ui_iced::widget::data_table::{self, ColumnWidth};
+use oito2_ui_iced::widget::helpers::{ReadingDirection, drag_divider};
 use oito2_ui_iced::widget::info::InfoType;
 use oito2_ui_iced::widget::navigation_page::{self, Arrangement};
 use oito2_ui_iced::widget::navigation_rail::NavigationRailStyle;
+use oito2_ui_iced::widget::sheet::{self, Side as SheetSide};
 use oito2_ui_iced::widget::sparkline::{self, SparklineStats, Trend};
 use oito2_ui_iced::widget::timer::format_duration;
 use oito2_ui_iced::widget::usage_bar::{self, UsageTone};
 use oito2_ui_iced::widget::{
     alert, avatar, color_picker, command_palette, highlighted_text, master_detail, pagination,
-    paned_view, touch_target, week_schedule,
+    paned_view, touch_target, tour, week_schedule,
 };
 use oito2_ui_iced_test_utils::conformance::{self, Suite, run};
 use serde_json::{Value, json};
@@ -59,6 +63,11 @@ fn the_suites_give_their_expected_results() {
     run(
         concat!(env!("CARGO_MANIFEST_DIR"), "/tests/vectors"),
         &[
+            Suite::new("adaptation/component-form", component_form),
+            Suite::new("adaptation/sheet-size", sheet_size).single_precision(),
+            Suite::new("collections/group-order", group_order),
+            Suite::new("collections/page-move", page_move),
+            Suite::new("collections/reorder", reorder),
             Suite::new("color/format-hex", format_hex),
             Suite::new("color/parse-hex", parse_hex),
             Suite::new("dates/format-date", format_date),
@@ -75,6 +84,7 @@ fn the_suites_give_their_expected_results() {
             Suite::new("format/relative-time", relative_time),
             Suite::new("l10n/locale-fallback", locale_fallback),
             Suite::new("l10n/messages", message),
+            Suite::new("layout/divider-drag", divider_drag),
             Suite::new("layout/master-detail", master_detail_layout),
             Suite::new("layout/navigation-style", navigation_style),
             Suite::new("layout/pane-size", pane_size),
@@ -94,12 +104,15 @@ fn the_suites_give_their_expected_results() {
             Suite::new("widgets/avatar", avatar_initials).part("/initials"),
             Suite::new("widgets/avatar", avatar_color).part("/color"),
             Suite::new("widgets/breadcrumb", breadcrumb),
+            Suite::new("widgets/column-move", column_move),
             Suite::new("widgets/column-widths", column_widths).single_precision(),
             Suite::new("widgets/info-severity", info_severity),
             Suite::new("widgets/pagination", page_items),
             Suite::new("widgets/sort-cycle", sort_cycle),
             Suite::new("widgets/sparkline", sparkline),
+            Suite::new("widgets/tour-placement", tour_placement),
             Suite::new("widgets/usage-bar", usage_bar),
+            Suite::new("widgets/visible-columns", visible_columns),
             Suite::new("widgets/week-schedule-day-order", week_schedule_days),
             Suite::new("widgets/week-schedule-index", week_schedule_index),
         ],
@@ -602,6 +615,7 @@ fn message(input: &Value) -> Value {
             l.weekday_narrow(Weekday::from_name(string("weekday")).expect("a value"))
         }
         "monthYear" => l.month_year(string("month"), count("year")),
+        "paste" => l.paste().into(),
         "fullDate" => l.full_date(
             string("weekday"),
             count("day"),
@@ -1112,4 +1126,142 @@ fn sparkline(input: &Value) -> Value {
             "pt-BR": summary(Localizations::pt_br()),
         },
     })
+}
+
+/// The form of a component, by its name in the vectors.
+fn component_form(input: &Value) -> Value {
+    let (component, little, otherwise) = match text(&input["component"]) {
+        "menuBar" => (AdaptiveComponent::MenuBar, "button", "bar"),
+        "headerBar" => (AdaptiveComponent::HeaderBar, "split", "single"),
+        "sidebar" => (AdaptiveComponent::Sidebar, "drawer", "inline"),
+        "shortcutsHelp" => (AdaptiveComponent::ShortcutsHelp, "oneColumn", "twoColumns"),
+        "pagination" => (AdaptiveComponent::Pagination, "counter", "pages"),
+        "propertyList" => (AdaptiveComponent::PropertyList, "stacked", "columns"),
+        "commandSearch" => (AdaptiveComponent::CommandSearch, "icon", "field"),
+        "accountSwitcher" => (AdaptiveComponent::AccountSwitcher, "avatar", "full"),
+        _ => return Value::Null,
+    };
+
+    if component.has_little_room(single(&input["width"]), flag(&input["usesTouchInput"])) {
+        little.into()
+    } else {
+        otherwise.into()
+    }
+}
+
+fn sheet_size(input: &Value) -> Value {
+    let window = Size::new(
+        single(&input["windowWidth"]),
+        single(&input["windowHeight"]),
+    );
+    let side = match text(&input["side"]) {
+        "bottom" => SheetSide::Bottom,
+        _ => SheetSide::End,
+    };
+    let size = sheet::sheet_size(window, side, input["size"].as_f64().map(|size| size as f32));
+
+    json!({ "width": size.width, "maxHeight": size.height })
+}
+
+fn group_order(input: &Value) -> Value {
+    let groups: Vec<Option<&str>> = list(&input["groups"]).iter().map(Value::as_str).collect();
+
+    collections::group_order(&groups).into()
+}
+
+fn page_move(input: &Value) -> Value {
+    let disabled: Vec<usize> = list(&input["disabled"]).iter().map(count).collect();
+    let rows = collections::page_rows(single(&input["viewport"]), single(&input["rowHeight"]));
+    let active = (!input["active"].is_null()).then(|| count(&input["active"]));
+
+    collections::page_move(
+        active,
+        rows,
+        count(&input["count"]),
+        text(&input["direction"]) == "down",
+        |row| !disabled.contains(&row),
+    )
+    .into()
+}
+
+fn reorder(input: &Value) -> Value {
+    collections::reordered_index(count(&input["from"]), count(&input["gap"])).into()
+}
+
+/// The size after each movement of one drag.
+fn divider_drag(input: &Value) -> Value {
+    let mut dragged = single(&input["size"]);
+    let min = single(&input["min"]);
+    let max = input["max"].as_f64().map(|max| max as f32);
+
+    list(&input["moves"])
+        .iter()
+        .map(|delta| drag_divider(&mut dragged, single(delta), min, max))
+        .collect()
+}
+
+/// The order the user chose; none is the declared one.
+fn column_order(input: &Value) -> Vec<&str> {
+    input["order"]
+        .as_array()
+        .map_or_else(Vec::new, |order| order.iter().map(text).collect())
+}
+
+fn visible_columns(input: &Value) -> Value {
+    data_table::visible_columns(
+        &texts(&input["columns"]),
+        &column_order(input),
+        &texts(&input["hidden"]),
+        flag(&input["firstColumnFixed"]),
+    )
+    .into()
+}
+
+fn column_move(input: &Value) -> Value {
+    data_table::move_column(
+        &texts(&input["columns"]),
+        &column_order(input),
+        &texts(&input["hidden"]),
+        count(&input["pinned"]),
+        flag(&input["firstColumnFixed"]),
+        text(&input["column"]),
+        count(&input["gap"]),
+    )
+    .into()
+}
+
+fn tour_placement(input: &Value) -> Value {
+    let size = |value: &Value| Size::new(single(&value["width"]), single(&value["height"]));
+    let target = &input["target"];
+    let placement = match text(&input["placement"]) {
+        "top" => Placement::Top,
+        "bottom" => Placement::Bottom,
+        "start" => Placement::Start,
+        _ => Placement::End,
+    };
+    let direction = if flag(&input["rightToLeft"]) {
+        ReadingDirection::RightToLeft
+    } else {
+        ReadingDirection::LeftToRight
+    };
+    let card = tour::place_card(
+        size(&input["available"]),
+        Rectangle {
+            x: single(&target["left"]),
+            y: single(&target["top"]),
+            width: single(&target["width"]),
+            height: single(&target["height"]),
+        },
+        size(&input["card"]),
+        placement,
+        direction,
+    );
+    let side = card.side.map(|side| match side {
+        Side::Top => "top",
+        Side::Bottom => "bottom",
+        Side::Left => "left",
+        Side::Right => "right",
+    });
+
+    json!({ "side": side, "left": card.position.x, "top": card.position.y })
 }

@@ -223,7 +223,8 @@ pub mod size {
     pub const MIN_TOUCH_TARGET: f32 = product::MIN_TOUCH_TARGET as f32;
 }
 
-/// Widths and breakpoints of the app layout: navigation rail, sidebar and master-detail panes.
+/// Widths and breakpoints of the app layout: navigation, sidebar, panes, and the widths at which
+/// components change form.
 pub mod layout {
     use oito2_ui::tokens::layout as product;
 
@@ -259,6 +260,64 @@ pub mod layout {
 
     /// Distance a pane divider moves for each arrow key press.
     pub const PANE_RESIZE_STEP: f32 = product::PANE_RESIZE_STEP as f32;
+
+    /// Distance the edge of a table column moves for each arrow key press.
+    pub const COLUMN_RESIZE_STEP: f32 = product::COLUMN_RESIZE_STEP as f32;
+
+    /// Width below which a window is compact: the navigation loses its labels and the menu bar becomes
+    /// a button.
+    pub const COMPACT_BREAKPOINT: f32 = product::COMPACT_BREAKPOINT as f32;
+
+    /// Window width below which the sidebar is a drawer over the content.
+    pub const DRAWER_BREAKPOINT: f32 = product::DRAWER_BREAKPOINT as f32;
+
+    /// Width of the sidebar in a drawer.
+    pub const DRAWER_WIDTH: f32 = product::DRAWER_WIDTH as f32;
+
+    /// Width below which a pagination shows a page counter instead of page buttons.
+    pub const PAGINATION_COMPACT_WIDTH: f32 = product::PAGINATION_COMPACT_WIDTH as f32;
+
+    /// Width below which a property list shows each label above its value.
+    pub const PROPERTY_LIST_STACKED_WIDTH: f32 = product::PROPERTY_LIST_STACKED_WIDTH as f32;
+
+    /// Smallest width of the command search field; with less room it is an icon button.
+    pub const COMMAND_SEARCH_MIN_WIDTH: f32 = product::COMMAND_SEARCH_MIN_WIDTH as f32;
+
+    /// Largest width of the command search field.
+    pub const COMMAND_SEARCH_MAX_WIDTH: f32 = product::COMMAND_SEARCH_MAX_WIDTH as f32;
+
+    /// Width below which an account switcher shows only the avatar.
+    pub const ACCOUNT_SWITCHER_COMPACT_WIDTH: f32 = product::ACCOUNT_SWITCHER_COMPACT_WIDTH as f32;
+
+    /// Default width of a side sheet.
+    pub const SHEET_WIDTH: f32 = product::SHEET_WIDTH as f32;
+
+    /// Largest width of a bottom sheet.
+    pub const SHEET_MAX_WIDTH: f32 = product::SHEET_MAX_WIDTH as f32;
+
+    /// Smallest width of the page left beside a side sheet.
+    pub const SHEET_MIN_MARGIN: f32 = product::SHEET_MIN_MARGIN as f32;
+
+    /// Default largest width of a popover.
+    pub const POPOVER_MAX_WIDTH: f32 = product::POPOVER_MAX_WIDTH as f32;
+
+    /// Default largest width of a hover card.
+    pub const HOVER_CARD_MAX_WIDTH: f32 = product::HOVER_CARD_MAX_WIDTH as f32;
+
+    /// Largest width of the card of a guided tour.
+    pub const TOUR_CARD_MAX_WIDTH: f32 = product::TOUR_CARD_MAX_WIDTH as f32;
+
+    /// Default largest width of a toast.
+    pub const TOAST_MAX_WIDTH: f32 = product::TOAST_MAX_WIDTH as f32;
+
+    /// Largest width of the command palette.
+    pub const COMMAND_PALETTE_MAX_WIDTH: f32 = product::COMMAND_PALETTE_MAX_WIDTH as f32;
+
+    /// Largest width of the shortcuts help dialog.
+    pub const SHORTCUTS_HELP_MAX_WIDTH: f32 = product::SHORTCUTS_HELP_MAX_WIDTH as f32;
+
+    /// Largest width of the content of a status page.
+    pub const STATUS_PAGE_MAX_WIDTH: f32 = product::STATUS_PAGE_MAX_WIDTH as f32;
 }
 
 /// Opacities, from 0 (transparent) to 1 (opaque): disabled controls, state layers and scrims.
@@ -326,6 +385,9 @@ pub mod motion {
 
     /// Pause after which the next key typed in a list or a tree starts a new search.
     pub const DELAY_TYPE_AHEAD: Duration = product::DELAY_TYPE_AHEAD;
+
+    /// Time a finger rests on an element before it counts as a long press.
+    pub const DELAY_LONG_PRESS: Duration = product::DELAY_LONG_PRESS;
 }
 
 /// Typography: font families, text sizes and the type scale.

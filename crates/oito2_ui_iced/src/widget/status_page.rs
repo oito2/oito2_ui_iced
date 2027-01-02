@@ -43,7 +43,7 @@ use crate::tokens::typography;
 use crate::{Element, appearance};
 
 /// The widest the content gets.
-const MAX_WIDTH: f32 = 480.0;
+const MAX_WIDTH: f32 = crate::tokens::layout::STATUS_PAGE_MAX_WIDTH;
 
 /// The widest the content of a compact page gets.
 const COMPACT_MAX_WIDTH: f32 = 320.0;

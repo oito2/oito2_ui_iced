@@ -16,8 +16,8 @@ How `oito2_ui_iced` turns an accent or a preset into the colors of every widget,
 | `tokens::spacing` | `XXS` 2, `XS` 4, `SM` 8, `MD` 12, `LG` 16, `PAGE` 20, `XL` 24, `XXL` 32, `XXXL` 48 |
 | `tokens::density` | The spacing scale at three densities, `COMPACT_*`, `STANDARD_*` and `SPACIOUS_*` |
 | `tokens::size` | Button height 40, title bar 40, icons 16, 20 (large) and 24 (touch), focus border 2, window control 24, progress 6, minimum targets 24 (pointer) and 48 (touch) |
-| `tokens::layout` | Navigation rail and sidebar widths, the master-detail breakpoint and the pane limits |
-| `tokens::motion` | `DURATION_FAST` 100 ms, `DURATION_NORMAL` 160, `DURATION_SLOW` 240, `DURATION_EMPHASIS` 360, and the delays of tooltips, hover cards, toasts, copy feedback and type-ahead |
+| `tokens::layout` | Navigation rail and sidebar widths, the breakpoints, the widths at which components change form, the largest widths of the panels, and the pane limits |
+| `tokens::motion` | `DURATION_FAST` 100 ms, `DURATION_NORMAL` 160, `DURATION_SLOW` 240, `DURATION_EMPHASIS` 360, and the delays of tooltips, hover cards, toasts, copy feedback, type-ahead and long presses |
 | `tokens::opacity` | Hover, focus, pressed, selected, disabled, scrim and inactive window opacities |
 | `tokens::typography` | The 15 Material type styles (`DISPLAY_LARGE` … `LABEL_SMALL`), the emphasis weight and the font fallback list |
 | `tokens::Accent` | The six accents (blue, cyan, green, orange, purple, pink) and their colors |

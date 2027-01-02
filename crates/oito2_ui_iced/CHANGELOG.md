@@ -10,9 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - A `draggable` stays inside its bounds; `Draggable::bounded(false)` lets it move past them.
-- The crate is now `oito2_ui_iced` (it was `oito2_iced`), at version `0.9.0-alpha.1`: the minor version follows the OITO2 UI specification.
-- `foundation` re-exports `oito2_ui_core` 0.9.0-alpha.1 in place of `oito2_foundation`; `density::Density` is now `density::InputDensity`, and `Platform::density` is `Platform::input_density`.
-- The design tokens come from the `oito2_ui` crate 0.9.0. `tokens::sizes` is now `tokens::size`, and the radii are `tokens::radius::ROUND_XS` to `ROUND_FULL` with their `SLIGHTLY_ROUND_*` and `SQUARE_*` levels.
+- The crate is now `oito2_ui_iced` (it was `oito2_iced`), at version `0.10.0-alpha.1`: the minor version follows the OITO2 UI specification.
+- `foundation` re-exports `oito2_ui_core` 0.10.0-alpha.1 in place of `oito2_foundation`; `density::Density` is now `density::InputDensity`, and `Platform::density` is `Platform::input_density`.
+- The design tokens come from the `oito2_ui` crate 0.10.0. `tokens::sizes` is now `tokens::size`, and the radii are `tokens::radius::ROUND_XS` to `ROUND_FULL` with their `SLIGHTLY_ROUND_*` and `SQUARE_*` levels.
 - New values of the specification: controls and title bars 40 pixels tall, 16-pixel icons (20 in the navigation), pill-shaped buttons, 16-pixel corners on cards, dialogs and popovers, new neutral, status and accent colors, and new animation durations.
 - `tokens::Accent` has the six accents of the specification: blue, cyan, green, orange, purple and pink.
 - `animation` has one easing curve, `STANDARD`, in place of the Material curves; the durations are in `tokens::motion`.
@@ -123,6 +123,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `adaptation::AdaptiveComponent`: the width and the input at which a menu bar, a header bar, a sidebar, the shortcuts help, a pagination, a property list, a command search and an account switcher take their form for little room.
+- `tokens::layout` has the breakpoints and the largest widths of the components, such as `COMPACT_BREAKPOINT`, `DRAWER_WIDTH` and `COMMAND_PALETTE_MAX_WIDTH`, and `tokens::motion` has `DELAY_LONG_PRESS`.
+- The rules of lists, tables, sheets and tours as functions: `collections::{group_order, page_rows, page_move, reordered_index}`, `data_table::{visible_columns, pinned_columns, column_gaps, move_column}`, `sheet::sheet_size`, `tour::place_card` and `helpers::drag_divider`.
 - `widget::alert`: `alert`, a message box with actions and a dismiss button, and `alert_stack`, which shows the most urgent ones and animates those added and removed.
 - `widget::busy` and the `busy` method of the buttons: a spinner in place of the icon or the label, while presses do nothing and the button keeps its size and its focus.
 - `PasswordField::show_strength`: a strength meter below the field, with `strength_user_inputs` and `strength_estimator`.
@@ -187,6 +190,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TreeView::on_context_menu`, `check_state` with `on_check_change`, and `pending`; `TreeState::reload_children`.
 - `context_menu` opens with a long press; `ContextMenu::position` opens it from the application and `highlight_first` highlights its first item.
 - `CopyButton::clear_after`: clears the clipboard some time after a copy.
-- `PinEntry::paste_label`: a menu with the paste action.
+- `PinEntry`: a menu with the paste action, on a right click or a long press.
 - A marquee pauses and resumes with a click, Enter or Space, and `Marquee::id`.
 - `direction` on date, time, date and time, and number entries; the bar of a detail page follows its direction too.

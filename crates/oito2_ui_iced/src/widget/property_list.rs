@@ -56,7 +56,7 @@ use crate::tokens::{size, spacing, typography};
 use crate::{Element, Theme, appearance};
 
 /// The width below which each label sits above its value, by default.
-pub const STACKED_BELOW: f32 = 360.0;
+pub const STACKED_BELOW: f32 = crate::tokens::layout::PROPERTY_LIST_STACKED_WIDTH;
 
 /// The least height of a row, which is the side of its copy button.
 const ROW_HEIGHT: f32 = 28.0;

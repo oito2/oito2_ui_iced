@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-First pre-release of the crates, which implement version 0.9 of the OITO2 UI specification.
+First pre-release of the crates, which implement version 0.10 of the OITO2 UI specification.
 
 ### Added
 

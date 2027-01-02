@@ -75,8 +75,8 @@ Dentro do `oito2_ui_iced`, um módulo por assunto: `theme` (papéis, contraste, 
 |---|---|---|
 | `iced` | 0.14 | O toolkit. O crate principal habilita só `advanced`, `canvas`, `x11`, `wayland` e `thread-pool`; os apps escolhem os renderizadores |
 | `material-colors` | 0.5 | Esquemas de cores tonais a partir de uma semente (HCT), a base de todo papel |
-| `oito2_ui` | 0.9 | Tokens de design, textos e listas de palavras de senha, gerados pelo design system |
-| `oito2_ui_core`, `oito2_ui_platform` | 0.9.0-alpha.1 | Regras de plataforma e configurações do desktop compartilhadas por todas as interfaces Rust do OITO2 |
+| `oito2_ui` | 0.10 | Tokens de design, textos e listas de palavras de senha, gerados pelo design system |
+| `oito2_ui_core`, `oito2_ui_platform` | 0.10.0-alpha.1 | Regras de plataforma e configurações do desktop compartilhadas por todas as interfaces Rust do OITO2 |
 | `catppuccin` | 2.8 | As paletas oficiais do Catppuccin |
 | `syntect` + `two-face` | 5.3 / 0.5 | Gramáticas TextMate para realce de sintaxe, sem a biblioteca C Oniguruma |
 | `rfd` | 0.18 | Diálogos de arquivo; no Linux pelo XDG desktop portal, em Rust puro |

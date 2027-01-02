@@ -33,7 +33,7 @@ Também não havia um design system Material 3 completo para o Iced: os widgets 
 - **Sem árvore de acessibilidade.** O Iced 0.14 não tem integração com o AccessKit no upstream, então leitores de tela não conseguem ler os widgets. O uso pelo teclado é completo: todo controle recebe o foco, o Tab o move e o anel de foco mostra onde ele está.
 - **Toolkit pré-1.0.** O Iced muda a API entre versões menores. O workspace fixa o Iced 0.14 no `Cargo.lock` e passa para uma nova versão menor em bloco.
 - **Linux primeiro.** Windows e macOS compilam e passam nos testes na CI, com o chrome da janela desenhado no estilo deles, mas não há promessa de integração nativa (sem os semáforos nativos do macOS, por exemplo).
-- **Pré-lançamento.** A versão atual é a `0.9.0-alpha.1`: a API ainda pode mudar antes da `0.9.0` e, até a 1.0.0, uma versão menor pode quebrar a compatibilidade.
+- **Pré-lançamento.** A versão atual é a `0.10.0-alpha.1`: a API ainda pode mudar antes da `0.10.0` e, até a 1.0.0, uma versão menor pode quebrar a compatibilidade.
 
 ## OITO2 UI for Iced ou OITO2 UI for Svelte?
 

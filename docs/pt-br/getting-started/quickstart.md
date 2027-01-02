@@ -18,8 +18,8 @@ Adicione as dependências ao `Cargo.toml`:
 ```toml
 [dependencies]
 iced = "0.14"
-oito2_ui_iced = "=0.9.0-alpha.1"
-oito2_ui_iced_settings = "=0.9.0-alpha.1"
+oito2_ui_iced = "=0.10.0-alpha.1"
+oito2_ui_iced_settings = "=0.10.0-alpha.1"
 ```
 
 ## 2. Escreva o app

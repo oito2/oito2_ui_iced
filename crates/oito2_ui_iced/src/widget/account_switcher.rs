@@ -75,7 +75,7 @@ use crate::tokens::{size, spacing};
 use crate::{Element, Theme, appearance};
 
 /// The width below which the button shows only the avatar.
-pub const COMPACT_WIDTH: f32 = 160.0;
+pub const COMPACT_WIDTH: f32 = crate::tokens::layout::ACCOUNT_SWITCHER_COMPACT_WIDTH;
 
 /// The largest count shown in full, by default; larger ones show as "99+".
 pub const MAX_COUNT: u32 = 99;

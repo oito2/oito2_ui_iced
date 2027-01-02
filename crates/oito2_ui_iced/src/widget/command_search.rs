@@ -26,10 +26,10 @@
 //! ```
 
 /// The largest width of a command search button.
-pub const MAX_WIDTH: f32 = 420.0;
+pub const MAX_WIDTH: f32 = crate::tokens::layout::COMMAND_SEARCH_MAX_WIDTH;
 
 /// The width below which a command search button shows only its icon.
-pub const COMPACT_WIDTH: f32 = 160.0;
+pub const COMPACT_WIDTH: f32 = crate::tokens::layout::COMMAND_SEARCH_MIN_WIDTH;
 
 #[cfg(feature = "svg")]
 pub use self::button::{CommandSearch, command_search};

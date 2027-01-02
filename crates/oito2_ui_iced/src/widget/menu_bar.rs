@@ -60,7 +60,7 @@ use crate::tokens::typography;
 use crate::{Element, Theme, appearance, density};
 
 /// The width below which a menu bar becomes one button.
-pub const COLLAPSE_WIDTH: f32 = 600.0;
+pub const COLLAPSE_WIDTH: f32 = crate::tokens::layout::COMPACT_BREAKPOINT;
 
 /// A menu of a [`MenuBar`]. See [`menu`].
 pub struct Menu<'a, Message> {

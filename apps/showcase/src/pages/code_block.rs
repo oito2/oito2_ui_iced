@@ -218,7 +218,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             // #region lines
             code_block(
                 l10n,
-                "[dependencies]\noito2_ui_iced = \"0.9\"\niced = \"0.14\"",
+                "[dependencies]\noito2_ui_iced = \"0.10\"\niced = \"0.14\"",
             )
             .language("toml")
             .line_numbers(true)

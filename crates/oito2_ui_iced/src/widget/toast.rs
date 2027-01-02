@@ -105,7 +105,7 @@ pub const DEFAULT_DURATION: Duration = motion::DELAY_TOAST;
 pub const DEFAULT_MAX_VISIBLE: usize = 3;
 
 /// The largest width of the toast stack by default, in logical pixels.
-pub const DEFAULT_MAX_WIDTH: f32 = 420.0;
+pub const DEFAULT_MAX_WIDTH: f32 = crate::tokens::layout::TOAST_MAX_WIDTH;
 
 /// How long a toast takes to slide in or out.
 pub const TRANSITION: Duration = motion::DURATION_SLOW;

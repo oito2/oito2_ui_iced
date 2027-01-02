@@ -24,6 +24,8 @@ use super::control::{self, Labels};
 #[cfg(feature = "svg")]
 use super::header_search::{HeaderSearch, follow_focus};
 use super::{Action, WindowState};
+#[cfg(feature = "svg")]
+use crate::adaptation::AdaptiveComponent;
 use crate::appearance;
 use crate::density;
 use crate::foundation::{WindowButtonLayout, WindowControlStyle};
@@ -47,7 +49,7 @@ pub const TAB_WIDTH: f32 = 120.0;
 /// The width of a window below which [`TitleBar::with_bottom_bar`] moves
 /// items to the bottom bar.
 #[cfg(feature = "svg")]
-pub const BOTTOM_BAR_BREAKPOINT: f32 = 600.0;
+pub const BOTTOM_BAR_BREAKPOINT: f32 = crate::tokens::layout::COMPACT_BREAKPOINT;
 
 /// The middle of a title bar.
 enum Title<'a, Message> {
@@ -324,7 +326,7 @@ impl<'a, Message: Clone + 'a> TitleBar<'a, Message> {
         mut self,
         window_width: f32,
     ) -> (Element<'a, Message>, Option<Element<'a, Message>>) {
-        if !is_touch() || window_width >= BOTTOM_BAR_BREAKPOINT {
+        if !AdaptiveComponent::HeaderBar.has_little_room(window_width, is_touch()) {
             return (self.into(), None);
         }
 

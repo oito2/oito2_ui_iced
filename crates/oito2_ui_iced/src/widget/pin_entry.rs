@@ -30,8 +30,8 @@
 //! thick outline in the text-safe primary tone, and with
 //! [`PinEntry::error`] every cell takes it in the text-safe error tone.
 //!
-//! With [`PinEntry::paste_label`] a right click or a long press opens a menu
-//! whose only item pastes a code: it replaces the whole code with the
+//! A right click or a long press on an enabled entry opens a menu whose
+//! only item pastes a code: it replaces the whole code with the
 //! characters of the clipboard the entry accepts.
 //!
 //! The code lives in the application: the entry shows `value` and
@@ -114,7 +114,6 @@ pub fn pin_entry<'a, Message>(value: &str) -> PinEntry<'a, Message> {
         id: None,
         localizations: Localizations::en(),
         label: None,
-        paste_label: None,
         pastes: 0,
     }
 }
@@ -131,7 +130,6 @@ pub struct PinEntry<'a, Message> {
     id: Option<Id>,
     localizations: Localizations,
     label: Option<String>,
-    paste_label: Option<String>,
     /// How many times the menu asked to paste.
     pastes: usize,
 }
@@ -193,7 +191,7 @@ impl<'a, Message> PinEntry<'a, Message> {
         self
     }
 
-    /// Takes the localized description of the entry from `localizations`
+    /// Takes the localized description and the menu of the entry from `localizations`
     /// (English by default).
     #[must_use]
     pub fn localizations(mut self, localizations: &Localizations) -> Self {
@@ -205,14 +203,6 @@ impl<'a, Message> PinEntry<'a, Message> {
     #[must_use]
     pub fn label(mut self, label: impl Into<String>) -> Self {
         self.label = Some(label.into());
-        self
-    }
-
-    /// Opens a menu on a right click or a long press with one item, `label`,
-    /// that pastes a code (no menu by default).
-    #[must_use]
-    pub fn paste_label(mut self, label: impl Into<String>) -> Self {
-        self.paste_label = Some(label.into());
         self
     }
 }
@@ -263,18 +253,15 @@ struct PasteState {
 
 impl<'a, Message: Clone + 'a> From<PinEntry<'a, Message>> for Element<'a, Message> {
     fn from(entry: PinEntry<'a, Message>) -> Self {
-        let label = entry
-            .paste_label
-            .clone()
-            .filter(|_| entry.on_change.is_some());
-
-        let Some(label) = label else {
+        if entry.on_change.is_none() {
             return cells(entry);
-        };
+        }
+
+        let label = entry.localizations.paste();
 
         Host::new(
             move |state: &PasteState| {
-                let paste = menu::item(label.clone()).on_press(Msg::Own(PasteMenu::Paste));
+                let paste = menu::item(label).on_press(Msg::Own(PasteMenu::Paste));
 
                 context_menu::context_menu(cells(entry.hosted(state.pastes)), [paste])
                     .open(state.open)
@@ -318,7 +305,6 @@ impl<'a, Message: 'a> PinEntry<'a, Message> {
             id: self.id.clone(),
             localizations: self.localizations,
             label: self.label.clone(),
-            paste_label: None,
             pastes,
         }
     }

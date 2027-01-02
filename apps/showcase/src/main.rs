@@ -46,7 +46,7 @@ use oito2_ui_iced::preferences::{AppearancePreferences, ThemeMode};
 use oito2_ui_iced::shortcuts::{Command, CommandRegistry, KeyChord, OperatingSystem, Shortcut};
 use oito2_ui_iced::theme::container::Class as ContainerClass;
 use oito2_ui_iced::theme::text::Class as TextClass;
-use oito2_ui_iced::tokens::spacing;
+use oito2_ui_iced::tokens::{layout, spacing};
 use oito2_ui_iced::widget::button::icon_button;
 use oito2_ui_iced::widget::helpers::ReadingDirection;
 use oito2_ui_iced::widget::info::InfoType;
@@ -61,10 +61,10 @@ use oito2_ui_iced_settings::SystemSettings;
 
 /// The window width from which the sidebar sits beside the page; narrower
 /// windows open it as a drawer.
-const DRAWER_BREAKPOINT: f32 = 620.0;
+const DRAWER_BREAKPOINT: f32 = layout::DRAWER_BREAKPOINT;
 
 /// The width of the sidebar in the drawer.
-const DRAWER_WIDTH: f32 = 280.0;
+const DRAWER_WIDTH: f32 = layout::DRAWER_WIDTH;
 
 /// The largest height of the content of the settings and source dialogs.
 const DIALOG_HEIGHT: f32 = 480.0;

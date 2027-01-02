@@ -4,7 +4,7 @@
 
 # Configurações do sistema
 
-Como um app descobre a cor de destaque do desktop, a preferência por claro ou escuro, o alto contraste e os botões da janela, e continua acompanhando essas configurações. Código: `crates/oito2_ui_iced_settings/src/lib.rs`, sobre os crates `oito2_ui_platform` e `oito2_ui_core` (versão 0.9.0-alpha.1, no crates.io, do repositório [oito2_ui_platform](https://github.com/oito2/oito2_ui_platform)).
+Como um app descobre a cor de destaque do desktop, a preferência por claro ou escuro, o alto contraste e os botões da janela, e continua acompanhando essas configurações. Código: `crates/oito2_ui_iced_settings/src/lib.rs`, sobre os crates `oito2_ui_platform` e `oito2_ui_core` (versão 0.10.0-alpha.1, no crates.io, do repositório [oito2_ui_platform](https://github.com/oito2/oito2_ui_platform)).
 
 ## Camadas
 

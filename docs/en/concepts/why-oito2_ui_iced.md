@@ -33,7 +33,7 @@ There was also no complete Material 3 design system for Iced: the native widgets
 - **No accessibility tree.** Iced 0.14 has no AccessKit integration upstream, so screen readers can't read the widgets. Keyboard use is complete: every control takes the focus, Tab moves it and the focus ring shows where it is.
 - **Pre-1.0 toolkit.** Iced changes its API between minor versions. The workspace pins Iced 0.14 in `Cargo.lock` and moves to a new minor version as a block.
 - **Linux first.** Windows and macOS build and pass the tests in CI, with the window chrome drawn in their style, but there is no promise of native integration (no native macOS traffic lights, for example).
-- **Pre-release.** The current version is `0.9.0-alpha.1`: the API can still change before `0.9.0`, and before 1.0.0 a minor version can break compatibility.
+- **Pre-release.** The current version is `0.10.0-alpha.1`: the API can still change before `0.10.0`, and before 1.0.0 a minor version can break compatibility.
 
 ## OITO2 UI for Iced or OITO2 UI for Svelte?
 

@@ -22,6 +22,7 @@
 
 mod async_list;
 mod list;
+mod order;
 mod selection;
 mod text_folding;
 mod tree;
@@ -30,6 +31,7 @@ pub use async_list::{
     AsyncListController, AsyncListPage, AsyncListRequest, LoadId, SortDescriptor, SortDirection,
 };
 pub use list::{ListCollection, ListGroup};
+pub use order::{group_order, page_move, page_rows, reordered_index};
 pub use selection::{SelectionController, SelectionMode, SelectionOptions};
 pub use text_folding::{FoldedText, fold_text, fold_text_with_offsets};
 pub(crate) use text_folding::{is_combining_mark, is_space};

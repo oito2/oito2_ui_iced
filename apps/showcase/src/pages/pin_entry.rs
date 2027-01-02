@@ -176,7 +176,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  holds the whole code, so the entry is a single focus stop: typing fills the \
                  next empty cell, `Backspace` empties the last filled one and a pasted code \
                  fills the cells in order. When the last cell is filled the entry publishes \
-                 `on_complete` and gives up the focus.",
+                 `on_complete` and gives up the focus. A right click or a long press opens a \
+                 menu that pastes a code over the current one.",
             ),
             doc::code(ctx, "use oito2_ui_iced::widget::pin_entry::pin_entry;"),
             doc::heading("Examples"),

@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The crate is now `oito2_ui_iced_files` (it was `oito2_iced_files`), at version `0.9.0-alpha.1`.
+- The crate is now `oito2_ui_iced_files` (it was `oito2_iced_files`), at version `0.10.0-alpha.1`.
 
 ### Fixed
 

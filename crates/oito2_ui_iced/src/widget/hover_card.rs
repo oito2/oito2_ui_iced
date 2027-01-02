@@ -72,7 +72,7 @@ pub const OPEN_DELAY: Duration = motion::DELAY_HOVER_CARD_OPEN;
 pub const CLOSE_DELAY: Duration = motion::DELAY_HOVER_CARD_CLOSE;
 
 /// The largest width of the card, unless set with [`HoverCard::max_width`].
-pub const MAX_WIDTH: f32 = 320.0;
+pub const MAX_WIDTH: f32 = crate::tokens::layout::HOVER_CARD_MAX_WIDTH;
 
 /// An `anchor` that opens `card` while the pointer rests on it or the
 /// focus is inside it.

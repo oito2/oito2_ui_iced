@@ -8,7 +8,7 @@ The `oito2_ui_iced*` crates are released together with one version. Before 1.0, 
 
 | Version | Supported |
 |---|---|
-| 0.9.x, pre-releases included | ✅ |
+| 0.10.x, pre-releases included | ✅ |
 
 ## Reporting a Vulnerability
 

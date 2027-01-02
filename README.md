@@ -28,7 +28,7 @@ The Rust SDK of [OITO2 UI](https://github.com/oito2/oito2_ui) for native desktop
 
 [OITO2 UI](https://github.com/oito2/oito2_ui) is the design system of the OITO2 apps: it defines the tokens, the texts and the behavior, and one SDK implements it for each technology — Flutter ([oito2_ui_flutter](https://github.com/oito2/oito2_ui_flutter)), Svelte with Tauri v2 ([oito2_ui_svelte](https://github.com/oito2/oito2_ui_svelte)) and Iced, in this repository. OITO2 UI for Iced is for desktop apps in pure Rust, with no webview.
 
-It implements version 0.9 of the [OITO2 UI specification](https://github.com/oito2/oito2_ui/tree/main/spec) and passes its conformance vectors, which the tests run on every change. Until 1.0.0 the minor version of the crates is the minor version of the specification. The current version, `0.9.0-alpha.1`, is a pre-release: the API can still change before `0.9.0`.
+It implements version 0.10 of the [OITO2 UI specification](https://github.com/oito2/oito2_ui/tree/main/spec) and passes its conformance vectors, which the tests run on every change. Until 1.0.0 the minor version of the crates is the minor version of the specification. The current version, `0.10.0-alpha.1`, is a pre-release: the API can still change before `0.10.0`.
 
 What it offers:
 
@@ -105,10 +105,10 @@ Add Iced and the crates you need. A pre-release is pinned to its exact version:
 ```toml
 [dependencies]
 iced = "0.14"
-oito2_ui_iced = "=0.9.0-alpha.1"
+oito2_ui_iced = "=0.10.0-alpha.1"
 # Optional crates, as you need them:
-oito2_ui_iced_settings = "=0.9.0-alpha.1"
-oito2_ui_iced_themes = "=0.9.0-alpha.1"
+oito2_ui_iced_settings = "=0.10.0-alpha.1"
+oito2_ui_iced_themes = "=0.10.0-alpha.1"
 ```
 
 Register the embedded fonts, use the OITO2 theme and wrap the view in the focus navigation:

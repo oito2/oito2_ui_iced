@@ -9,8 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The crate is now `oito2_ui_iced_settings` (it was `oito2_iced_settings`), at version `0.9.0-alpha.1`.
-- The settings come from `oito2_ui_platform` 0.9.0-alpha.1 in place of `oito2_settings`; `SystemSettings` can no longer be built with a struct literal: start from `SystemSettings::fallback`.
+- The crate is now `oito2_ui_iced_settings` (it was `oito2_iced_settings`), at version `0.10.0-alpha.1`.
+- The settings come from `oito2_ui_platform` 0.10.0-alpha.1 in place of `oito2_settings`; `SystemSettings` can no longer be built with a struct literal: start from `SystemSettings::fallback`.
 - `subscription` yields the first settings when the watcher reports them, without an extra reading; when the platform cannot be watched, it yields one reading.
 
 ### Added

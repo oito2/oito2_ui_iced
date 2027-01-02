@@ -18,7 +18,7 @@ It reads the files of the tag, so the checkout may be on any branch, and writes 
 
 | Crate | Suites |
 |---|---|
-| `oito2_ui_iced` | `schemes/base`, `schemes/selection`, `color/format-hex`, `color/parse-hex`, `files/mime-icon`, `password/strength` and all of `dates`, `format`, `l10n`, `layout`, `search`, `shortcuts` and `widgets` |
+| `oito2_ui_iced` | `schemes/base`, `schemes/selection`, `color/format-hex`, `color/parse-hex`, `files/mime-icon`, `password/strength` and all of `adaptation`, `collections`, `dates`, `format`, `l10n`, `layout`, `search`, `shortcuts` and `widgets` |
 | `oito2_ui_iced_themes` | `schemes/presets` |
 | `oito2_ui_iced_syntax` | `syntax/scope-roles`, `files/gitignore-match`, `files/gitignore-trim` |
 | `oito2_ui_iced_extras` | `qr/encode` |

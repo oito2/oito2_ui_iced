@@ -17,10 +17,10 @@ Add the crates next to Iced. A pre-release is pinned to its exact version:
 ```toml
 [dependencies]
 iced = "0.14"
-oito2_ui_iced = "=0.9.0-alpha.1"
+oito2_ui_iced = "=0.10.0-alpha.1"
 # Optional crates, as you need them:
-oito2_ui_iced_settings = "=0.9.0-alpha.1"
-oito2_ui_iced_themes = "=0.9.0-alpha.1"
+oito2_ui_iced_settings = "=0.10.0-alpha.1"
+oito2_ui_iced_themes = "=0.10.0-alpha.1"
 ```
 
 | Crate | What it adds |

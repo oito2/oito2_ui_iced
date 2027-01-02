@@ -8,7 +8,7 @@ Os crates `oito2_ui_iced*` são lançados juntos, com uma só versão. Até a 1.
 
 | Versão | Suportada |
 |---|---|
-| 0.9.x, pré-lançamentos incluídos | ✅ |
+| 0.10.x, pré-lançamentos incluídos | ✅ |
 
 ## Como relatar uma vulnerabilidade
 

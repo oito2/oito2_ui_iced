@@ -4,7 +4,7 @@
 
 # Crates e features
 
-Todos os crates do workspace, com seus módulos públicos, features do Cargo e dependências. Todos os crates compartilham a versão `0.9.0-alpha.1`, a edição 2024, `rust-version = "1.97"` e a licença GPL-3.0-or-later. Os seis crates abaixo são publicados no crates.io, com a API no [docs.rs](https://docs.rs/oito2_ui_iced); num clone, a mesma referência vem de `cargo doc --workspace --no-deps --all-features --open`.
+Todos os crates do workspace, com seus módulos públicos, features do Cargo e dependências. Todos os crates compartilham a versão `0.10.0-alpha.1`, a edição 2024, `rust-version = "1.97"` e a licença GPL-3.0-or-later. Os seis crates abaixo são publicados no crates.io, com a API no [docs.rs](https://docs.rs/oito2_ui_iced); num clone, a mesma referência vem de `cargo doc --workspace --no-deps --all-features --open`.
 
 ## `oito2_ui_iced`
 
@@ -22,8 +22,9 @@ Caminho `crates/oito2_ui_iced`. O crate principal.
 | `overlay` | `anchored`, `place`, `Placement`, `Alignment`, `Side` |
 | `widget` | Todos os widgets do OITO2, um módulo por família; veja [Componentes](./components.md). `data_table` e `week_schedule` têm por enquanto só as regras dos seus widgets; `touch_target` dá a um controle a sua área de toque |
 | `window` | `title_bar`, `header_bar`, `header_search`, `controls`, `window_control`, `resize_handles`, `Action`, `perform`, `perform_latest`, `WindowState`, `Labels` |
+| `adaptation` | `AdaptiveComponent`: a largura e a entrada que dão a um componente a forma para pouco espaço |
 | `animation` | Curvas de easing e durações do Material sobre o `Animation` do Iced |
-| `collections` | `ListCollection`, `SelectionController`, `TreeCollection`, `AsyncListController`, `fold_text` |
+| `collections` | `ListCollection`, `SelectionController`, `TreeCollection`, `AsyncListController`, `fold_text` e as regras da ordem de uma lista: `group_order`, `page_rows`, `page_move`, `reordered_index` |
 | `format` | `Format`: números e leitura de números digitados, tamanhos em bytes, números compactos, tempos relativos |
 | `shortcuts` | `KeyChord`, `Shortcut`, `Command`, `CommandRegistry`, `SequenceMatcher`, `matching_commands` |
 | `password` | `PasswordStrength`: a força de uma senha e as dicas para melhorá-la |

@@ -25,7 +25,7 @@ body:
     attributes:
       label: Version or commit
       description: The version of the crate in your `Cargo.lock`, or the commit (`git rev-parse HEAD`) in a clone.
-      placeholder: e.g. 0.9.0-alpha.1
+      placeholder: e.g. 0.10.0-alpha.1
     validations:
       required: true
   - type: textarea

@@ -118,7 +118,7 @@ pub const MOVE_DURATION: Duration = motion::DURATION_SLOW;
 pub const SPOTLIGHT_PADDING: f32 = 6.0;
 
 /// The largest width of the step card.
-pub const CARD_MAX_WIDTH: f32 = 320.0;
+pub const CARD_MAX_WIDTH: f32 = crate::tokens::layout::TOUR_CARD_MAX_WIDTH;
 
 /// The opacity of the scrim that dims the view around the spotlight.
 pub const SCRIM_OPACITY: f32 = opacity::SCRIM;
@@ -128,6 +128,80 @@ const CARD_GAP: f32 = 2.0;
 
 /// The base width and the height of the card arrow.
 const ARROW: Size = Size::new(14.0, 7.0);
+
+/// The space between the target and the card, arrow included.
+pub const CARD_DISTANCE: f32 = CARD_GAP + ARROW.height;
+
+/// The space kept free between the card and the edges of the window.
+pub const CARD_MARGIN: f32 = crate::tokens::spacing::SM;
+
+/// Where the card of a step goes. See [`place_card`].
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CardPlacement {
+    /// The side of the target the card is on; `None` when it fits on none
+    /// and is centered over the target, without an arrow.
+    pub side: Option<Side>,
+    /// The top left corner of the card.
+    pub position: Point,
+}
+
+/// Places a card of size `card` next to `target` in a window with `available`
+/// room.
+///
+/// The card goes to the first side where it fits whole: the one of
+/// `placement`, the opposite one, and then the other two, the end before the
+/// start and the bottom before the top. It is centered on the target and then
+/// moved to stay [`CARD_MARGIN`] away from the edges. Where it fits on no
+/// side, it goes to the center of the window.
+#[must_use]
+pub fn place_card(
+    available: Size,
+    target: Rectangle,
+    card: Size,
+    placement: Placement,
+    direction: ReadingDirection,
+) -> CardPlacement {
+    let side = |placement| Side::of(placement, direction);
+    let preferred = side(placement);
+    let others = if preferred.is_vertical() {
+        [Placement::End, Placement::Start]
+    } else {
+        [Placement::Bottom, Placement::Top]
+    };
+    let reach = CARD_DISTANCE + CARD_MARGIN;
+    let fits = |side: &Side| match side {
+        Side::Top => card.height <= target.y - reach,
+        Side::Bottom => card.height <= available.height - (target.y + target.height) - reach,
+        Side::Left => card.width <= target.x - reach,
+        Side::Right => card.width <= available.width - (target.x + target.width) - reach,
+    };
+    let found = [preferred, preferred.opposite()]
+        .into_iter()
+        .chain(others.map(side))
+        .find(fits);
+    let across = |center: f32, extent: f32, room: f32| {
+        (center - extent / 2.0)
+            .min(room - CARD_MARGIN - extent)
+            .max(CARD_MARGIN)
+    };
+    let x = || across(target.center_x(), card.width, available.width);
+    let y = || across(target.center_y(), card.height, available.height);
+    let position = match found {
+        Some(Side::Top) => Point::new(x(), target.y - CARD_DISTANCE - card.height),
+        Some(Side::Bottom) => Point::new(x(), target.y + target.height + CARD_DISTANCE),
+        Some(Side::Left) => Point::new(target.x - CARD_DISTANCE - card.width, y()),
+        Some(Side::Right) => Point::new(target.x + target.width + CARD_DISTANCE, y()),
+        None => Point::new(
+            (available.width - card.width) / 2.0,
+            (available.height - card.height) / 2.0,
+        ),
+    };
+
+    CardPlacement {
+        side: found,
+        position,
+    }
+}
 
 /// The size of the skip icon.
 #[cfg(feature = "svg")]

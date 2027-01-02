@@ -78,7 +78,7 @@ pub use crate::shortcuts::matching_commands;
 pub use self::palette::{CommandPalette, command_palette};
 
 /// The largest width of the palette panel, in logical pixels.
-pub const MAX_WIDTH: f32 = 560.0;
+pub const MAX_WIDTH: f32 = crate::tokens::layout::COMMAND_PALETTE_MAX_WIDTH;
 
 /// The largest height of the palette panel, in logical pixels.
 pub const MAX_HEIGHT: f32 = 440.0;

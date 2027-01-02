@@ -11,8 +11,8 @@ Part of [OITO2 UI for Iced](https://github.com/oito2/oito2_ui_iced), the Rust SD
 ```toml
 [dependencies]
 iced = "0.14"
-oito2_ui_iced = "=0.9.0-alpha.1"
-oito2_ui_iced_themes = "=0.9.0-alpha.1"
+oito2_ui_iced = "=0.10.0-alpha.1"
+oito2_ui_iced_themes = "=0.10.0-alpha.1"
 ```
 
 ```rust

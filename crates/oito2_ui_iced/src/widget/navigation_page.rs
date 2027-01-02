@@ -76,7 +76,7 @@ use crate::{Element, Theme};
 
 /// The default width below which touch layouts use a bottom bar and
 /// pointer layouts a compact rail.
-pub const COMPACT_BREAKPOINT: f32 = 600.0;
+pub const COMPACT_BREAKPOINT: f32 = crate::tokens::layout::COMPACT_BREAKPOINT;
 
 /// The height of the bottom navigation bar.
 pub const BAR_HEIGHT: f32 = 80.0;

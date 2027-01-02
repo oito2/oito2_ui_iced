@@ -45,6 +45,7 @@
     html_favicon_url = "https://raw.githubusercontent.com/oito2/oito2_ui_iced/main/docs/img/icon-oito2_ui_iced-32.png"
 )]
 
+pub mod adaptation;
 pub mod animation;
 pub mod appearance;
 mod clipboard;

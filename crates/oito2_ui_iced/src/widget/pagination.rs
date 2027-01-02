@@ -68,9 +68,8 @@ use crate::theme::{
 use crate::tokens::{spacing, typography};
 use crate::{Element, Theme};
 
-/// The default width below which the compact form shows (a literal in the
-/// OITO2 design).
-pub const COMPACT_WIDTH: f32 = 420.0;
+/// The default width below which the compact form shows.
+pub const COMPACT_WIDTH: f32 = crate::tokens::layout::PAGINATION_COMPACT_WIDTH;
 
 /// The width of an ellipsis between page numbers (a literal in the OITO2
 /// design).

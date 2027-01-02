@@ -69,7 +69,7 @@ use crate::widget::helpers::ReadingDirection;
 
 /// The largest width of a popover panel, unless set with
 /// [`Popover::max_width`].
-pub const MAX_WIDTH: f32 = 360.0;
+pub const MAX_WIDTH: f32 = crate::tokens::layout::POPOVER_MAX_WIDTH;
 
 /// An `anchor` with a popover `panel` that opens next to it while open.
 pub fn popover<'a, Message, Renderer>(

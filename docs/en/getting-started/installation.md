@@ -4,7 +4,7 @@
 
 # Installation
 
-OITO2 UI for Iced is a set of Rust crates, not an application: "installing" it means adding the crates to an app. The repository also holds a showcase app, which you build from source. The project produces no binaries, installers or packages. The current version is `0.9.0-alpha.1`, a pre-release.
+OITO2 UI for Iced is a set of Rust crates, not an application: "installing" it means adding the crates to an app. The repository also holds a showcase app, which you build from source. The project produces no binaries, installers or packages. The current version is `0.10.0-alpha.1`, a pre-release.
 
 ## Platform support
 
@@ -25,14 +25,14 @@ Add the crates you need from [crates.io](https://crates.io/crates/oito2_ui_iced)
 ```toml
 [dependencies]
 iced = "0.14"
-oito2_ui_iced = "=0.9.0-alpha.1"
+oito2_ui_iced = "=0.10.0-alpha.1"
 
 # Optional crates, as you need them:
-oito2_ui_iced_settings = "=0.9.0-alpha.1"
-oito2_ui_iced_themes = "=0.9.0-alpha.1"
-oito2_ui_iced_syntax = "=0.9.0-alpha.1"
-oito2_ui_iced_extras = "=0.9.0-alpha.1"
-oito2_ui_iced_files = "=0.9.0-alpha.1"
+oito2_ui_iced_settings = "=0.10.0-alpha.1"
+oito2_ui_iced_themes = "=0.10.0-alpha.1"
+oito2_ui_iced_syntax = "=0.10.0-alpha.1"
+oito2_ui_iced_extras = "=0.10.0-alpha.1"
+oito2_ui_iced_files = "=0.10.0-alpha.1"
 ```
 
 A pre-release is pinned to its exact version with `=`, and every `oito2_ui_iced*` crate takes the same version, because they are released together. To try a change that has no release yet, use the Git repository in every entry, `{ git = "https://github.com/oito2/oito2_ui_iced" }`; Cargo records the commit in `Cargo.lock`.

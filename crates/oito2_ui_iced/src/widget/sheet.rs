@@ -103,17 +103,41 @@ pub enum Side {
 }
 
 /// Default width of a side sheet.
-pub const SIDE_WIDTH: f32 = 360.0;
+pub const SIDE_WIDTH: f32 = crate::tokens::layout::SHEET_WIDTH;
 
 /// Width of the window a side sheet always leaves uncovered.
-pub const SIDE_MARGIN: f32 = 48.0;
+pub const SIDE_MARGIN: f32 = crate::tokens::layout::SHEET_MIN_MARGIN;
 
 /// Largest width of a bottom sheet.
-pub const BOTTOM_MAX_WIDTH: f32 = 640.0;
+pub const BOTTOM_MAX_WIDTH: f32 = crate::tokens::layout::SHEET_MAX_WIDTH;
 
 /// Largest height of a bottom sheet without resting heights, as a fraction
 /// of the window height.
 pub const BOTTOM_MAX_HEIGHT: f32 = 0.9;
+
+/// The width of a side sheet `width` wide in a `window` of that size: it
+/// leaves at least `margin` of the window in view. It is as tall as the
+/// window.
+pub(crate) fn side_size(window: Size, width: f32, margin: f32) -> Size {
+    Size::new(width.min(window.width - margin).max(0.0), window.height)
+}
+
+/// The width of a bottom sheet in a `window` of that size, up to `max_width`,
+/// and the height it may reach, as the fraction `max_height` of the window.
+pub(crate) fn bottom_size(window: Size, max_width: f32, max_height: f32) -> Size {
+    Size::new(window.width.min(max_width), window.height * max_height)
+}
+
+/// The width a sheet at `side` takes in a `window` of that size and the
+/// height it may reach. `width` is the width of a side sheet
+/// ([`SIDE_WIDTH`] when `None`); a bottom sheet ignores it.
+#[must_use]
+pub fn sheet_size(window: Size, side: Side, width: Option<f32>) -> Size {
+    match side {
+        Side::Start | Side::End => side_size(window, width.unwrap_or(SIDE_WIDTH), SIDE_MARGIN),
+        Side::Bottom => bottom_size(window, BOTTOM_MAX_WIDTH, BOTTOM_MAX_HEIGHT),
+    }
+}
 
 /// Opacity of the scrim color behind a modal sheet.
 pub const SCRIM_OPACITY: f32 = opacity::SCRIM;

@@ -60,10 +60,10 @@
 
 /// The narrowest width of the view that shows two columns, in logical
 /// pixels.
-pub const WIDE_WIDTH: f32 = 600.0;
+pub const WIDE_WIDTH: f32 = crate::tokens::layout::COMPACT_BREAKPOINT;
 
 /// The largest width of the dialog, in logical pixels.
-pub const MAX_WIDTH: f32 = 760.0;
+pub const MAX_WIDTH: f32 = crate::tokens::layout::SHORTCUTS_HELP_MAX_WIDTH;
 
 /// The largest height of the dialog, in logical pixels.
 pub const MAX_HEIGHT: f32 = 600.0;

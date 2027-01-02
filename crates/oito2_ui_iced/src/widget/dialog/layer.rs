@@ -38,6 +38,7 @@ use iced::advanced::{Clipboard, Shell, overlay, renderer};
 use iced::keyboard::{self, key};
 use iced::{Event, Length, Padding, Point, Rectangle, Size, Vector, mouse, touch, window};
 
+use super::super::sheet::{bottom_size, side_size};
 use crate::animation::standard;
 use crate::focus::operations::{cycle, focus_index, has_focus};
 use crate::{Element, Theme};
@@ -523,7 +524,7 @@ where
                 ),
             ),
             Placement::Side { width, margin, .. } => {
-                let size = Size::new(width.min(window.width - margin).max(0.0), window.height);
+                let size = side_size(window, *width, *margin);
 
                 layout::Limits::new(size, size)
             }
@@ -531,7 +532,7 @@ where
                 max_width,
                 max_height,
             } => {
-                let width = window.width.min(*max_width);
+                let Size { width, height } = bottom_size(window, *max_width, *max_height);
 
                 match highest {
                     Some(highest) => {
@@ -539,10 +540,7 @@ where
 
                         layout::Limits::new(size, size)
                     }
-                    None => layout::Limits::new(
-                        Size::new(width, 0.0),
-                        Size::new(width, window.height * max_height),
-                    ),
+                    None => layout::Limits::new(Size::new(width, 0.0), Size::new(width, height)),
                 }
             }
         };

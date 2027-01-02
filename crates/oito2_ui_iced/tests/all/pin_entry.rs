@@ -471,7 +471,6 @@ fn with_paste_menu(code: &String) -> Element<'static, Message> {
         iced::widget::container(
             pin_entry::pin_entry(code)
                 .length(4)
-                .paste_label("Paste")
                 .on_change(Message::Code)
                 .on_complete(Message::Complete)
                 .id("pin"),
@@ -504,6 +503,28 @@ fn paste_from_menu(clipboard: &str, touch: bool) -> Live<String, Message> {
     live.frame(std::time::Instant::now());
     live.frame(std::time::Instant::now());
     live
+}
+
+#[test]
+fn the_menu_follows_the_language_and_a_disabled_entry_has_none() {
+    let view = |enabled: &bool| {
+        let entry = pin_entry::pin_entry("1")
+            .localizations(&oito2_ui_iced::l10n::Localizations::pt_br())
+            .id("pin");
+
+        if *enabled {
+            entry.on_change(Message::Code).into()
+        } else {
+            entry.into()
+        }
+    };
+
+    for enabled in [true, false] {
+        let mut live = Live::new((400.0, 200.0), enabled, view, |_, _| {});
+
+        live.right_click(iced::Point::new(20.0, 20.0));
+        assert_eq!(live.find("Colar").is_some(), enabled);
+    }
 }
 
 #[test]

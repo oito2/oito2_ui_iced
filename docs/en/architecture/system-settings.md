@@ -4,7 +4,7 @@
 
 # System settings
 
-How an app learns the desktop's accent, light or dark preference, high contrast and window buttons, and keeps following them. Code: `crates/oito2_ui_iced_settings/src/lib.rs`, over the `oito2_ui_platform` and `oito2_ui_core` crates (version 0.9.0-alpha.1, on crates.io, from the [oito2_ui_platform](https://github.com/oito2/oito2_ui_platform) repository).
+How an app learns the desktop's accent, light or dark preference, high contrast and window buttons, and keeps following them. Code: `crates/oito2_ui_iced_settings/src/lib.rs`, over the `oito2_ui_platform` and `oito2_ui_core` crates (version 0.10.0-alpha.1, on crates.io, from the [oito2_ui_platform](https://github.com/oito2/oito2_ui_platform) repository).
 
 ## Layers
 

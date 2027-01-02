@@ -11,7 +11,7 @@ Part of [OITO2 UI for Iced](https://github.com/oito2/oito2_ui_iced), the Rust SD
 ```toml
 [dependencies]
 iced = "0.14"
-oito2_ui_iced = "=0.9.0-alpha.1"
+oito2_ui_iced = "=0.10.0-alpha.1"
 ```
 
 Register the embedded fonts, use the OITO2 theme and wrap the view in the focus navigation:

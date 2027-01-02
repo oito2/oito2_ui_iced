@@ -28,7 +28,7 @@ O SDK Rust do [OITO2 UI](https://github.com/oito2/oito2_ui) para apps desktop na
 
 O [OITO2 UI](https://github.com/oito2/oito2_ui) é o design system dos apps OITO2: ele define os tokens, os textos e o comportamento, e um SDK o implementa para cada tecnologia — Flutter ([oito2_ui_flutter](https://github.com/oito2/oito2_ui_flutter)), Svelte com Tauri v2 ([oito2_ui_svelte](https://github.com/oito2/oito2_ui_svelte)) e Iced, neste repositório. O OITO2 UI for Iced é para apps desktop em Rust puro, sem webview.
 
-Ele implementa a versão 0.9 da [especificação do OITO2 UI](https://github.com/oito2/oito2_ui/tree/main/spec) e passa nos vetores de conformidade dela, que os testes executam a cada mudança. Até a 1.0.0, a versão menor dos crates é a versão menor da especificação. A versão atual, `0.9.0-alpha.1`, é um pré-lançamento: a API ainda pode mudar antes da `0.9.0`.
+Ele implementa a versão 0.10 da [especificação do OITO2 UI](https://github.com/oito2/oito2_ui/tree/main/spec) e passa nos vetores de conformidade dela, que os testes executam a cada mudança. Até a 1.0.0, a versão menor dos crates é a versão menor da especificação. A versão atual, `0.10.0-alpha.1`, é um pré-lançamento: a API ainda pode mudar antes da `0.10.0`.
 
 O que ele oferece:
 
@@ -105,10 +105,10 @@ Adicione o Iced e os crates de que você precisa. Um pré-lançamento é fixado 
 ```toml
 [dependencies]
 iced = "0.14"
-oito2_ui_iced = "=0.9.0-alpha.1"
+oito2_ui_iced = "=0.10.0-alpha.1"
 # Crates opcionais, conforme a necessidade:
-oito2_ui_iced_settings = "=0.9.0-alpha.1"
-oito2_ui_iced_themes = "=0.9.0-alpha.1"
+oito2_ui_iced_settings = "=0.10.0-alpha.1"
+oito2_ui_iced_themes = "=0.10.0-alpha.1"
 ```
 
 Registre as fontes embutidas, use o tema OITO2 e envolva a view na navegação de foco:

@@ -4,7 +4,7 @@
 
 # Crates and features
 
-Every crate of the workspace, its public modules, Cargo features and dependencies. All crates share version `0.9.0-alpha.1`, edition 2024, `rust-version = "1.97"` and the GPL-3.0-or-later license. The six crates below are published on crates.io, with their API on [docs.rs](https://docs.rs/oito2_ui_iced); in a clone, the same reference comes from `cargo doc --workspace --no-deps --all-features --open`.
+Every crate of the workspace, its public modules, Cargo features and dependencies. All crates share version `0.10.0-alpha.1`, edition 2024, `rust-version = "1.97"` and the GPL-3.0-or-later license. The six crates below are published on crates.io, with their API on [docs.rs](https://docs.rs/oito2_ui_iced); in a clone, the same reference comes from `cargo doc --workspace --no-deps --all-features --open`.
 
 ## `oito2_ui_iced`
 
@@ -22,8 +22,9 @@ Path `crates/oito2_ui_iced`. The core crate.
 | `overlay` | `anchored`, `place`, `Placement`, `Alignment`, `Side` |
 | `widget` | Every OITO2 widget, one module per family; see [Components](./components.md). `data_table` and `week_schedule` have only the rules of their widgets so far; `touch_target` gives a control its touch area |
 | `window` | `title_bar`, `header_bar`, `header_search`, `controls`, `window_control`, `resize_handles`, `Action`, `perform`, `perform_latest`, `WindowState`, `Labels` |
+| `adaptation` | `AdaptiveComponent`: the width and the input that give a component its form for little room |
 | `animation` | Material easing curves and durations over Iced's `Animation` |
-| `collections` | `ListCollection`, `SelectionController`, `TreeCollection`, `AsyncListController`, `fold_text` |
+| `collections` | `ListCollection`, `SelectionController`, `TreeCollection`, `AsyncListController`, `fold_text`, and the rules of the order of a list: `group_order`, `page_rows`, `page_move`, `reordered_index` |
 | `format` | `Format`: numbers and reading of typed numbers, byte sizes, compact numbers, relative times |
 | `shortcuts` | `KeyChord`, `Shortcut`, `Command`, `CommandRegistry`, `SequenceMatcher`, `matching_commands` |
 | `password` | `PasswordStrength`: the strength of a password and the hints to improve it |

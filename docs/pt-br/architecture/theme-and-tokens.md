@@ -16,8 +16,8 @@ O `tokens.rs` entrega os design tokens do crate `oito2_ui` nos tipos do Iced; ne
 | `tokens::spacing` | `XXS` 2, `XS` 4, `SM` 8, `MD` 12, `LG` 16, `PAGE` 20, `XL` 24, `XXL` 32, `XXXL` 48 |
 | `tokens::density` | A escala de espaçamento em três densidades, `COMPACT_*`, `STANDARD_*` e `SPACIOUS_*` |
 | `tokens::size` | Altura do botão 40, barra de título 40, ícones 16, 20 (grande) e 24 (toque), borda de foco 2, controle da janela 24, progresso 6, alvos mínimos 24 (ponteiro) e 48 (toque) |
-| `tokens::layout` | Larguras do trilho de navegação e da barra lateral, o ponto de quebra do mestre-detalhe e os limites dos painéis |
-| `tokens::motion` | `DURATION_FAST` 100 ms, `DURATION_NORMAL` 160, `DURATION_SLOW` 240, `DURATION_EMPHASIS` 360, e as esperas de dicas, hover cards, toasts, aviso de cópia e busca por digitação |
+| `tokens::layout` | Larguras do trilho de navegação e da barra lateral, os pontos de quebra, as larguras em que os componentes mudam de forma, as maiores larguras dos painéis sobre a página e os limites dos painéis divididos |
+| `tokens::motion` | `DURATION_FAST` 100 ms, `DURATION_NORMAL` 160, `DURATION_SLOW` 240, `DURATION_EMPHASIS` 360, e as esperas de dicas, hover cards, toasts, aviso de cópia, busca por digitação e toque longo |
 | `tokens::opacity` | Opacidades de hover, foco, pressionado, selecionado, desabilitado, véu e janela inativa |
 | `tokens::typography` | Os 15 estilos de texto do Material (`DISPLAY_LARGE` … `LABEL_SMALL`), o peso de ênfase e a lista de fontes alternativas |
 | `tokens::Accent` | Os seis destaques (azul, ciano, verde, laranja, roxo, rosa) e suas cores |

@@ -315,6 +315,7 @@ catalog! {
         shortcut_recorder => ShortcutRecorder, "ShortcutRecorder";
         shortcuts_help => ShortcutsHelp, "ShortcutsHelp";
         sidebar => Sidebar, "Sidebar";
+        sidebar_scaffold => SidebarScaffold, "SidebarScaffold";
         skeleton => Skeleton, "Skeleton";
         slider => Slider, "Slider";
         sparkline => Sparkline, "Sparkline";

@@ -143,8 +143,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                  `sidebar_toggle` is the button for the title bar.",
             ),
             doc::note(
-                "In a narrow window, leave the sidebar out of the frame and show it in a \
-                 `sheet` at the start side, as this showcase does.",
+                "`sidebar_scaffold` moves the sidebar to a drawer in a narrow window, as in \
+                 this showcase.",
             ),
             doc::api(
                 ctx,

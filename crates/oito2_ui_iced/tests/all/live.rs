@@ -115,6 +115,12 @@ impl<S, M> Live<S, M> {
         ));
     }
 
+    /// Gives the window another size.
+    pub fn resize(&mut self, size: (f32, f32)) {
+        self.size = size.into();
+        self.rebuild();
+    }
+
     pub fn send(&mut self, events: impl IntoIterator<Item = Event>) {
         for event in events {
             let mut messages = Vec::new();

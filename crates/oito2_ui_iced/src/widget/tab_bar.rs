@@ -58,17 +58,17 @@ use iced::advanced::widget::operation::{self, Operation};
 use iced::advanced::widget::{Tree, Widget, tree};
 use iced::advanced::{Clipboard, Shell, overlay, renderer};
 use iced::keyboard::{self, key};
-use iced::widget::text::{IntoFragment, Wrapping};
+use iced::widget::text::IntoFragment;
 use iced::widget::{Row, container};
 use iced::{
     Border, Color, Event, Length, Padding, Point, Rectangle, Size, Vector, mouse, touch, window,
 };
 
+use super::cut_text::cut_text;
 use super::helpers::{ReadingDirection, TOUCH_SLOP};
 use super::min_size::{Minimum, min_size};
 use super::scroll_area::{Axis, Edges, Shade, Shadows, UNDERSHOOT_EXTENT};
 use super::sliding_marker::SlidingMarker;
-use super::styled_text;
 use crate::appearance;
 use crate::icon::Icon;
 #[cfg(feature = "svg")]
@@ -149,12 +149,22 @@ fn tab_content<'a, Message: 'a>(
     placement: Placement,
     direction: ReadingDirection,
 ) -> Element<'a, Message> {
-    let label = styled_text(tab.label, typography::LABEL_LARGE).wrapping(Wrapping::None);
+    let label = cut_text(tab.label, typography::LABEL_LARGE, 1);
 
     #[cfg(feature = "svg")]
     let content: Element<'a, Message> = match tab.icon {
         Some(glyph) => Row::with_children(
-            direction.arrange([icon(glyph).size(size::ICON_SIZE).into(), label.into()]),
+            direction.arrange([
+                icon(glyph).size(size::ICON_SIZE).into(),
+                // The icon after the label keeps its room.
+                label
+                    .reserve(if direction.is_rtl() {
+                        size::ICON_SIZE + appearance::spacing().sm
+                    } else {
+                        0.0
+                    })
+                    .into(),
+            ]),
         )
         .spacing(appearance::spacing().sm)
         .align_y(Alignment::Center)

@@ -382,3 +382,33 @@ fn a_press_on_the_hidden_part_of_a_draggable_goes_to_its_neighbour() {
 
     assert_eq!(ui.messages, [Message::Scrolled]);
 }
+
+#[test]
+fn the_row_scrolls_to_the_chip_the_app_selects() {
+    let mut ui: Live<usize, Message> = Live::new(
+        (320.0, 60.0),
+        0,
+        |chosen| {
+            let selected: Vec<bool> = (0..DAYS.len()).map(|day| day == *chosen).collect();
+
+            focus::navigation(chips::choice_chip_bar(DAYS, &selected).on_select(Message::Index))
+                .into()
+        },
+        |_, _| {},
+    );
+    ui.settle();
+    ui.state = 6;
+    ui.rebuild();
+    ui.settle();
+
+    // The last chip took the place of the forward arrow.
+    ui.click(Point::new(300.0, 20.0));
+    assert_eq!(ui.messages, [Message::Index(6)]);
+
+    // The row stays where the wheel leaves it.
+    ui.send([wheel(-2000.0)]);
+    ui.settle();
+    ui.messages.clear();
+    ui.click(Point::new(30.0, 20.0));
+    assert_eq!(ui.messages, [Message::Index(0)]);
+}

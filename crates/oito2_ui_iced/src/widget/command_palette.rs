@@ -131,7 +131,7 @@ mod palette {
     use crate::theme::text::Class as TextClass;
     use crate::tokens::typography::TextStyle;
     use crate::tokens::{spacing, typography};
-    use crate::widget::dialog::layer::{Layer, Placement, Surface};
+    use crate::widget::dialog::layer::{Inset, Layer, Placement, Surface};
     use crate::widget::highlighted_text::highlighted_text;
     use crate::widget::host::{Effects, Host, Msg, Reconcile, Signal, Target};
     use crate::widget::list_tile::row_style;
@@ -143,7 +143,8 @@ mod palette {
     /// The opacity of the scrim over the view behind the palette.
     const SCRIM_OPACITY: f32 = crate::tokens::opacity::SCRIM;
 
-    /// The space between the palette panel and the window edges.
+    /// The space between the palette panel and the edges of a window that is
+    /// not narrow.
     const INSET: Padding = Padding {
         top: spacing::XL,
         right: 40.0,
@@ -509,7 +510,9 @@ mod palette {
                 palette.content,
                 Some(Surface {
                     content: Element::new(host),
-                    placement: Placement::Upper { inset: INSET },
+                    placement: Placement::Upper {
+                        inset: Inset::adaptive(INSET),
+                    },
                     modal: true,
                     scrim: SCRIM_OPACITY,
                     on_dismiss: Some(on_close),

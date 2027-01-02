@@ -96,7 +96,7 @@ mod help {
     use crate::widget::button::close_button;
     use crate::widget::command_palette::arrow_step;
     use crate::widget::dialog;
-    use crate::widget::dialog::layer::{Layer, Placement, Surface};
+    use crate::widget::dialog::layer::{Inset, Layer, Placement, Surface};
     use crate::widget::highlighted_text::highlighted_text;
     use crate::widget::host::{Effects, Host, Msg, Reconcile, Signal, Target};
     use crate::widget::reveal::{ScrollTo, reveal_offset};
@@ -883,7 +883,7 @@ mod help {
                 Some(Surface {
                     content: Element::new(host),
                     placement: Placement::Center {
-                        inset: Padding::from(dialog::INSET),
+                        inset: Inset::adaptive(dialog::INSET),
                         min_width: MAX_WIDTH,
                     },
                     modal: true,

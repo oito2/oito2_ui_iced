@@ -26,13 +26,13 @@
 //! # }
 //! ```
 
-use iced::widget::text::{IntoFragment, Wrapping};
+use iced::widget::text::IntoFragment;
 use iced::widget::{Column, Row, Space, container, rule};
 use iced::{Alignment, Background, Color, Length, Padding};
 
 use super::arrange::share;
+use super::cut_text::cut_text;
 use super::min_size::{Minimum, min_size};
-use super::styled_text;
 use crate::appearance;
 use crate::density::{self, InputDensity};
 use crate::tokens::{size, typography};
@@ -50,7 +50,7 @@ pub struct StatusBar<'a, Message> {
 /// cursor position at the end.
 ///
 /// The end items take at most half of the bar and the start ones the rest;
-/// what doesn't fit is cut. With the touch density the bar shows nothing:
+/// a text that doesn't fit ends with an ellipsis. With the touch density the bar shows nothing:
 /// put what it says elsewhere in the application.
 pub fn status_bar<'a, Message>() -> StatusBar<'a, Message> {
     StatusBar {
@@ -62,9 +62,7 @@ pub fn status_bar<'a, Message>() -> StatusBar<'a, Message> {
 
 /// `label` in the small label style, on one line.
 fn label<'a, Message: 'a>(label: impl IntoFragment<'a>) -> Element<'a, Message> {
-    styled_text(label, typography::LABEL_SMALL)
-        .wrapping(Wrapping::None)
-        .into()
+    cut_text(label.into_fragment(), typography::LABEL_SMALL, 1).into()
 }
 
 impl<'a, Message: 'a> StatusBar<'a, Message> {

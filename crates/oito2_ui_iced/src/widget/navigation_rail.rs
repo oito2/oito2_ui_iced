@@ -54,12 +54,13 @@
 
 use std::borrow::Cow;
 
-use iced::widget::text::{self, IntoFragment, Wrapping};
+use iced::widget::text::IntoFragment;
 use iced::widget::{Column, column, container, row};
 use iced::{Alignment, Background, Color, Length, Padding};
 
+use super::cut_text::{CutText, cut_text};
 use super::tab_bar::{Look, Strip, Target};
-use super::{styled_text, tooltip};
+use super::tooltip;
 use crate::appearance;
 use crate::icon::Icon;
 use crate::theme::DISABLED_CONTENT_OPACITY;
@@ -175,18 +176,14 @@ pub(crate) fn label_text<'a>(
     style: TextStyle,
     color: fn(&Theme) -> Color,
     enabled: bool,
-) -> iced::widget::Text<'a, Theme> {
+) -> CutText<'a> {
     let opacity = if enabled {
         1.0
     } else {
         DISABLED_CONTENT_OPACITY
     };
 
-    styled_text(label, style)
-        .wrapping(Wrapping::None)
-        .style(move |theme: &Theme| text::Style {
-            color: Some(color(theme).scale_alpha(opacity)),
-        })
+    cut_text(label, style, 1).color(move |theme| color(theme).scale_alpha(opacity))
 }
 
 /// The content of a rail destination in `style`: the pill with the icon,
@@ -232,7 +229,7 @@ fn item_content<'a, Message: 'a>(
         NavigationRailStyle::LabelledExtended => container(
             row![
                 icon,
-                styled_text(
+                cut_text(
                     item.label.clone(),
                     if selected {
                         TextStyle {
@@ -242,8 +239,8 @@ fn item_content<'a, Message: 'a>(
                     } else {
                         typography::LABEL_LARGE
                     },
+                    1,
                 )
-                .wrapping(Wrapping::None)
             ]
             .spacing(appearance::spacing().md)
             .align_y(Alignment::Center),

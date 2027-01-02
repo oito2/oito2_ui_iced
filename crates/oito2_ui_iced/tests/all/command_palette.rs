@@ -374,3 +374,13 @@ fn a_modifier_released_in_the_palette_does_not_stay_pressed_behind_it() {
 
     assert_eq!(ui.state.1, "helloax");
 }
+
+#[test]
+fn a_narrow_window_keeps_less_space_around_the_palette() {
+    let mut ui =
+        simulator::Simulator::with_size(support::settings(), (480.0, 480.0), view(true, ""));
+    let field = ui.find(selector::is_focused()).expect("field").bounds();
+
+    assert!(field.x < 40.0, "{field:?}");
+    assert!(field.x + field.width > 440.0, "{field:?}");
+}

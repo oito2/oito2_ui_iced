@@ -111,6 +111,7 @@ pub mod shortcut_label;
 pub mod shortcut_recorder;
 pub mod shortcuts_help;
 pub mod sidebar;
+pub mod sidebar_scaffold;
 pub mod signature_pad;
 pub mod skeleton;
 pub mod slider;

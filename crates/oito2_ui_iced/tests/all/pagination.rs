@@ -412,3 +412,22 @@ fn page_numbers_follow_the_locale() {
         assert!(ui.find(shown).is_ok(), "{shown}");
     }
 }
+
+#[test]
+fn page_buttons_that_do_not_fit_give_way_to_the_counter() {
+    let app = || App {
+        page: 500_000,
+        count: 1_000_000,
+        page_size: None,
+        menu: false,
+        enabled: true,
+        direction: ReadingDirection::LeftToRight,
+        localizations: Localizations::en(),
+    };
+    let mut wide = Harness::new(app(), 900.0);
+    assert!(wide.shows("1"));
+
+    // Wider than the compact width, and narrower than the buttons.
+    let mut narrow = Harness::new(app(), 440.0);
+    assert!(!narrow.shows("1"));
+}

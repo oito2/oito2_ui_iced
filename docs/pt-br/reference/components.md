@@ -85,6 +85,7 @@ Todas as páginas de componentes do catálogo do showcase (`apps/showcase/src/ca
 | ShortcutRecorder | `widget::shortcut_recorder` | `shortcut_recorder` |
 | ShortcutsHelp | `widget::shortcuts_help` | `shortcuts_help`, `shortcuts_help_dialog` |
 | Sidebar | `widget::sidebar` | `sidebar`, `section`, `item`, `sidebar_toggle` |
+| SidebarScaffold | `widget::sidebar_scaffold` | `sidebar_scaffold`, `SidebarForm` |
 | Skeleton | `widget::skeleton` | `text`, `circle`, `rectangle`, `switcher` |
 | Slider | `widget::slider` | `slider`, `range_slider`, `mark` |
 | Sparkline | `widget::sparkline` | `sparkline`, `SparklineStats`, `describe` |

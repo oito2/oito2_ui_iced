@@ -59,7 +59,7 @@ use iced::widget::{Row, Space, container};
 use iced::{Alignment, Length, Padding};
 
 use self::fit_column::FitColumn;
-use self::layer::{Layer, Placement, Surface};
+use self::layer::{Inset, Layer, Placement, Surface};
 use super::styled_text;
 use crate::Element;
 use crate::appearance;
@@ -429,7 +429,7 @@ where
         Surface {
             content: dialog.into(),
             placement: Placement::Center {
-                inset: Padding::from(INSET),
+                inset: Inset::fixed(INSET),
                 min_width: MIN_WIDTH,
             },
             modal: true,

@@ -91,7 +91,7 @@ let window = container(column![
 .class(Class::Frame);
 ```
 
-The sidebar collapses to 56 px with `collapsed(true)`. In a narrow window, show it in a `sheet` at the start side instead. The App Skeleton page of the showcase has the whole example.
+The sidebar collapses to 56 px with `collapsed(true)`. `sidebar_scaffold::sidebar_scaffold` places it beside the content, and in a narrow window or with touch in a drawer that the application opens. The App Skeleton page of the showcase has the whole example.
 
 ## Scrolling
 
@@ -105,7 +105,10 @@ Several widgets switch layout by their own width:
 |---|---|---|
 | `master_detail` | List and detail side by side, with a resizable divider (from 620 px, `DEFAULT_BREAKPOINT`) | List, then detail with a back button |
 | `navigation_page` | Labelled or extended navigation rail beside the content | Below 600 px (`COMPACT_BREAKPOINT`): a compact rail, or, with touch and two or more destinations, a bottom navigation bar, with the ends of the rail in a title bar above the page |
-| `pagination` | Page numbers with ellipses | Compact form below 420 px (`COMPACT_WIDTH`) |
+| `sidebar_scaffold` | The sidebar beside the content | Below 620 px (`DRAWER_BREAKPOINT`), or with touch: the sidebar in a drawer over the content |
+| `pagination` | Page numbers with ellipses | Below 420 px (`COMPACT_WIDTH`), or when the page buttons do not fit: a counter between the previous and next buttons |
+| `command_palette`, `shortcuts_help_dialog` | At least 40 px from the sides of the window | In a window below 600 px: 12 px from every edge |
+| `floating_panel` | Where the user left it | In an area that got smaller: moved and then shrunk to fit, until the area grows again |
 | `menu_bar` | One button per menu | Below 600 px of room, or with touch: one button with every menu as a submenu |
 | `command_search` | Icon, hint and keys, up to 420 px | Below 160 px, or with touch: only the icon |
 

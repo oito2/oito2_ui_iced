@@ -47,7 +47,7 @@ use iced::advanced::layout::{self, Layout};
 use iced::advanced::widget::{Operation, Tree, Widget, tree};
 use iced::advanced::{Clipboard, Shell, overlay, renderer};
 use iced::time::Instant;
-use iced::widget::text::{self, IntoFragment, Wrapping};
+use iced::widget::text::{self, IntoFragment};
 use iced::widget::{Column, Row, Stack, container, rule, scrollable};
 use iced::{
     Alignment, Background, Border, Color, Event, Length, Padding, Rectangle, Size, Vector, mouse,
@@ -56,6 +56,7 @@ use iced::{
 
 use super::arrange::{Arrange, arrange, hidden};
 use super::button::{IconButton, icon_button};
+use super::cut_text::cut_text;
 use super::list_tile::row_style;
 use super::touch_target::is_touch;
 use super::{focusable, styled_text, tooltip};
@@ -211,8 +212,9 @@ pub struct Sidebar<'a, T, Message> {
 ///
 /// The sections scroll between the header and the footer.
 /// [`Sidebar::collapsed`] shrinks the sidebar to the icons of the items,
-/// with their labels as tooltips. In a narrow window, put the sidebar in a
-/// [sheet](super::sheet) at the start side.
+/// with their labels as tooltips. A
+/// [`sidebar_scaffold`](super::sidebar_scaffold) moves the sidebar to a
+/// drawer in a narrow window.
 pub fn sidebar<'a, T, Message>(
     localizations: &Localizations,
     selected: Option<T>,
@@ -295,13 +297,6 @@ impl<'a, T, Message> Sidebar<'a, T, Message> {
     }
 }
 
-/// The variant text color.
-fn variant(theme: &Theme) -> text::Style {
-    text::Style {
-        color: Some(theme.roles().on_surface_variant),
-    }
-}
-
 /// What the entries of a sidebar share.
 struct Entries<'a, T, Message> {
     format: Format,
@@ -361,7 +356,7 @@ impl<'a, T: Clone + PartialEq, Message: Clone + 'a> Entries<'a, T, Message> {
                 .height(Length::Fill)
                 .into()
         } else {
-            let label = styled_text(
+            let label = cut_text(
                 item.label.clone(),
                 TextStyle {
                     weight: if selected {
@@ -371,11 +366,9 @@ impl<'a, T: Clone + PartialEq, Message: Clone + 'a> Entries<'a, T, Message> {
                     },
                     ..typography::BODY_MEDIUM
                 },
+                1,
             )
-            .wrapping(Wrapping::None)
-            .style(move |theme: &Theme| text::Style {
-                color: Some(color(theme, theme.roles().on_surface)),
-            });
+            .color(move |theme| color(theme, theme.roles().on_surface));
             let count = count.map(|count| {
                 styled_text(count, typography::LABEL_SMALL).style(move |theme: &Theme| {
                     text::Style {
@@ -451,9 +444,13 @@ fn section_title<'a, Message: Clone + 'a>(
     add: Option<(Message, Cow<'a, str>)>,
 ) -> Element<'a, Message> {
     let spacings = appearance::spacing();
-    let label = styled_text(title, typography::LABEL_SMALL)
-        .wrapping(Wrapping::None)
-        .style(variant);
+    let label = cut_text(title, typography::LABEL_SMALL, 1)
+        .color(|theme| theme.roles().on_surface_variant)
+        .reserve(if on_toggle.is_some() {
+            typography::FONT_SIZE_CAPTION + spacing::XXS
+        } else {
+            0.0
+        });
 
     let label: Element<'a, Message> = match on_toggle {
         Some(message) => {

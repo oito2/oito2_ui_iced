@@ -35,36 +35,29 @@ mod pages;
 
 use iced::advanced::widget::operate;
 use iced::advanced::widget::operation::focusable;
-use iced::widget::{column, container, pick_list, responsive, row, scrollable, space, text};
+use iced::widget::{column, container, pick_list, row, scrollable, space, text};
 use iced::{Element, Length, Padding, Size, Subscription, Task, keyboard, window};
 
 use appearance::{Appearance, Choice, Desktop, Family, InputChoice, Language};
 use catalog::{Action, Group, PageId, Pages, Shell};
-use oito2_ui_iced::appearance::InputDensity;
 use oito2_ui_iced::icon::{Icon, lucide};
 use oito2_ui_iced::preferences::{AppearancePreferences, ThemeMode};
 use oito2_ui_iced::shortcuts::{Command, CommandRegistry, KeyChord, OperatingSystem, Shortcut};
 use oito2_ui_iced::theme::container::Class as ContainerClass;
 use oito2_ui_iced::theme::text::Class as TextClass;
-use oito2_ui_iced::tokens::{layout, spacing};
+use oito2_ui_iced::tokens::spacing;
 use oito2_ui_iced::widget::button::icon_button;
 use oito2_ui_iced::widget::helpers::ReadingDirection;
 use oito2_ui_iced::widget::info::InfoType;
 use oito2_ui_iced::widget::menu_bar::{MenuBar, menu, menu_bar};
 use oito2_ui_iced::widget::sidebar::{self, Sidebar};
+use oito2_ui_iced::widget::sidebar_scaffold::{SidebarForm, sidebar_scaffold};
 use oito2_ui_iced::widget::{
     command_palette, command_search, dialog, island, menu, preferences, search, sheet, toast,
 };
 use oito2_ui_iced::window::{DecorationMode, Labels, Placement, WindowState};
 use oito2_ui_iced::{Theme, focus, font};
 use oito2_ui_iced_settings::SystemSettings;
-
-/// The window width from which the sidebar sits beside the page; narrower
-/// windows open it as a drawer.
-const DRAWER_BREAKPOINT: f32 = layout::DRAWER_BREAKPOINT;
-
-/// The width of the sidebar in the drawer.
-const DRAWER_WIDTH: f32 = layout::DRAWER_WIDTH;
 
 /// The largest height of the content of the settings and source dialogs.
 const DIALOG_HEIGHT: f32 = 480.0;
@@ -647,48 +640,45 @@ impl Showcase {
         .into()
     }
 
-    /// The frame of a window of `size`: the bar, and the sidebar beside the
+    /// The frame of the window: the bar, and the sidebar beside the
     /// page or in a drawer.
-    fn frame(&self, size: Size) -> Element<'_, Message, Theme> {
-        let ctx = self.context();
-        let input = self.appearance.preferences(&self.settings).input_density;
-        let narrow = input == InputDensity::Touch || size.width < DRAWER_BREAKPOINT;
+    fn frame(&self) -> Element<'_, Message, Theme> {
+        let scaffold = sidebar_scaffold(
+            self.drawer,
+            |_| self.sidebar(&self.context()).collapsed(self.collapsed),
+            |form| {
+                container(self.page(&self.context()))
+                    .padding(Padding {
+                        top: 0.0,
+                        right: spacing::SM,
+                        bottom: spacing::SM,
+                        left: match form {
+                            SidebarForm::Inline => 0.0,
+                            SidebarForm::Drawer => spacing::SM,
+                        },
+                    })
+                    .into()
+            },
+        )
+        .bar(|form| self.bar(&self.context(), form == SidebarForm::Drawer))
+        .on_close(Message::Drawer(false));
 
-        let sidebar = (!narrow).then(|| self.sidebar(&ctx).collapsed(self.collapsed));
-        let body = row![
-            sidebar.map(Element::from),
-            container(self.page(&ctx)).padding(Padding {
-                top: 0.0,
-                right: spacing::SM,
-                bottom: spacing::SM,
-                left: if narrow { spacing::SM } else { 0.0 },
-            }),
-        ];
-        let frame = container(column![self.bar(&ctx, narrow), body])
+        container(Element::from(scaffold))
             .class(ContainerClass::Frame)
             .width(Length::Fill)
-            .height(Length::Fill);
-
-        let drawer = (narrow && self.drawer).then(|| {
-            sheet::sheet(self.sidebar(&ctx).width(DRAWER_WIDTH))
-                .side(sheet::Side::Start)
-                .size(DRAWER_WIDTH)
-                .on_dismiss(Message::Drawer(false))
-        });
-
-        sheet::host(frame, drawer)
+            .height(Length::Fill)
+            .into()
     }
 
     fn view(&self) -> Element<'_, Message, Theme> {
         oito2_ui_iced::appearance::set(self.appearance.preferences(&self.settings));
 
         let localizations = self.context().l10n;
-        let window = oito2_ui_iced::widget::tour::host(
-            responsive(|size| self.frame(size)),
-            &self.pages.tour.tour,
-        )
-        .on_event(|event| Message::Page(catalog::Message::Tour(pages::tour::Message::Event(event))))
-        .localizations(&localizations);
+        let window = oito2_ui_iced::widget::tour::host(self.frame(), &self.pages.tour.tour)
+            .on_event(|event| {
+                Message::Page(catalog::Message::Tour(pages::tour::Message::Event(event)))
+            })
+            .localizations(&localizations);
 
         let sheet = self
             .sheet

@@ -183,9 +183,9 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             ),
             doc::heading("Narrow windows"),
             doc::prose(
-                "Read the width with `iced::widget::responsive`. Below about 620 pixels, open \
-                 the sidebar in a `sheet` at the start side from the toggle. The menu bar and \
-                 the command search shrink to buttons by themselves.",
+                "`sidebar_scaffold` takes the bar, the sidebar and the content, and below 620 \
+                 pixels it moves the sidebar to a drawer. The menu bar and the command search \
+                 shrink to buttons by themselves.",
             ),
         ],
     )

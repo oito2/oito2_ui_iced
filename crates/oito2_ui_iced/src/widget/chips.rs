@@ -650,6 +650,7 @@ where
                         arrow(bar.direction.chevron(true), bar.next_label),
                     ],
                     step: bar.scroll_step,
+                    selected: bar.selected,
                     arrows: cfg!(feature = "svg"),
                     direction: bar.direction,
                 })
@@ -762,13 +763,15 @@ where
 struct Scroller<'a, Message> {
     children: Vec<Element<'a, Message>>,
     step: f32,
+    /// Whether each chip is selected.
+    selected: Vec<bool>,
     arrows: bool,
     /// The way the row runs; its scroll offset counts from its start.
     direction: ReadingDirection,
 }
 
 /// The scroll state of a [`Scroller`], read back from its scrollable.
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Default)]
 struct ScrollerState {
     /// How far the row is scrolled.
     offset: f32,
@@ -778,6 +781,8 @@ struct ScrollerState {
     pressed: Option<bool>,
     /// The bounds of the focused chip the row last scrolled to.
     revealed: Option<Rectangle>,
+    /// The chips that were selected in the last frame.
+    selected: Vec<bool>,
 }
 
 /// What a [`Probe`] finds in the scrollable: its bounds, the bounds of its
@@ -842,6 +847,22 @@ impl Operation for Probe {
     }
 }
 
+/// The first chip that is selected in `after` and was not in `before`.
+fn newly_selected(before: &[bool], after: &[bool]) -> Option<usize> {
+    after
+        .iter()
+        .enumerate()
+        .position(|(index, selected)| *selected && !before.get(index).copied().unwrap_or(false))
+}
+
+/// The layout of the chip at `index` in the scrollable laid out at `content`.
+fn segment_layout(content: Layout<'_>, index: usize) -> Option<Layout<'_>> {
+    let frame = content.children().next()?;
+    let segments = frame.children().next()?;
+
+    segments.children().nth(index)
+}
+
 /// The horizontal scroll that brings `target` fully into `viewport` when
 /// the content is shifted by `translation`; zero when it already shows.
 fn reveal_delta(viewport: Rectangle, translation: f32, target: Rectangle) -> f32 {
@@ -879,6 +900,12 @@ impl<Message> Scroller<'_, Message> {
                 renderer,
                 &mut probe,
             );
+
+            // A row that was scrolled does not go back to the selected chip.
+            tree.state
+                .downcast_mut::<ScrollerState>()
+                .selected
+                .clone_from(&self.selected);
         }
 
         let mut probe = Probe {
@@ -1126,23 +1153,26 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Scroller<'_, Message> {
 
         if reveal {
             let state = tree.state.downcast_mut::<ScrollerState>();
+            let moved = found.focused != state.revealed;
+            let chosen = newly_selected(&state.selected, &self.selected)
+                .and_then(|index| segment_layout(content_layout, index))
+                .map(|segment| segment.bounds());
 
-            if found.focused != state.revealed {
-                state.revealed = found.focused;
+            state.revealed = found.focused;
+            state.selected.clone_from(&self.selected);
 
-                if let Some(focused) = found.focused {
-                    let delta = reveal_delta(found.viewport, found.translation.x, focused);
-                    let delta = if self.direction.is_rtl() {
-                        -delta
-                    } else {
-                        delta
-                    };
+            if let Some(target) = found.focused.filter(|_| moved).or(chosen) {
+                let delta = reveal_delta(found.viewport, found.translation.x, target);
+                let delta = if self.direction.is_rtl() {
+                    -delta
+                } else {
+                    delta
+                };
 
-                    if delta != 0.0
-                        && let Some(after) = self.scroll(tree, layout, renderer, delta)
-                    {
-                        found = after;
-                    }
+                if delta != 0.0
+                    && let Some(after) = self.scroll(tree, layout, renderer, delta)
+                {
+                    found = after;
                 }
             }
         }

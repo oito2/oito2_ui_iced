@@ -18,7 +18,8 @@
 //! A pagination shows previous and next buttons around page number buttons
 //! with ellipses ([`items`] picks the numbers), and an optional page size
 //! selector, wrapped below the buttons when the row is too narrow.
-//! Narrower than [`Pagination::compact_width`] it shows only the buttons
+//! Narrower than [`Pagination::compact_width`], or than its page buttons
+//! need, it shows only the buttons
 //! around "Page 3 of 10". Pages count from 1. The focus stays on the button
 //! of the page it activates, wherever that button moves to.
 //!
@@ -55,12 +56,13 @@ use iced::widget::button::{Status, Style};
 use iced::widget::{Row, container, responsive};
 use iced::{Alignment, Background, Border, Length};
 
-use super::helpers::{ReadingDirection, Side};
+use super::helpers::{ReadingDirection, Side, text_width};
 use super::keyed::keyed;
 use super::min_size::{Minimum, min_size};
 use super::{button, focusable, menu, styled_text};
 use crate::appearance;
 use crate::collections::ListCollection;
+use crate::density;
 use crate::format::Format;
 use crate::icon::lucide;
 use crate::l10n::Localizations;
@@ -318,7 +320,13 @@ impl<'a, Message: Clone + 'a> Pagination<'a, Message> {
         let mut keys = vec![Part::Previous];
         let mut buttons: Vec<Element<'a, Message>> = vec![previous.into()];
 
-        if width < self.compact_width {
+        let items = items(page, count, self.sibling_count, self.boundary_count);
+        let format = Format::new(self.localizations.locale().tag());
+
+        if width < self.compact_width || width < pages_width(&items, &format) {
+            // The counter wraps before it pushes the next button out.
+            let arrows = 2.0 * (density::slot_length() + spacing::XXS);
+
             keys.push(Part::Counter);
             buttons.push(
                 container(styled_text(
@@ -326,12 +334,11 @@ impl<'a, Message: Clone + 'a> Pagination<'a, Message> {
                     typography::BODY_MEDIUM,
                 ))
                 .padding([0.0, appearance::spacing().sm])
+                .max_width((width - arrows).max(0.0))
                 .into(),
             );
         } else {
-            let format = Format::new(self.localizations.locale().tag());
-
-            for item in items(page, count, self.sibling_count, self.boundary_count) {
+            for item in items {
                 keys.push(item.map_or(Part::Ellipsis(keys.len()), Part::Page));
                 buttons.push(match item {
                     Some(number) => {
@@ -361,7 +368,7 @@ impl<'a, Message: Clone + 'a> Pagination<'a, Message> {
                 .align_y(Alignment::Center),
         )];
 
-        if let Some(selector) = self.page_size_selector() {
+        if let Some(selector) = self.page_size_selector(width) {
             parts.push(selector);
         }
 
@@ -383,7 +390,7 @@ impl<'a, Message: Clone + 'a> Pagination<'a, Message> {
 
     /// The label and select of the page size, when there are sizes to
     /// choose from.
-    fn page_size_selector(&self) -> Option<Element<'a, Message>> {
+    fn page_size_selector(&self, width: f32) -> Option<Element<'a, Message>> {
         let on_change = self.on_page_size_change.clone()?;
         let first = *self.page_sizes.first()?;
         let current = self.page_size.unwrap_or(first);
@@ -400,7 +407,12 @@ impl<'a, Message: Clone + 'a> Pagination<'a, Message> {
         }
 
         let mut parts: Vec<Element<'a, Message>> = vec![
-            styled_text(self.localizations.items_per_page(), typography::BODY_MEDIUM).into(),
+            container(styled_text(
+                self.localizations.items_per_page(),
+                typography::BODY_MEDIUM,
+            ))
+            .max_width((width - PAGE_SIZE_WIDTH - appearance::spacing().sm).max(0.0))
+            .into(),
             container(select).width(PAGE_SIZE_WIDTH).into(),
         ];
 
@@ -423,6 +435,26 @@ impl<'a, Message: Clone + 'a> From<Pagination<'a, Message>> for Element<'a, Mess
             .height(Length::Shrink)
             .into()
     }
+}
+
+/// The width of the row with the previous and next buttons around the buttons
+/// of `items`.
+fn pages_width(items: &[Option<u32>], format: &Format) -> f32 {
+    let least = density::slot_length();
+    let padding = 2.0 * appearance::spacing().sm;
+    let pages: f32 = items
+        .iter()
+        .map(|item| match item {
+            Some(page) => {
+                let label = format.number(f64::from(*page), 0);
+
+                (text_width::<iced::Renderer>(&label, typography::LABEL_LARGE) + padding).max(least)
+            }
+            None => ELLIPSIS_WIDTH,
+        })
+        .sum();
+
+    pages + 2.0 * least + (items.len() + 1) as f32 * spacing::XXS
 }
 
 /// The chevron icon that points toward the end of the reading `direction`

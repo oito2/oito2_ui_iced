@@ -12948,6 +12948,12 @@ pub static ITEMS: &[Item] = &[
                 summary: "`rect` with the title bar inside an area of `bounds` and the size at least `min_size`: the width is at most the area width, the left edge keeps the panel inside the area and the top edge keeps the title bar inside it.",
             },
             Member {
+                name: "fit",
+                kind: Kind::Method,
+                signature: "pub fn fit(rect: Rectangle, bounds: Size, min_size: Size) -> Rectangle",
+                summary: "`rect` whole inside an area of `bounds`, for an area that shrank: it moves, and then gets smaller down to `min_size`.",
+            },
+            Member {
                 name: "placed",
                 kind: Kind::Method,
                 signature: "pub fn placed(self, bounds: Size, min_size: Size) -> Rectangle",
@@ -15423,7 +15429,7 @@ pub static ITEMS: &[Item] = &[
         name: "pagination",
         kind: Kind::Module,
         signature: "pub mod pagination",
-        docs: "Page navigation for paged content.\n\nA pagination shows previous and next buttons around page number buttons\nwith ellipses ([`items`] picks the numbers), and an optional page size\nselector, wrapped below the buttons when the row is too narrow.\nNarrower than [`Pagination::compact_width`] it shows only the buttons\naround \"Page 3 of 10\". Pages count from 1. The focus stays on the button\nof the page it activates, wherever that button moves to.\n\nThe page lives in the application: the pagination shows `page` and\npublishes the page to show through [`Pagination::on_change`]; without\nit every button is disabled. The page size selector is a\n[`select`](super::menu::select), whose open state lives in the\napplication too ([`Pagination::page_size_menu`]).\n\n```no_run\nuse oito2_ui_iced::widget::pagination;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Page(u32),\n    PageSize(u32),\n    PageSizeMenu(bool),\n}\n\npagination::pagination(page, 10)\n    .on_change(Message::Page)\n    .page_sizes([10, 20, 50], size, Message::PageSize)\n    .page_size_menu(open, Message::PageSizeMenu)\n    .into()\n```",
+        docs: "Page navigation for paged content.\n\nA pagination shows previous and next buttons around page number buttons\nwith ellipses ([`items`] picks the numbers), and an optional page size\nselector, wrapped below the buttons when the row is too narrow.\nNarrower than [`Pagination::compact_width`], or than its page buttons\nneed, it shows only the buttons\naround \"Page 3 of 10\". Pages count from 1. The focus stays on the button\nof the page it activates, wherever that button moves to.\n\nThe page lives in the application: the pagination shows `page` and\npublishes the page to show through [`Pagination::on_change`]; without\nit every button is disabled. The page size selector is a\n[`select`](super::menu::select), whose open state lives in the\napplication too ([`Pagination::page_size_menu`]).\n\n```no_run\nuse oito2_ui_iced::widget::pagination;\n\n#[derive(Debug, Clone)]\nenum Message {\n    Page(u32),\n    PageSize(u32),\n    PageSizeMenu(bool),\n}\n\npagination::pagination(page, 10)\n    .on_change(Message::Page)\n    .page_sizes([10, 20, 50], size, Message::PageSize)\n    .page_size_menu(open, Message::PageSizeMenu)\n    .into()\n```",
         members: &[],
     },
     Item {
@@ -17762,7 +17768,7 @@ pub static ITEMS: &[Item] = &[
         name: "sidebar",
         kind: Kind::Function,
         signature: "pub fn sidebar<'a, T, Message>(\n    localizations: &Localizations,\n    selected: Option<T>,\n    on_select: impl Fn(T) -> Message + 'a,\n) -> Sidebar<'a, T, Message>",
-        docs: "An empty sidebar in the frame color, with the item `selected`\nhighlighted; a press on an item publishes `on_select` with its id.\n\nThe sections scroll between the header and the footer.\n[`Sidebar::collapsed`] shrinks the sidebar to the icons of the items,\nwith their labels as tooltips. In a narrow window, put the sidebar in a\n[sheet](super::sheet) at the start side.",
+        docs: "An empty sidebar in the frame color, with the item `selected`\nhighlighted; a press on an item publishes `on_select` with its id.\n\nThe sections scroll between the header and the footer.\n[`Sidebar::collapsed`] shrinks the sidebar to the icons of the items,\nwith their labels as tooltips. A\n[`sidebar_scaffold`](super::sidebar_scaffold) moves the sidebar to a\ndrawer in a narrow window.",
         members: &[],
     },
     Item {
@@ -17771,6 +17777,76 @@ pub static ITEMS: &[Item] = &[
         kind: Kind::Function,
         signature: "pub fn sidebar_toggle<'a, Message>(\n    localizations: &Localizations,\n    collapsed: bool,\n) -> IconButton<'a, Message>",
         docs: "The button that shows and hides a sidebar, for the start of a title bar.\nIts icon and its localized tooltip say what a press does to a sidebar\nthat is `collapsed` or hidden, or fully shown.",
+        members: &[],
+    },
+    Item {
+        path: "oito2_ui_iced::widget::sidebar_scaffold",
+        name: "sidebar_scaffold",
+        kind: Kind::Module,
+        signature: "pub mod sidebar_scaffold",
+        docs: "The layout of a window with a sidebar.\n\nWith room, the [`sidebar`](super::sidebar) is beside the content, whole\nor collapsed to its icons. In a narrow window, or with touch, it goes to\na drawer over the content, which a button such as\n[`sidebar_toggle`](super::sidebar::sidebar_toggle) opens.\n\nWhether the drawer is open lives in the application, which closes it when\nan item is chosen. Escape and a click outside publish\n[`SidebarScaffold::on_close`], and so does a window that gets wide enough\nfor the sidebar. The focus then returns to the widget that had it before\nthe drawer opened.\n\n```no_run\nuse oito2_ui_iced::icon::lucide;\nuse oito2_ui_iced::l10n::Localizations;\nuse oito2_ui_iced::widget::sidebar::{item, section, sidebar, sidebar_toggle};\nuse oito2_ui_iced::widget::sidebar_scaffold::{SidebarForm, sidebar_scaffold};\n\n#[derive(Debug, Clone)]\nenum Message {\n    /// Shows the place and closes the drawer.\n    Open(&'static str),\n    Collapse,\n    Drawer(bool),\n}\n\nsidebar_scaffold(\n    drawer,\n    move |_| {\n        sidebar(&Localizations::en(), Some(place), Message::Open)\n            .section(section([item(\"inbox\", lucide::INBOX, \"Inbox\")]))\n            .collapsed(collapsed)\n    },\n    move |_| iced::widget::text(place).into(),\n)\n.bar(move |form| match form {\n    SidebarForm::Inline => sidebar_toggle(&Localizations::en(), collapsed)\n        .on_press(Message::Collapse)\n        .into(),\n    SidebarForm::Drawer => sidebar_toggle(&Localizations::en(), true)\n        .on_press(Message::Drawer(true))\n        .into(),\n})\n.on_close(Message::Drawer(false))\n.into()\n```",
+        members: &[],
+    },
+    Item {
+        path: "oito2_ui_iced::widget::sidebar_scaffold::SidebarForm",
+        name: "SidebarForm",
+        kind: Kind::Enum,
+        signature: "pub enum SidebarForm {\n    Inline,\n    Drawer,\n}",
+        docs: "Where the sidebar of a [`SidebarScaffold`] is.",
+        members: &[
+            Member {
+                name: "Inline",
+                kind: Kind::Variant,
+                signature: "Inline",
+                summary: "Beside the content, whole or collapsed.",
+            },
+            Member {
+                name: "Drawer",
+                kind: Kind::Variant,
+                signature: "Drawer",
+                summary: "In a drawer over the content, whole.",
+            },
+        ],
+    },
+    Item {
+        path: "oito2_ui_iced::widget::sidebar_scaffold::SidebarScaffold",
+        name: "SidebarScaffold",
+        kind: Kind::Struct,
+        signature: "pub struct SidebarScaffold<'a, T, Message> { .. }",
+        docs: "The layout of a window with a sidebar. See [`sidebar_scaffold`].",
+        members: &[
+            Member {
+                name: "bar",
+                kind: Kind::Method,
+                signature: "pub fn bar(self, bar: impl Fn(SidebarForm) -> Element<'a, Message> + 'a) -> Self",
+                summary: "Places a bar, such as the header bar of the window, across the top, over the sidebar and the content.",
+            },
+            Member {
+                name: "on_close",
+                kind: Kind::Method,
+                signature: "pub fn on_close(self, message: Message) -> Self",
+                summary: "Publishes `message` when the open drawer should close: on Escape, on a click outside it, and when the window gets wide enough for the sidebar.",
+            },
+            Member {
+                name: "breakpoint",
+                kind: Kind::Method,
+                signature: "pub fn breakpoint(self, width: f32) -> Self",
+                summary: "Sets the width of the window below which the sidebar goes to the drawer ([`DRAWER_BREAKPOINT`] by default). With touch it always does.",
+            },
+            Member {
+                name: "direction",
+                kind: Kind::Method,
+                signature: "pub fn direction(self, direction: ReadingDirection) -> Self",
+                summary: "Sets the reading direction: in right-to-left text the sidebar is at the right.",
+            },
+        ],
+    },
+    Item {
+        path: "oito2_ui_iced::widget::sidebar_scaffold::sidebar_scaffold",
+        name: "sidebar_scaffold",
+        kind: Kind::Function,
+        signature: "pub fn sidebar_scaffold<'a, T, Message>(\n    open: bool,\n    sidebar: impl Fn(SidebarForm) -> Sidebar<'a, T, Message> + 'a,\n    content: impl Fn(SidebarForm) -> Element<'a, Message> + 'a,\n) -> SidebarScaffold<'a, T, Message>",
+        docs: "A window with `sidebar` at the start side of `content`, or in a drawer\nthat shows while `open`.\n\nBoth functions take the form of the window. The sidebar goes whole to the\ndrawer, [`DRAWER_WIDTH`] wide; beside the content it keeps the width and\nthe collapsed state that it was given.",
         members: &[],
     },
     Item {
@@ -18715,7 +18791,7 @@ pub static ITEMS: &[Item] = &[
         name: "status_bar",
         kind: Kind::Function,
         signature: "pub fn status_bar<'a, Message>() -> StatusBar<'a, Message>",
-        docs: "An empty status bar: a thin bar in the frame color with a line along its\ntop, for items such as the state of a document at the start and the\ncursor position at the end.\n\nThe end items take at most half of the bar and the start ones the rest;\nwhat doesn't fit is cut. With the touch density the bar shows nothing:\nput what it says elsewhere in the application.",
+        docs: "An empty status bar: a thin bar in the frame color with a line along its\ntop, for items such as the state of a document at the start and the\ncursor position at the end.\n\nThe end items take at most half of the bar and the start ones the rest;\na text that doesn't fit ends with an ellipsis. With the touch density the bar shows nothing:\nput what it says elsewhere in the application.",
         members: &[],
     },
     Item {

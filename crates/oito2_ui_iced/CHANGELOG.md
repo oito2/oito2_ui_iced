@@ -50,10 +50,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `command_palette` takes whether it is open as its third argument, in place of `CommandPalette::open`, and searches the commands only while open.
 - A `ListCollection` keeps the items of each group together, the groups by their first item: `items`, `values` and the indexes follow the order a list shows, and so do the arrow keys, the search by typing and the ranges.
 - The second click of a double click on a list item or a tree node only activates it, and the item ends selected, with or without Control. A key pressed between the two clicks keeps them apart.
+- `pagination` also shows the counter when its page buttons do not fit, and long texts wrap in place of pushing the buttons out.
+- The command palette and the shortcuts help keep 12 pixels from the edges of a window narrower than 600 pixels.
+- A `floating_panel` in an area that gets shorter moves up, and then shrinks, to stay whole; it returns to its place when the area grows.
+- A `choice_chip_bar` scrolls to the chip that becomes selected.
+- The labels of tabs, sidebars, navigation rails and status bars end with an ellipsis where they do not fit, and so do the titles and descriptions of steps, after two lines.
 - The card of a tour goes to the first side of the target where it fits whole, or to the middle of the window without its arrow. It no longer shrinks: a long description scrolls, and the buttons stay in view.
 
 ### Fixed
 
+- The long labels of tabs that share the width of the bar no longer run over the other tabs.
 - The shadows of `scroll_area` cover rows with a background; the list of `master_detail` and the navigation rails show them too.
 - Choosing AM or PM in a `date_time_entry` without a date changes the time in the field.
 - `Format` rounds the decimal digits of numbers and byte sizes, not their binary approximation.
@@ -129,6 +135,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `widget::sidebar_scaffold`: a window with a sidebar beside its content, or in a drawer when it is narrow or with touch.
+- `floating_panel::PanelState::fit`: a rectangle whole inside an area.
 - `adaptation::AdaptiveComponent`: the width and the input at which a menu bar, a header bar, a sidebar, the shortcuts help, a pagination, a property list, a command search and an account switcher take their form for little room.
 - `tokens::layout` has the breakpoints and the largest widths of the components, such as `COMPACT_BREAKPOINT`, `DRAWER_WIDTH` and `COMMAND_PALETTE_MAX_WIDTH`, and `tokens::motion` has `DELAY_LONG_PRESS`.
 - The rules of lists, tables, sheets and tours as functions: `collections::{group_order, page_rows, page_move, reordered_index}`, `data_table::{visible_columns, pinned_columns, column_gaps, move_column}`, `sheet::sheet_size`, `tour::place_card` and `helpers::drag_divider`.

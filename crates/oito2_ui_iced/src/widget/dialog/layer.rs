@@ -40,7 +40,10 @@ use iced::{Event, Length, Padding, Point, Rectangle, Size, Vector, mouse, touch,
 
 use super::super::sheet::{bottom_size, side_size};
 use crate::animation::standard;
+#[cfg(feature = "svg")]
+use crate::appearance;
 use crate::focus::operations::{cycle, focus_index, has_focus};
+use crate::tokens::layout::COMPACT_BREAKPOINT;
 use crate::{Element, Theme};
 
 /// Distance a press travels along the drag axis before it drags the
@@ -69,6 +72,57 @@ pub(crate) enum Edge {
     Bottom,
 }
 
+/// The space kept free between a surface and the edges of the window.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Inset {
+    /// The space in most windows.
+    wide: Padding,
+    /// The space in a window narrower than [`COMPACT_BREAKPOINT`].
+    narrow: Padding,
+}
+
+impl Inset {
+    /// The same space in every window.
+    pub(crate) fn fixed(inset: impl Into<Padding>) -> Self {
+        let inset = inset.into();
+
+        Self {
+            wide: inset,
+            narrow: inset,
+        }
+    }
+
+    /// The space `wide`, and the medium spacing on every side in a narrow
+    /// window.
+    #[cfg(feature = "svg")]
+    pub(crate) fn adaptive(wide: impl Into<Padding>) -> Self {
+        Self {
+            wide: wide.into(),
+            narrow: Padding::new(appearance::spacing().md),
+        }
+    }
+
+    /// The space in a window of the size `window`.
+    fn in_window(self, window: Size) -> Padding {
+        if window.width < COMPACT_BREAKPOINT {
+            self.narrow
+        } else {
+            self.wide
+        }
+    }
+
+    /// The position of `panel` in `window`: centered across, with one of
+    /// `parts` equal parts of the free height above it.
+    fn place(self, window: Size, panel: Size, parts: f32) -> Point {
+        let inset = self.in_window(window);
+
+        Point::new(
+            inset.left + ((window.width - inset.x() - panel.width) / 2.0).max(0.0),
+            inset.top + ((window.height - inset.y() - panel.height) / parts).max(0.0),
+        )
+    }
+}
+
 /// Where the surface sits in the window.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum Placement {
@@ -77,7 +131,7 @@ pub(crate) enum Placement {
     /// it; content that fills its width takes that width.
     Center {
         /// Space kept free at the window edges.
-        inset: Padding,
+        inset: Inset,
         /// Smallest width.
         min_width: f32,
     },
@@ -86,7 +140,7 @@ pub(crate) enum Placement {
     #[cfg_attr(not(feature = "svg"), allow(dead_code))]
     Upper {
         /// Space kept free at the window edges.
-        inset: Padding,
+        inset: Inset,
     },
     /// Against the left or right edge, as tall as the window and `width`
     /// wide, leaving at least `margin` of the window uncovered.
@@ -499,6 +553,7 @@ where
 
         let content_limits = match &surface.placement {
             Placement::Center { inset, min_width } => {
+                let inset = inset.in_window(window);
                 let area = Size::new(
                     (window.width - inset.x()).max(0.0),
                     (window.height - inset.y()).max(0.0),
@@ -516,13 +571,17 @@ where
 
                 layout::Limits::new(Size::new(width, 0.0), Size::new(width, area.height))
             }
-            Placement::Upper { inset } => layout::Limits::new(
-                Size::ZERO,
-                Size::new(
-                    (window.width - inset.x()).max(0.0),
-                    (window.height - inset.y()).max(0.0),
-                ),
-            ),
+            Placement::Upper { inset } => {
+                let inset = inset.in_window(window);
+
+                layout::Limits::new(
+                    Size::ZERO,
+                    Size::new(
+                        (window.width - inset.x()).max(0.0),
+                        (window.height - inset.y()).max(0.0),
+                    ),
+                )
+            }
             Placement::Side { width, margin, .. } => {
                 let size = side_size(window, *width, *margin);
 
@@ -577,14 +636,8 @@ where
         let hidden = state.hidden();
 
         let position = match &surface.placement {
-            Placement::Center { inset, .. } => Point::new(
-                inset.left + ((window.width - inset.x() - panel.width) / 2.0).max(0.0),
-                inset.top + ((window.height - inset.y() - panel.height) / 2.0).max(0.0),
-            ),
-            Placement::Upper { inset } => Point::new(
-                inset.left + ((window.width - inset.x() - panel.width) / 2.0).max(0.0),
-                inset.top + ((window.height - inset.y() - panel.height) / 5.0).max(0.0),
-            ),
+            Placement::Center { inset, .. } => inset.place(window, panel, 2.0),
+            Placement::Upper { inset } => inset.place(window, panel, 5.0),
             Placement::Side {
                 edge: Edge::Left, ..
             } => Point::new(-(travel + hidden * panel.width), 0.0),

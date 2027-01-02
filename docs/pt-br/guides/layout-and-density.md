@@ -91,7 +91,7 @@ let window = container(column![
 .class(Class::Frame);
 ```
 
-A barra lateral recolhe para 56 px com `collapsed(true)`. Em uma janela estreita, mostre-a em um `sheet` no lado do início. A página App Skeleton do showcase tem o exemplo completo.
+A barra lateral recolhe para 56 px com `collapsed(true)`. `sidebar_scaffold::sidebar_scaffold` a coloca ao lado do conteúdo e, em uma janela estreita ou com toque, em uma gaveta que o aplicativo abre. A página App Skeleton do showcase tem o exemplo completo.
 
 ## Rolagem
 
@@ -105,7 +105,10 @@ Vários widgets mudam de layout conforme a própria largura:
 |---|---|---|
 | `master_detail` | Lista e detalhe lado a lado, com um divisor redimensionável (a partir de 620 px, `DEFAULT_BREAKPOINT`) | Lista, depois detalhe com um botão de voltar |
 | `navigation_page` | Trilho de navegação com rótulos ou estendido ao lado do conteúdo | Abaixo de 600 px (`COMPACT_BREAKPOINT`): um trilho compacto, ou, com toque e dois ou mais destinos, uma barra de navegação inferior, com as pontas do trilho numa barra de título acima da página |
-| `pagination` | Números de página com reticências | Forma compacta abaixo de 420 px (`COMPACT_WIDTH`) |
+| `sidebar_scaffold` | A barra lateral ao lado do conteúdo | Abaixo de 620 px (`DRAWER_BREAKPOINT`), ou com toque: a barra lateral em uma gaveta sobre o conteúdo |
+| `pagination` | Números de página com reticências | Abaixo de 420 px (`COMPACT_WIDTH`), ou quando os botões de página não cabem: um contador entre os botões de anterior e próxima |
+| `command_palette`, `shortcuts_help_dialog` | A pelo menos 40 px dos lados da janela | Em uma janela com menos de 600 px: a 12 px de cada borda |
+| `floating_panel` | Onde o usuário o deixou | Em uma área que diminuiu: movido e depois encolhido para caber, até a área crescer de novo |
 | `menu_bar` | Um botão por menu | Com menos de 600 px de espaço, ou com toque: um só botão, com cada menu como submenu |
 | `command_search` | Ícone, dica e teclas, com até 420 px | Com menos de 160 px, ou com toque: só o ícone |
 

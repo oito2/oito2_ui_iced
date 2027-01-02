@@ -72,7 +72,8 @@ use iced::{
     Rectangle, Size, mouse,
 };
 
-use super::{focusable, styled_text};
+use super::cut_text::cut_text;
+use super::focusable;
 use crate::appearance;
 use crate::l10n::Localizations;
 use crate::theme::button::Class;
@@ -143,6 +144,9 @@ pub fn state_of(index: usize, current: usize, has_error: bool) -> StepState {
         StepState::Upcoming
     }
 }
+
+/// The most lines of the title and of the description of a step.
+const TEXT_LINES: usize = 2;
 
 /// The localized description of a step: its title, its position and its
 /// state, such as "Profile, Step 2 of 3, Current". `index` and the step
@@ -295,28 +299,25 @@ impl<'a, Message: Clone + 'a> Header<'a, Message> {
             Alignment::Center
         };
 
-        let title = styled_text(self.title.clone(), typography::TITLE_SMALL)
+        let title = cut_text(self.title.clone(), typography::TITLE_SMALL, TEXT_LINES)
             .align_x(align)
-            .style(move |theme: &Theme| {
+            .color(move |theme| {
                 let roles = theme.roles();
-                let color = match state {
+
+                match state {
                     StepState::Upcoming => roles.on_surface_variant,
                     StepState::Error => roles.semantic.error_text,
                     StepState::Current | StepState::Completed => roles.on_surface,
-                };
-
-                iced::widget::text::Style { color: Some(color) }
+                }
             });
 
         let mut text = Column::new().push(title).align_x(align);
 
         if let Some(description) = &self.description {
             text = text.push(
-                styled_text(description.clone(), typography::BODY_SMALL)
+                cut_text(description.clone(), typography::BODY_SMALL, TEXT_LINES)
                     .align_x(align)
-                    .style(|theme: &Theme| iced::widget::text::Style {
-                        color: Some(theme.roles().on_surface_variant),
-                    }),
+                    .color(|theme| theme.roles().on_surface_variant),
             );
         }
 

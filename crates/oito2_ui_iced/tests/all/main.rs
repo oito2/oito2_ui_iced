@@ -16,6 +16,7 @@
 //! The integration tests of the crate, in one binary: each module covers
 //! one area and runs against the public API only.
 
+mod adaptation;
 mod anchored;
 mod angle_slider;
 mod animated_icons;
@@ -77,6 +78,7 @@ mod scroll_area;
 mod search;
 mod sheet;
 mod shortcut_widgets;
+mod sidebar_scaffold;
 mod slider;
 mod snapshot;
 mod splitter;

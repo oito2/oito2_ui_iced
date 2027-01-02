@@ -165,6 +165,19 @@ impl PanelState {
         }
     }
 
+    /// `rect` whole inside an area of `bounds`, for an area that shrank: it
+    /// moves, and then gets smaller down to `min_size`.
+    pub fn fit(rect: Rectangle, bounds: Size, min_size: Size) -> Rectangle {
+        let rect = Self::clamp(rect, bounds, min_size);
+        let height = rect.height.min(bounds.height.max(min_size.height));
+
+        Rectangle {
+            y: rect.y.min((bounds.height - height).max(0.0)),
+            height,
+            ..rect
+        }
+    }
+
     /// The rectangle the panel shows in an area of `bounds`: the whole
     /// area while maximized, the clamped rectangle otherwise, only the
     /// title bar and the border tall while minimized.
@@ -433,6 +446,23 @@ enum Gesture {
 struct State {
     focused: bool,
     gesture: Option<Gesture>,
+    /// The rectangle of the last layout, and the size of the area when the
+    /// panel got it.
+    placed: Option<(Rectangle, Size)>,
+}
+
+impl State {
+    /// `state` as the panel shows it in an area of `bounds`: whole inside an
+    /// area that is shorter than when the panel was placed.
+    fn shown(&self, state: PanelState, bounds: Size, min_size: Size) -> PanelState {
+        match self.placed {
+            Some((_, area)) if bounds.height < area.height => PanelState {
+                rect: PanelState::fit(state.rect, bounds, min_size),
+                ..state
+            },
+            _ => state,
+        }
+    }
 }
 
 impl operation::Focusable for State {
@@ -464,8 +494,15 @@ struct Panel<'a, Message> {
 
 impl<Message: Clone> Panel<'_, Message> {
     /// The panel rectangle inside the area `bounds`, in window coordinates.
-    fn rect(&self, bounds: Rectangle) -> Rectangle {
-        self.state.placed(bounds.size(), self.min_size) + Vector::new(bounds.x, bounds.y)
+    fn rect(&self, state: &State, bounds: Rectangle) -> Rectangle {
+        self.shown(state, bounds.size())
+            .placed(bounds.size(), self.min_size)
+            + Vector::new(bounds.x, bounds.y)
+    }
+
+    /// The panel state as it shows in an area of `bounds`.
+    fn shown(&self, state: &State, bounds: Size) -> PanelState {
+        state.shown(self.state, bounds, self.min_size)
     }
 
     /// Whether the edges resize the panel now.
@@ -488,6 +525,7 @@ impl<Message: Clone> Panel<'_, Message> {
         action: Action,
         state: &mut State,
         cursor: mouse::Cursor,
+        bounds: Size,
         shell: &mut Shell<'_, Message>,
     ) {
         match action {
@@ -495,7 +533,7 @@ impl<Message: Clone> Panel<'_, Message> {
                 if let Some(origin) = cursor.position() {
                     state.gesture = Some(Gesture::Move {
                         origin,
-                        start: self.state,
+                        start: self.shown(state, bounds),
                     });
                 }
             }
@@ -544,12 +582,19 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Panel<'_, Messag
         limits: &layout::Limits,
     ) -> layout::Node {
         let size = limits.resolve(Length::Fill, Length::Fill, Size::ZERO);
-        let rect = self.state.placed(size, self.min_size);
+        let state = tree.state.downcast_mut::<State>();
+
+        if state.placed.is_none_or(|(rect, _)| rect != self.state.rect) {
+            state.placed = Some((self.state.rect, size));
+        }
+
+        let shown = self.shown(state, size);
+        let rect = shown.placed(size, self.min_size);
         // The content keeps the size of the restored panel while the panel
         // is minimized.
         let body = PanelState {
             minimized: false,
-            ..self.state
+            ..shown
         }
         .placed(size, self.min_size);
 
@@ -635,7 +680,8 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Panel<'_, Messag
             return;
         };
         let bounds = layout.bounds();
-        let rect = self.rect(bounds);
+        let shown = self.shown(tree.state.downcast_ref::<State>(), bounds.size());
+        let rect = self.rect(tree.state.downcast_ref::<State>(), bounds);
 
         {
             let state = tree.state.downcast_mut::<State>();
@@ -664,7 +710,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Panel<'_, Messag
                     {
                         state.gesture = Some(Gesture::Resize {
                             origin: point,
-                            start: self.state,
+                            start: shown,
                             grip,
                         });
                         shell.capture_event();
@@ -738,7 +784,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Panel<'_, Messag
             let state = tree.state.downcast_mut::<State>();
 
             for action in actions {
-                self.act(action, state, cursor, shell);
+                self.act(action, state, cursor, bounds.size(), shell);
             }
         }
 
@@ -778,12 +824,12 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Panel<'_, Messag
                 };
                 let next = if modifiers.shift() {
                     if self.resizable {
-                        self.state.resized(delta, bounds.size(), self.min_size)
+                        shown.resized(delta, bounds.size(), self.min_size)
                     } else {
                         self.state
                     }
                 } else {
-                    self.state.moved(delta, bounds.size(), self.min_size)
+                    shown.moved(delta, bounds.size(), self.min_size)
                 };
 
                 self.change(next, shell);
@@ -809,7 +855,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Panel<'_, Messag
         };
         let state = tree.state.downcast_ref::<State>();
         let roles = theme.roles();
-        let rect = self.rect(layout.bounds());
+        let rect = self.rect(tree.state.downcast_ref::<State>(), layout.bounds());
         let corner = if self.state.maximized {
             0.0
         } else {
@@ -902,7 +948,7 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for Panel<'_, Messag
             return grip.interaction();
         }
 
-        let rect = self.rect(layout.bounds());
+        let rect = self.rect(tree.state.downcast_ref::<State>(), layout.bounds());
         let Some(point) = cursor.position_over(rect) else {
             return mouse::Interaction::None;
         };

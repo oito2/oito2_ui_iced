@@ -489,3 +489,15 @@ fn shortcut_widgets_light_high_contrast() {
 
     snapshot(&theme, "light_high_contrast");
 }
+
+#[test]
+fn a_narrow_window_keeps_less_space_around_the_help() {
+    let content = |width| {
+        let mut ui = dialog((width, 480.0));
+
+        focused(&mut ui).width
+    };
+
+    // 12 pixels at each side instead of 40.
+    assert_eq!(content(599.0) - content(600.0), 55.0);
+}

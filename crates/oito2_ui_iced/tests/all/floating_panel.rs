@@ -38,6 +38,8 @@ use oito2_ui_iced::widget::button;
 use oito2_ui_iced::widget::floating_panel::{self, FloatingPanel, PanelState};
 use oito2_ui_iced::{Element, Theme, focus};
 
+use crate::live::Live;
+
 #[derive(Debug, Clone, PartialEq)]
 enum Message {
     Changed(PanelState),
@@ -516,4 +518,60 @@ fn floating_panel_maximized_light() {
         scene_panel(scene_state().toggle_maximized()),
         false,
     );
+}
+
+fn live(state: PanelState) -> Live<PanelState, Message> {
+    Live::new(
+        AREA,
+        state,
+        |state| view(inspector(*state)),
+        |state, message| {
+            if let Message::Changed(next) = message {
+                *state = *next;
+            }
+        },
+    )
+}
+
+#[test]
+fn a_shorter_area_moves_the_panel_and_gives_its_place_back() {
+    let mut ui = live(at_50());
+    let top = ui.find("Inspector").expect("title").y;
+
+    ui.resize((480.0, 220.0));
+    assert_eq!(ui.find("Inspector").expect("title").y, top - 30.0);
+
+    ui.resize((480.0, 180.0));
+    assert_eq!(ui.find("Inspector").expect("title").y, top - 50.0);
+    assert!(ui.messages.is_empty(), "the rectangle of the app stays");
+
+    ui.resize(AREA);
+    assert_eq!(ui.find("Inspector").expect("title").y, top);
+}
+
+#[test]
+fn a_drag_in_a_shorter_area_starts_where_the_panel_shows() {
+    let mut ui = live(at_50());
+    ui.resize((480.0, 220.0));
+
+    let title = ui.find("Inspector").expect("title").center();
+    ui.drag(title, iced::Vector::new(10.0, 0.0));
+
+    assert_eq!(ui.state.rect, rect(60.0, 20.0, 300.0, 200.0));
+}
+
+#[test]
+fn a_rectangle_fits_by_moving_and_then_by_shrinking() {
+    let fit = |height| {
+        PanelState::fit(
+            rect(50.0, 50.0, 300.0, 200.0),
+            Size::new(480.0, height),
+            Size::new(200.0, 120.0),
+        )
+    };
+
+    assert_eq!(fit(360.0), rect(50.0, 50.0, 300.0, 200.0));
+    assert_eq!(fit(220.0), rect(50.0, 20.0, 300.0, 200.0));
+    assert_eq!(fit(150.0), rect(50.0, 0.0, 300.0, 150.0));
+    assert_eq!(fit(90.0), rect(50.0, 0.0, 300.0, 120.0));
 }

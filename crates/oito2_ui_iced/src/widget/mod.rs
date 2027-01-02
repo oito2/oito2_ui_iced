@@ -79,6 +79,8 @@ pub mod shortcut_recorder;
 pub mod shortcuts_help;
 #[cfg(feature = "svg")]
 pub mod sidebar;
+#[cfg(feature = "svg")]
+pub mod sidebar_scaffold;
 pub mod skeleton;
 pub mod slider;
 pub mod sparkline;
@@ -104,6 +106,7 @@ pub mod usage_bar;
 pub mod week_schedule;
 
 pub(crate) mod arrange;
+mod cut_text;
 pub(crate) mod field_box;
 pub(crate) mod focus_watch;
 mod focusable;

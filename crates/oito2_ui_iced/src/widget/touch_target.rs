@@ -19,7 +19,7 @@
 use iced::advanced::layout::{self, Layout};
 use iced::advanced::widget::{Operation, Tree, Widget, tree};
 use iced::advanced::{Clipboard, Shell, overlay, renderer};
-use iced::{Element, Event, Length, Point, Rectangle, Size, Vector, mouse};
+use iced::{Element, Event, Length, Point, Rectangle, Size, Vector, mouse, touch};
 
 use crate::density::{self, InputDensity};
 use crate::tokens::size;
@@ -51,6 +51,7 @@ pub fn touch_target<'a, Message, Theme, Renderer>(
     TouchTarget {
         content: content.into(),
         inset: 0.0,
+        yields_focus: false,
     }
 }
 
@@ -58,6 +59,7 @@ pub fn touch_target<'a, Message, Theme, Renderer>(
 pub struct TouchTarget<'a, Message, Theme = crate::Theme, Renderer = iced::Renderer> {
     content: Element<'a, Message, Theme, Renderer>,
     inset: f32,
+    yields_focus: bool,
 }
 
 impl<Message, Theme, Renderer> TouchTarget<'_, Message, Theme, Renderer> {
@@ -65,6 +67,13 @@ impl<Message, Theme, Renderer> TouchTarget<'_, Message, Theme, Renderer> {
     /// tap on the edge of the content also moves into that part.
     pub(crate) fn inset(mut self, inset: f32) -> Self {
         self.inset = inset;
+        self
+    }
+
+    /// Takes the focus from the content on a press that another widget
+    /// captured, which a content that stops at captured events misses.
+    pub(crate) fn yields_focus(mut self) -> Self {
+        self.yields_focus = true;
         self
     }
 
@@ -203,6 +212,17 @@ where
     ) {
         if let Some(control) = layout.children().next() {
             let cursor = self.cursor(cursor, layout.bounds(), control.bounds());
+
+            if self.yields_focus
+                && shell.is_event_captured()
+                && matches!(
+                    event,
+                    Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left))
+                        | Event::Touch(touch::Event::FingerPressed { .. })
+                )
+            {
+                crate::focus::release(&mut self.content, &mut tree.children[0], control, renderer);
+            }
 
             self.content.as_widget_mut().update(
                 &mut tree.children[0],

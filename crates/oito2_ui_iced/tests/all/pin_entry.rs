@@ -380,7 +380,7 @@ fn catalog() -> Element<'static, Message> {
         row![
             pin_entry::pin_entry("98")
                 .length(4)
-                .error(true)
+                .error(Some(""))
                 .on_change(Message::Code),
             pin_entry::pin_entry::<Message>("5").length(4),
         ]

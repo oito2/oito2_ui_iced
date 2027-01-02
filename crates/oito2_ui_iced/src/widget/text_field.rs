@@ -44,14 +44,13 @@ use std::borrow::Cow;
 
 use iced::Length;
 use iced::advanced::widget::Id;
+#[cfg(feature = "svg")]
+use iced::widget::container;
 use iced::widget::text::IntoFragment;
-use iced::widget::{Column, container, text_input};
+use iced::widget::text_input;
 
 use super::helpers::ReadingDirection;
-use super::{field_box, styled_text};
-use crate::appearance;
-use crate::theme::text::Class as TextClass;
-use crate::tokens::typography;
+use super::{field_box, field_label};
 use crate::{Element, density};
 
 #[cfg(feature = "svg")]
@@ -69,6 +68,7 @@ pub fn text_field<'a, Message: Clone + 'a>(
         label: None,
         helper: None,
         error: None,
+        on_blur: None,
         #[cfg(feature = "svg")]
         leading: None,
         trailing: None,
@@ -83,6 +83,7 @@ pub struct TextField<'a, Message> {
     label: Option<Cow<'a, str>>,
     helper: Option<Cow<'a, str>>,
     error: Option<Cow<'a, str>>,
+    on_blur: Option<Message>,
     #[cfg(feature = "svg")]
     leading: Option<Icon>,
     trailing: Option<Element<'a, Message>>,
@@ -159,6 +160,13 @@ impl<'a, Message: Clone + 'a> TextField<'a, Message> {
         self
     }
 
+    /// Sets the message published when the focus leaves the field.
+    #[must_use]
+    pub fn on_blur(mut self, message: Message) -> Self {
+        self.on_blur = Some(message);
+        self
+    }
+
     /// Places `icon` in a box at the start of the field.
     #[cfg(feature = "svg")]
     #[must_use]
@@ -221,31 +229,12 @@ impl<'a, Message: Clone + 'a> From<TextField<'a, Message>> for Element<'a, Messa
 
         let control = field_box::framed(input, leading, trailing, direction);
 
-        let mut column = Column::new()
-            .spacing(appearance::spacing().xs)
-            .width(field.width);
-
-        if let Some(label) = field.label {
-            column =
-                column.push(styled_text(label, typography::BODY_MEDIUM).class(TextClass::Variant));
-        }
-
-        column = column.push(control);
-
-        let below = match (field.error, field.helper) {
-            (Some(error), _) => {
-                Some(styled_text(error, typography::BODY_SMALL).class(TextClass::Error))
-            }
-            (None, Some(helper)) => {
-                Some(styled_text(helper, typography::BODY_SMALL).class(TextClass::Variant))
-            }
-            (None, None) => None,
-        };
-
-        if let Some(below) = below {
-            column = column.push(container(below).padding([0.0, appearance::spacing().md]));
-        }
-
-        column.into()
+        field_label::surround(field.label, control)
+            .helper_maybe(field.helper)
+            .error(field.error)
+            .enabled(field.enabled)
+            .on_blur_maybe(field.on_blur)
+            .width(field.width)
+            .into()
     }
 }

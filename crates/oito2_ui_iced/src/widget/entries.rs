@@ -24,7 +24,7 @@
 //! and offers a button that opens hour and minute
 //! [number entries](super::number_entry) in a popover;
 //! [`date_time_entry`] puts both side by side and reports one combined
-//! value, where an empty time means midnight.
+//! value, whose time is `None` while its field is empty.
 //!
 //! The typed text lives in the entry and the value in the application: a
 //! valid text publishes its value through `on_change`, invalid text
@@ -80,8 +80,9 @@ use iced::{Alignment, Event, Length, Padding, Pixels, Rectangle, Size, Vector, a
 
 use super::field_box::{VALUE_STYLE, vertical_padding};
 use super::helpers::{ReadingDirection, absorb};
-use super::styled_text;
+use super::{field_label, styled_text};
 use crate::appearance;
+use crate::theme::text_input::Class as InputClass;
 use crate::{Element, Theme};
 
 #[cfg(feature = "svg")]
@@ -101,21 +102,21 @@ mod parsed {
 
     use iced::advanced::widget::Id;
     use iced::widget::text::IntoFragment;
-    use iced::widget::{Column, Row, container, text_input};
+    use iced::widget::{Row, container, text_input};
     use iced::{Alignment, Element as IcedElement, Length, Padding, alignment};
 
     use crate::appearance;
     use crate::date::{Date, Time};
     use crate::icon::lucide;
     use crate::l10n::Localizations;
-    use crate::theme::text::Class as TextClass;
-    use crate::tokens::typography;
     use crate::widget::calendar::{Pick, calendar};
     use crate::widget::field_box::{self, VALUE_STYLE};
     use crate::widget::focus_watch::FocusWatch;
     use crate::widget::helpers::ReadingDirection;
     use crate::widget::host::{Effects, Host, Msg, Reconcile, Signal};
-    use crate::widget::{button, controls, number_entry, popover, segment_group, styled_text};
+    use crate::widget::{
+        button, controls, field_label, number_entry, popover, segment_group, styled_text,
+    };
     use crate::{Element, density};
 
     /// The width of the hour and minute entries of the time popover.
@@ -327,15 +328,9 @@ mod parsed {
         /// Shows the value of the application on first sight, applies a
         /// picked value, and replaces the text with a new value of the
         /// application unless the text reads as it. `external` is `None`
-        /// when the application value says nothing about this field; an
-        /// empty text reads as `empty_reads_as`. Returns whether the field
-        /// changed.
-        fn sync<R: Rules<Value = T>>(
-            &mut self,
-            rules: &R,
-            external: Option<Option<T>>,
-            empty_reads_as: Option<T>,
-        ) -> bool {
+        /// when the application value says nothing about this field. Returns
+        /// whether the field changed.
+        fn sync<R: Rules<Value = T>>(&mut self, rules: &R, external: Option<Option<T>>) -> bool {
             if !self.ready {
                 let value = external.flatten();
 
@@ -366,21 +361,22 @@ mod parsed {
 
             self.shown = external;
 
-            let current = rules.parse(&self.draft);
-            let reads_as = current == Ok(external)
-                || (current == Ok(None) && external.is_some() && external == empty_reads_as);
-
-            if reads_as {
+            if rules.parse(&self.draft) == Ok(external) {
                 return false;
             }
 
-            self.draft = external
-                .map(|value| rules.format(value))
-                .unwrap_or_default();
-            self.valid = external;
+            self.reset(rules, external);
+            true
+        }
+
+        /// Replaces the text with `value` and hides the error.
+        fn reset<R: Rules<Value = T>>(&mut self, rules: &R, value: Option<T>) {
+            self.draft = value.map(|value| rules.format(value)).unwrap_or_default();
+            self.shown = value;
+            self.valid = value;
             self.error = None;
             self.show_error = false;
-            true
+            self.picked.take();
         }
     }
 
@@ -389,13 +385,15 @@ mod parsed {
     struct EntryState {
         date: Field<Date>,
         time: Field<Time>,
-        /// The error last published.
-        reported_error: Option<&'static str>,
+        /// The errors last published, of the date and of the time.
+        reported: [Option<&'static str>; 2],
         /// Whether the error changed outside an edit and is published on
         /// the next event.
         pending: bool,
         /// The language the texts are written in.
         locale: Option<&'static str>,
+        /// The revision the texts belong to.
+        revision: Option<u64>,
     }
 
     /// The own events of an entry.
@@ -428,7 +426,11 @@ mod parsed {
         time: TimeRules,
         value: Value,
         on_change: Option<Callback<'a, Value, Message>>,
-        on_error: Option<Callback<'a, Option<String>, Message>>,
+        on_error: Option<Callback<'a, (Part, Option<String>), Message>>,
+        /// The errors of the application, of the date and of the time.
+        app_errors: [Option<Cow<'a, str>>; 2],
+        on_blur: Option<Callback<'a, Part, Message>>,
+        revision: u64,
         open: Option<Part>,
         on_open_change: Option<Callback<'a, Option<Part>, Message>>,
         date_label: Option<Cow<'a, str>>,
@@ -462,6 +464,9 @@ mod parsed {
                 value,
                 on_change: None,
                 on_error: None,
+                app_errors: [None, None],
+                on_blur: None,
+                revision: 0,
                 open: None,
                 on_open_change: None,
                 date_label: None,
@@ -483,18 +488,18 @@ mod parsed {
             self.on_change.is_some()
         }
 
-        /// The error of the entry: the date error, or else the time error.
-        fn error_of(&self, state: &EntryState) -> Option<&'static str> {
-            let date = state.date.error.filter(|_| self.kind.has_date());
-            let time = state.time.error.filter(|_| self.kind.has_time());
-
-            date.or(time)
+        /// The errors of the texts, of the date and of the time.
+        fn errors_of(&self, state: &EntryState) -> [Option<&'static str>; 2] {
+            [
+                state.date.error.filter(|_| self.kind.has_date()),
+                state.time.error.filter(|_| self.kind.has_time()),
+            ]
         }
 
         /// The value the valid texts make, or `None` while a field holds
         /// invalid text.
         fn combined(&self, state: &EntryState) -> Option<Value> {
-            if self.error_of(state).is_some() {
+            if self.errors_of(state) != [None, None] {
                 return None;
             }
 
@@ -502,7 +507,7 @@ mod parsed {
                 Kind::Date => (state.date.valid, None),
                 Kind::Time => (None, state.time.valid),
                 Kind::DateTime => match state.date.valid {
-                    Some(date) => (Some(date), Some(state.time.valid.unwrap_or(Time::MIDNIGHT))),
+                    Some(date) => (Some(date), state.time.valid),
                     None => (None, None),
                 },
             })
@@ -522,13 +527,17 @@ mod parsed {
 
         /// Publishes a change of the error and a new value.
         fn report(&self, state: &mut EntryState, effects: &mut Effects<Message>) {
-            let error = self.error_of(state);
+            let errors = self.errors_of(state);
+            let reported = std::mem::replace(&mut state.reported, errors);
 
-            if error != state.reported_error {
-                state.reported_error = error;
-
-                if let Some(on_error) = &self.on_error {
-                    effects.publish(on_error(error.map(String::from)));
+            for (part, (error, reported)) in [Part::Date, Part::Time]
+                .into_iter()
+                .zip(errors.into_iter().zip(reported))
+            {
+                if error != reported
+                    && let Some(on_error) = &self.on_error
+                {
+                    effects.publish(on_error((part, error.map(String::from))));
                 }
             }
 
@@ -611,20 +620,30 @@ mod parsed {
                 rebuild |= state.time.reformat(&self.time);
             }
 
+            if state
+                .revision
+                .replace(self.revision)
+                .is_some_and(|previous| previous != self.revision)
+            {
+                state.date.reset(&self.date, date);
+                state.time.reset(&self.time, time);
+                rebuild = true;
+            }
+
             if self.kind.has_date() {
-                rebuild |= state.date.sync(&self.date, Some(date), None);
+                rebuild |= state.date.sync(&self.date, Some(date));
             }
 
             if self.kind.has_time() {
-                let (external, empty) = match self.kind {
-                    Kind::DateTime => (date.map(|_| time), Some(Time::MIDNIGHT)),
-                    _ => (Some(time), None),
+                let external = match self.kind {
+                    Kind::DateTime => date.map(|_| time),
+                    _ => Some(time),
                 };
 
-                rebuild |= state.time.sync(&self.time, external, empty);
+                rebuild |= state.time.sync(&self.time, external);
             }
 
-            if self.error_of(state) != state.reported_error {
+            if self.errors_of(state) != state.reported {
                 state.pending = true;
             }
 
@@ -634,12 +653,31 @@ mod parsed {
             }
         }
 
+        /// The error shown under the field of `part`: the one of its text, or
+        /// else the one of the application.
+        fn visible_error(&self, state: &EntryState, part: Part) -> Option<Cow<'a, str>> {
+            let (own, [date, time]) = (
+                match part {
+                    Part::Date => state.date.visible_error(),
+                    Part::Time => state.time.visible_error(),
+                },
+                &self.app_errors,
+            );
+            let app = match part {
+                Part::Date => date,
+                Part::Time => time,
+            };
+
+            own.map(Cow::Borrowed).or_else(|| app.clone())
+        }
+
         /// The text input of `part`, with the field box around it.
         fn control(&self, state: &EntryState, part: Part) -> Element<'a, Msg<Message, EntryEvent>> {
             let enabled = self.enabled();
-            let (draft, error, id) = match part {
-                Part::Date => (&state.date.draft, state.date.visible_error(), &self.date_id),
-                Part::Time => (&state.time.draft, state.time.visible_error(), &self.time_id),
+            let error = self.visible_error(state, part);
+            let (draft, id) = match part {
+                Part::Date => (&state.date.draft, &self.date_id),
+                Part::Time => (&state.time.draft, &self.time_id),
             };
             let placeholder = match part {
                 Part::Date => self.date.localizations.date_hint(),
@@ -694,6 +732,7 @@ mod parsed {
                 IcedElement::new(FocusWatch {
                     content: input.into(),
                     on_blur: Msg::Own(EntryEvent::Blur(part)),
+                    held: false,
                 })
             } else {
                 controls::exclude_focus(input)
@@ -852,19 +891,15 @@ mod parsed {
             part: Part,
         ) -> Element<'a, Msg<Message, EntryEvent>> {
             let strings = self.date.localizations;
-            let (label, error) = match part {
-                Part::Date => (
-                    self.date_label
-                        .clone()
-                        .unwrap_or(Cow::Borrowed(strings.enter_date())),
-                    state.date.visible_error(),
-                ),
-                Part::Time => (
-                    self.time_label
-                        .clone()
-                        .unwrap_or(Cow::Borrowed(strings.enter_time())),
-                    state.time.visible_error(),
-                ),
+            let label = match part {
+                Part::Date => self
+                    .date_label
+                    .clone()
+                    .unwrap_or(Cow::Borrowed(strings.enter_date())),
+                Part::Time => self
+                    .time_label
+                    .clone()
+                    .unwrap_or(Cow::Borrowed(strings.enter_time())),
             };
 
             let control = self.control(state, part);
@@ -889,20 +924,13 @@ mod parsed {
                 control
             };
 
-            let mut column = Column::new()
-                .spacing(appearance::spacing().xs)
-                .align_x(self.direction.start())
-                .push(styled_text(label, typography::BODY_MEDIUM).class(TextClass::Variant))
-                .push(field);
-
-            if let Some(error) = error {
-                column = column.push(
-                    container(styled_text(error, typography::BODY_SMALL).class(TextClass::Error))
-                        .padding([0.0, appearance::spacing().md]),
-                );
-            }
-
-            column.into()
+            field_label::field_label(label, field)
+                .error(self.visible_error(state, part))
+                .enabled(self.enabled())
+                .on_blur_maybe(self.on_blur.as_ref().map(|on_blur| Msg::App(on_blur(part))))
+                .open(self.open == Some(part))
+                .direction(self.direction)
+                .into()
         }
 
         /// The whole entry.
@@ -981,7 +1009,7 @@ mod parsed {
             mut self,
             on_error_change: impl Fn(Option<String>) -> Message + 'a,
         ) -> Self {
-            self.spec.on_error = Some(Box::new(on_error_change));
+            self.spec.on_error = Some(Box::new(move |(_, error)| on_error_change(error)));
             self
         }
 
@@ -999,6 +1027,33 @@ mod parsed {
         #[must_use]
         pub fn selectable(mut self, selectable: impl Fn(Date) -> bool + 'a) -> Self {
             self.spec.date.selectable = Some(Rc::new(selectable));
+            self
+        }
+
+        /// Shows `error` below the field and outlines it in the error tone,
+        /// unless the text has an error of its own to show. `None` clears
+        /// it.
+        #[must_use]
+        pub fn error(mut self, error: Option<impl IntoFragment<'a>>) -> Self {
+            self.spec.app_errors[0] = error.map(IntoFragment::into_fragment);
+            self
+        }
+
+        /// Sets the message published when the focus leaves the field and
+        /// its popover.
+        #[must_use]
+        pub fn on_blur(mut self, message: Message) -> Self {
+            self.spec.on_blur = Some(Box::new(move |_| message.clone()));
+            self
+        }
+
+        /// Sets the revision of the value: when it changes, the value of the
+        /// application replaces the text, even one that does not parse.
+        /// [`FormState::revision`](crate::widget::form::FormState::revision)
+        /// changes on a reset.
+        #[must_use]
+        pub fn revision(mut self, revision: u64) -> Self {
+            self.spec.revision = revision;
             self
         }
 
@@ -1101,7 +1156,34 @@ mod parsed {
             mut self,
             on_error_change: impl Fn(Option<String>) -> Message + 'a,
         ) -> Self {
-            self.spec.on_error = Some(Box::new(on_error_change));
+            self.spec.on_error = Some(Box::new(move |(_, error)| on_error_change(error)));
+            self
+        }
+
+        /// Shows `error` below the field and outlines it in the error tone,
+        /// unless the text has an error of its own to show. `None` clears
+        /// it.
+        #[must_use]
+        pub fn error(mut self, error: Option<impl IntoFragment<'a>>) -> Self {
+            self.spec.app_errors[1] = error.map(IntoFragment::into_fragment);
+            self
+        }
+
+        /// Sets the message published when the focus leaves the field and
+        /// its popover.
+        #[must_use]
+        pub fn on_blur(mut self, message: Message) -> Self {
+            self.spec.on_blur = Some(Box::new(move |_| message.clone()));
+            self
+        }
+
+        /// Sets the revision of the value: when it changes, the value of the
+        /// application replaces the text, even one that does not parse.
+        /// [`FormState::revision`](crate::widget::form::FormState::revision)
+        /// changes on a reset.
+        #[must_use]
+        pub fn revision(mut self, revision: u64) -> Self {
+            self.spec.revision = revision;
             self
         }
 
@@ -1184,17 +1266,20 @@ mod parsed {
     }
 
     /// A date entry and a time entry side by side, showing `value` and
-    /// reporting one combined value; an empty time means midnight. The
-    /// calendar marks `today`.
+    /// reporting one combined value, whose time is `None` while its field is
+    /// empty. The calendar marks `today`.
     ///
     /// A new value is published only while both fields parse, and `None`
     /// without a date. Without [`DateTimeEntry::on_change`] both fields are
     /// disabled.
     pub fn date_time_entry<'a, Message: Clone + 'a>(
         today: Date,
-        value: Option<(Date, Time)>,
+        value: Option<(Date, Option<Time>)>,
     ) -> DateTimeEntry<'a, Message> {
-        let value = (value.map(|(date, _)| date), value.map(|(_, time)| time));
+        let value = (
+            value.map(|(date, _)| date),
+            value.and_then(|(_, time)| time),
+        );
 
         DateTimeEntry {
             spec: Spec::new(Kind::DateTime, today, value),
@@ -1207,23 +1292,57 @@ mod parsed {
         #[must_use]
         pub fn on_change(
             mut self,
-            on_change: impl Fn(Option<(Date, Time)>) -> Message + 'a,
+            on_change: impl Fn(Option<(Date, Option<Time>)>) -> Message + 'a,
         ) -> Self {
             self.spec.on_change = Some(Box::new(move |(date, time)| {
-                on_change(date.map(|date| (date, time.unwrap_or(Time::MIDNIGHT))))
+                on_change(date.map(|date| (date, time)))
             }));
             self
         }
 
-        /// Sets the function that turns the error of the date field, or
-        /// else of the time field, into a message when either stops
-        /// parsing, and `None` when both parse.
+        /// Sets the function that turns a part and its error message, when
+        /// its text stops parsing, or `None`, when it parses again, into a
+        /// message.
         #[must_use]
         pub fn on_error_change(
             mut self,
-            on_error_change: impl Fn(Option<String>) -> Message + 'a,
+            on_error_change: impl Fn(Part, Option<String>) -> Message + 'a,
         ) -> Self {
-            self.spec.on_error = Some(Box::new(on_error_change));
+            self.spec.on_error = Some(Box::new(move |(part, error)| on_error_change(part, error)));
+            self
+        }
+
+        /// Shows `error` below the date field and outlines it in the error
+        /// tone, unless the text has an error of its own to show.
+        #[must_use]
+        pub fn date_error(mut self, error: Option<impl IntoFragment<'a>>) -> Self {
+            self.spec.app_errors[0] = error.map(IntoFragment::into_fragment);
+            self
+        }
+
+        /// Shows `error` below the time field and outlines it in the error
+        /// tone, unless the text has an error of its own to show.
+        #[must_use]
+        pub fn time_error(mut self, error: Option<impl IntoFragment<'a>>) -> Self {
+            self.spec.app_errors[1] = error.map(IntoFragment::into_fragment);
+            self
+        }
+
+        /// Sets the function that turns the part the focus leaves, with its
+        /// popover, into a message.
+        #[must_use]
+        pub fn on_blur(mut self, on_blur: impl Fn(Part) -> Message + 'a) -> Self {
+            self.spec.on_blur = Some(Box::new(on_blur));
+            self
+        }
+
+        /// Sets the revision of the value: when it changes, the value of the
+        /// application replaces the text, even one that does not parse.
+        /// [`FormState::revision`](crate::widget::form::FormState::revision)
+        /// changes on a reset.
+        #[must_use]
+        pub fn revision(mut self, revision: u64) -> Self {
+            self.spec.revision = revision;
             self
         }
 
@@ -1360,14 +1479,14 @@ mod parsed {
             let mut field = Field::<Date>::default();
             let march = Date::new(2026, 3, 1);
 
-            assert!(field.sync(&rules, Some(march), None));
+            assert!(field.sync(&rules, Some(march)));
             assert_eq!(field.draft, "03/01/2026");
 
             field.input(&rules, "3/2/2026".to_owned());
-            assert!(!field.sync(&rules, Some(Date::new(2026, 3, 2)), None));
+            assert!(!field.sync(&rules, Some(Date::new(2026, 3, 2))));
             assert_eq!(field.draft, "3/2/2026");
 
-            assert!(field.sync(&rules, Some(Date::new(2026, 4, 1)), None));
+            assert!(field.sync(&rules, Some(Date::new(2026, 4, 1))));
             assert_eq!(field.draft, "04/01/2026");
         }
     }
@@ -1420,6 +1539,9 @@ pub struct SegmentedEntry<'a, Message> {
     segments: Vec<Segment<'a>>,
     values: Vec<String>,
     delimiter: String,
+    label: Option<Cow<'a, str>>,
+    error: Option<Cow<'a, str>>,
+    on_blur: Option<Message>,
     on_change: Option<Box<dyn Fn(Vec<String>) -> Message + 'a>>,
     direction: ReadingDirection,
 }
@@ -1441,6 +1563,9 @@ pub fn segmented_entry<'a, Message>(
         segments,
         values,
         delimiter: ".".to_owned(),
+        label: None,
+        error: None,
+        on_blur: None,
         on_change: None,
         direction: ReadingDirection::default(),
     }
@@ -1452,6 +1577,28 @@ impl<'a, Message> SegmentedEntry<'a, Message> {
     #[must_use]
     pub fn delimiter(mut self, delimiter: impl Into<String>) -> Self {
         self.delimiter = delimiter.into();
+        self
+    }
+
+    /// Shows `label` above the segments.
+    #[must_use]
+    pub fn label(mut self, label: impl IntoFragment<'a>) -> Self {
+        self.label = Some(label.into_fragment());
+        self
+    }
+
+    /// Shows `error` below the segments and outlines them in the error tone.
+    /// `None` clears it.
+    #[must_use]
+    pub fn error(mut self, error: Option<impl IntoFragment<'a>>) -> Self {
+        self.error = error.map(IntoFragment::into_fragment);
+        self
+    }
+
+    /// Sets the message published when the focus leaves every segment.
+    #[must_use]
+    pub fn on_blur(mut self, message: Message) -> Self {
+        self.on_blur = Some(message);
         self
     }
 
@@ -1803,12 +1950,15 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Segments<'_, Message> {
     }
 }
 
-impl<'a, Message: 'a> From<SegmentedEntry<'a, Message>> for Element<'a, Message> {
+impl<'a, Message: Clone + 'a> From<SegmentedEntry<'a, Message>> for Element<'a, Message> {
     fn from(entry: SegmentedEntry<'a, Message>) -> Self {
         let SegmentedEntry {
             segments,
             values,
             delimiter,
+            label,
+            error,
+            on_blur,
             on_change,
             direction,
         } = entry;
@@ -1828,6 +1978,11 @@ impl<'a, Message: 'a> From<SegmentedEntry<'a, Message>> for Element<'a, Message>
 
             let mut input =
                 iced::widget::text_input(segment.hint.as_deref().unwrap_or_default(), value)
+                    .class(if error.is_some() {
+                        InputClass::Error
+                    } else {
+                        InputClass::Default
+                    })
                     .padding(Padding {
                         top: vertical,
                         bottom: vertical,
@@ -1866,14 +2021,21 @@ impl<'a, Message: 'a> From<SegmentedEntry<'a, Message>> for Element<'a, Message>
         let row = Row::from_vec(children).align_y(Alignment::Center).into();
         let advance = advance_character(&delimiter);
 
-        Element::new(Segments {
+        let control = Element::new(Segments {
             row,
             segments,
             values,
             advance,
             on_change,
             direction,
-        })
+        });
+
+        field_label::surround(label, control)
+            .error(error)
+            .enabled(enabled)
+            .on_blur_maybe(on_blur)
+            .direction(direction)
+            .into()
     }
 }
 

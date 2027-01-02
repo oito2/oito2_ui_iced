@@ -34,7 +34,7 @@ Os padrões que todos os componentes compartilham, a partir de `apps/showcase/as
 
 ## Componentes, Extras e Arquivos
 
-104 páginas de componentes do `oito2_ui_iced`, quatro do `oito2_ui_iced_extras` e duas do `oito2_ui_iced_files`. [Componentes](./components.md) lista todas com seus módulos Rust.
+106 páginas de componentes do `oito2_ui_iced`, quatro do `oito2_ui_iced_extras` e duas do `oito2_ui_iced_files`. [Componentes](./components.md) lista todas com seus módulos Rust.
 
 ## Utilitários
 

@@ -227,7 +227,7 @@ const OUTSIDE: Point = Point::new(470.0, 470.0);
 enum Message {
     Date(Option<Date>),
     Time(Option<Time>),
-    DateTime(Option<(Date, Time)>),
+    DateTime(Option<(Date, Option<Time>)>),
     Error(Option<String>),
     Open(bool),
     OpenPart(Option<Part>),
@@ -586,7 +586,7 @@ fn the_clock_button_opens_hour_and_minute_entries() {
 
 /// A date and time entry.
 struct DateTimeModel {
-    value: Option<(Date, Time)>,
+    value: Option<(Date, Option<Time>)>,
     errors: Vec<Option<String>>,
     open: Option<Part>,
 }
@@ -599,7 +599,7 @@ impl Model for DateTimeModel {
             .limits(day(2020, 1, 1), day(2030, 12, 31))
             .open(self.open)
             .on_change(Message::DateTime)
-            .on_error_change(Message::Error)
+            .on_error_change(|_, error| Message::Error(error))
             .on_open_change(Message::OpenPart)
             .date_id("date")
             .time_id("time")
@@ -634,12 +634,12 @@ fn a_date_time_entry_combines_both_fields() {
 
     ui.click_at(date.center());
     ui.type_text("06/01/2026");
-    assert_eq!(ui.model.value, Some((day(2026, 6, 1), Time::MIDNIGHT)));
+    assert_eq!(ui.model.value, Some((day(2026, 6, 1), None)));
     assert!(!ui.shows("12:00 AM"), "an empty time stays empty");
 
     ui.click_at(time_input.center());
     ui.type_text("08:30");
-    assert_eq!(ui.model.value, Some((day(2026, 6, 1), time(8, 30))));
+    assert_eq!(ui.model.value, Some((day(2026, 6, 1), Some(time(8, 30)))));
 }
 
 #[test]
@@ -668,7 +668,7 @@ fn a_date_time_entry_stays_quiet_while_a_field_is_invalid() {
     ui.replace_text("08:30");
     ui.key(Named::Enter);
     assert_eq!(ui.model.errors.last(), Some(&None));
-    assert_eq!(ui.model.value, Some((day(2026, 7, 1), time(8, 30))));
+    assert_eq!(ui.model.value, Some((day(2026, 7, 1), Some(time(8, 30)))));
 }
 
 #[test]
@@ -829,11 +829,14 @@ fn catalog() -> Element<'static, Message> {
                 .width(200),
         ]
         .spacing(16),
-        entries::date_time_entry(day(2026, 10, 20), Some((day(2026, 10, 23), time(9, 30))))
-            .localizations(&pt)
-            .on_change(Message::DateTime)
-            .on_open_change(Message::OpenPart)
-            .width(456),
+        entries::date_time_entry(
+            day(2026, 10, 20),
+            Some((day(2026, 10, 23), Some(time(9, 30))))
+        )
+        .localizations(&pt)
+        .on_change(Message::DateTime)
+        .on_open_change(Message::OpenPart)
+        .width(456),
         row![
             entries::date_entry::<Message>(day(2026, 10, 20), Some(day(2026, 10, 23)))
                 .label("Disabled")
@@ -962,7 +965,7 @@ fn a_text_segment_fits_wide_letters() {
 
 #[test]
 fn the_afternoon_picked_before_a_date_stays_in_the_text() {
-    type State = (Option<(Date, Time)>, Option<entries::Part>);
+    type State = (Option<(Date, Option<Time>)>, Option<entries::Part>);
 
     let mut ui: crate::live::Live<State, Message> = crate::live::Live::new(
         (520.0, 400.0),
@@ -996,5 +999,5 @@ fn the_afternoon_picked_before_a_date_stays_in_the_text() {
     let date = ui.find(selector::id("date")).expect("the date").center();
     ui.click(date);
     ui.typewrite("6/12/2025");
-    assert_eq!(ui.state.0, Some((day(2025, 6, 12), time(12, 0))));
+    assert_eq!(ui.state.0, Some((day(2025, 6, 12), Some(time(12, 0)))));
 }

@@ -272,8 +272,10 @@ catalog! {
         editable_label => EditableLabel, "EditableLabel";
         expandable => Expandable, "Expandable";
         expansion_panel => ExpansionPanel, "ExpansionPanel";
+        field_label => FieldLabel, "FieldLabel";
         floating_panel => FloatingPanel, "FloatingPanel";
         focus_border => FocusBorder, "FocusBorder";
+        form => Form, "Form";
         header_bar => HeaderBar, "HeaderBar";
         highlighted_text => HighlightedText, "HighlightedText";
         hover_card => HoverCard, "HoverCard";

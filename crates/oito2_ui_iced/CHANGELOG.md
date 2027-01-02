@@ -56,9 +56,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A `choice_chip_bar` scrolls to the chip that becomes selected.
 - The labels of tabs, sidebars, navigation rails and status bars end with an ellipsis where they do not fit, and so do the titles and descriptions of steps, after two lines.
 - The card of a tour goes to the first side of the target where it fits whole, or to the middle of the window without its arrow. It no longer shrinks: a long description scrolls, and the buttons stay in view.
+- The label of a field is in the stronger style of the specification, `LABEL_LARGE`, and dimmed while the field is disabled.
+- The time of a `date_time_entry` is an `Option<Time>`: an empty time is `None`, no longer midnight. Its `on_error_change` takes the `Part` whose text stops or starts parsing.
+- `PinEntry::error` takes the text to show below the cells, in place of a `bool`; an empty text only outlines them.
+- `tags_field` and `segmented_entry` need messages that are `Clone`.
 
 ### Fixed
 
+- A press on a field takes the focus from another field after it, which kept it too.
 - The long labels of tabs that share the width of the bar no longer run over the other tabs.
 - The shadows of `scroll_area` cover rows with a background; the list of `master_detail` and the navigation rails show them too.
 - Choosing AM or PM in a `date_time_entry` without a date changes the time in the field.
@@ -135,6 +140,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `widget::form`: `FormState` keeps the values of a form, decides when each error shows, submits, resets and tells whether there are unsaved changes; `error_summary` lists the errors left, each with a link that focuses its field and scrolls it into view.
+- `widget::field_label`, the label, helper and error text around any control.
+- `error` and `on_blur` in every field: text, password, search, number, PIN, tags, autocomplete, select, date picker, date, time, date and time, and segmented entries. `select`, `search_field` and `segmented_entry` also have `label`.
+- `revision` in the date and time entries, which drops a text that makes no value.
 - `widget::sidebar_scaffold`: a window with a sidebar beside its content, or in a drawer when it is narrow or with touch.
 - `floating_panel::PanelState::fit`: a rectangle whole inside an area.
 - `adaptation::AdaptiveComponent`: the width and the input at which a menu bar, a header bar, a sidebar, the shortcuts help, a pagination, a property list, a command search and an account switcher take their form for little room.

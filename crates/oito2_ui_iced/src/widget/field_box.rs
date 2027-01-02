@@ -116,6 +116,7 @@ pub(crate) fn framed<'a, Message: 'a>(
             .push(decorations)
             .width(Length::Fill),
     )
+    .yields_focus()
     .into()
 }
 

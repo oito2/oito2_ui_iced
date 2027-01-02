@@ -108,6 +108,8 @@ where
         id: None,
         label: None,
         helper: None,
+        error: None,
+        on_blur: None,
         width: Length::Fill,
         options_max_height: OPTIONS_MAX_HEIGHT,
         options_width: None,
@@ -127,6 +129,8 @@ pub struct Autocomplete<'a, T, Message> {
     id: Option<Id>,
     label: Option<String>,
     helper: Option<String>,
+    error: Option<String>,
+    on_blur: Option<Message>,
     width: Length,
     options_max_height: f32,
     options_width: Option<f32>,
@@ -188,10 +192,25 @@ where
         self
     }
 
-    /// Shows `helper` below the field.
+    /// Shows `helper` below the field while it has no error.
     #[must_use]
     pub fn helper(mut self, helper: impl Into<String>) -> Self {
         self.helper = Some(helper.into());
+        self
+    }
+
+    /// Shows `error` below the field, in place of the helper, and outlines
+    /// the field in the error tone. `None` clears it.
+    #[must_use]
+    pub fn error(mut self, error: Option<impl Into<String>>) -> Self {
+        self.error = error.map(Into::into);
+        self
+    }
+
+    /// Sets the message published when the focus leaves the field.
+    #[must_use]
+    pub fn on_blur(mut self, message: Message) -> Self {
+        self.on_blur = Some(message);
         self
     }
 
@@ -290,8 +309,9 @@ where
             let labels = Rc::clone(&labels);
 
             Box::new(move |key| {
-                let mut input =
-                    text_field::text_field(&field.placeholder, &field.value).width(field.width);
+                let mut input = text_field::text_field(&field.placeholder, &field.value)
+                    .error(field.error.clone())
+                    .width(field.width);
 
                 if let Some(on_input) = &field.on_input {
                     let on_input = Rc::clone(on_input);
@@ -304,6 +324,10 @@ where
 
                 if let Some(id) = &field.id {
                     input = input.id(id.clone());
+                }
+
+                if let Some(message) = &field.on_blur {
+                    input = input.on_blur(Inner::App(message.clone()));
                 }
 
                 if let Some(label) = &field.label {

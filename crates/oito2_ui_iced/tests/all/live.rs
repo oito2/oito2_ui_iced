@@ -22,6 +22,7 @@ use std::time::{Duration, Instant};
 use iced::advanced::clipboard::{Clipboard, Kind};
 use iced::advanced::input_method::InputMethod;
 use iced::advanced::renderer::Headless;
+use iced::advanced::widget::operation::Outcome;
 use iced::advanced::widget::operation::{self, Operation};
 use iced::keyboard::{self, Modifiers, key::Named};
 use iced::widget::Space;
@@ -172,6 +173,22 @@ impl<S, M> Live<S, M> {
         }
 
         self.rebuild();
+    }
+
+    /// Runs `operation` and the operations it chains.
+    pub fn operate(&mut self, operation: impl Operation<()> + 'static) {
+        let mut next: Option<Box<dyn Operation<()>>> = Some(Box::new(operation));
+
+        while let Some(mut operation) = next.take() {
+            self.ui
+                .as_mut()
+                .expect("the interface")
+                .operate(&self.renderer, operation.as_mut());
+
+            if let Outcome::Chain(chained) = operation.finish() {
+                next = Some(chained);
+            }
+        }
     }
 
     /// The bounds of what `selector` finds.

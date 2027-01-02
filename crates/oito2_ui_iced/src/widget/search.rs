@@ -91,6 +91,9 @@ pub fn search_field<'a, Message: Clone + 'a>(
         value: value.to_owned(),
         placeholder: Cow::Borrowed(localizations.search()),
         clear_label: localizations.clear_text(),
+        label: None,
+        error: None,
+        on_blur: None,
         on_input: None,
         on_submit: None,
         on_clear: None,
@@ -106,6 +109,9 @@ pub struct SearchField<'a, Message> {
     value: String,
     placeholder: Cow<'a, str>,
     clear_label: &'static str,
+    label: Option<Cow<'a, str>>,
+    error: Option<Cow<'a, str>>,
+    on_blur: Option<Message>,
     on_input: Option<Rc<dyn Fn(String) -> Message + 'a>>,
     on_submit: Option<Message>,
     on_clear: Option<Message>,
@@ -150,6 +156,28 @@ impl<'a, Message: Clone + 'a> SearchField<'a, Message> {
     #[must_use]
     pub fn placeholder(mut self, placeholder: impl IntoFragment<'a>) -> Self {
         self.placeholder = placeholder.into_fragment();
+        self
+    }
+
+    /// Shows `label` above the field.
+    #[must_use]
+    pub fn label(mut self, label: impl IntoFragment<'a>) -> Self {
+        self.label = Some(label.into_fragment());
+        self
+    }
+
+    /// Shows `error` below the field and outlines it in the error tone.
+    /// `None` clears it.
+    #[must_use]
+    pub fn error(mut self, error: Option<impl IntoFragment<'a>>) -> Self {
+        self.error = error.map(IntoFragment::into_fragment);
+        self
+    }
+
+    /// Sets the message published when the focus leaves the field.
+    #[must_use]
+    pub fn on_blur(mut self, message: Message) -> Self {
+        self.on_blur = Some(message);
         self
     }
 
@@ -222,7 +250,16 @@ impl<'a, Message: Clone + 'a> From<SearchField<'a, Message>> for Element<'a, Mes
 
         let mut input = text_field::text_field(&field.placeholder, &field.value)
             .leading(lucide::SEARCH)
+            .error(field.error)
             .width(field.width);
+
+        if let Some(label) = field.label {
+            input = input.label(label);
+        }
+
+        if let Some(message) = field.on_blur {
+            input = input.on_blur(Msg::App(message));
+        }
 
         if let Some(on_input) = &field.on_input {
             let on_input = Rc::clone(on_input);

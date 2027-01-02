@@ -39,7 +39,7 @@ pub struct State {
     date_open: bool,
     time: Option<Time>,
     time_open: bool,
-    date_time: Option<(Date, Time)>,
+    date_time: Option<(Date, Option<Time>)>,
     date_time_open: Option<Part>,
     meeting: Option<Date>,
     meeting_open: bool,
@@ -77,7 +77,7 @@ pub enum Message {
     /// The time popover opened or closed.
     TimeOpen(bool),
     /// The date and time entry changed.
-    DateTime(Option<(Date, Time)>),
+    DateTime(Option<(Date, Option<Time>)>),
     /// A popover of the date and time entry opened, or both closed.
     DateTimeOpen(Option<Part>),
     /// The meeting day changed.
@@ -181,7 +181,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
                     state.date_time.map_or_else(none, |(date, time)| format!(
                         "{} {}",
                         l10n.compact_date(date),
-                        l10n.time_of_day(time, true)
+                        time.map_or_else(none, |time| l10n.time_of_day(time, true))
                     ))
                 )),
             ]
@@ -256,8 +256,8 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
             doc::subheading("Date and time"),
             doc::prose(
                 "`date_time_entry` puts a date entry and a time entry side by side and \
-                 reports one value; an empty time means midnight, and without a date the \
-                 value is `None`. `on_change` waits while either field holds invalid text. \
+                 reports one value, whose time is `None` while its field is empty; without a date \
+                 the value is `None`. `on_change` waits while either field holds invalid text. \
                  `open` takes the `Part` whose popover shows, or `None`.",
             ),
             date_time,

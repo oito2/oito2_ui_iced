@@ -42,8 +42,10 @@ Todas as páginas de componentes do catálogo do showcase (`apps/showcase/src/ca
 | EditableLabel | `widget::editable_label` | `editable_label` |
 | Expandable | `widget::expandable` | `expandable`, `expandable_with` |
 | ExpansionPanel | `widget::expandable` | `expansion_panel`, `set_expanded` |
+| FieldLabel | `widget::field_label` | `field_label` |
 | FloatingPanel | `widget::floating_panel` | `floating_panel`, `PanelState` |
 | FocusBorder | `focus` | `ring`, `focusable` |
+| Form | `widget::form` | `Form`, `FormState`, `error_summary`, `required` |
 | HeaderBar | `window` | `header_bar`, `header_search` |
 | HighlightedText | `widget::highlighted_text` | `highlighted_text`, `matches` |
 | HoverCard | `widget::hover_card` | `hover_card` |

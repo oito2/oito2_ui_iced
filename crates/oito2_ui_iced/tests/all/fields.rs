@@ -389,7 +389,7 @@ fn a_date_and_time_are_mirrored_in_right_to_left_text() {
             focus::navigation(
                 entries::date_time_entry(
                     Date::new(2026, 1, 1).expect("date"),
-                    Date::new(2026, 3, 5).zip(Time::new(10, 30)),
+                    Date::new(2026, 3, 5).map(|date| (date, Time::new(10, 30))),
                 )
                 .direction(ReadingDirection::RightToLeft)
                 .date_id("date")

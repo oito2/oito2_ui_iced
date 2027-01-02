@@ -916,6 +916,7 @@ fn text_field<'a, Message: Clone + 'a>(
         IcedElement::new(FocusWatch {
             content: input.into(),
             on_blur: Msg::Own(Own::Submit(field)),
+            held: false,
         })
     } else {
         exclude_focus(input)

@@ -14,7 +14,7 @@ Também não havia um design system Material 3 completo para o Iced: os widgets 
 
 - Leva a identidade do OITO2 ao Iced: os mesmos tokens, papéis de cor, presets, regras de contraste, strings e chrome da janela dos outros SDKs, conferidos pelos testes com os vetores de conformidade da especificação.
 - Estiliza todo widget nativo do Iced por meio de um único `Theme`, então widgets nativos e do OITO2 se misturam.
-- Adiciona 104 componentes principais, de botões e campos a barras laterais, barras de menus, árvores e tours, cada um com foco de teclado e navegação por Tab.
+- Adiciona 106 componentes principais, de botões e campos a barras laterais, barras de menus, árvores e tours, cada um com foco de teclado e navegação por Tab.
 - Desenha o chrome da janela no lado do cliente no estilo do GNOME, KDE (Breeze), Xfce (Xfwm), COSMIC, Windows e macOS, ou deixa a barra de título com o sistema onde esse é o costume, e acompanha as configurações do desktop ao vivo.
 
 ## Por que Iced

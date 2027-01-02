@@ -59,7 +59,7 @@ use iced::keyboard::{self, key};
 #[cfg(feature = "svg")]
 use iced::widget::text::IntoFragment;
 #[cfg(feature = "svg")]
-use iced::widget::{Column, text_input};
+use iced::widget::text_input;
 #[cfg(feature = "svg")]
 use iced::{Event, Length, Point, Rectangle, alignment, mouse};
 
@@ -70,11 +70,9 @@ use super::helpers::{ReadingDirection, WHEEL_LINE};
 #[cfg(feature = "svg")]
 use super::host::{Context, Effects, Host, Msg, Reconcile, Signal, Situation};
 #[cfg(feature = "svg")]
-use super::{button, styled_text};
+use super::{button, field_label};
 #[cfg(feature = "svg")]
 use crate::Element;
-#[cfg(feature = "svg")]
-use crate::appearance;
 #[cfg(feature = "svg")]
 use crate::density;
 #[cfg(feature = "svg")]
@@ -83,10 +81,6 @@ use crate::format::{Format, round};
 use crate::icon::lucide;
 #[cfg(feature = "svg")]
 use crate::l10n::Localizations;
-#[cfg(feature = "svg")]
-use crate::theme::text::Class as TextClass;
-#[cfg(feature = "svg")]
-use crate::tokens::typography;
 
 /// The most decimal places an entry shows.
 pub const MAX_DECIMALS: usize = 20;
@@ -124,6 +118,8 @@ pub fn number_entry<'a, Message: Clone + 'a>(
         decrease_label: localizations.decrease(),
         increase_label: localizations.increase(),
         label: None,
+        error: None,
+        on_blur: None,
         placeholder: String::new(),
         id: None,
         width: Length::Fill,
@@ -170,6 +166,8 @@ pub struct NumberEntry<'a, Message> {
     decrease_label: &'static str,
     increase_label: &'static str,
     label: Option<Cow<'a, str>>,
+    error: Option<Cow<'a, str>>,
+    on_blur: Option<Message>,
     placeholder: String,
     id: Option<Id>,
     width: Length,
@@ -223,6 +221,21 @@ impl<'a, Message: Clone + 'a> NumberEntry<'a, Message> {
     #[must_use]
     pub fn label(mut self, label: impl IntoFragment<'a>) -> Self {
         self.label = Some(label.into_fragment());
+        self
+    }
+
+    /// Shows `error` below the field and outlines it in the error tone.
+    /// `None` clears it.
+    #[must_use]
+    pub fn error(mut self, error: Option<impl IntoFragment<'a>>) -> Self {
+        self.error = error.map(IntoFragment::into_fragment);
+        self
+    }
+
+    /// Sets the message published when the focus leaves the field.
+    #[must_use]
+    pub fn on_blur(mut self, message: Message) -> Self {
+        self.on_blur = Some(message);
         self
     }
 
@@ -619,6 +632,8 @@ impl<'a, Message: Clone + 'a> From<NumberEntry<'a, Message>> for Element<'a, Mes
         let decrease_label = entry.decrease_label;
         let increase_label = entry.increase_label;
         let label = entry.label;
+        let error = entry.error;
+        let on_blur = entry.on_blur;
         let placeholder = entry.placeholder;
         let id = entry.id;
         let width = entry.width;
@@ -656,25 +671,20 @@ impl<'a, Message: Clone + 'a> From<NumberEntry<'a, Message>> for Element<'a, Mes
                         .then_some(Msg::Own(Entry::Step(true))),
                 );
 
-            let mut column = Column::new()
-                .spacing(appearance::spacing().xs)
+            let control = field_box::control(
+                input,
+                0.0,
+                vec![decrease.into(), increase.into()],
+                error.is_some(),
+                direction,
+            );
+
+            field_label::surround(label.clone(), control)
+                .error(error.clone())
+                .enabled(logic.enabled())
+                .on_blur_maybe(on_blur.clone().map(Msg::App))
+                .direction(direction)
                 .width(width)
-                .align_x(direction.start());
-
-            if let Some(label) = &label {
-                column = column.push(
-                    styled_text(label.clone(), typography::BODY_MEDIUM).class(TextClass::Variant),
-                );
-            }
-
-            column
-                .push(field_box::control(
-                    input,
-                    0.0,
-                    vec![decrease.into(), increase.into()],
-                    false,
-                    direction,
-                ))
                 .into()
         };
 

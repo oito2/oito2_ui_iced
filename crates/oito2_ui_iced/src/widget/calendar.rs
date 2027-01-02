@@ -79,7 +79,7 @@ use iced::advanced::{Clipboard, Shell, overlay, renderer, text};
 use iced::font::Weight;
 use iced::keyboard::{self, key};
 use iced::widget::text::IntoFragment;
-use iced::widget::{Column, Row, button as iced_button, container};
+use iced::widget::{Row, button as iced_button, container};
 use iced::{
     Alignment, Background, Border, Color, Element as IcedElement, Event, Length, Padding, Pixels,
     Rectangle, Size, Vector, alignment, mouse, touch,
@@ -87,7 +87,7 @@ use iced::{
 
 use super::helpers::{ReadingDirection, Side};
 use super::host::{Effects, Host, Msg, Reconcile, Signal};
-use super::{button, focusable, popover, styled_text};
+use super::{button, field_label, focusable, popover, styled_text};
 use crate::appearance;
 use crate::date::Date;
 use crate::icon::{icon, lucide};
@@ -1319,6 +1319,8 @@ pub struct DatePicker<'a, Message> {
     open: bool,
     on_open_change: Option<Callback<'a, bool, Message>>,
     label: Option<Cow<'a, str>>,
+    error: Option<Cow<'a, str>>,
+    on_blur: Option<Message>,
     placeholder: Option<Cow<'a, str>>,
     selectable: Option<Predicate<'a>>,
     week_numbers: bool,
@@ -1349,6 +1351,8 @@ pub fn date_picker<'a, Message>(today: Date) -> DatePicker<'a, Message> {
         open: false,
         on_open_change: None,
         label: None,
+        error: None,
+        on_blur: None,
         placeholder: None,
         selectable: None,
         week_numbers: false,
@@ -1420,6 +1424,21 @@ impl<'a, Message> DatePicker<'a, Message> {
         self
     }
 
+    /// Shows `error` below the field and outlines it in the error tone.
+    /// `None` clears it.
+    #[must_use]
+    pub fn error(mut self, error: Option<impl IntoFragment<'a>>) -> Self {
+        self.error = error.map(IntoFragment::into_fragment);
+        self
+    }
+
+    /// Sets the message published when the focus leaves the field.
+    #[must_use]
+    pub fn on_blur(mut self, message: Message) -> Self {
+        self.on_blur = Some(message);
+        self
+    }
+
     /// Sets the text shown while nothing is picked (the localized date
     /// format hint by default).
     #[must_use]
@@ -1474,8 +1493,9 @@ impl<'a, Message> DatePicker<'a, Message> {
 }
 
 /// The style of the date picker field: the fill and outline of the text
-/// fields, with the hover and press overlays of a button.
-fn field_style(theme: &Theme, status: iced_button::Status) -> iced_button::Style {
+/// fields, with the hover and press overlays of a button, and the outline
+/// in the error tone with an `error`.
+fn field_style(theme: &Theme, status: iced_button::Status, error: bool) -> iced_button::Style {
     let roles = theme.roles();
     let background = roles.surface_container_high;
 
@@ -1496,6 +1516,12 @@ fn field_style(theme: &Theme, status: iced_button::Status) -> iced_button::Style
             roles.on_surface.scale_alpha(DISABLED_CONTENT_OPACITY),
             roles.on_surface.scale_alpha(DISABLED_CONTAINER_OPACITY),
         ),
+    };
+
+    let outline = if error && status != iced_button::Status::Disabled {
+        roles.semantic.error_text
+    } else {
+        outline
     };
 
     iced_button::Style {
@@ -1522,6 +1548,8 @@ impl<'a, Message: Clone + 'a> From<DatePicker<'a, Message>> for Element<'a, Mess
             open,
             on_open_change,
             label,
+            error,
+            on_blur,
             placeholder,
             selectable,
             week_numbers,
@@ -1597,12 +1625,13 @@ impl<'a, Message: Clone + 'a> From<DatePicker<'a, Message>> for Element<'a, Mess
             parts.reverse();
         }
 
+        let has_error = error.is_some();
         let field = iced_button(
             Row::from_vec(parts)
                 .width(Length::Fill)
                 .height(Length::Fixed(height)),
         )
-        .style(field_style)
+        .style(move |theme, status| field_style(theme, status, has_error))
         .padding(0)
         .width(Length::Fill)
         .on_press_maybe(toggle);
@@ -1664,17 +1693,16 @@ impl<'a, Message: Clone + 'a> From<DatePicker<'a, Message>> for Element<'a, Mess
             anchor = anchor.on_dismiss(Msg::App(close));
         }
 
-        let mut column = Column::new().spacing(appearance::spacing().xs).width(width);
-
-        if let Some(label) = label {
-            column =
-                column.push(styled_text(label, typography::BODY_MEDIUM).class(TextClass::Variant));
-        }
-
-        column = column.push(anchor);
+        let field = field_label::surround(label, anchor)
+            .error(error)
+            .enabled(enabled)
+            .on_blur_maybe(on_blur.map(Msg::App))
+            .open(open)
+            .direction(direction)
+            .width(width);
 
         Host::fixed(
-            column.into(),
+            field.into(),
             move |_: &mut (), signal, effects: &mut Effects<Message>| {
                 if let Signal::After(
                     Event::Keyboard(keyboard::Event::KeyPressed {

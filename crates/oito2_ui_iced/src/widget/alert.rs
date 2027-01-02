@@ -81,6 +81,7 @@ pub struct Alert<'a, Message> {
     kind: InfoType,
     title: Option<Cow<'a, str>>,
     message: Option<Cow<'a, str>>,
+    content: Option<Element<'a, Message>>,
     icon: Option<Element<'a, Message>>,
     actions: Vec<Element<'a, Message>>,
     dismiss: Option<(&'static str, Message)>,
@@ -94,6 +95,7 @@ pub fn alert<'a, Message>(kind: InfoType) -> Alert<'a, Message> {
         kind,
         title: None,
         message: None,
+        content: None,
         icon: None,
         actions: Vec::new(),
         dismiss: None,
@@ -116,6 +118,12 @@ impl<'a, Message: Clone + 'a> Alert<'a, Message> {
         self
     }
 
+    /// Shows `content` in place of the message.
+    pub(crate) fn content(mut self, content: impl Into<Element<'a, Message>>) -> Self {
+        self.content = Some(content.into());
+        self
+    }
+
     /// Replaces the kind icon; text and icons in it are drawn in the kind
     /// color.
     #[must_use]
@@ -131,9 +139,7 @@ impl<'a, Message: Clone + 'a> Alert<'a, Message> {
     pub fn action(self, label: impl IntoFragment<'a>, on_press: Message) -> Self {
         let kind = self.kind;
         let action = button::text(label)
-            .class(button::Class::Custom(Box::new(move |theme, status| {
-                action_style(kind, theme, status)
-            })))
+            .class(action_class(kind))
             .no_min_width()
             .on_press(on_press);
 
@@ -161,6 +167,29 @@ impl<'a, Message: Clone + 'a> Alert<'a, Message> {
         self.compact = compact;
         self
     }
+}
+
+/// The class of a text button in the readable color of `kind`.
+pub(crate) fn action_class<'a>(kind: InfoType) -> button::Class<'a> {
+    button::Class::Custom(Box::new(move |theme, status| {
+        action_style(kind, theme, status)
+    }))
+}
+
+/// Lines up the labels of the text buttons of `content` with the message of
+/// an alert; the padding of the buttons reaches out toward the icon.
+pub(crate) fn align_text_buttons<'a, Message: 'a>(
+    content: impl Into<Element<'a, Message>>,
+) -> Element<'a, Message> {
+    let shift = appearance::spacing().md;
+
+    place(vec![content.into()], Length::Fill, move |slots, max| {
+        let node = slots.layout(0, Size::new(max.width + shift, max.height));
+        let size = Size::new(max.width, node.size().height);
+
+        layout::Node::with_children(size, vec![node.move_to(Point::new(-shift, 0.0))])
+    })
+    .into()
 }
 
 /// The style of a text button in the readable color of `kind`.
@@ -199,7 +228,8 @@ impl<'a, Message: Clone + 'a> From<Alert<'a, Message>> for Element<'a, Message> 
         let title = alert.title.map(|title| info::kind_title(kind, title));
         let message = alert
             .message
-            .map(|message| styled_text(message, typography::BODY_MEDIUM).into());
+            .map(|message| styled_text(message, typography::BODY_MEDIUM).into())
+            .or(alert.content);
         let leading = info::kind_icon(kind, alert.icon);
         let has_actions = !alert.actions.is_empty();
         let actions = Row::with_children(alert.actions)
@@ -241,19 +271,7 @@ impl<'a, Message: Clone + 'a> From<Alert<'a, Message>> for Element<'a, Message> 
             .width(Length::Fill);
 
         if has_actions {
-            // The label of the first button lines up with the message; its
-            // padding reaches out toward the icon.
-            let shift = spacing.md;
-            let actions = place(
-                vec![actions.wrap().vertical_spacing(spacing.xs).into()],
-                Length::Fill,
-                move |slots, max| {
-                    let node = slots.layout(0, Size::new(max.width + shift, max.height));
-                    let size = Size::new(max.width, node.size().height);
-
-                    layout::Node::with_children(size, vec![node.move_to(Point::new(-shift, 0.0))])
-                },
-            );
+            let actions = align_text_buttons(actions.wrap().vertical_spacing(spacing.xs));
 
             texts = texts.push(container(actions).padding(Padding {
                 top: spacing.xs,

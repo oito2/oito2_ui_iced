@@ -24,10 +24,13 @@ use iced::{Event, Length, Rectangle, Size, Vector, mouse};
 use crate::{Element, Theme};
 
 /// Publishes `on_blur` when the focus leaves `content`, observed on the
-/// next event after it moves.
+/// next event after it moves, or after `held` ends.
 pub(crate) struct FocusWatch<'a, Message> {
     pub(crate) content: Element<'a, Message>,
     pub(crate) on_blur: Message,
+    /// Whether the focus counts as inside the content wherever it is, once
+    /// it was there.
+    pub(crate) held: bool,
 }
 
 impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for FocusWatch<'_, Message> {
@@ -109,6 +112,10 @@ impl<Message: Clone> Widget<Message, Theme, iced::Renderer> for FocusWatch<'_, M
         )
         .unwrap_or(false);
         let was_focused = state.downcast_mut::<bool>();
+
+        if *was_focused && self.held {
+            return;
+        }
 
         if *was_focused && !focused {
             shell.publish(self.on_blur.clone());

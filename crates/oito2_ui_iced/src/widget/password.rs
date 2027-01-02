@@ -125,6 +125,7 @@ pub fn password_field<'a, Message: Clone + 'a>(
         estimator: None,
         on_input: None,
         on_submit: None,
+        on_blur: None,
         id: None,
         width: Length::Fill,
     }
@@ -147,6 +148,7 @@ pub struct PasswordField<'a, Message> {
     estimator: Option<Estimator<'a>>,
     on_input: Option<Rc<dyn Fn(String) -> Message + 'a>>,
     on_submit: Option<Message>,
+    on_blur: Option<Message>,
     id: Option<Id>,
     width: Length,
 }
@@ -165,6 +167,13 @@ impl<'a, Message: Clone + 'a> PasswordField<'a, Message> {
     #[must_use]
     pub fn on_submit(mut self, message: Message) -> Self {
         self.on_submit = Some(message);
+        self
+    }
+
+    /// Sets the message published when the focus leaves the field.
+    #[must_use]
+    pub fn on_blur(mut self, message: Message) -> Self {
+        self.on_blur = Some(message);
         self
     }
 
@@ -421,6 +430,7 @@ impl<'a, Message: Clone + 'a> From<PasswordField<'a, Message>> for Element<'a, M
             estimator,
             on_input,
             on_submit,
+            on_blur,
             id,
             width,
         } = field;
@@ -454,6 +464,10 @@ impl<'a, Message: Clone + 'a> From<PasswordField<'a, Message>> for Element<'a, M
 
             if let Some(message) = &on_submit {
                 input = input.on_submit(Msg::App(message.clone()));
+            }
+
+            if let Some(message) = &on_blur {
+                input = input.on_blur(Msg::App(message.clone()));
             }
 
             if let Some(label) = &label {

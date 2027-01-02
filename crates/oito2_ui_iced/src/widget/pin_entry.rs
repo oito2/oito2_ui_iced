@@ -61,6 +61,7 @@
 //! # }
 //! ```
 
+use std::borrow::Cow;
 use std::rc::Rc;
 
 use iced::advanced::clipboard::Kind;
@@ -70,14 +71,14 @@ use iced::advanced::text::{self, Renderer as _};
 use iced::advanced::widget::operation::{Focusable, Operation, TextInput};
 use iced::advanced::widget::{Id, Tree, Widget, tree};
 use iced::advanced::{Clipboard, Renderer as _, Shell, renderer};
-use iced::widget::text::LineHeight;
+use iced::widget::text::{IntoFragment, LineHeight};
 use iced::widget::text_input;
 use iced::{Border, Event, Length, Padding, Pixels, Point, Rectangle, Size, mouse};
 
 use super::helpers::absorb_without_input_method;
 use super::host::{Effects, Host, Msg, Signal};
 use super::touch_target::touch_target;
-use super::{context_menu, menu};
+use super::{context_menu, field_label, menu};
 use crate::appearance;
 use crate::l10n::Localizations;
 use crate::theme::text_input::Class as InputClass;
@@ -108,7 +109,8 @@ pub fn pin_entry<'a, Message>(value: &str) -> PinEntry<'a, Message> {
         length: DEFAULT_LENGTH,
         numeric: true,
         obscure: false,
-        error: false,
+        error: None,
+        on_blur: None,
         on_change: None,
         on_complete: None,
         id: None,
@@ -124,7 +126,8 @@ pub struct PinEntry<'a, Message> {
     length: usize,
     numeric: bool,
     obscure: bool,
-    error: bool,
+    error: Option<Cow<'a, str>>,
+    on_blur: Option<Message>,
     on_change: Option<OnCode<'a, Message>>,
     on_complete: Option<OnCode<'a, Message>>,
     id: Option<Id>,
@@ -175,10 +178,18 @@ impl<'a, Message> PinEntry<'a, Message> {
         self
     }
 
-    /// Outlines every cell in the error tone.
+    /// Outlines every cell in the error tone and shows `error` below them,
+    /// unless it is empty. `None` clears it.
     #[must_use]
-    pub fn error(mut self, error: bool) -> Self {
-        self.error = error;
+    pub fn error(mut self, error: Option<impl IntoFragment<'a>>) -> Self {
+        self.error = error.map(IntoFragment::into_fragment);
+        self
+    }
+
+    /// Sets the message published when the focus leaves the field.
+    #[must_use]
+    pub fn on_blur(mut self, message: Message) -> Self {
+        self.on_blur = Some(message);
         self
     }
 
@@ -253,38 +264,51 @@ struct PasteState {
 
 impl<'a, Message: Clone + 'a> From<PinEntry<'a, Message>> for Element<'a, Message> {
     fn from(entry: PinEntry<'a, Message>) -> Self {
-        if entry.on_change.is_none() {
-            return cells(entry);
-        }
+        let error = entry.error.clone().filter(|error| !error.is_empty());
+        let on_blur = entry.on_blur.clone();
+        let enabled = entry.on_change.is_some();
 
-        let label = entry.localizations.paste();
-
-        Host::new(
-            move |state: &PasteState| {
-                let paste = menu::item(label).on_press(Msg::Own(PasteMenu::Paste));
-
-                context_menu::context_menu(cells(entry.hosted(state.pastes)), [paste])
-                    .open(state.open)
-                    .on_open_change(|open| Msg::Own(PasteMenu::Open(open)))
-                    .into()
-            },
-            |state: &mut PasteState, signal, effects: &mut Effects<Message>| {
-                let Signal::Own(event) = signal else {
-                    return;
-                };
-
-                match event {
-                    PasteMenu::Open(open) => state.open = open,
-                    PasteMenu::Paste => state.pastes += 1,
-                }
-                effects.rebuild();
-            },
-        )
-        .into()
+        field_label::surround(None, control(entry))
+            .error(error)
+            .enabled(enabled)
+            .on_blur_maybe(on_blur)
+            .into()
     }
 }
 
-impl<'a, Message: 'a> PinEntry<'a, Message> {
+/// The cells of `entry`, with the paste menu while it is enabled.
+fn control<'a, Message: Clone + 'a>(entry: PinEntry<'a, Message>) -> Element<'a, Message> {
+    if entry.on_change.is_none() {
+        return cells(entry);
+    }
+
+    let label = entry.localizations.paste();
+
+    Host::new(
+        move |state: &PasteState| {
+            let paste = menu::item(label).on_press(Msg::Own(PasteMenu::Paste));
+
+            context_menu::context_menu(cells(entry.hosted(state.pastes)), [paste])
+                .open(state.open)
+                .on_open_change(|open| Msg::Own(PasteMenu::Open(open)))
+                .into()
+        },
+        |state: &mut PasteState, signal, effects: &mut Effects<Message>| {
+            let Signal::Own(event) = signal else {
+                return;
+            };
+
+            match event {
+                PasteMenu::Open(open) => state.open = open,
+                PasteMenu::Paste => state.pastes += 1,
+            }
+            effects.rebuild();
+        },
+    )
+    .into()
+}
+
+impl<'a, Message: Clone + 'a> PinEntry<'a, Message> {
     /// The entry inside the host of its paste menu, which asked to paste
     /// `pastes` times.
     fn hosted(&self, pastes: usize) -> PinEntry<'a, Msg<Message, PasteMenu>> {
@@ -299,7 +323,8 @@ impl<'a, Message: 'a> PinEntry<'a, Message> {
             length: self.length,
             numeric: self.numeric,
             obscure: self.obscure,
-            error: self.error,
+            error: self.error.clone(),
+            on_blur: self.on_blur.clone().map(Msg::App),
             on_change: hosted(&self.on_change),
             on_complete: hosted(&self.on_complete),
             id: self.id.clone(),
@@ -708,7 +733,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Cells<'_, Message> {
             let bounds = self.cell_bounds(origin, index);
             let is_active = state.focused && enabled && index == active;
 
-            let color = if self.entry.error {
+            let color = if self.entry.error.is_some() {
                 roles.semantic.error_text
             } else if is_active {
                 roles.semantic.primary_text
@@ -720,7 +745,7 @@ impl<Message> Widget<Message, Theme, iced::Renderer> for Cells<'_, Message> {
             } else {
                 color.scale_alpha(DISABLED_CONTENT_OPACITY)
             };
-            let width = if is_active || self.entry.error {
+            let width = if is_active || self.entry.error.is_some() {
                 size::FOCUS_BORDER_WIDTH
             } else {
                 1.0

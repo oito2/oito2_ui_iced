@@ -118,7 +118,7 @@ pub fn view<'a>(state: &'a State, ctx: &Context) -> Element<'a, Message, Theme> 
         column![
             // #region verify
             pin_entry(&state.verify)
-                .error(state.error)
+                .error(state.error.then_some("This code is not right"))
                 .localizations(l10n)
                 .on_change(Message::Verify)
                 .on_complete(Message::Verified),

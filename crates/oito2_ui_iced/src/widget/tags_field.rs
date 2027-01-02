@@ -77,19 +77,18 @@ use iced::advanced::{Clipboard, Renderer as _, Shell, overlay, renderer};
 use iced::keyboard::{self, key};
 use iced::widget::text::{IntoFragment, LineHeight};
 use iced::widget::text_input::{self, Catalog as _, Status};
-use iced::widget::{Column, Row, Space, container};
+use iced::widget::{Row, Space, container};
 use iced::{
     Alignment, Border, Color, Event, Length, Padding, Pixels, Point, Rectangle, Size, Vector,
     mouse, touch,
 };
 
 use super::helpers::{ReadingDirection, absorb};
-use super::styled_text;
 use super::touch_target::{is_touch, touch_target};
+use super::{field_label, styled_text};
 use crate::appearance;
 use crate::collections::ListCollection;
 use crate::l10n::Localizations;
-use crate::theme::text::Class as TextClass;
 use crate::theme::text_input::Class as InputClass;
 use crate::theme::{HOVER_OPACITY, PRESSED_OPACITY, TRANSPARENT};
 use crate::tokens::{opacity, spacing, typography};
@@ -153,6 +152,8 @@ where
         validator: None,
         allow_duplicates: false,
         label: None,
+        error: None,
+        on_blur: None,
         placeholder: String::new(),
         suggest: None,
         options: RefCell::new(None),
@@ -174,6 +175,8 @@ pub struct TagsField<'a, Message> {
     validator: Option<Validator<'a>>,
     allow_duplicates: bool,
     label: Option<Cow<'a, str>>,
+    error: Option<Cow<'a, str>>,
+    on_blur: Option<Message>,
     placeholder: String,
     suggest: Option<Suggest<'a>>,
     /// The last text the suggestions were asked for, with them.
@@ -234,6 +237,21 @@ impl<'a, Message> TagsField<'a, Message> {
     #[must_use]
     pub fn label(mut self, label: impl IntoFragment<'a>) -> Self {
         self.label = Some(label.into_fragment());
+        self
+    }
+
+    /// Shows `error` below the field and outlines it in the error tone.
+    /// `None` clears it.
+    #[must_use]
+    pub fn error(mut self, error: Option<impl IntoFragment<'a>>) -> Self {
+        self.error = error.map(IntoFragment::into_fragment);
+        self
+    }
+
+    /// Sets the message published when the focus leaves the field.
+    #[must_use]
+    pub fn on_blur(mut self, message: Message) -> Self {
+        self.on_blur = Some(message);
         self
     }
 
@@ -377,16 +395,15 @@ fn split<'t>(text: &'t str, delimiters: &[String]) -> Vec<&'t str> {
     parts
 }
 
-impl<'a, Message: 'a> From<TagsField<'a, Message>> for Element<'a, Message> {
+impl<'a, Message: Clone + 'a> From<TagsField<'a, Message>> for Element<'a, Message> {
     fn from(field: TagsField<'a, Message>) -> Self {
         let label = field.label.clone();
         let trailing = trailing(&field);
         let width = field.width;
-        let align = if field.direction.is_rtl() {
-            Alignment::End
-        } else {
-            Alignment::Start
-        };
+        let direction = field.direction;
+        let enabled = field.enabled();
+        let error = field.error.clone();
+        let on_blur = field.on_blur.clone();
 
         let control = Element::new(Field {
             field,
@@ -395,16 +412,13 @@ impl<'a, Message: 'a> From<TagsField<'a, Message>> for Element<'a, Message> {
             trailing: trailing.unwrap_or_else(|| Space::new().into()),
         });
 
-        match label {
-            Some(label) => Column::new()
-                .spacing(appearance::spacing().xs)
-                .width(width)
-                .align_x(align)
-                .push(styled_text(label, typography::BODY_MEDIUM).class(TextClass::Variant))
-                .push(control)
-                .into(),
-            None => control,
-        }
+        field_label::surround(label, control)
+            .error(error)
+            .enabled(enabled)
+            .on_blur_maybe(on_blur)
+            .direction(direction)
+            .width(width)
+            .into()
     }
 }
 
@@ -1494,7 +1508,12 @@ impl<'a, Message: 'a> Widget<Message, Theme, iced::Renderer> for Field<'a, Messa
         } else {
             Status::Focused { is_hovered: false }
         };
-        let frame = theme.style(&InputClass::Default, status);
+        let class = if self.field.error.is_some() {
+            InputClass::Error
+        } else {
+            InputClass::Default
+        };
+        let frame = theme.style(&class, status);
 
         renderer.fill_quad(
             renderer::Quad {

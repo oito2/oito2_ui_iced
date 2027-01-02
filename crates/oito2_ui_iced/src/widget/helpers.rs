@@ -402,7 +402,6 @@ impl ReadingDirection {
     }
 
     /// The horizontal alignment of the start of the reading direction.
-    #[cfg(feature = "svg")]
     pub(crate) fn start(self) -> iced::Alignment {
         if self.is_rtl() {
             iced::Alignment::End

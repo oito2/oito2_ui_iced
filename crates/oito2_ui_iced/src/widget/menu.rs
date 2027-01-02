@@ -81,7 +81,7 @@ use iced::{
 
 use super::min_size::{Minimum, min_size};
 use super::reveal::{FindScroll, ScrollTo, reveal_offset};
-use super::{focusable, styled_text, toggles, tooltip};
+use super::{field_label, focusable, styled_text, toggles, tooltip};
 use crate::appearance;
 use crate::collections::ListCollection;
 use crate::density::{self, InputDensity};
@@ -1614,8 +1614,9 @@ impl<'a, Message: Clone + 'a> From<MenuAnchor<'a, Message>> for Element<'a, Mess
 }
 
 /// The style of a popup menu button: the high surface container with the
-/// outline, as tall as a text field.
-fn field_style(theme: &Theme, status: button::Status) -> button::Style {
+/// outline, as tall as a text field; the outline is in the error tone with
+/// an `error`.
+fn field_style(theme: &Theme, status: button::Status, error: bool) -> button::Style {
     let roles = theme.roles();
     let background = roles.surface_container_high;
 
@@ -1639,7 +1640,11 @@ fn field_style(theme: &Theme, status: button::Status) -> button::Style {
         background: (background != TRANSPARENT).then_some(Background::Color(background)),
         text_color,
         border: Border::default()
-            .color(roles.outline)
+            .color(if error && status != button::Status::Disabled {
+                roles.semantic.error_text
+            } else {
+                roles.outline
+            })
             .width(1.0)
             .rounded(appearance::shape().s),
         ..button::Style::default()
@@ -1658,6 +1663,8 @@ pub struct PopupMenuButton<'a, Message> {
     open: bool,
     on_open_change: Option<OnOpenChange<'a, Message>>,
     tooltip: Option<Fragment<'a>>,
+    /// Whether the outline is in the error tone.
+    error: bool,
     id: Option<Id>,
     width: Length,
     direction: ReadingDirection,
@@ -1681,6 +1688,7 @@ pub fn popup_menu_button<'a, Message: 'a>(
         open: false,
         on_open_change: None,
         tooltip: None,
+        error: false,
         id: None,
         width: Length::Shrink,
         direction: ReadingDirection::LeftToRight,
@@ -1752,6 +1760,7 @@ impl<'a, Message: Clone + 'a> From<PopupMenuButton<'a, Message>> for Element<'a,
             open,
             on_open_change,
             tooltip: tooltip_label,
+            error,
             id,
             width,
             direction,
@@ -1806,7 +1815,7 @@ impl<'a, Message: Clone + 'a> From<PopupMenuButton<'a, Message>> for Element<'a,
         };
 
         let native = button(content)
-            .style(field_style)
+            .style(move |theme, status| field_style(theme, status, error))
             .padding(padding)
             .width(width)
             .on_press_maybe(toggle.clone());
@@ -2001,6 +2010,9 @@ pub struct Select<'a, Message> {
     value: Option<String>,
     selected_label: Option<String>,
     placeholder: Option<Fragment<'a>>,
+    label: Option<Fragment<'a>>,
+    error: Option<Fragment<'a>>,
+    on_blur: Option<Message>,
     leading: Option<Element<'a, Message>>,
     on_change: Option<Box<dyn Fn(String) -> Message + 'a>>,
     open: bool,
@@ -2043,6 +2055,9 @@ pub fn select<'a, T: 'static, Message>(
             .and_then(|value| collection.find(value))
             .map(|item| collection.label_of(item)),
         placeholder: None,
+        label: None,
+        error: None,
+        on_blur: None,
         leading: None,
         on_change: None,
         open: false,
@@ -2075,6 +2090,29 @@ impl<'a, Message> Select<'a, Message> {
     #[must_use]
     pub fn on_open_change(mut self, on_open_change: impl Fn(bool) -> Message + 'a) -> Self {
         self.on_open_change = Some(Box::new(on_open_change));
+        self
+    }
+
+    /// Shows `label` above the field.
+    #[must_use]
+    pub fn label(mut self, label: impl IntoFragment<'a>) -> Self {
+        self.label = Some(label.into_fragment());
+        self
+    }
+
+    /// Shows `error` below the field and outlines it in the error tone.
+    /// `None` clears it.
+    #[must_use]
+    pub fn error(mut self, error: Option<impl IntoFragment<'a>>) -> Self {
+        self.error = error.map(IntoFragment::into_fragment);
+        self
+    }
+
+    /// Sets the message published when the focus leaves the select
+    /// and its menu.
+    #[must_use]
+    pub fn on_blur(mut self, message: Message) -> Self {
+        self.on_blur = Some(message);
         self
     }
 
@@ -2123,6 +2161,9 @@ impl<'a, Message: Clone + 'a> From<Select<'a, Message>> for Element<'a, Message>
             value,
             selected_label,
             placeholder,
+            label: field_name,
+            error,
+            on_blur,
             leading,
             on_change,
             open,
@@ -2161,18 +2202,28 @@ impl<'a, Message: Clone + 'a> From<Select<'a, Message>> for Element<'a, Message>
 
         let on_open_change = on_open_change.filter(|_| on_change.is_some());
 
-        PopupMenuButton {
+        let enabled = on_open_change.is_some();
+        let control = PopupMenuButton {
             label,
             leading,
             items,
             open,
             on_open_change,
             tooltip: None,
+            error: error.is_some(),
             id,
             width,
             direction,
-        }
-        .into()
+        };
+
+        field_label::surround(field_name, control)
+            .error(error)
+            .enabled(enabled)
+            .on_blur_maybe(on_blur)
+            .open(open)
+            .direction(direction)
+            .width(width)
+            .into()
     }
 }
 
